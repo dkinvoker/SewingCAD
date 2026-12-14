@@ -1,0 +1,79 @@
+namespace SewingCAD.Core.Model;
+
+/// <summary>
+/// Root of a SewingCAD project (.swcad file). All lengths are in centimetres.
+/// Coordinates use a y-down system (like the screen and like paper pattern drafting).
+/// </summary>
+public sealed class Project
+{
+    public const int CurrentFormatVersion = 1;
+    public const string FileExtension = ".swcad";
+
+    public int FormatVersion { get; set; } = CurrentFormatVersion;
+    public string Name { get; set; } = "Untitled";
+    public string Author { get; set; } = "";
+    /// <summary>Category, e.g. "Shirt", "Trousers".</summary>
+    public string Category { get; set; } = "";
+    /// <summary>"men", "women", "unisex", "kids".</summary>
+    public string Audience { get; set; } = "unisex";
+    /// <summary>1 (easy) .. 5 (expert).</summary>
+    public int Difficulty { get; set; } = 1;
+    /// <summary>Short summary shown on the start page (plain text).</summary>
+    public string Summary { get; set; } = "";
+    /// <summary>Formatted (Markdown) description / sewing notes for the whole project.</summary>
+    public string Description { get; set; } = "";
+
+    /// <summary>Body measurements (inputs) such as waist, chest. Values are defaults.</summary>
+    public List<Measurement> Measurements { get; set; } = [];
+    /// <summary>Derived values (formulas), e.g. "ease = 6", "frontWidth = chest/4 + ease/4".</summary>
+    public List<Variable> Variables { get; set; } = [];
+    /// <summary>Named sets of measurement values (people / sizes).</summary>
+    public List<MeasurementProfile> Profiles { get; set; } = [];
+    /// <summary>Name of the profile currently used for evaluation; empty means defaults.</summary>
+    public string ActiveProfile { get; set; } = "";
+
+    public List<Piece> Pieces { get; set; } = [];
+    public List<Material> Materials { get; set; } = [];
+    public List<Accessory> Accessories { get; set; } = [];
+    public List<Embroidery> Embroideries { get; set; } = [];
+    public List<Seam> Seams { get; set; } = [];
+    public List<InstructionStep> Instructions { get; set; } = [];
+
+    /// <summary>Default thread colour (hex #RRGGBB) for seams that do not define their own.</summary>
+    public string ThreadColor { get; set; } = "#2B2B2B";
+    /// <summary>Mannequin / garment fit settings used by the 3D preview.</summary>
+    public PreviewSettings Preview { get; set; } = new();
+
+    public Piece? FindPiece(string id) => Pieces.FirstOrDefault(p => p.Id == id);
+    public Material? FindMaterial(string id) => Materials.FirstOrDefault(m => m.Id == id);
+    public MeasurementProfile? FindProfile(string name) => Profiles.FirstOrDefault(p => p.Name == name);
+}
+
+public sealed class Measurement
+{
+    public string Name { get; set; } = "";
+    public double Value { get; set; }
+    /// <summary>Human description, e.g. "Waist circumference at the narrowest point".</summary>
+    public string Description { get; set; } = "";
+}
+
+public sealed class Variable
+{
+    public string Name { get; set; } = "";
+    public string Formula { get; set; } = "0";
+    public string Description { get; set; } = "";
+}
+
+public sealed class MeasurementProfile
+{
+    public string Name { get; set; } = "";
+    public Dictionary<string, double> Values { get; set; } = [];
+}
+
+public sealed class PreviewSettings
+{
+    /// <summary>"male" or "female" mannequin.</summary>
+    public string Mannequin { get; set; } = "male";
+    /// <summary>Background colour of the 3D view.</summary>
+    public string Background { get; set; } = "#ECEFF3";
+}

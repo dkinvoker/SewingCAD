@@ -1,0 +1,323 @@
+using SewingCAD.Core.Expressions;
+using SewingCAD.Core.Geometry;
+using SewingCAD.Core.Model;
+
+namespace SewingCAD.Core.Evaluation;
+
+public sealed record EvaluationError(string Location, string Message)
+{
+    public override string ToString() => $"{Location}: {Message}";
+}
+
+public sealed class EvaluatedSegment
+{
+    public required Segment Source { get; init; }
+    /// <summary>Flattened points including both ends.</summary>
+    public required List<Vec2> Points { get; init; }
+    public double Length => Polygon.Length(Points, false);
+    public double SeamAllowance { get; init; }
+}
+
+public sealed class EvaluatedPiece
+{
+    public required Piece Source { get; init; }
+    public Dictionary<string, Vec2> Points { get; } = new(StringComparer.Ordinal);
+    public List<EvaluatedSegment> Edges { get; } = [];
+    public List<EvaluatedSegment> InternalLines { get; } = [];
+    /// <summary>Closed seam (stitching) line.</summary>
+    public List<Vec2> SeamLine { get; set; } = [];
+    /// <summary>Closed cutting line (seam line + allowances).</summary>
+    public List<Vec2> CutLine { get; set; } = [];
+    public List<EvaluationError> Errors { get; } = [];
+    public Rect Bounds => Rect.FromPoints(CutLine.Count > 0 ? CutLine : Points.Values);
+    public double Area => SeamLine.Count > 2 ? Polygon.Area(SeamLine) : 0;
+    public double CutArea => CutLine.Count > 2 ? Polygon.Area(CutLine) : 0;
+    public bool IsValid => Errors.Count == 0 && SeamLine.Count >= 3;
+}
+
+public sealed class EvaluatedProject
+{
+    public required Project Source { get; init; }
+    public Dictionary<string, double> Values { get; } = new(StringComparer.Ordinal);
+    public List<EvaluatedPiece> Pieces { get; } = [];
+    public List<EvaluationError> Errors { get; } = [];
+    public IEnumerable<EvaluationError> AllErrors => Errors.Concat(Pieces.SelectMany(p => p.Errors));
+
+    public EvaluatedPiece? Piece(string idOrName) =>
+        Pieces.FirstOrDefault(p => p.Source.Id == idOrName) ?? Pieces.FirstOrDefault(p => p.Source.Name == idOrName);
+
+    /// <summary>Fabric area needed per material (cm²), including cut counts and fold/mirror doubling.</summary>
+    public Dictionary<string, double> FabricAreaByMaterial()
+    {
+        var result = new Dictionary<string, double>();
+        foreach (var p in Pieces)
+        {
+            var mult = Math.Max(1, p.Source.CutCount) * (p.Source.CutOnFold ? 2 : 1);
+            result[p.Source.MaterialId] = result.GetValueOrDefault(p.Source.MaterialId) + p.CutArea * mult;
+        }
+        return result;
+    }
+}
+
+/// <summary>
+/// Evaluates all formulas of a project for given measurement values and produces geometry.
+/// </summary>
+public static class ProjectEvaluator
+{
+    public static EvaluatedProject Evaluate(Project project, IReadOnlyDictionary<string, double>? measurementOverrides = null)
+    {
+        var scope = new Scope(project, measurementOverrides);
+        var result = new EvaluatedProject { Source = project };
+
+        foreach (var m in project.Measurements)
+            if (scope.TryResolve(m.Name, out var v)) result.Values[m.Name] = v;
+        foreach (var variable in project.Variables)
+        {
+            try
+            {
+                result.Values[variable.Name] = scope.EvalVariable(variable);
+            }
+            catch (ExpressionException ex)
+            {
+                result.Errors.Add(new EvaluationError($"Variable {variable.Name}", ex.Message));
+            }
+        }
+
+        foreach (var piece in project.Pieces)
+            result.Pieces.Add(EvaluatePiece(piece, scope));
+
+        return result;
+    }
+
+    private static EvaluatedPiece EvaluatePiece(Piece piece, Scope scope)
+    {
+        var ev = new EvaluatedPiece { Source = piece };
+        foreach (var p in piece.Points)
+        {
+            try
+            {
+                ev.Points[p.Name] = scope.EvalPoint(piece, p);
+            }
+            catch (ExpressionException ex)
+            {
+                ev.Errors.Add(new EvaluationError($"{piece.Name}.{p.Name}", ex.Message));
+            }
+        }
+
+        double defaultSa;
+        try
+        {
+            defaultSa = scope.Eval(piece.SeamAllowance, piece);
+        }
+        catch (ExpressionException ex)
+        {
+            ev.Errors.Add(new EvaluationError($"{piece.Name} seam allowance", ex.Message));
+            defaultSa = 1;
+        }
+
+        for (var i = 0; i < piece.Outline.Count; i++)
+        {
+            var seg = piece.Outline[i];
+            var flat = Flatten(seg, ev, $"{piece.Name} edge {i + 1}");
+            if (flat == null) continue;
+            var sa = defaultSa;
+            if (seg.IsFold) sa = 0;
+            else if (!string.IsNullOrWhiteSpace(seg.SeamAllowance))
+            {
+                try
+                {
+                    sa = scope.Eval(seg.SeamAllowance, piece);
+                }
+                catch (ExpressionException ex)
+                {
+                    ev.Errors.Add(new EvaluationError($"{piece.Name} edge {i + 1} seam allowance", ex.Message));
+                }
+            }
+            ev.Edges.Add(new EvaluatedSegment { Source = seg, Points = flat, SeamAllowance = Math.Max(0, sa) });
+        }
+
+        for (var i = 0; i < piece.InternalLines.Count; i++)
+        {
+            var flat = Flatten(piece.InternalLines[i], ev, $"{piece.Name} line {i + 1}");
+            if (flat != null) ev.InternalLines.Add(new EvaluatedSegment { Source = piece.InternalLines[i], Points = flat });
+        }
+
+        // check closure
+        for (var i = 0; i < piece.Outline.Count; i++)
+        {
+            var a = piece.Outline[i];
+            var b = piece.Outline[(i + 1) % piece.Outline.Count];
+            if (a.To != b.From)
+            {
+                ev.Errors.Add(new EvaluationError($"{piece.Name} outline",
+                    $"Edge {i + 1} ends at '{a.To}' but the next edge starts at '{b.From}' (outline must be a closed loop)"));
+                break;
+            }
+        }
+
+        if (ev.Edges.Count == piece.Outline.Count && ev.Edges.Count >= 2)
+        {
+            var seam = new List<Vec2>();
+            var offsets = new List<double>();
+            foreach (var e in ev.Edges)
+            {
+                for (var k = 0; k < e.Points.Count - 1; k++)
+                {
+                    seam.Add(e.Points[k]);
+                    offsets.Add(e.SeamAllowance);
+                }
+            }
+            // remove degenerate edges while keeping offsets aligned
+            var cleanPts = new List<Vec2>();
+            var cleanOff = new List<double>();
+            for (var k = 0; k < seam.Count; k++)
+            {
+                var next = seam[(k + 1) % seam.Count];
+                if (Vec2.Distance(seam[k], next) < 1e-6) continue;
+                cleanPts.Add(seam[k]);
+                cleanOff.Add(offsets[k]);
+            }
+            ev.SeamLine = cleanPts;
+            ev.CutLine = cleanPts.Count >= 3 ? Polygon.OffsetOutward(cleanPts, cleanOff) : cleanPts;
+        }
+        return ev;
+    }
+
+    private static List<Vec2>? Flatten(Segment seg, EvaluatedPiece ev, string location)
+    {
+        Vec2 Get(string? name)
+        {
+            if (name != null && ev.Points.TryGetValue(name, out var v)) return v;
+            throw new ExpressionException($"Unknown point '{name}'");
+        }
+
+        try
+        {
+            var a = Get(seg.From);
+            var b = Get(seg.To);
+            switch (seg.Kind)
+            {
+                case SegmentKind.Quadratic:
+                {
+                    var c = Get(seg.Control1);
+                    var n = Bezier.Steps(a, c, b);
+                    var list = new List<Vec2>(n + 1);
+                    for (var i = 0; i <= n; i++) list.Add(Bezier.Quadratic(a, c, b, i / (double)n));
+                    return list;
+                }
+                case SegmentKind.Cubic:
+                {
+                    var c1 = Get(seg.Control1);
+                    var c2 = Get(seg.Control2 ?? seg.Control1);
+                    var n = Bezier.Steps(a, c1, c2, b);
+                    var list = new List<Vec2>(n + 1);
+                    for (var i = 0; i <= n; i++) list.Add(Bezier.Cubic(a, c1, c2, b, i / (double)n));
+                    return list;
+                }
+                default:
+                    return [a, b];
+            }
+        }
+        catch (ExpressionException ex)
+        {
+            ev.Errors.Add(new EvaluationError(location, ex.Message));
+            return null;
+        }
+    }
+
+    /// <summary>Evaluates a single formula in the context of a project (and optionally a piece).</summary>
+    public static double EvaluateFormula(Project project, string formula, Piece? piece = null,
+        IReadOnlyDictionary<string, double>? measurementOverrides = null) =>
+        new Scope(project, measurementOverrides).Eval(formula, piece);
+
+    /// <summary>Resolves identifiers lazily, detecting circular references.</summary>
+    private sealed class Scope
+    {
+        private readonly Project _project;
+        private readonly Dictionary<string, double> _measurements = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, Variable> _variables = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, double> _cache = new(StringComparer.Ordinal);
+        private readonly HashSet<string> _inProgress = new(StringComparer.Ordinal);
+
+        public Scope(Project project, IReadOnlyDictionary<string, double>? overrides)
+        {
+            _project = project;
+            foreach (var m in project.Measurements) _measurements[m.Name] = m.Value;
+            var profile = string.IsNullOrEmpty(project.ActiveProfile) ? null : project.FindProfile(project.ActiveProfile);
+            if (profile != null)
+                foreach (var kv in profile.Values) _measurements[kv.Key] = kv.Value;
+            if (overrides != null)
+                foreach (var kv in overrides) _measurements[kv.Key] = kv.Value;
+            foreach (var v in project.Variables) _variables[v.Name] = v;
+        }
+
+        public bool TryResolve(string name, out double value) => _measurements.TryGetValue(name, out value);
+
+        public double Eval(string formula, Piece? piece) => Expression.Parse(formula).Evaluate(new Resolver(this, piece));
+
+        public double EvalVariable(Variable v) => Cached("var:" + v.Name, () => Eval(v.Formula, null));
+
+        public Vec2 EvalPoint(Piece piece, PatternPoint p) =>
+            new(Coord(piece, p, 'x'), Coord(piece, p, 'y'));
+
+        private double Coord(Piece piece, PatternPoint p, char axis) =>
+            Cached($"pt:{piece.Id}:{p.Name}.{axis}", () => Eval(axis == 'x' ? p.X : p.Y, piece));
+
+        private double Cached(string key, Func<double> compute)
+        {
+            if (_cache.TryGetValue(key, out var v)) return v;
+            if (!_inProgress.Add(key))
+                throw new ExpressionException($"Circular reference involving '{key[(key.IndexOf(':') + 1)..]}'");
+            try
+            {
+                v = compute();
+                if (double.IsNaN(v) || double.IsInfinity(v)) throw new ExpressionException("Result is not a finite number");
+                _cache[key] = v;
+                return v;
+            }
+            finally
+            {
+                _inProgress.Remove(key);
+            }
+        }
+
+        private sealed class Resolver(Scope scope, Piece? piece) : IIdentifierResolver
+        {
+            public bool TryResolve(string identifier, out double value)
+            {
+                if (scope._measurements.TryGetValue(identifier, out value)) return true;
+                if (scope._variables.TryGetValue(identifier, out var variable))
+                {
+                    value = scope.EvalVariable(variable);
+                    return true;
+                }
+
+                var parts = identifier.Split('.');
+                if (parts.Length == 2 && piece != null && IsAxis(parts[1]))
+                    return TryPoint(piece, parts[0], parts[1], out value);
+                if (parts.Length == 3 && IsAxis(parts[2]))
+                {
+                    var other = scope._project.Pieces.FirstOrDefault(x => x.Id == parts[0])
+                                ?? scope._project.Pieces.FirstOrDefault(x => x.Name.Replace(" ", "") == parts[0]);
+                    if (other != null) return TryPoint(other, parts[1], parts[2], out value);
+                }
+                value = 0;
+                return false;
+            }
+
+            private static bool IsAxis(string s) => s is "x" or "y" or "X" or "Y";
+
+            private bool TryPoint(Piece owner, string pointName, string axis, out double value)
+            {
+                var pt = owner.FindPoint(pointName);
+                if (pt == null)
+                {
+                    value = 0;
+                    return false;
+                }
+                value = scope.Coord(owner, pt, char.ToLowerInvariant(axis[0]));
+                return true;
+            }
+        }
+    }
+}

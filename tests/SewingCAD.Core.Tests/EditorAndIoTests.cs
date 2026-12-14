@@ -1,0 +1,139 @@
+using System.Text;
+using SewingCAD.Core.Editing;
+using SewingCAD.Core.Evaluation;
+using SewingCAD.Core.Export;
+using SewingCAD.Core.IO;
+using SewingCAD.Core.Model;
+
+namespace SewingCAD.Core.Tests;
+
+public class EditorAndIoTests
+{
+    [Fact]
+    public void RoundTripsThroughJson()
+    {
+        var p = TestProjects.Skirt();
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Button, "front", "5", "5", "5", "50", count: 6, color: "#ffffff");
+        ProjectEditor.AddEmbroideryStroke(p, "front", [1, 1, 2, 2, 3, 1], "#ff0000");
+        ProjectEditor.AddInstruction(p, "Cut", "**Cut** the pieces", ["front"]);
+        var json = ProjectSerializer.Serialize(p);
+        var back = ProjectSerializer.Deserialize(json);
+        Assert.Equal(json, ProjectSerializer.Serialize(back));
+        Assert.Contains("\"kind\": \"Line\"", json);
+        Assert.Equal(6, back.Accessories[0].Count);
+    }
+
+    [Fact]
+    public void RejectsNewerFormat()
+    {
+        var json = ProjectSerializer.Serialize(new Project()).Replace("\"formatVersion\": 1", "\"formatVersion\": 99");
+        Assert.Throws<InvalidDataException>(() => ProjectSerializer.Deserialize(json));
+    }
+
+    [Fact]
+    public void SaveAndLoadFile()
+    {
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + Project.FileExtension);
+        try
+        {
+            ProjectSerializer.Save(TestProjects.Skirt(), path);
+            Assert.Equal("Test skirt", ProjectSerializer.Load(path).Name);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Theory]
+    [InlineData("1abc")]
+    [InlineData("a b")]
+    [InlineData("")]
+    [InlineData("a.b")]
+    public void RejectsInvalidNames(string name) =>
+        Assert.Throws<EditException>(() => ProjectEditor.SetMeasurement(new Project(), name, 1));
+
+    [Fact]
+    public void RejectsInvalidFormula() =>
+        Assert.Throws<EditException>(() => ProjectEditor.SetPoint(TestProjects.Skirt(), "front", "X", "1 +", "0"));
+
+    [Fact]
+    public void RenamePointUpdatesReferences()
+    {
+        var p = TestProjects.Skirt();
+        ProjectEditor.AddPiece(p, "Back", id: "back");
+        ProjectEditor.SetPoint(p, "back", "Q", "front.B.x", "0");
+        ProjectEditor.RenamePoint(p, "front", "B", "Waist");
+        var front = p.FindPiece("front")!;
+        Assert.Equal("Waist.x", front.FindPoint("C")!.X);
+        Assert.Equal("front.Waist.x", p.FindPiece("back")!.FindPoint("Q")!.X);
+        Assert.Contains(front.Outline, s => s.From == "Waist");
+        Assert.Empty(ProjectEvaluator.Evaluate(p).Pieces[0].Errors);
+    }
+
+    [Fact]
+    public void RemovePointRemovesSegments()
+    {
+        var p = TestProjects.Skirt();
+        ProjectEditor.RemovePoint(p, "front", "A");
+        var piece = p.FindPiece("front")!;
+        Assert.Equal(2, piece.Outline.Count);
+        Assert.Empty(piece.Grainline);
+    }
+
+    [Fact]
+    public void RemovePieceCleansDependents()
+    {
+        var p = TestProjects.Skirt();
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Zipper, "front", "0", "0", "0", "20");
+        ProjectEditor.RemovePiece(p, "Front");
+        Assert.Empty(p.Pieces);
+        Assert.Empty(p.Accessories);
+    }
+
+    [Fact]
+    public void SettingsRecentList()
+    {
+        var s = new AppSettings();
+        for (var i = 0; i < 20; i++) s.AddRecent($"/tmp/p{i}.swcad", $"P{i}");
+        s.AddRecent("/tmp/p3.swcad", "P3");
+        Assert.Equal(15, s.RecentProjects.Count);
+        Assert.Equal("P3", s.RecentProjects[0].Name);
+        Assert.Single(s.RecentProjects, r => r.Name == "P3");
+    }
+
+    [Fact]
+    public void ExportsSvg()
+    {
+        var ev = ProjectEvaluator.Evaluate(TestProjects.Skirt());
+        var svg = SvgExporter.ToSvg(PatternRenderer.Render(ev, new RenderOptions { Title = "Skirt" }));
+        Assert.StartsWith("<svg", svg);
+        Assert.Contains("polygon", svg);
+        Assert.Contains("Front", svg);
+    }
+
+    [Fact]
+    public void ExportsTiledPdf()
+    {
+        var p = TestProjects.Skirt();
+        p.Pieces[0].Notches.Add("B");
+        var ev = ProjectEvaluator.Evaluate(p);
+        var doc = PrintExporter.Export(ev, new PrintOptions { Language = "pl", ProfileName = "Łukasz" });
+        // 24 x 62 cm cut piece (+label/margins) on A4 (19 x 27.7 usable) => 2 columns x 3 rows + cover
+        Assert.Equal(1 + 2 * 3, doc.Pages.Count);
+        var bytes = doc.ToBytes();
+        var text = Encoding.Latin1.GetString(bytes);
+        Assert.StartsWith("%PDF-1.4", text);
+        Assert.Contains("%%EOF", text);
+        Assert.Contains("/aogonek", text);
+    }
+
+    [Fact]
+    public void PlotterExportIsSinglePage()
+    {
+        var ev = ProjectEvaluator.Evaluate(TestProjects.Skirt());
+        var doc = PrintExporter.Export(ev, new PrintOptions { Paper = PaperSize.Plotter });
+        Assert.Single(doc.Pages);
+        Assert.True(doc.Pages[0].Width > 24 * PrintExporter.PtPerCm);
+    }
+}
