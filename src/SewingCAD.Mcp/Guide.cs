@@ -33,8 +33,14 @@ ceil pow clamp; constant `pi`. Example: x = `chest/4 + ease/4`, y = `backLength 
 4. `set_markings` – notches (points on the outline to match) and grainline (two points, usually construction points).
 5. `add_segment(internal: true)` – darts, pocket placement, fold lines.
 6. `set_piece_properties` – cutCount, cutOnFold, mirroredPair, material, seam allowance (default 1 cm), and 3D placement:
-   region (front, back, left, right, sleeve-left, sleeve-right, collar, cuff, pocket, waistband, hood, flat),
-   `top` = cm below the neck base where the piece top sits, `offset` = cm from the body centre line, `mirror`.
+   region (front, back, sleeve-left, sleeve-right, collar, cuff-left, cuff-right, waistband, hood, leg-front, leg-back,
+   pocket, flat), `top` = cm below the neck base where the piece top sits (waist ≈ `backLength`, so trousers and
+   waistbands use top ≈ 45 for men / 41 for women), `offset` (pockets: arc length in cm from centre front to the pocket's
+   left edge; ≈ hip/2 − 16 puts a pocket on the back), `mirror`, `folded` (rib bands and cuffs folded lengthwise).
+
+Drafting conventions the 3D preview relies on: bodices and trouser halves have the **centre line at x = 0** and the side
+seam at positive x; y grows downward from the neck base (bodices) or the waist (trousers). Sleeves have the cap at the
+top and the hem at the bottom. Collars are drafted as long rectangles (length = neckline).
 
 Draft half-pieces for symmetric fronts/backs and set `cutOnFold` (centre edge with `fold: true`) or `mirroredPair`.
 The 3D preview mirrors fold/pair pieces automatically.

@@ -74,14 +74,19 @@ public sealed class Segment
 /// <summary>Placement of a piece on the mannequin for the 3D preview.</summary>
 public sealed class Placement
 {
-    /// <summary>front, back, left, right, sleeve-left, sleeve-right, collar, cuff, pocket, waistband, hood, flat.</summary>
+    /// <summary>
+    /// Body region used by the 3D preview: front, back, sleeve-left, sleeve-right, collar, cuff-left, cuff-right, waistband,
+    /// hood, leg-front, leg-back, pocket (anything sewn on top of the torso) or flat (not shown).
+    /// </summary>
     public string Region { get; set; } = "front";
     /// <summary>Vertical position of the piece top on the body, in cm from the neck base (positive = down).</summary>
     public double Top { get; set; }
-    /// <summary>Horizontal offset in cm from the body centre line.</summary>
+    /// <summary>Horizontal offset in cm from the body centre line (for pockets: arc length from centre front to the piece's left edge).</summary>
     public double Offset { get; set; }
     /// <summary>Mirror the piece horizontally when placed (e.g. left front).</summary>
     public bool Mirror { get; set; }
     /// <summary>Hide in the 3D preview (e.g. interfacing).</summary>
     public bool Hidden { get; set; }
+    /// <summary>The piece is folded in half lengthwise when sewn (rib bands, cuffs, waistbands): shown at half height in 3D.</summary>
+    public bool Folded { get; set; }
 }

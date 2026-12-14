@@ -1,0 +1,744 @@
+{
+  "formatVersion": 1,
+  "name": "Torba na zakupy z haftem",
+  "author": "SewingCAD",
+  "category": "Akcesoria",
+  "audience": "unisex",
+  "difficulty": 1,
+  "summary": "Mocna torba z p\u0142\u00F3tna z dnem, d\u0142ugimi uchwytami, kieszeni\u0105 wewn\u0119trzn\u0105 i wyhaftowanym napisem.",
+  "description": "# Torba na zakupy\n\nTorba z grubego **p\u0142\u00F3tna canvas** z p\u0142askim dnem i d\u0142ugimi uchwytami na rami\u0119.\nNa przedniej \u015Bciance wyhaftowany napis *\u201EZakupy\u201D* i listek.\n\n## Materia\u0142y\n- canvas 340 g/m\u00B2 \u2013 0,6 m, ta\u015Bma no\u015Bna 3 cm \u2013 1,4 m (albo uchwyty z tkaniny).\n\n\u003E W podgl\u0105dzie 3D torba jest pokazana przy\u0142o\u017Cona do manekina.",
+  "measurements": [
+    {
+      "name": "height",
+      "value": 178,
+      "description": "Wzrost"
+    },
+    {
+      "name": "chest",
+      "value": 100,
+      "description": "Obw\u00F3d klatki piersiowej / biustu"
+    },
+    {
+      "name": "waist",
+      "value": 86,
+      "description": "Obw\u00F3d talii"
+    },
+    {
+      "name": "hip",
+      "value": 100,
+      "description": "Obw\u00F3d bioder"
+    },
+    {
+      "name": "neck",
+      "value": 40,
+      "description": "Obw\u00F3d szyi"
+    },
+    {
+      "name": "shoulder",
+      "value": 15.5,
+      "description": "D\u0142ugo\u015B\u0107 ramienia (od szyi do barku)"
+    },
+    {
+      "name": "backWidth",
+      "value": 40,
+      "description": "Szeroko\u015B\u0107 plec\u00F3w"
+    },
+    {
+      "name": "backLength",
+      "value": 45,
+      "description": "D\u0142ugo\u015B\u0107 plec\u00F3w (od karku do talii)"
+    },
+    {
+      "name": "armLength",
+      "value": 63,
+      "description": "D\u0142ugo\u015B\u0107 r\u0119ki (od barku do nadgarstka)"
+    },
+    {
+      "name": "upperArm",
+      "value": 32,
+      "description": "Obw\u00F3d ramienia"
+    },
+    {
+      "name": "wrist",
+      "value": 18,
+      "description": "Obw\u00F3d nadgarstka"
+    },
+    {
+      "name": "inseam",
+      "value": 81,
+      "description": "D\u0142ugo\u015B\u0107 nogawki wewn\u0119trzna"
+    },
+    {
+      "name": "thigh",
+      "value": 58,
+      "description": "Obw\u00F3d uda"
+    },
+    {
+      "name": "rise",
+      "value": 27,
+      "description": "G\u0142\u0119boko\u015B\u0107 siedzenia"
+    },
+    {
+      "name": "head",
+      "value": 57,
+      "description": "Obw\u00F3d g\u0142owy"
+    }
+  ],
+  "variables": [
+    {
+      "name": "bagW",
+      "formula": "38",
+      "description": "Szeroko\u015B\u0107"
+    },
+    {
+      "name": "bagH",
+      "formula": "42",
+      "description": "Wysoko\u015B\u0107"
+    },
+    {
+      "name": "depth",
+      "formula": "10",
+      "description": "G\u0142\u0119boko\u015B\u0107 dna"
+    }
+  ],
+  "profiles": [],
+  "activeProfile": "",
+  "pieces": [
+    {
+      "id": "body",
+      "name": "\u015Acianka torby",
+      "materialId": "canvas",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "1",
+      "notes": "",
+      "layoutX": 1,
+      "layoutY": 4,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "bagW",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "bagW",
+          "y": "bagH - depth/2",
+          "isConstruction": false
+        },
+        {
+          "name": "C2",
+          "x": "bagW - depth/2",
+          "y": "bagH",
+          "isConstruction": false
+        },
+        {
+          "name": "D2",
+          "x": "depth/2",
+          "y": "bagH",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "bagH - depth/2",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "bagW/2",
+          "y": "5",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "bagW/2",
+          "y": "bagH - 8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "seamAllowance": "4",
+          "isFold": false,
+          "label": "ob\u0142o\u017Cenie"
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "C2",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C2",
+          "to": "D2",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D2",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "pocket",
+        "top": 30,
+        "offset": -19,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "handle",
+      "name": "Uchwyt",
+      "materialId": "canvas",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "1",
+      "notes": "Z\u0142\u00F3\u017C na 4 i przestebnuj z obu stron.",
+      "layoutX": 49,
+      "layoutY": 1,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "8",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "B.x",
+          "y": "65",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "B.x/2",
+          "y": "C.y*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "B.x/2",
+          "y": "C.y*0.8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "pocket",
+      "name": "Kiesze\u0144 wewn\u0119trzna",
+      "materialId": "lining",
+      "cutCount": 1,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "1",
+      "notes": "",
+      "layoutX": 67,
+      "layoutY": 1,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "18",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "B.x",
+          "y": "16",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "B.x/2",
+          "y": "C.y*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "B.x/2",
+          "y": "C.y*0.8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    }
+  ],
+  "materials": [
+    {
+      "id": "canvas",
+      "name": "Canvas ecru",
+      "fabric": "canvas",
+      "color": "#E8DFC9",
+      "pattern": "none",
+      "gsm": 340,
+      "width": 150,
+      "notes": ""
+    },
+    {
+      "id": "lining",
+      "name": "Bawe\u0142na w kropki",
+      "fabric": "cotton",
+      "color": "#22356B",
+      "patternColor": "#F2F2F2",
+      "pattern": "dots",
+      "gsm": 120,
+      "width": 150,
+      "notes": ""
+    }
+  ],
+  "accessories": [
+    {
+      "id": "2252b495",
+      "type": "ribbon",
+      "name": "Uchwyt lewy",
+      "pieceId": "body",
+      "x": "9",
+      "y": "0",
+      "x2": "9",
+      "y2": "-28",
+      "size": 3,
+      "color": "#22356B",
+      "finish": "fabric",
+      "count": 1,
+      "text": ""
+    },
+    {
+      "id": "ea65c69e",
+      "type": "ribbon",
+      "name": "Uchwyt prawy",
+      "pieceId": "body",
+      "x": "bagW - 9",
+      "y": "0",
+      "x2": "bagW - 9",
+      "y2": "-28",
+      "size": 3,
+      "color": "#22356B",
+      "finish": "fabric",
+      "count": 1,
+      "text": ""
+    }
+  ],
+  "embroideries": [
+    {
+      "id": "ff1826e8",
+      "name": "Napis: ZAKUPY",
+      "pieceId": "body",
+      "strokes": [
+        {
+          "stitch": "satin",
+          "color": "#22356B",
+          "width": 2.5,
+          "points": [
+            7,
+            14,
+            9.667,
+            14,
+            7,
+            18,
+            9.667,
+            18
+          ],
+          "closed": false
+        },
+        {
+          "stitch": "satin",
+          "color": "#22356B",
+          "width": 2.5,
+          "points": [
+            10.467,
+            18,
+            11.8,
+            14,
+            13.133,
+            18
+          ],
+          "closed": false
+        },
+        {
+          "stitch": "satin",
+          "color": "#22356B",
+          "width": 2.5,
+          "points": [
+            10.933,
+            16.667,
+            12.667,
+            16.667
+          ],
+          "closed": false
+        },
+        {
+          "stitch": "satin",
+          "color": "#22356B",
+          "width": 2.5,
+          "points": [
+            13.933,
+            14,
+            13.933,
+            18
+          ],
+          "closed": false
+        },
+        {
+          "stitch": "satin",
+          "color": "#22356B",
+          "width": 2.5,
+          "points": [
+            16.6,
+            14,
+            13.933,
+            16.333
+          ],
+          "closed": false
+        },
+        {
+          "stitch": "satin",
+          "color": "#22356B",
+          "width": 2.5,
+          "points": [
+            14.8,
+            15.733,
+            16.6,
+            18
+          ],
+          "closed": false
+        },
+        {
+          "stitch": "satin",
+          "color": "#22356B",
+          "width": 2.5,
+          "points": [
+            17.4,
+            14,
+            17.4,
+            17.333,
+            18.067,
+            18,
+            19.4,
+            18,
+            20.067,
+            17.333,
+            20.067,
+            14
+          ],
+          "closed": false
+        },
+        {
+          "stitch": "satin",
+          "color": "#22356B",
+          "width": 2.5,
+          "points": [
+            20.867,
+            18,
+            20.867,
+            14,
+            22.867,
+            14,
+            23.533,
+            14.667,
+            23.533,
+            15.333,
+            22.867,
+            16,
+            20.867,
+            16
+          ],
+          "closed": false
+        },
+        {
+          "stitch": "satin",
+          "color": "#22356B",
+          "width": 2.5,
+          "points": [
+            24.333,
+            14,
+            25.667,
+            16,
+            27,
+            14
+          ],
+          "closed": false
+        },
+        {
+          "stitch": "satin",
+          "color": "#22356B",
+          "width": 2.5,
+          "points": [
+            25.667,
+            16,
+            25.667,
+            18
+          ],
+          "closed": false
+        }
+      ]
+    },
+    {
+      "id": "1bb4aef3",
+      "name": "Listek",
+      "pieceId": "body",
+      "strokes": [
+        {
+          "stitch": "fill",
+          "color": "#3E7B3A",
+          "width": 1.5,
+          "points": [
+            26,
+            24,
+            29,
+            21,
+            31,
+            24,
+            29,
+            28
+          ],
+          "closed": true
+        }
+      ]
+    },
+    {
+      "id": "c720a07d",
+      "name": "Ogonek",
+      "pieceId": "body",
+      "strokes": [
+        {
+          "stitch": "stem",
+          "color": "#3E7B3A",
+          "width": 1,
+          "points": [
+            26,
+            24,
+            23,
+            26
+          ],
+          "closed": false
+        }
+      ]
+    }
+  ],
+  "seams": [
+    {
+      "id": "b9db3260",
+      "name": "Boki",
+      "pieceA": "body",
+      "edgeA": 1,
+      "pieceB": "body",
+      "edgeB": 5,
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "8c19647e",
+      "name": "Dno",
+      "pieceA": "body",
+      "edgeA": 4,
+      "pieceB": "body",
+      "edgeB": 4,
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    }
+  ],
+  "instructions": [
+    {
+      "title": "Haft",
+      "body": "Wyhaftuj napis i listek na jednej \u015Bciance, zanim zszyjesz torb\u0119.",
+      "pieces": [
+        "body"
+      ],
+      "seams": [],
+      "poses": {}
+    },
+    {
+      "title": "Kiesze\u0144 i boki",
+      "body": "Przyszyj kiesze\u0144 do podszewki. Zszyj boki i dno \u015Bcianek, potem zszyj naro\u017Cniki w poprzek, tworz\u0105c dno.",
+      "pieces": [
+        "body",
+        "pocket"
+      ],
+      "seams": [
+        "b9db3260",
+        "8c19647e"
+      ],
+      "poses": {}
+    },
+    {
+      "title": "Uchwyty i ob\u0142o\u017Cenie",
+      "body": "Z\u0142\u00F3\u017C uchwyty, przestebnuj. Podwi\u0144 ob\u0142o\u017Cenie 4 cm, wsuwaj\u0105c pod nie ko\u0144ce uchwyt\u00F3w, przestebnuj w kwadrat z krzy\u017Cykiem.",
+      "pieces": [
+        "body",
+        "handle"
+      ],
+      "seams": [],
+      "poses": {
+        "handle": {
+          "x": 0,
+          "y": 0,
+          "z": 6,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "flipped": false
+        }
+      }
+    }
+  ],
+  "threadColor": "#3C3C3C",
+  "preview": {
+    "mannequin": "female",
+    "background": "#ECEFF3"
+  }
+}

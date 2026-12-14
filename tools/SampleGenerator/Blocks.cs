@@ -137,6 +137,8 @@ public static class Blocks
         public string? Extension { get; init; }
         public string? WaistIn { get; init; }
         public bool Back { get; init; }
+        /// <summary>Centre edge is a seam / opening (zip, cut as a pair) instead of a fold.</summary>
+        public bool OpenCentre { get; init; }
     }
 
     /// <summary>
@@ -170,10 +172,11 @@ public static class Blocks
         }
         b.Outline([.. outline]);
         b.Q("CN", "nc").C("SH", "a1", "a2").Q("HS", "hc");
-        if (o.Extension == null) b.Fold("CH");
-        else b.Label("EH", o.Back ? "" : "front edge");
-        b.Label("CN", "neckline").Label("NS", "shoulder").Label("SH", "armhole").Label("AP", "side seam").Label("HS", "hem");
-        b.Sa("HS", "2", "hem");
+        if (o.OpenCentre) b.Label("CH", o.Back ? "środek tyłu" : "środek przodu").Cut(2, pair: true);
+        else if (o.Extension == null) b.Fold("CH");
+        else b.Label("EH", o.Back ? "" : "krawędź przodu").Cut(2, pair: true);
+        b.Label("CN", "dekolt").Label("NS", "ramię").Label("SH", "pacha").Label("AP", "bok").Label("HS", "dół");
+        b.Sa("HS", "2", "dół");
         b.Grain($"{o.Q} * 0.45", "armDepth", $"{o.Length} - 8");
         b.Notch("AP");
         b.Place(o.Back ? "back" : "front");
@@ -196,7 +199,7 @@ public static class Blocks
             .Pt("r2", $"{width}*0.8", $"{capH}*0.8", true)
             .Outline("L", "CT", "R", "WR", "WL")
             .C("L", "l1", "l2").C("CT", "r1", "r2")
-            .Label("L", "cap back").Label("CT", "cap front").Label("R", "underarm seam").Label("WR", "hem").Label("WL", "underarm seam")
+            .Label("L", "główka tył").Label("CT", "główka przód").Label("R", "szew rękawa").Label("WR", "dół").Label("WL", "szew rękawa")
             .Grain($"{width}/2", $"{capH} + 3", $"{length} - 5")
             .Notch("CT")
             .Place(region)
@@ -219,10 +222,10 @@ public static class Blocks
             .Pt("WS", back ? "waist/4 + 3.5" : "waist/4 + 2", "0")
             .Pt("H", back ? "hip/4 + 2.5" : "hip/4 + 1", "20")
             .Pt("CR", $"(H.x - ({crotchExt}))/2", "rise", true)
-            .Pt("KO", $"CR.x + {kneeHalf}", "rise + (length - rise)*0.48")
+            .Pt("KO", $"CR.x + {kneeHalf}", $"rise + ({length} - rise)*0.48")
             .Pt("HO", $"CR.x + {hemHalf}", length)
             .Pt("HI", $"CR.x - {hemHalf}", length)
-            .Pt("KI", $"CR.x - {kneeHalf}", "rise + (length - rise)*0.48")
+            .Pt("KI", $"CR.x - {kneeHalf}", $"rise + ({length} - rise)*0.48")
             .Pt("CX", $"-({crotchExt})", "rise")
             .Pt("C0", back ? "0.6" : "0", "rise - 6")
             .Pt("hs", back ? "hip/4 + 2.8" : "hip/4 + 1.2", "9", true)
@@ -230,13 +233,13 @@ public static class Blocks
             .Pt("ki", $"CR.x - {kneeHalf}*1.15", "rise + 8", true)
             .Outline("W0", "WS", "H", "KO", "HO", "HI", "KI", "CX", "C0")
             .Q("WS", "hs").Q("KI", "ki").Q("CX", "cc")
-            .Label("W0", "waist").Label("WS", "side seam").Label("H", "side seam").Label("KO", "side seam")
-            .Label("HO", "hem").Label("HI", "inseam").Label("KI", "inseam").Label("CX", back ? "back crotch" : "front crotch")
-            .Label("C0", back ? "centre back" : "centre front")
-            .Sa("HO", "3", "hem")
+            .Label("W0", "talia").Label("WS", "bok").Label("H", "bok").Label("KO", "bok")
+            .Label("HO", "dół").Label("HI", "szew wewn.").Label("KI", "szew wewn.").Label("CX", back ? "krok tył" : "krok przód")
+            .Label("C0", back ? "środek tyłu" : "środek przodu")
+            .Sa("HO", "3", "dół")
             .Notch("H", "KI")
             .Grain("CR.x", "rise + 5", $"{length} - 10")
-            .Place(back ? "leg-back" : "leg-front", top: 0)
+            .Place(back ? "leg-back" : "leg-front", top: 45)
             .Cut(2, pair: true);
         return b;
     }

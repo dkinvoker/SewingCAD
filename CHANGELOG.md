@@ -3,6 +3,24 @@
 All notable changes to SewingCAD. Versions are `major.minor.build`; the build number is assigned by CI on every push to `main`.
 The newest section is used as the GitHub release notes.
 
+## [0.3] – 2026-12-14
+
+### Added
+- **20 sample projects** (open them from the start page), 14 of them menswear: T-shirt, classic shirt with yoke, collar
+  stand and cuffs, polo, hoodie, bomber jacket, flannel overshirt, waistcoat, tank top, chinos, five-pocket jeans,
+  linen shorts, joggers, pajama pants and a workshop apron; plus an A-line skirt, silk blouse, shift dress, kids'
+  T-shirt with rocket embroidery, tote bag and fringed scarf. Every sample is fully parametric (size profiles S–XL
+  or 36–42), with materials, seams, notions, embroidery and illustrated step-by-step instructions in Polish.
+- `tools/SampleGenerator` – the samples are generated from code (`dotnet run --project tools/SampleGenerator -- --report`
+  prints seam length differences, `--render dir` writes previews).
+- "Folded" piece option (rib bands, cuffs and waistbands folded lengthwise are shown at half height in 3D);
+  also available as `folded` in the MCP `set_piece_properties` tool, which now validates region names.
+
+### Changed
+- 3D: tall collars fall over a stand like a real shirt or polo collar; trousers split into legs at the garment's own
+  crotch point, follow slanted centre-back seams and no longer show the mannequin through the crotch; mirrored pocket
+  pairs (back pockets, chest pockets) are shown on both sides.
+
 ## [0.2] – 2026-12-14
 
 ### Added

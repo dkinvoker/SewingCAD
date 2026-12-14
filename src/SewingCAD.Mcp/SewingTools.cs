@@ -301,12 +301,13 @@ public sealed class SewingTools(McpSession session)
         Mutate(p => ProjectEditor.DuplicatePiece(p, piece, newName), p => new { id = p.Pieces[^1].Id });
 
     [McpServerTool(Name = "set_piece_properties")]
-    [Description("Sets piece properties; only given values change. region (3D): front, back, left, right, sleeve-left, sleeve-right, collar, cuff, pocket, waistband, hood, flat.")]
+    [Description("Sets piece properties; only given values change. region (3D): front, back, sleeve-left, sleeve-right, collar, cuff-left, cuff-right, waistband, hood, leg-front, leg-back, pocket, flat. Drafting conventions: torso/leg pieces have the centre line at x = 0; top = cm below the neck base of the piece's top edge (waist ≈ backLength); pocket offset = arc from centre front.")]
     public string SetPieceProperties(string piece, string? name = null, string? materialId = null, int? cutCount = null, bool? cutOnFold = null,
         bool? mirroredPair = null, [Description("Default seam allowance formula, cm")] string? seamAllowance = null, string? notes = null,
         [Description("Drafting canvas position")] double? layoutX = null, double? layoutY = null,
         string? region = null, [Description("cm below the neck base")] double? top = null, [Description("cm from body centre line")] double? offset = null,
-        bool? mirror = null, bool? hidden3D = null) =>
+        bool? mirror = null, bool? hidden3D = null,
+        [Description("Folded in half lengthwise when sewn (rib bands, cuffs, waistbands): half height in 3D")] bool? folded = null) =>
         Mutate(p =>
         {
             var pc = ProjectEditor.GetPiece(p, piece);
@@ -328,6 +329,9 @@ public sealed class SewingTools(McpSession session)
             if (offset != null) pc.Placement.Offset = offset.Value;
             if (mirror != null) pc.Placement.Mirror = mirror.Value;
             if (hidden3D != null) pc.Placement.Hidden = hidden3D.Value;
+            if (region != null && !Core.Rendering.GarmentRenderer.Regions.Contains(region))
+                throw new EditException($"Unknown region '{region}'. Known: {string.Join(", ", Core.Rendering.GarmentRenderer.Regions)}");
+            if (folded != null) pc.Placement.Folded = folded.Value;
         });
 
     [McpServerTool(Name = "set_point")]

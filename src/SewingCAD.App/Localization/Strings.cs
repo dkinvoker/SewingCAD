@@ -135,6 +135,8 @@ internal static class Strings
         ["PlacementOffset"] = ("Side offset (cm)", "Przesunięcie (cm)"),
         ["Mirror"] = ("Mirror", "Odbij"),
         ["Hidden3D"] = ("Hide in 3D", "Ukryj w 3D"),
+        ["Folded3D"] = ("Folded", "Składany"),
+        ["Folded3DHelp"] = ("Folded in half lengthwise when sewn (rib bands, cuffs, waistbands) – shown at half height in 3D.", "Składany wzdłuż na pół przy szyciu (ściągacze, mankiety, paski) – w 3D ma połowę wysokości."),
         ["Notes"] = ("Notes", "Notatki"),
 
         // instructions & description

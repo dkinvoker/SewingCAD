@@ -1,20 +1,61 @@
+using SewingCAD.Core.Evaluation;
+using SewingCAD.Core.Geometry;
 using SewingCAD.Core.IO;
+using SewingCAD.Core.Rendering;
 
 namespace SampleGenerator;
 
 internal static class Program
 {
-    /// <summary>Regenerates samples/*.swcad. Usage: dotnet run --project tools/SampleGenerator -- [outputDir]</summary>
+    /// <summary>
+    /// Regenerates samples/*.swcad. Usage: dotnet run --project tools/SampleGenerator -- [outputDir] [--report] [--render dir]
+    /// --report prints evaluation errors and seam length differences; --render writes 3D/2D previews.
+    /// </summary>
     private static int Main(string[] args)
     {
-        var dir = args.Length > 0 ? args[0] : Path.Combine(FindRepoRoot(), "samples");
+        var report = args.Contains("--report");
+        var renderIdx = Array.IndexOf(args, "--render");
+        var renderDir = renderIdx >= 0 && renderIdx + 1 < args.Length ? args[renderIdx + 1] : null;
+        var positional = args.Where((a, i) => !a.StartsWith("--") && (renderIdx < 0 || i != renderIdx + 1)).ToList();
+        var dir = positional.Count > 0 ? positional[0] : Path.Combine(FindRepoRoot(), "samples");
         Directory.CreateDirectory(dir);
+        var failed = false;
         foreach (var (id, project) in Samples.All())
         {
             ProjectSerializer.Save(project, Path.Combine(dir, id + ".swcad"));
-            Console.WriteLine($"{id}: {project.Name}");
+            var ev = ProjectEvaluator.Evaluate(project);
+            var errors = ev.AllErrors.ToList();
+            Console.WriteLine($"{id}: {project.Name} — {project.Pieces.Count} pieces, {errors.Count} errors");
+            foreach (var e in errors)
+            {
+                Console.WriteLine("   ERROR " + e);
+                failed = true;
+            }
+            if (report)
+                foreach (var s in project.Seams)
+                {
+                    double Len(string pid, int edge)
+                    {
+                        var pc = ev.Piece(pid);
+                        if (pc == null || edge >= pc.Edges.Count) return 0;
+                        var pts = pc.Edges[edge].Points;
+                        double l = 0;
+                        for (var i = 1; i < pts.Count; i++) l += Vec2.Distance(pts[i - 1], pts[i]);
+                        return l;
+                    }
+                    var a = Len(s.PieceA, s.EdgeA);
+                    var b = Len(s.PieceB, s.EdgeB);
+                    Console.WriteLine($"   seam {s.Name,-32} {a,7:0.0} / {b,7:0.0}  diff {a - b,6:0.0}");
+                }
+            if (renderDir != null)
+            {
+                Directory.CreateDirectory(renderDir);
+                File.WriteAllBytes(Path.Combine(renderDir, id + "-3d.png"), GarmentRenderer.RenderPng(project, 450, 560, 25));
+                File.WriteAllBytes(Path.Combine(renderDir, id + "-back.png"), GarmentRenderer.RenderPng(project, 450, 560, 200));
+                File.WriteAllBytes(Path.Combine(renderDir, id + "-2d.png"), PatternImage.RenderPng(ev, 700, 500));
+            }
         }
-        return 0;
+        return failed ? 1 : 0;
     }
 
     private static string FindRepoRoot()

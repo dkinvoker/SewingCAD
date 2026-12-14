@@ -454,6 +454,7 @@
                   <StackPanel Grid.Row="3" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="12">
                     <CheckBox Content="{l:T Mirror}" IsChecked="{Binding SelectedPiece.PlacementMirror}" />
                     <CheckBox Content="{l:T Hidden3D}" IsChecked="{Binding SelectedPiece.Hidden3D}" />
+                    <CheckBox Content="{l:T Folded3D}" IsChecked="{Binding SelectedPiece.Folded3D}" ToolTip.Tip="{l:T Folded3DHelp}" />
                   </StackPanel>
                 </Grid>
                 <TextBlock Classes="h3" Text="{l:T Notes}" />

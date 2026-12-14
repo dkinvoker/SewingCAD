@@ -134,7 +134,7 @@ public sealed class GarmentRenderer
             else
             {
                 sides.Add(mirroredPlacement ? -1 : 1);
-                if (IsHalf(src) && region is not "pocket") sides.Add(mirroredPlacement ? 1 : -1);
+                if (IsHalf(src) && (region is not "pocket" || src.MirroredPair)) sides.Add(mirroredPlacement ? 1 : -1);
             }
             // a sleeve cut as a mirrored pair but placed on one arm: also show the other arm
             if (region.StartsWith("sleeve", StringComparison.Ordinal) && src.CutCount >= 2 || region.StartsWith("cuff", StringComparison.Ordinal) && src.CutCount >= 2)
@@ -297,7 +297,8 @@ public sealed class GarmentRenderer
         var b = piece.Bounds;
         var top = src.Placement.Top;
         var extent = ExtentFunc(piece);
-        double Depth(double y) => top + (y - b.Y);
+        var fy = src.Placement.Folded ? 0.5 : 1.0;
+        double Depth(double y) => top + (y - b.Y) * fy;
 
         switch (region)
         {
@@ -369,7 +370,7 @@ public sealed class GarmentRenderer
                 return (x, y) =>
                 {
                     var t = (x - b.X) / Math.Max(1, b.Width);
-                    var s = _body.ArmLength - b.Height + (y - b.Y) - 1;
+                    var s = _body.ArmLength - b.Height * fy + (y - b.Y) * fy - 1;
                     var armC = 2 * Math.PI * _body.ArmRadius(s);
                     var w = IsHalf(src) ? b.Width * 2 : b.Width;
                     var scale = Math.Clamp(w / armC, 1.1, 2.5);
@@ -382,13 +383,22 @@ public sealed class GarmentRenderer
                 return (x, y) =>
                 {
                     var t = (x - b.X) / Math.Max(1, b.Width);
-                    var hc = b.Bottom - y; // height above the neck seam
+                    var hc = (b.Bottom - y) * fy; // height above the neck seam
                     var circumference = IsHalf(src) ? b.Width * 2 : b.Width;
                     var r = Math.Max(_body.NeckRadius * 1.1, circumference / (2 * Math.PI)) + 0.4;
                     var ang = (IsHalf(src) ? 180 - t * 180 : 180 - t * 360) * side;
                     var rad = ang * Math.PI / 180;
                     var yy = _body.NeckBaseY - 1.5 + hc * 0.92;
                     var flare = 1 + hc * 0.012;
+                    // a tall (shirt / polo) collar stands up to the roll line and then falls down over the stand
+                    const double stand = 3.2;
+                    if (b.Height * fy > 5 && hc > stand)
+                    {
+                        var fall = hc - stand;
+                        yy = _body.NeckBaseY - 1.5 + stand * 0.92 + 0.3 - fall * 0.95;
+                        flare = 1 + stand * 0.012 + 0.08 + fall * 0.06;
+                        r += 0.35;
+                    }
                     var n = new Vec3(Math.Sin(rad), 0.15, Math.Cos(rad)).Normalized;
                     return (new Vec3(Math.Sin(rad) * r * flare, yy, -0.5 + Math.Cos(rad) * r * flare), n);
                 };
@@ -412,18 +422,22 @@ public sealed class GarmentRenderer
             case "leg-back":
             {
                 var isBack = region == "leg-back";
+                // the garment's own crotch point (leftmost outline point) decides where the legs split
+                var crotchPt = piece.SeamLine.MinBy(q => q.X);
+                var garmentCrotch = _body.NeckBaseY - Depth(crotchPt.Y);
+                // pieces that end above the hips (yokes, waistband extensions) never split into legs
+                var crotch = garmentCrotch < _body.HipY ? garmentCrotch : _body.CrotchY - 1000;
                 return (x, y) =>
                 {
                     var depth = Depth(y);
                     var by = _body.NeckBaseY - depth;
-                    var crotch = _body.CrotchY;
                     (Vec3 P, Vec3 N) Upper()
                     {
                         var (a, bb, _) = _body.TorsoSection(by);
                         var perim = BodyModel.EllipsePerimeter(a, bb);
                         var c = GroupCirc("legs", depth) * 2;
-                        var s = Math.Clamp(c <= 0 ? 1.04 : c / perim, 1.035, 1.8);
-                        var ang = _body.ArcToAngle(by, x, s);
+                        var s = Math.Clamp(c <= 0 ? 1.04 : c / perim, 1.035, by < crotch + 8 ? 1.25 : 1.8);
+                        var ang = _body.ArcToAngle(by, x - Math.Max(0, extent(y).Min), s);
                         if (isBack) ang = 180 - ang;
                         return _body.TorsoPoint(by, ang * side, s, 0.35);
                     }
@@ -439,12 +453,14 @@ public sealed class GarmentRenderer
                         var ang = isBack ? -90 - t * 180 : -90 + t * 180;
                         return _body.LegPoint(side, sLeg, ang, scale, 0.35);
                     }
-                    if (by > crotch + 3) return Upper();
+                    if (by > crotch + 6) return Upper();
                     if (by < crotch - 3) return Lower();
-                    var k = (crotch + 3 - by) / 6;
+                    var k = (crotch + 6 - by) / 9;
                     var u = Upper();
                     var l = Lower();
-                    return (Vec3.Lerp(u.P, l.P, k), Vec3.Lerp(u.N, l.N, k).Normalized);
+                    var n = Vec3.Lerp(u.N, l.N, k).Normalized;
+                    // the blend between the torso wrap and the leg tubes cuts inside the body; push it out
+                    return (Vec3.Lerp(u.P, l.P, k) + n * (0.6 * Math.Sin(Math.PI * k)), n);
                 };
             }
             case "hood":
@@ -607,7 +623,7 @@ public sealed class GarmentRenderer
 
         // torso as rings
         var rings = new List<(Vec3 P, Vec3 N)[]>();
-        for (var y = _body.NeckBaseY + 1; y >= _body.CrotchY - 2; y -= _o.Draft ? 3 : 1.5)
+        for (var y = _body.NeckBaseY + 1; y >= _body.CrotchY + 1.5; y -= _o.Draft ? 3 : 1.5)
         {
             var ring = new (Vec3, Vec3)[seg + 1];
             for (var i = 0; i <= seg; i++) ring[i] = _body.TorsoPoint(y, i * 360.0 / seg, 1);

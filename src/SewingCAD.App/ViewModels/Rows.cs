@@ -200,6 +200,12 @@ public sealed partial class PieceRow(EditorViewModel editor, Piece model) : RowB
         set => Editor.Apply(_ => Model.Placement.Hidden = value);
     }
 
+    public bool Folded3D
+    {
+        get => Model.Placement.Folded;
+        set => Editor.Apply(_ => Model.Placement.Folded = value);
+    }
+
     public string Summary
     {
         get

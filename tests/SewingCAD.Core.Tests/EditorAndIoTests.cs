@@ -136,4 +136,30 @@ public class EditorAndIoTests
         Assert.Single(doc.Pages);
         Assert.True(doc.Pages[0].Width > 24 * PrintExporter.PtPerCm);
     }
+
+    [Fact]
+    public void SampleLibraryHasTwentyValidProjectsMostlyMenswear()
+    {
+        var samples = SampleLibrary.List();
+        Assert.Equal(20, samples.Count);
+        Assert.True(samples.Count(s => s.Audience == "men") >= 14);
+        foreach (var info in samples)
+        {
+            var project = SampleLibrary.Load(info.Id);
+            var ev = ProjectEvaluator.Evaluate(project);
+            Assert.Empty(ev.AllErrors);
+            Assert.NotEmpty(project.Instructions);
+            Assert.All(ev.Pieces, p => Assert.True(p.IsValid, info.Id + ": " + p.Source.Name));
+        }
+    }
+
+    [Fact]
+    public void SamplesRenderIn3D()
+    {
+        foreach (var id in new[] { "mens-shirt", "mens-jeans", "kids-rocket-tee" })
+        {
+            var png = Rendering.GarmentRenderer.RenderPng(SampleLibrary.Load(id), 120, 150, 30);
+            Assert.True(png.Length > 1000);
+        }
+    }
 }

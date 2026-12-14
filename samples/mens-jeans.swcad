@@ -1,0 +1,1247 @@
+{
+  "formatVersion": 1,
+  "name": "Jeansy 5 kieszeni",
+  "author": "SewingCAD",
+  "category": "Spodnie",
+  "audience": "men",
+  "difficulty": 5,
+  "summary": "Jeansy z ci\u0119\u017Ckiego denimu z karczkiem, nitami, sk\u00F3rzan\u0105 naszywk\u0105 i pomara\u0144czowym stebnowaniem.",
+  "description": "# Jeansy pi\u0119ciokieszeniowe\n\nNajtrudniejszy projekt w kolekcji \u2013 klasyczne **jeansy 5 kieszeni** z denimu 13 oz.\nWszystkie szwy s\u0105 stebnowane podw\u00F3jnie pomara\u0144czow\u0105 nici\u0105, kieszenie wzmocnione nitami,\nna pasku sk\u00F3rzana naszywka.\n\n## Materia\u0142y\n- denim 13\u201314 oz (440 g/m\u00B2) \u2013 1,5 m,\n- nici jeansowe nr 30 pomara\u0144czowe, ig\u0142a jeans 100,\n- guzik jeansowy, 6 nit\u00F3w, zamek metalowy 18 cm, naszywka sk\u00F3rzana.\n\n## Kolejno\u015B\u0107 szycia\nJeansy szyje si\u0119 w kolejno\u015Bci *p\u0142askiej*: najpierw kieszenie i karczek, potem szew wewn\u0119trzny,\nkrok i dopiero na ko\u0144cu boki \u2013 to umo\u017Cliwia przestebnowanie szw\u00F3w na p\u0142asko.",
+  "measurements": [
+    {
+      "name": "height",
+      "value": 178,
+      "description": "Wzrost"
+    },
+    {
+      "name": "chest",
+      "value": 100,
+      "description": "Obw\u00F3d klatki piersiowej / biustu"
+    },
+    {
+      "name": "waist",
+      "value": 86,
+      "description": "Obw\u00F3d talii"
+    },
+    {
+      "name": "hip",
+      "value": 100,
+      "description": "Obw\u00F3d bioder"
+    },
+    {
+      "name": "neck",
+      "value": 40,
+      "description": "Obw\u00F3d szyi"
+    },
+    {
+      "name": "shoulder",
+      "value": 15.5,
+      "description": "D\u0142ugo\u015B\u0107 ramienia (od szyi do barku)"
+    },
+    {
+      "name": "backWidth",
+      "value": 40,
+      "description": "Szeroko\u015B\u0107 plec\u00F3w"
+    },
+    {
+      "name": "backLength",
+      "value": 45,
+      "description": "D\u0142ugo\u015B\u0107 plec\u00F3w (od karku do talii)"
+    },
+    {
+      "name": "armLength",
+      "value": 63,
+      "description": "D\u0142ugo\u015B\u0107 r\u0119ki (od barku do nadgarstka)"
+    },
+    {
+      "name": "upperArm",
+      "value": 32,
+      "description": "Obw\u00F3d ramienia"
+    },
+    {
+      "name": "wrist",
+      "value": 18,
+      "description": "Obw\u00F3d nadgarstka"
+    },
+    {
+      "name": "inseam",
+      "value": 81,
+      "description": "D\u0142ugo\u015B\u0107 nogawki wewn\u0119trzna"
+    },
+    {
+      "name": "thigh",
+      "value": 58,
+      "description": "Obw\u00F3d uda"
+    },
+    {
+      "name": "rise",
+      "value": 27,
+      "description": "G\u0142\u0119boko\u015B\u0107 siedzenia"
+    },
+    {
+      "name": "head",
+      "value": 57,
+      "description": "Obw\u00F3d g\u0142owy"
+    }
+  ],
+  "variables": [
+    {
+      "name": "pantLen",
+      "formula": "inseam \u002B rise - 1",
+      "description": "D\u0142ugo\u015B\u0107 od talii do do\u0142u"
+    },
+    {
+      "name": "kneeHalf",
+      "formula": "11",
+      "description": "Po\u0142owa szeroko\u015Bci w kolanie"
+    },
+    {
+      "name": "hemHalf",
+      "formula": "10.5",
+      "description": "Po\u0142owa szeroko\u015Bci do\u0142u"
+    },
+    {
+      "name": "wbW",
+      "formula": "waist \u002B 8",
+      "description": "D\u0142ugo\u015B\u0107 paska"
+    }
+  ],
+  "profiles": [
+    {
+      "name": "S",
+      "values": {
+        "chest": 92,
+        "waist": 78,
+        "hip": 94,
+        "neck": 38,
+        "height": 174,
+        "upperArm": 30,
+        "thigh": 54
+      }
+    },
+    {
+      "name": "M",
+      "values": {
+        "chest": 100,
+        "waist": 86,
+        "hip": 100,
+        "neck": 40,
+        "height": 178,
+        "upperArm": 32,
+        "thigh": 58
+      }
+    },
+    {
+      "name": "L",
+      "values": {
+        "chest": 108,
+        "waist": 96,
+        "hip": 106,
+        "neck": 42,
+        "height": 182,
+        "upperArm": 34,
+        "thigh": 62
+      }
+    },
+    {
+      "name": "XL",
+      "values": {
+        "chest": 116,
+        "waist": 106,
+        "hip": 112,
+        "neck": 44,
+        "height": 184,
+        "upperArm": 36,
+        "thigh": 66
+      }
+    }
+  ],
+  "activeProfile": "",
+  "pieces": [
+    {
+      "id": "front",
+      "name": "Prz\u00F3d",
+      "materialId": "denim",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": true,
+      "seamAllowance": "1",
+      "notes": "",
+      "layoutX": 8.3,
+      "layoutY": 1,
+      "points": [
+        {
+          "name": "W0",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "WS",
+          "x": "waist/4 \u002B 2",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "H",
+          "x": "hip/4 \u002B 1",
+          "y": "20",
+          "isConstruction": false
+        },
+        {
+          "name": "CR",
+          "x": "(H.x - (hip/16 \u002B 0.5))/2",
+          "y": "rise",
+          "isConstruction": true
+        },
+        {
+          "name": "KO",
+          "x": "CR.x \u002B kneeHalf",
+          "y": "rise \u002B (pantLen - rise)*0.48",
+          "isConstruction": false
+        },
+        {
+          "name": "HO",
+          "x": "CR.x \u002B hemHalf",
+          "y": "pantLen",
+          "isConstruction": false
+        },
+        {
+          "name": "HI",
+          "x": "CR.x - hemHalf",
+          "y": "pantLen",
+          "isConstruction": false
+        },
+        {
+          "name": "KI",
+          "x": "CR.x - kneeHalf",
+          "y": "rise \u002B (pantLen - rise)*0.48",
+          "isConstruction": false
+        },
+        {
+          "name": "CX",
+          "x": "-(hip/16 \u002B 0.5)",
+          "y": "rise",
+          "isConstruction": false
+        },
+        {
+          "name": "C0",
+          "x": "0",
+          "y": "rise - 6",
+          "isConstruction": false
+        },
+        {
+          "name": "hs",
+          "x": "hip/4 \u002B 1.2",
+          "y": "9",
+          "isConstruction": true
+        },
+        {
+          "name": "cc",
+          "x": "0",
+          "y": "rise",
+          "isConstruction": true
+        },
+        {
+          "name": "ki",
+          "x": "CR.x - kneeHalf*1.15",
+          "y": "rise \u002B 8",
+          "isConstruction": true
+        },
+        {
+          "name": "G1",
+          "x": "CR.x",
+          "y": "rise \u002B 5",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "CR.x",
+          "y": "pantLen - 10",
+          "isConstruction": true
+        },
+        {
+          "name": "P1",
+          "x": "waist/4 - 6",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "P2",
+          "x": "H.x - 0.5",
+          "y": "9",
+          "isConstruction": false
+        },
+        {
+          "name": "pc",
+          "x": "waist/4 - 5",
+          "y": "8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "W0",
+          "to": "WS",
+          "isFold": false,
+          "label": "talia"
+        },
+        {
+          "kind": "Quadratic",
+          "from": "WS",
+          "to": "H",
+          "control1": "hs",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Line",
+          "from": "H",
+          "to": "KO",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Line",
+          "from": "KO",
+          "to": "HO",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Line",
+          "from": "HO",
+          "to": "HI",
+          "seamAllowance": "3",
+          "isFold": false,
+          "label": "d\u00F3\u0142"
+        },
+        {
+          "kind": "Line",
+          "from": "HI",
+          "to": "KI",
+          "isFold": false,
+          "label": "szew wewn."
+        },
+        {
+          "kind": "Quadratic",
+          "from": "KI",
+          "to": "CX",
+          "control1": "ki",
+          "isFold": false,
+          "label": "szew wewn."
+        },
+        {
+          "kind": "Quadratic",
+          "from": "CX",
+          "to": "C0",
+          "control1": "cc",
+          "isFold": false,
+          "label": "krok prz\u00F3d"
+        },
+        {
+          "kind": "Line",
+          "from": "C0",
+          "to": "W0",
+          "isFold": false,
+          "label": "\u015Brodek przodu"
+        }
+      ],
+      "internalLines": [
+        {
+          "kind": "Line",
+          "from": "P1",
+          "to": "P2",
+          "isFold": false,
+          "label": "kiesze\u0144"
+        }
+      ],
+      "notches": [
+        "H",
+        "KI"
+      ],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "leg-front",
+        "top": 45,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "back",
+      "name": "Ty\u0142",
+      "materialId": "denim",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": true,
+      "seamAllowance": "1",
+      "notes": "",
+      "layoutX": 58.6,
+      "layoutY": 3.6,
+      "points": [
+        {
+          "name": "W0",
+          "x": "2",
+          "y": "-2.5",
+          "isConstruction": false
+        },
+        {
+          "name": "WS",
+          "x": "waist/4 \u002B 3.5",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "H",
+          "x": "hip/4 \u002B 2.5",
+          "y": "20",
+          "isConstruction": false
+        },
+        {
+          "name": "CR",
+          "x": "(H.x - (hip/8 \u002B 0.5))/2",
+          "y": "rise",
+          "isConstruction": true
+        },
+        {
+          "name": "KO",
+          "x": "CR.x \u002B kneeHalf",
+          "y": "rise \u002B (pantLen - rise)*0.48",
+          "isConstruction": false
+        },
+        {
+          "name": "HO",
+          "x": "CR.x \u002B hemHalf",
+          "y": "pantLen",
+          "isConstruction": false
+        },
+        {
+          "name": "HI",
+          "x": "CR.x - hemHalf",
+          "y": "pantLen",
+          "isConstruction": false
+        },
+        {
+          "name": "KI",
+          "x": "CR.x - kneeHalf",
+          "y": "rise \u002B (pantLen - rise)*0.48",
+          "isConstruction": false
+        },
+        {
+          "name": "CX",
+          "x": "-(hip/8 \u002B 0.5)",
+          "y": "rise",
+          "isConstruction": false
+        },
+        {
+          "name": "C0",
+          "x": "0.6",
+          "y": "rise - 6",
+          "isConstruction": false
+        },
+        {
+          "name": "hs",
+          "x": "hip/4 \u002B 2.8",
+          "y": "9",
+          "isConstruction": true
+        },
+        {
+          "name": "cc",
+          "x": "-1",
+          "y": "rise",
+          "isConstruction": true
+        },
+        {
+          "name": "ki",
+          "x": "CR.x - kneeHalf*1.15",
+          "y": "rise \u002B 8",
+          "isConstruction": true
+        },
+        {
+          "name": "G1",
+          "x": "CR.x",
+          "y": "rise \u002B 5",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "CR.x",
+          "y": "pantLen - 10",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "W0",
+          "to": "WS",
+          "isFold": false,
+          "label": "talia"
+        },
+        {
+          "kind": "Quadratic",
+          "from": "WS",
+          "to": "H",
+          "control1": "hs",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Line",
+          "from": "H",
+          "to": "KO",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Line",
+          "from": "KO",
+          "to": "HO",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Line",
+          "from": "HO",
+          "to": "HI",
+          "seamAllowance": "3",
+          "isFold": false,
+          "label": "d\u00F3\u0142"
+        },
+        {
+          "kind": "Line",
+          "from": "HI",
+          "to": "KI",
+          "isFold": false,
+          "label": "szew wewn."
+        },
+        {
+          "kind": "Quadratic",
+          "from": "KI",
+          "to": "CX",
+          "control1": "ki",
+          "isFold": false,
+          "label": "szew wewn."
+        },
+        {
+          "kind": "Quadratic",
+          "from": "CX",
+          "to": "C0",
+          "control1": "cc",
+          "isFold": false,
+          "label": "krok ty\u0142"
+        },
+        {
+          "kind": "Line",
+          "from": "C0",
+          "to": "W0",
+          "isFold": false,
+          "label": "\u015Brodek ty\u0142u"
+        }
+      ],
+      "internalLines": [],
+      "notches": [
+        "H",
+        "KI"
+      ],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "leg-back",
+        "top": 45,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "yoke",
+      "name": "Karczek",
+      "materialId": "denim",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": true,
+      "seamAllowance": "1",
+      "notes": "",
+      "layoutX": 94.7,
+      "layoutY": 3.6,
+      "points": [
+        {
+          "name": "A",
+          "x": "2",
+          "y": "-2.5",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "waist/4 \u002B 3.5",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "waist/4 \u002B 4",
+          "y": "4",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "1.5",
+          "y": "8",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "waist/8",
+          "y": "1",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "waist/8",
+          "y": "5",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "leg-back",
+        "top": 45,
+        "offset": 0,
+        "mirror": false,
+        "hidden": true,
+        "folded": false
+      }
+    },
+    {
+      "id": "backPocket",
+      "name": "Kiesze\u0144 tylna",
+      "materialId": "denim",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": true,
+      "seamAllowance": "1",
+      "notes": "",
+      "layoutX": 130.3,
+      "layoutY": 2.5,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "15",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "15",
+          "y": "13",
+          "isConstruction": false
+        },
+        {
+          "name": "M",
+          "x": "7.5",
+          "y": "16",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "13",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "7.5",
+          "y": "2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "7.5",
+          "y": "12",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "seamAllowance": "2.5",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "M",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "M",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "pocket",
+        "top": 56,
+        "offset": 36,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "coin",
+      "name": "Kieszonka na monety",
+      "materialId": "denim",
+      "cutCount": 1,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "1",
+      "notes": "",
+      "layoutX": 155.3,
+      "layoutY": 1,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "8",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "B.x",
+          "y": "9",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "B.x/2",
+          "y": "C.y*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "B.x/2",
+          "y": "C.y*0.8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "waistband",
+      "name": "Pasek",
+      "materialId": "denim",
+      "cutCount": 1,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "1",
+      "notes": "",
+      "layoutX": 1,
+      "layoutY": 122.6,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "wbW",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "B.x",
+          "y": "8.5",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "B.x/2",
+          "y": "C.y*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "B.x/2",
+          "y": "C.y*0.8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "waistband",
+        "top": 44,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    }
+  ],
+  "materials": [
+    {
+      "id": "denim",
+      "name": "Denim indygo",
+      "fabric": "denim",
+      "color": "#2B3F66",
+      "pattern": "none",
+      "gsm": 440,
+      "width": 150,
+      "notes": ""
+    },
+    {
+      "id": "pocketing",
+      "name": "Podszewka kieszeni",
+      "fabric": "cotton",
+      "color": "#D9CBB0",
+      "pattern": "none",
+      "gsm": 120,
+      "width": 150,
+      "notes": ""
+    }
+  ],
+  "accessories": [
+    {
+      "id": "a50b3faa",
+      "type": "rivet",
+      "name": "Nit kieszeni",
+      "pieceId": "front",
+      "x": "P1.x",
+      "y": "P1.y \u002B 0.7",
+      "size": 0.8,
+      "color": "#B87333",
+      "finish": "metal",
+      "count": 1,
+      "text": ""
+    },
+    {
+      "id": "47de5d9f",
+      "type": "rivet",
+      "name": "Nit kieszeni bok",
+      "pieceId": "front",
+      "x": "P2.x - 0.5",
+      "y": "P2.y",
+      "size": 0.8,
+      "color": "#B87333",
+      "finish": "metal",
+      "count": 1,
+      "text": ""
+    },
+    {
+      "id": "34fe6e84",
+      "type": "button",
+      "name": "Guzik jeansowy",
+      "pieceId": "waistband",
+      "x": "2.5",
+      "y": "2",
+      "size": 1.7,
+      "color": "#9A9A9A",
+      "finish": "metal",
+      "count": 1,
+      "text": ""
+    },
+    {
+      "id": "4830e1ac",
+      "type": "patch",
+      "name": "Naszywka sk\u00F3rzana",
+      "pieceId": "waistband",
+      "x": "wbW/2 \u002B 5",
+      "y": "2",
+      "size": 6,
+      "color": "#8B5A2B",
+      "finish": "leather",
+      "count": 1,
+      "text": "SC"
+    },
+    {
+      "id": "c1319a7d",
+      "type": "zipper",
+      "name": "Zamek",
+      "pieceId": "front",
+      "x": "1.5",
+      "y": "1",
+      "x2": "1.5",
+      "y2": "rise - 9",
+      "size": 0.6,
+      "color": "#9A9A9A",
+      "finish": "metal",
+      "count": 1,
+      "text": ""
+    }
+  ],
+  "embroideries": [
+    {
+      "id": "87fddcf4",
+      "name": "Ozdobne stebnowanie",
+      "pieceId": "backPocket",
+      "strokes": [
+        {
+          "stitch": "running",
+          "color": "#D98E04",
+          "width": 0.8,
+          "points": [
+            1.5,
+            5,
+            7.5,
+            9,
+            13.5,
+            5
+          ],
+          "closed": false
+        }
+      ]
+    },
+    {
+      "id": "2be6891c",
+      "name": "Ozdobne stebnowanie 2",
+      "pieceId": "backPocket",
+      "strokes": [
+        {
+          "stitch": "running",
+          "color": "#D98E04",
+          "width": 0.8,
+          "points": [
+            1.5,
+            6,
+            7.5,
+            10,
+            13.5,
+            6
+          ],
+          "closed": false
+        }
+      ]
+    }
+  ],
+  "seams": [
+    {
+      "id": "ceb715f0",
+      "name": "Szew wewn\u0119trzny",
+      "pieceA": "front",
+      "edgeA": 5,
+      "pieceB": "back",
+      "edgeB": 5,
+      "threadColor": "#D98E04",
+      "topstitchRows": 2,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "02299504",
+      "name": "Krok",
+      "pieceA": "front",
+      "edgeA": 7,
+      "pieceB": "back",
+      "edgeB": 7,
+      "threadColor": "#D98E04",
+      "topstitchRows": 2,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "4debd9d5",
+      "name": "Boki",
+      "pieceA": "front",
+      "edgeA": 1,
+      "pieceB": "back",
+      "edgeB": 1,
+      "threadColor": "#D98E04",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "9836e599",
+      "name": "Pasek",
+      "pieceA": "waistband",
+      "edgeA": 2,
+      "pieceB": "front",
+      "edgeB": 0,
+      "threadColor": "#D98E04",
+      "topstitchRows": 1,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    }
+  ],
+  "instructions": [
+    {
+      "title": "Kieszenie przednie",
+      "body": "Przyszyj kieszonk\u0119 na monety do worka, wszyj worki w wej\u015Bcia kieszeni, przestebnuj podw\u00F3jnie.",
+      "pieces": [
+        "front",
+        "coin"
+      ],
+      "seams": [],
+      "poses": {
+        "coin": {
+          "x": 0,
+          "y": 0,
+          "z": 4,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "flipped": false
+        }
+      }
+    },
+    {
+      "title": "Ty\u0142: karczek i kieszenie",
+      "body": "Przestebnuj ozdobny wz\u00F3r na kieszeniach (przed przyszyciem!). Przyszyj karczek szwem zak\u0142adkowym,\nzszyj szew \u015Brodkowy ty\u0142u, przyszyj kieszenie i wzmocnij rogi ryglem.",
+      "pieces": [
+        "back",
+        "yoke",
+        "backPocket"
+      ],
+      "seams": [],
+      "poses": {
+        "back": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "flipped": false
+        },
+        "yoke": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "flipped": false
+        },
+        "backPocket": {
+          "x": 0,
+          "y": 0,
+          "z": 3,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "flipped": false
+        }
+      }
+    },
+    {
+      "title": "Szew wewn\u0119trzny i krok",
+      "body": "Zszyj szwy wewn\u0119trzne szwem zak\u0142adkowym, nast\u0119pnie krok z rozporkiem.",
+      "pieces": [
+        "front",
+        "back"
+      ],
+      "seams": [
+        "ceb715f0",
+        "02299504"
+      ],
+      "poses": {}
+    },
+    {
+      "title": "Boki",
+      "body": "Zszyj boki, obrzu\u0107 i przestebnuj pojedynczo do wysoko\u015Bci kieszeni.",
+      "pieces": [
+        "front",
+        "back"
+      ],
+      "seams": [
+        "4debd9d5"
+      ],
+      "poses": {}
+    },
+    {
+      "title": "Pasek, nity, guzik",
+      "body": "Przyszyj pasek, szlufki (5 szt.), wbij nity w rogi kieszeni, guzik jeansowy i naszywk\u0119.\nPod\u0142\u00F3\u017C nogawki 2 \u00D7 1,5 cm.",
+      "pieces": [
+        "waistband",
+        "front",
+        "back"
+      ],
+      "seams": [
+        "9836e599"
+      ],
+      "poses": {}
+    }
+  ],
+  "threadColor": "#D98E04",
+  "preview": {
+    "mannequin": "male",
+    "background": "#ECEFF3"
+  }
+}
