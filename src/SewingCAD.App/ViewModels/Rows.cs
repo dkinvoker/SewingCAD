@@ -1,0 +1,728 @@
+using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using SewingCAD.Core.Editing;
+using SewingCAD.Core.Export;
+using SewingCAD.Core.Expressions;
+using SewingCAD.Core.Model;
+
+namespace SewingCAD.App.ViewModels;
+
+public abstract class RowBase(EditorViewModel editor) : ObservableObject
+{
+    protected EditorViewModel Editor { get; } = editor;
+    public void Refresh() => OnPropertyChanged(string.Empty);
+
+    protected static bool TryNumber(string? s, out double v) =>
+        double.TryParse((s ?? "").Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out v);
+
+    protected static string Num(double v) => v.ToString("0.##", CultureInfo.InvariantCulture);
+}
+
+public sealed partial class MeasurementRow(EditorViewModel editor, Measurement model) : RowBase(editor)
+{
+    public Measurement Model { get; } = model;
+
+    public string Name
+    {
+        get => Model.Name;
+        set
+        {
+            if (value == Model.Name) return;
+            Editor.Apply(p =>
+            {
+                if (!ProjectEditor.IsValidName(value)) throw new EditException($"Invalid name '{value}'");
+                if (p.Measurements.Any(m => m.Name == value) || p.Variables.Any(v => v.Name == value))
+                    throw new EditException($"'{value}' already exists");
+                foreach (var prof in p.Profiles)
+                    if (prof.Values.Remove(Model.Name, out var old)) prof.Values[value] = old;
+                Model.Name = value;
+            });
+        }
+    }
+
+    /// <summary>Value for the active profile (or default).</summary>
+    public string Value
+    {
+        get => Num(Editor.Evaluated.Values.GetValueOrDefault(Model.Name, Model.Value));
+        set
+        {
+            if (TryNumber(value, out var v)) Editor.SetMeasurementValue(Model, v);
+            else OnPropertyChanged();
+        }
+    }
+
+    public string Description
+    {
+        get => Model.Description;
+        set => Editor.Apply(_ => Model.Description = value);
+    }
+
+    [RelayCommand]
+    private void Remove() => Editor.Apply(p => ProjectEditor.RemoveMeasurement(p, Model.Name));
+}
+
+public sealed partial class VariableRow(EditorViewModel editor, Variable model) : RowBase(editor)
+{
+    public Variable Model { get; } = model;
+
+    public string Name
+    {
+        get => Model.Name;
+        set
+        {
+            if (value == Model.Name) return;
+            Editor.Apply(p =>
+            {
+                if (!ProjectEditor.IsValidName(value)) throw new EditException($"Invalid name '{value}'");
+                if (p.Measurements.Any(m => m.Name == value) || p.Variables.Any(v => v.Name == value))
+                    throw new EditException($"'{value}' already exists");
+                Model.Name = value;
+            });
+        }
+    }
+
+    public string Formula
+    {
+        get => Model.Formula;
+        set => Editor.Apply(p => ProjectEditor.SetVariable(p, Model.Name, value));
+    }
+
+    public string Result => Editor.Evaluated.Values.TryGetValue(Model.Name, out var v) ? "= " + Num(v) : "⚠";
+
+    public string Description
+    {
+        get => Model.Description;
+        set => Editor.Apply(_ => Model.Description = value);
+    }
+
+    [RelayCommand]
+    private void Remove() => Editor.Apply(p => ProjectEditor.RemoveVariable(p, Model.Name));
+}
+
+public sealed partial class PieceRow(EditorViewModel editor, Piece model) : RowBase(editor)
+{
+    public Piece Model { get; } = model;
+
+    public string Name
+    {
+        get => Model.Name;
+        set => Editor.Apply(_ => Model.Name = string.IsNullOrWhiteSpace(value) ? Model.Name : value);
+    }
+
+    public string MaterialId
+    {
+        get => Model.MaterialId;
+        set
+        {
+            if (value != null && value != Model.MaterialId) Editor.Apply(p => ProjectEditor.AssignMaterial(p, Model.Id, value));
+        }
+    }
+
+    public MaterialRow? Material
+    {
+        get => Editor.Materials.FirstOrDefault(m => m.Model.Id == Model.MaterialId);
+        set
+        {
+            if (value != null) MaterialId = value.Model.Id;
+        }
+    }
+
+    public string ColorHex => Editor.Project.FindMaterial(Model.MaterialId)?.Color ?? "#CCCCCC";
+
+    public int CutCount
+    {
+        get => Model.CutCount;
+        set => Editor.Apply(_ => Model.CutCount = Math.Max(1, value));
+    }
+
+    public bool CutOnFold
+    {
+        get => Model.CutOnFold;
+        set => Editor.Apply(_ => Model.CutOnFold = value);
+    }
+
+    public bool MirroredPair
+    {
+        get => Model.MirroredPair;
+        set => Editor.Apply(_ => Model.MirroredPair = value);
+    }
+
+    public string SeamAllowance
+    {
+        get => Model.SeamAllowance;
+        set
+        {
+            if (Expression.TryParse(value, out _, out _)) Editor.Apply(_ => Model.SeamAllowance = value);
+            else OnPropertyChanged();
+        }
+    }
+
+    public string Notes
+    {
+        get => Model.Notes;
+        set => Editor.Apply(_ => Model.Notes = value);
+    }
+
+    public string Region
+    {
+        get => Model.Placement.Region;
+        set => Editor.Apply(_ => Model.Placement.Region = value ?? "front");
+    }
+
+    public string PlacementTop
+    {
+        get => Num(Model.Placement.Top);
+        set
+        {
+            if (TryNumber(value, out var v)) Editor.Apply(_ => Model.Placement.Top = v);
+        }
+    }
+
+    public string PlacementOffset
+    {
+        get => Num(Model.Placement.Offset);
+        set
+        {
+            if (TryNumber(value, out var v)) Editor.Apply(_ => Model.Placement.Offset = v);
+        }
+    }
+
+    public bool PlacementMirror
+    {
+        get => Model.Placement.Mirror;
+        set => Editor.Apply(_ => Model.Placement.Mirror = value);
+    }
+
+    public bool Hidden3D
+    {
+        get => Model.Placement.Hidden;
+        set => Editor.Apply(_ => Model.Placement.Hidden = value);
+    }
+
+    public string Summary
+    {
+        get
+        {
+            var ev = Editor.Evaluated.Piece(Model.Id);
+            if (ev == null || !ev.IsValid) return "⚠";
+            return $"{ev.Bounds.Width:0.#} × {ev.Bounds.Height:0.#} cm • {Model.CutCount}×";
+        }
+    }
+
+    public bool HasError => Editor.Evaluated.Piece(Model.Id) is { IsValid: false };
+}
+
+public sealed partial class PointRow(EditorViewModel editor, Piece piece, PatternPoint model) : RowBase(editor)
+{
+    public Piece Piece { get; } = piece;
+    public PatternPoint Model { get; } = model;
+
+    [ObservableProperty] private bool _isSelected;
+
+    public string Name
+    {
+        get => Model.Name;
+        set
+        {
+            if (value == Model.Name) return;
+            var old = Model.Name;
+            if (Editor.Apply(p => ProjectEditor.RenamePoint(p, Piece.Id, old, value)) && Editor.SelectedPointName == old)
+                Editor.SelectedPointName = value;
+        }
+    }
+
+    public string X
+    {
+        get => Model.X;
+        set
+        {
+            if (value != Model.X) Editor.Apply(p => ProjectEditor.SetPoint(p, Piece.Id, Model.Name, value, Model.Y));
+        }
+    }
+
+    public string Y
+    {
+        get => Model.Y;
+        set
+        {
+            if (value != Model.Y) Editor.Apply(p => ProjectEditor.SetPoint(p, Piece.Id, Model.Name, Model.X, value));
+        }
+    }
+
+    public bool IsConstruction
+    {
+        get => Model.IsConstruction;
+        set => Editor.Apply(_ => Model.IsConstruction = value);
+    }
+
+    public string Value =>
+        Editor.Evaluated.Piece(Piece.Id)?.Points.TryGetValue(Model.Name, out var v) == true ? $"({Num(v.X)}; {Num(v.Y)})" : "⚠";
+
+    public bool IsNotch
+    {
+        get => Piece.Notches.Contains(Model.Name);
+        set => Editor.Apply(_ =>
+        {
+            if (value && !Piece.Notches.Contains(Model.Name)) Piece.Notches.Add(Model.Name);
+            else if (!value) Piece.Notches.Remove(Model.Name);
+        });
+    }
+
+    [RelayCommand]
+    private void Remove() => Editor.RemovePointRow(this);
+
+    [RelayCommand]
+    private void Select() => Editor.SelectedPointName = Model.Name;
+}
+
+public sealed partial class SegmentRow(EditorViewModel editor, Piece piece, Segment model, bool isInternal) : RowBase(editor)
+{
+    public Piece Piece { get; } = piece;
+    public Segment Model { get; } = model;
+    public bool IsInternal { get; } = isInternal;
+    public int Index { get; set; }
+    public string Number => (Index + 1).ToString(CultureInfo.InvariantCulture);
+
+    public IEnumerable<string> PointNames => Piece.Points.Select(p => p.Name);
+    public static IReadOnlyList<SegmentKind> Kinds { get; } = Enum.GetValues<SegmentKind>();
+
+    public SegmentKind Kind
+    {
+        get => Model.Kind;
+        set
+        {
+            if (value == Model.Kind) return;
+            Editor.Apply(p =>
+            {
+                if (value != SegmentKind.Line && Model.Control1 == null)
+                {
+                    // create a control point in the middle so the curve is immediately visible
+                    var ev = Editor.Evaluated.Piece(Piece.Id)!;
+                    var a = ev.Points[Model.From];
+                    var b = ev.Points[Model.To];
+                    var mid = (a + b) / 2 + (b - a).Perp.Normalized * (Core.Geometry.Vec2.Distance(a, b) * 0.15);
+                    var name = Editor.NextPointName(Piece);
+                    ProjectEditor.SetPoint(p, Piece.Id, name, Expression.FormatNumber(mid.X), Expression.FormatNumber(mid.Y), true);
+                    Model.Control1 = name;
+                }
+                if (value == SegmentKind.Cubic && Model.Control2 == null) Model.Control2 = Model.Control1;
+                Model.Kind = value;
+                if (value == SegmentKind.Line) Model.Control1 = Model.Control2 = null;
+                if (value == SegmentKind.Quadratic) Model.Control2 = null;
+            });
+        }
+    }
+
+    public string From
+    {
+        get => Model.From;
+        set => SetPointRef(value, (s, v) => s.From = v);
+    }
+
+    public string To
+    {
+        get => Model.To;
+        set => SetPointRef(value, (s, v) => s.To = v);
+    }
+
+    public string? Control1
+    {
+        get => Model.Control1;
+        set => SetPointRef(value, (s, v) => s.Control1 = v);
+    }
+
+    public string? Control2
+    {
+        get => Model.Control2;
+        set => SetPointRef(value, (s, v) => s.Control2 = v);
+    }
+
+    public bool IsCurve => Model.Kind != SegmentKind.Line;
+    public bool IsCubic => Model.Kind == SegmentKind.Cubic;
+
+    private void SetPointRef(string? value, Action<Segment, string> set)
+    {
+        if (string.IsNullOrEmpty(value)) return;
+        Editor.Apply(_ =>
+        {
+            if (Piece.FindPoint(value) == null) throw new EditException($"No point '{value}'");
+            set(Model, value);
+        });
+    }
+
+    public string SeamAllowance
+    {
+        get => Model.SeamAllowance ?? "";
+        set => Editor.Apply(_project =>
+        {
+            if (string.IsNullOrWhiteSpace(value)) Model.SeamAllowance = null;
+            else if (Expression.TryParse(value, out _, out var err)) Model.SeamAllowance = value;
+            else throw new EditException(err!);
+        });
+    }
+
+    public bool IsFold
+    {
+        get => Model.IsFold;
+        set => Editor.Apply(_ => Model.IsFold = value);
+    }
+
+    public string Label
+    {
+        get => Model.Label;
+        set => Editor.Apply(_ => Model.Label = value ?? "");
+    }
+
+    public string Length
+    {
+        get
+        {
+            var ev = Editor.Evaluated.Piece(Piece.Id);
+            var list = IsInternal ? ev?.InternalLines : ev?.Edges;
+            var seg = list?.FirstOrDefault(e => e.Source == Model);
+            return seg == null ? "⚠" : $"{seg.Length:0.0} cm";
+        }
+    }
+
+    public bool IsSelected => !IsInternal && Editor.SelectedEdgeIndex == Index;
+
+    [RelayCommand]
+    private void Remove() => Editor.RemoveSegmentRow(this);
+
+    [RelayCommand]
+    private void MoveUp() => Editor.MoveSegmentRow(this, -1);
+
+    [RelayCommand]
+    private void MoveDown() => Editor.MoveSegmentRow(this, 1);
+
+    [RelayCommand]
+    private void Select()
+    {
+        if (!IsInternal) Editor.SelectedEdgeIndex = Index;
+    }
+}
+
+public sealed partial class MaterialRow(EditorViewModel editor, Material model) : RowBase(editor)
+{
+    public Material Model { get; } = model;
+
+    public string Name
+    {
+        get => Model.Name;
+        set => Editor.Apply(_ => Model.Name = value);
+    }
+
+    public string Fabric
+    {
+        get => Model.Fabric;
+        set => Editor.Apply(_ => Model.Fabric = value ?? FabricTypes.Cotton);
+    }
+
+    public string Color
+    {
+        get => Model.Color;
+        set
+        {
+            if (ColorUtil.IsValid(value)) Editor.Apply(_ => Model.Color = ColorUtil.Normalize(value));
+            else OnPropertyChanged();
+        }
+    }
+
+    public Avalonia.Media.Color AvaloniaColor
+    {
+        get => Avalonia.Media.Color.Parse(Model.Color);
+        set => Color = $"#{value.R:X2}{value.G:X2}{value.B:X2}";
+    }
+
+    public string Pattern
+    {
+        get => Model.Pattern;
+        set => Editor.Apply(_ => Model.Pattern = value ?? "none");
+    }
+
+    public string PatternColor
+    {
+        get => Model.PatternColor ?? "";
+        set
+        {
+            if (string.IsNullOrWhiteSpace(value)) Editor.Apply(_ => Model.PatternColor = null);
+            else if (ColorUtil.IsValid(value)) Editor.Apply(_ => Model.PatternColor = ColorUtil.Normalize(value));
+        }
+    }
+
+    public Avalonia.Media.Color AvaloniaPatternColor
+    {
+        get => Avalonia.Media.Color.Parse(string.IsNullOrEmpty(Model.PatternColor) ? "#FFFFFF" : Model.PatternColor);
+        set => PatternColor = $"#{value.R:X2}{value.G:X2}{value.B:X2}";
+    }
+
+    public string Gsm
+    {
+        get => Model.Gsm.HasValue ? Num(Model.Gsm.Value) : "";
+        set
+        {
+            if (string.IsNullOrWhiteSpace(value)) Editor.Apply(_ => Model.Gsm = null);
+            else if (TryNumber(value, out var v)) Editor.Apply(_ => Model.Gsm = v);
+        }
+    }
+
+    public string Width
+    {
+        get => Num(Model.Width);
+        set
+        {
+            if (TryNumber(value, out var v) && v > 0) Editor.Apply(_ => Model.Width = v);
+        }
+    }
+
+    public string Notes
+    {
+        get => Model.Notes;
+        set => Editor.Apply(_ => Model.Notes = value);
+    }
+
+    public string Display => Model.Name;
+    public int UsageCount => Editor.Project.Pieces.Count(p => p.MaterialId == Model.Id);
+
+    [RelayCommand]
+    private void Remove() => Editor.RemoveMaterialRow(this);
+
+    public override string ToString() => Model.Name;
+}
+
+public sealed partial class AccessoryRow(EditorViewModel editor, Accessory model) : RowBase(editor)
+{
+    public Accessory Model { get; } = model;
+
+    public string Type
+    {
+        get => Model.Type;
+        set => Editor.Apply(_ => Model.Type = value ?? AccessoryTypes.Button);
+    }
+
+    public string Name
+    {
+        get => Model.Name;
+        set => Editor.Apply(_ => Model.Name = value);
+    }
+
+    public string PieceName => Editor.Project.FindPiece(Model.PieceId)?.Name ?? "?";
+
+    public PieceRow? Piece
+    {
+        get => Editor.Pieces.FirstOrDefault(p => p.Model.Id == Model.PieceId);
+        set
+        {
+            if (value != null) Editor.Apply(_ => Model.PieceId = value.Model.Id);
+        }
+    }
+
+    public string X { get => Model.X; set => SetFormula(value, v => Model.X = v); }
+    public string Y { get => Model.Y; set => SetFormula(value, v => Model.Y = v); }
+    public string X2 { get => Model.X2 ?? ""; set => SetOptionalFormula(value, v => Model.X2 = v); }
+    public string Y2 { get => Model.Y2 ?? ""; set => SetOptionalFormula(value, v => Model.Y2 = v); }
+
+    private void SetFormula(string value, Action<string> set)
+    {
+        if (Expression.TryParse(value, out _, out _)) Editor.Apply(_ => set(value));
+        else OnPropertyChanged(string.Empty);
+    }
+
+    private void SetOptionalFormula(string value, Action<string?> set)
+    {
+        if (string.IsNullOrWhiteSpace(value)) Editor.Apply(_ => set(null));
+        else if (Expression.TryParse(value, out _, out _)) Editor.Apply(_ => set(value));
+        else OnPropertyChanged(string.Empty);
+    }
+
+    public string Size
+    {
+        get => Num(Model.Size);
+        set
+        {
+            if (TryNumber(value, out var v) && v > 0) Editor.Apply(_ => Model.Size = v);
+        }
+    }
+
+    public string Count
+    {
+        get => Model.Count.ToString(CultureInfo.InvariantCulture);
+        set
+        {
+            if (int.TryParse(value, out var v) && v > 0) Editor.Apply(_ => Model.Count = v);
+        }
+    }
+
+    public string Color
+    {
+        get => Model.Color;
+        set
+        {
+            if (ColorUtil.IsValid(value)) Editor.Apply(_ => Model.Color = ColorUtil.Normalize(value));
+        }
+    }
+
+    public Avalonia.Media.Color AvaloniaColor
+    {
+        get => Avalonia.Media.Color.Parse(Model.Color);
+        set => Color = $"#{value.R:X2}{value.G:X2}{value.B:X2}";
+    }
+
+    public string Finish
+    {
+        get => Model.Finish;
+        set => Editor.Apply(_ => Model.Finish = value ?? "plastic");
+    }
+
+    public string Text
+    {
+        get => Model.Text;
+        set => Editor.Apply(_ => Model.Text = value ?? "");
+    }
+
+    [RelayCommand]
+    private void Remove() => Editor.RemoveAccessoryRow(this);
+}
+
+public sealed partial class SeamRow(EditorViewModel editor, Seam model) : RowBase(editor)
+{
+    public Seam Model { get; } = model;
+
+    public string Name
+    {
+        get => Model.Name;
+        set => Editor.Apply(_ => Model.Name = value);
+    }
+
+    public PieceRow? PieceA
+    {
+        get => Editor.Pieces.FirstOrDefault(p => p.Model.Id == Model.PieceA);
+        set
+        {
+            if (value != null) Editor.Apply(_ => { Model.PieceA = value.Model.Id; Model.EdgeA = 0; });
+        }
+    }
+
+    public PieceRow? PieceB
+    {
+        get => Editor.Pieces.FirstOrDefault(p => p.Model.Id == Model.PieceB);
+        set
+        {
+            if (value != null) Editor.Apply(_ => { Model.PieceB = value.Model.Id; Model.EdgeB = 0; });
+        }
+    }
+
+    public IEnumerable<string> EdgesA => EdgeNames(Model.PieceA);
+    public IEnumerable<string> EdgesB => EdgeNames(Model.PieceB);
+
+    private IEnumerable<string> EdgeNames(string pieceId)
+    {
+        var piece = Editor.Project.FindPiece(pieceId);
+        if (piece == null) return [];
+        return piece.Outline.Select((s, i) => $"{i + 1}: {s.From}–{s.To}" + (string.IsNullOrEmpty(s.Label) ? "" : $" ({s.Label})"));
+    }
+
+    public string? EdgeA
+    {
+        get => EdgesA.ElementAtOrDefault(Model.EdgeA);
+        set => SetEdge(value, i => Model.EdgeA = i);
+    }
+
+    public string? EdgeB
+    {
+        get => EdgesB.ElementAtOrDefault(Model.EdgeB);
+        set => SetEdge(value, i => Model.EdgeB = i);
+    }
+
+    private void SetEdge(string? value, Action<int> set)
+    {
+        if (value == null) return;
+        var colon = value.IndexOf(':');
+        if (colon > 0 && int.TryParse(value[..colon], out var n)) Editor.Apply(_ => set(n - 1));
+    }
+
+    public string ThreadColor
+    {
+        get => string.IsNullOrEmpty(Model.ThreadColor) ? Editor.Project.ThreadColor : Model.ThreadColor;
+        set
+        {
+            if (ColorUtil.IsValid(value)) Editor.Apply(_ => Model.ThreadColor = ColorUtil.Normalize(value));
+        }
+    }
+
+    public Avalonia.Media.Color AvaloniaThreadColor
+    {
+        get => Avalonia.Media.Color.Parse(ThreadColor);
+        set => ThreadColor = $"#{value.R:X2}{value.G:X2}{value.B:X2}";
+    }
+
+    public string TopstitchRows
+    {
+        get => Model.TopstitchRows.ToString(CultureInfo.InvariantCulture);
+        set
+        {
+            if (int.TryParse(value, out var v) && v >= 0) Editor.Apply(_ => Model.TopstitchRows = Math.Min(v, 3));
+        }
+    }
+
+    public string LengthCheck
+    {
+        get
+        {
+            var a = Editor.Evaluated.Piece(Model.PieceA)?.Edges.ElementAtOrDefault(Model.EdgeA);
+            var b = Editor.Evaluated.Piece(Model.PieceB)?.Edges.ElementAtOrDefault(Model.EdgeB);
+            if (a == null || b == null) return "";
+            var diff = a.Length - b.Length;
+            return Math.Abs(diff) < 0.3 ? $"✓ {a.Length:0.0} cm" : $"Δ {diff:+0.0;-0.0} cm";
+        }
+    }
+
+    [RelayCommand]
+    private void Remove() => Editor.RemoveSeamRow(this);
+}
+
+public sealed partial class StepRow(EditorViewModel editor, InstructionStep model) : RowBase(editor)
+{
+    public InstructionStep Model { get; } = model;
+
+    public string Title
+    {
+        get => Model.Title;
+        set => Editor.Apply(_ => Model.Title = value ?? "");
+    }
+
+    public string Body
+    {
+        get => Model.Body;
+        set => Editor.Apply(_ => Model.Body = value ?? "", "StepBody:" + GetHashCode(), coalesce: true);
+    }
+
+    public string Header => $"{Editor.Project.Instructions.IndexOf(Model) + 1}. {Model.Title}";
+
+    public bool Involves(string pieceId) => Model.Pieces.Contains(pieceId);
+
+    public void TogglePiece(string pieceId, bool include) => Editor.Apply(_ =>
+    {
+        if (include && !Model.Pieces.Contains(pieceId)) Model.Pieces.Add(pieceId);
+        if (!include) Model.Pieces.Remove(pieceId);
+    });
+
+    public IEnumerable<StepPieceToggle> PieceToggles => Editor.Pieces.Select(p => new StepPieceToggle(this, p.Model));
+
+    public PieceTransform GetPose(string pieceId) =>
+        Model.Poses.TryGetValue(pieceId, out var t) ? t : new PieceTransform();
+
+    public void SetPose(string pieceId, PieceTransform pose) => Editor.Apply(_ => Model.Poses[pieceId] = pose, "Pose:" + pieceId, coalesce: true);
+}
+
+public sealed class StepPieceToggle(StepRow step, Piece piece)
+{
+    public string Name => piece.Name;
+
+    public bool IsIncluded
+    {
+        get => step.Involves(piece.Id);
+        set => step.TogglePiece(piece.Id, value);
+    }
+}

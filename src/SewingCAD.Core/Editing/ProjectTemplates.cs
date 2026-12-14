@@ -1,0 +1,70 @@
+using SewingCAD.Core.Model;
+
+namespace SewingCAD.Core.Editing;
+
+/// <summary>Standard measurement sets and new-project templates.</summary>
+public static class ProjectTemplates
+{
+    public sealed record StandardMeasurement(string Name, double Male, double Female, string En, string Pl);
+
+    /// <summary>Common body measurements (cm) with average adult defaults.</summary>
+    public static readonly StandardMeasurement[] Standard =
+    [
+        new("height", 178, 166, "Body height", "Wzrost"),
+        new("chest", 100, 92, "Chest / bust circumference", "Obwód klatki piersiowej / biustu"),
+        new("waist", 86, 74, "Waist circumference", "Obwód talii"),
+        new("hip", 100, 100, "Hip circumference", "Obwód bioder"),
+        new("neck", 40, 35, "Neck circumference", "Obwód szyi"),
+        new("shoulder", 15.5, 13, "Shoulder length (neck to shoulder point)", "Długość ramienia (od szyi do barku)"),
+        new("backWidth", 40, 35, "Back width", "Szerokość pleców"),
+        new("backLength", 45, 41, "Nape to waist", "Długość pleców (od karku do talii)"),
+        new("armLength", 63, 58, "Arm length (shoulder to wrist)", "Długość ręki (od barku do nadgarstka)"),
+        new("upperArm", 32, 28, "Upper arm circumference", "Obwód ramienia"),
+        new("wrist", 18, 16, "Wrist circumference", "Obwód nadgarstka"),
+        new("inseam", 81, 76, "Inside leg length", "Długość nogawki wewnętrzna"),
+        new("thigh", 58, 56, "Thigh circumference", "Obwód uda"),
+        new("rise", 27, 26, "Crotch depth (seated)", "Głębokość siedzenia"),
+        new("head", 57, 55, "Head circumference", "Obwód głowy"),
+    ];
+
+    public static Project Blank(bool polish, string audience = "men")
+    {
+        var p = new Project
+        {
+            Name = polish ? "Nowy projekt" : "New project",
+            Audience = audience,
+            Description = polish
+                ? "# Opis projektu\n\nOpisz tutaj swój projekt."
+                : "# Project description\n\nDescribe your project here.",
+        };
+        AddStandardMeasurements(p, polish, audience == "women");
+        p.Materials.Add(new Material { Id = "main", Name = polish ? "Tkanina główna" : "Main fabric", Fabric = FabricTypes.Cotton, Color = "#F4F1EA", Gsm = 140 });
+        return p;
+    }
+
+    public static void AddStandardMeasurements(Project p, bool polish, bool female, IEnumerable<string>? only = null)
+    {
+        var set = only?.ToHashSet();
+        foreach (var m in Standard)
+        {
+            if (set != null && !set.Contains(m.Name)) continue;
+            if (p.Measurements.Any(x => x.Name == m.Name)) continue;
+            p.Measurements.Add(new Measurement { Name = m.Name, Value = female ? m.Female : m.Male, Description = polish ? m.Pl : m.En });
+        }
+    }
+
+    /// <summary>Adds a rectangular piece with points A (top-left), B, C, D (clockwise) defined by formulas.</summary>
+    public static Piece AddRectangle(Project p, string name, string width, string height, string? id = null)
+    {
+        var piece = ProjectEditor.AddPiece(p, name, id: id);
+        ProjectEditor.SetPoint(p, piece.Id, "A", "0", "0");
+        ProjectEditor.SetPoint(p, piece.Id, "B", width, "0");
+        ProjectEditor.SetPoint(p, piece.Id, "C", "B.x", height);
+        ProjectEditor.SetPoint(p, piece.Id, "D", "0", "C.y");
+        ProjectEditor.SetOutlineFromPoints(p, piece.Id, ["A", "B", "C", "D"]);
+        ProjectEditor.SetPoint(p, piece.Id, "G1", "B.x/2", "C.y*0.2", construction: true);
+        ProjectEditor.SetPoint(p, piece.Id, "G2", "B.x/2", "C.y*0.8", construction: true);
+        piece.Grainline.AddRange(["G1", "G2"]);
+        return piece;
+    }
+}

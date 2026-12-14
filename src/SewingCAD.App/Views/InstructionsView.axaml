@@ -1,0 +1,63 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SewingCAD.App.ViewModels"
+             xmlns:c="using:SewingCAD.App.Controls"
+             xmlns:l="using:SewingCAD.App.Localization"
+             x:Class="SewingCAD.App.Views.InstructionsView"
+             x:DataType="vm:EditorViewModel">
+  <Grid ColumnDefinitions="280,6,*,6,*" Margin="0,6">
+    <Border Classes="card">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="4" Margin="0,0,0,6">
+          <Button Classes="small" Name="AddStepButton" Content="{l:T AddStep}" Command="{Binding AddStepCommand}" />
+          <Button Classes="small" Content="▲" Command="{Binding MoveStepUpCommand}" />
+          <Button Classes="small" Content="▼" Command="{Binding MoveStepDownCommand}" />
+          <Button Classes="small" Content="{l:T Delete}" Command="{Binding RemoveStepCommand}" />
+        </StackPanel>
+        <ListBox Classes="plain" Name="StepList" ItemsSource="{Binding Steps}" SelectedItem="{Binding SelectedStep}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:StepRow">
+              <TextBlock Text="{Binding Header}" TextWrapping="Wrap" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Border>
+
+    <Border Grid.Column="2" Classes="card" IsVisible="{Binding SelectedStep, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Spacing="6">
+          <TextBox Name="StepTitleBox" FontSize="16" FontWeight="SemiBold" Text="{Binding SelectedStep.Title, UpdateSourceTrigger=LostFocus}" />
+          <TextBlock Classes="h3" Text="{l:T PiecesInStep}" />
+          <ItemsControl ItemsSource="{Binding SelectedStep.PieceToggles}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:StepPieceToggle">
+                <CheckBox Content="{Binding Name}" IsChecked="{Binding IsIncluded}" Margin="0,0,10,0" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="h3" Text="{l:T StepTextMarkdown}" />
+        </StackPanel>
+        <TextBox Name="StepBodyBox" AcceptsReturn="True" TextWrapping="Wrap" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="13"
+                 Text="{Binding SelectedStep.Body, UpdateSourceTrigger=PropertyChanged}" />
+      </DockPanel>
+    </Border>
+
+    <Border Grid.Column="4" Classes="card">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,0,0,8">
+          <Button Classes="secondary" Content="◀" Command="{Binding PreviousStepCommand}" />
+          <TextBlock VerticalAlignment="Center" Text="{Binding StepPosition}" />
+          <Button Classes="secondary" Content="▶" Command="{Binding NextStepCommand}" />
+        </StackPanel>
+        <ScrollViewer>
+          <StackPanel Spacing="6">
+            <TextBlock Classes="h2" Text="{Binding SelectedStep.Header}" TextWrapping="Wrap" />
+            <c:MarkdownView Markdown="{Binding SelectedStep.Body}" />
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+  </Grid>
+</UserControl>

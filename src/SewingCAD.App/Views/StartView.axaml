@@ -1,0 +1,96 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SewingCAD.App.ViewModels"
+             xmlns:l="using:SewingCAD.App.Localization"
+             x:Class="SewingCAD.App.Views.StartView"
+             x:DataType="vm:StartViewModel">
+  <Grid ColumnDefinitions="*,380">
+    <ScrollViewer Grid.Column="0">
+      <StackPanel Margin="48,40,32,40" Spacing="22">
+        <StackPanel Orientation="Horizontal" Spacing="16">
+          <Image Source="avares://SewingCAD/Assets/logo256.png" Width="64" Height="64" />
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Classes="h1" Text="SewingCAD" />
+            <TextBlock Classes="muted" FontSize="14" Text="{l:T Tagline}" />
+          </StackPanel>
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <Button Classes="primary" Name="NewButton" Command="{Binding Main.NewProjectCommand}" Content="{l:T NewProject}" />
+          <Button Classes="secondary" Name="OpenButton" Command="{Binding Main.OpenProjectCommand}" Content="{l:T OpenProject}" />
+        </StackPanel>
+        <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" TextWrapping="Wrap" />
+
+        <TextBlock Classes="h2" Text="{l:T RecentProjects}" />
+        <TextBlock Classes="muted" Text="{l:T NoRecent}" IsVisible="{Binding !HasRecent}" />
+        <ItemsControl Name="RecentList" ItemsSource="{Binding Recent}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:StartViewModel+RecentItem">
+              <Border Classes="card" Padding="10">
+                <Grid ColumnDefinitions="*,Auto,Auto">
+                  <Button Classes="link" Command="{Binding OpenCommand}" IsEnabled="{Binding Exists}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
+                    <StackPanel>
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" Foreground="{StaticResource TextStrongBrush}" />
+                      <TextBlock Classes="muted" Text="{Binding Path}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                  </Button>
+                  <TextBlock Grid.Column="1" Classes="muted" VerticalAlignment="Center" Margin="12,0" Text="{Binding OpenedAt}" />
+                  <Button Grid.Column="2" Classes="toolbar" Content="✕" Command="{Binding RemoveCommand}" ToolTip.Tip="{l:T RemoveFromList}" />
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <TextBlock Classes="h2" Text="{l:T SampleProjects}" Margin="0,10,0,0" />
+        <ItemsControl Name="SampleList" ItemsSource="{Binding Samples}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:StartViewModel+SampleItem">
+              <Button Classes="toolbar" Margin="0,0,10,10" Padding="0" Command="{Binding OpenCommand}">
+                <Border Classes="card" Width="250" Height="120">
+                  <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock Classes="muted" Text="{Binding Category}" />
+                      <TextBlock Classes="muted" Text="{Binding Stars}" Foreground="{StaticResource AccentBrush}" />
+                    </StackPanel>
+                    <TextBlock Classes="muted" Text="{Binding Summary}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </Border>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+
+    <Border Grid.Column="1" Classes="panel" BorderThickness="1,0,0,0">
+      <StackPanel Margin="24,40" Spacing="14">
+        <TextBlock Classes="h2" Text="{l:T Settings}" />
+        <TextBlock Classes="h3" Text="{l:T LanguageLabel}" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Name="LangPl" Classes="secondary" Content="Polski" Command="{Binding Main.SetLanguageCommand}" CommandParameter="pl" />
+          <Button Name="LangEn" Classes="secondary" Content="English" Command="{Binding Main.SetLanguageCommand}" CommandParameter="en" />
+        </StackPanel>
+        <TextBlock Classes="h3" Text="{l:T Updates}" />
+        <TextBlock Classes="muted" Text="{Binding Version}" />
+        <Button Classes="secondary" Content="{l:T CheckForUpdates}" Command="{Binding Main.Updates.CheckCommand}" />
+        <Button Classes="primary" Content="{l:T InstallUpdate}" Command="{Binding Main.Updates.InstallCommand}" IsVisible="{Binding Main.Updates.UpdateAvailable}" />
+        <TextBlock Classes="muted" Text="{Binding Main.Updates.Status}" TextWrapping="Wrap" />
+        <TextBlock Classes="h3" Text="{l:T FileAssociationLabel}" />
+        <TextBlock Classes="muted" Text="{l:T FileAssociationHelp}" TextWrapping="Wrap" />
+        <Button Classes="secondary" Content="{l:T RegisterFileType}" Command="{Binding RegisterFileTypeCommand}" />
+        <TextBlock Classes="muted" Text="{Binding AssociationStatus}" TextWrapping="Wrap" />
+        <TextBlock Classes="h3" Text="MCP" />
+        <TextBlock Classes="muted" Text="{l:T McpHelp}" TextWrapping="Wrap" />
+        <SelectableTextBlock FontFamily="Cascadia Mono, Consolas, monospace" FontSize="11" Text="{Binding McpCommand}" TextWrapping="Wrap" />
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

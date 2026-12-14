@@ -3,4 +3,7 @@
     <RootNamespace>SewingCAD.Core</RootNamespace>
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../../samples/*.swcad" LogicalName="samples.%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>

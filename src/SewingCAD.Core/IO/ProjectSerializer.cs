@@ -19,6 +19,7 @@ namespace SewingCAD.Core.IO;
 [JsonSerializable(typeof(Seam))]
 [JsonSerializable(typeof(InstructionStep))]
 [JsonSerializable(typeof(AppSettings))]
+[JsonSerializable(typeof(string))]
 public partial class SewingJsonContext : JsonSerializerContext;
 
 /// <summary>Reads and writes .swcad project files (UTF-8 JSON).</summary>

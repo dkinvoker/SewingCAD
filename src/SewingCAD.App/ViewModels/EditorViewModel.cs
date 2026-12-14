@@ -1,0 +1,807 @@
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using SewingCAD.App.Localization;
+using SewingCAD.App.Services;
+using SewingCAD.Core.Editing;
+using SewingCAD.Core.Evaluation;
+using SewingCAD.Core.Export;
+using SewingCAD.Core.Expressions;
+using SewingCAD.Core.IO;
+using SewingCAD.Core.Model;
+
+namespace SewingCAD.App.ViewModels;
+
+public enum EditorTool { Select, Point, Line, Curve, Embroidery }
+
+public enum EditorTab { Pattern, Preview3D, Instructions, Description }
+
+/// <summary>State and commands of an open project.</summary>
+public sealed partial class EditorViewModel : ViewModelBase
+{
+    private readonly Stack<string> _undo = new();
+    private readonly Stack<string> _redo = new();
+    private bool _isRebuilding;
+
+    public EditorViewModel(MainViewModel main, Project project, string? filePath)
+    {
+        Main = main;
+        Project = project;
+        FilePath = filePath;
+        _evaluated = ProjectEvaluator.Evaluate(project);
+        RebuildAll();
+        SelectedPiece = Pieces.FirstOrDefault();
+        SelectedStep = Steps.FirstOrDefault();
+    }
+
+    public MainViewModel Main { get; }
+    public Project Project { get; private set; }
+    public Loc L => Loc.Instance;
+
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(DisplayName))] private string? _filePath;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(DisplayName))] private bool _isDirty;
+    [ObservableProperty] private EvaluatedProject _evaluated;
+    [ObservableProperty] private string _status = "";
+    [ObservableProperty] private EditorTool _tool = EditorTool.Select;
+    [ObservableProperty] private int _selectedTabIndex;
+    [ObservableProperty] private string? _selectedPointName;
+    [ObservableProperty] private int _selectedEdgeIndex = -1;
+    [ObservableProperty] private bool _showPointNames = true;
+    [ObservableProperty] private bool _showSeamAllowance = true;
+    [ObservableProperty] private bool _showConstruction = true;
+    [ObservableProperty] private bool _showAccessories = true;
+    [ObservableProperty] private string _embroideryColor = "#C0392B";
+    [ObservableProperty] private string _embroideryStitch = "satin";
+    [ObservableProperty] private double _embroideryWidth = 2;
+
+    public string DisplayName => (FilePath != null ? Path.GetFileNameWithoutExtension(FilePath) : Project.Name) + (IsDirty ? " •" : "");
+
+    partial void OnIsDirtyChanged(bool value) => Main.RaiseTitle();
+    partial void OnFilePathChanged(string? value) => Main.RaiseTitle();
+
+    // ------------------------------------------------------------------ collections
+
+    public ObservableCollection<MeasurementRow> Measurements { get; } = [];
+    public ObservableCollection<VariableRow> Variables { get; } = [];
+    public ObservableCollection<string> ProfileNames { get; } = [];
+    public ObservableCollection<PieceRow> Pieces { get; } = [];
+    public ObservableCollection<PointRow> Points { get; } = [];
+    public ObservableCollection<SegmentRow> Edges { get; } = [];
+    public ObservableCollection<SegmentRow> InternalLines { get; } = [];
+    public ObservableCollection<MaterialRow> Materials { get; } = [];
+    public ObservableCollection<AccessoryRow> Accessories { get; } = [];
+    public ObservableCollection<SeamRow> Seams { get; } = [];
+    public ObservableCollection<StepRow> Steps { get; } = [];
+    public ObservableCollection<string> Errors { get; } = [];
+
+    public static IReadOnlyList<string> FabricTypeList => FabricTypes.All;
+    public static IReadOnlyList<string> AccessoryTypeList => AccessoryTypes.All;
+    public static IReadOnlyList<string> PatternList { get; } = ["none", "stripes", "checks", "dots", "herringbone"];
+    public static IReadOnlyList<string> FinishList { get; } = ["plastic", "metal", "wood", "horn", "pearl", "fabric", "leather"];
+    public static IReadOnlyList<string> StitchList { get; } = ["running", "backstitch", "satin", "chain", "stem", "cross", "french-knot", "fill"];
+    public static IReadOnlyList<string> RegionList { get; } =
+        ["front", "back", "left", "right", "sleeve-left", "sleeve-right", "collar", "cuff", "pocket", "waistband", "hood", "flat"];
+    public static IReadOnlyList<string> AudienceList { get; } = ["men", "women", "unisex", "kids"];
+
+    [ObservableProperty] private PieceRow? _selectedPiece;
+    [ObservableProperty] private StepRow? _selectedStep;
+    [ObservableProperty] private MaterialRow? _selectedMaterial;
+
+    public Piece? CurrentPiece => SelectedPiece?.Model;
+    public EvaluatedPiece? CurrentEvaluated => CurrentPiece == null ? null : Evaluated.Piece(CurrentPiece.Id);
+    public bool HasErrors => Errors.Count > 0;
+    public string ErrorSummary => Errors.Count == 0 ? L["NoErrors"] : Loc.Instance.Format("ErrorsCount", Errors.Count);
+
+    partial void OnSelectedPieceChanged(PieceRow? value)
+    {
+        SelectedPointName = null;
+        SelectedEdgeIndex = -1;
+        RebuildPieceDetails();
+        OnPropertyChanged(nameof(CurrentPiece));
+        OnPropertyChanged(nameof(CurrentEvaluated));
+        RequestRedraw();
+    }
+
+    partial void OnSelectedPointNameChanged(string? value)
+    {
+        foreach (var p in Points) p.IsSelected = p.Name == value;
+        RequestRedraw();
+    }
+
+    partial void OnSelectedEdgeIndexChanged(int value) => RequestRedraw();
+    partial void OnShowPointNamesChanged(bool value) => RequestRedraw();
+    partial void OnShowSeamAllowanceChanged(bool value) => RequestRedraw();
+    partial void OnShowConstructionChanged(bool value) => RequestRedraw();
+    partial void OnShowAccessoriesChanged(bool value) => RequestRedraw();
+
+    /// <summary>Raised when the canvas / 3D view must redraw.</summary>
+    public event EventHandler? RedrawRequested;
+
+    public void RequestRedraw() => RedrawRequested?.Invoke(this, EventArgs.Empty);
+
+    // ------------------------------------------------------------------ project-level properties
+
+    public string ProjectName
+    {
+        get => Project.Name;
+        set => Apply(p => p.Name = value, nameof(ProjectName));
+    }
+
+    public string ProjectSummary
+    {
+        get => Project.Summary;
+        set => Apply(p => p.Summary = value, nameof(ProjectSummary));
+    }
+
+    public string ProjectCategory
+    {
+        get => Project.Category;
+        set => Apply(p => p.Category = value, nameof(ProjectCategory));
+    }
+
+    public string ProjectAudience
+    {
+        get => Project.Audience;
+        set => Apply(p => p.Audience = value, nameof(ProjectAudience));
+    }
+
+    public int ProjectDifficulty
+    {
+        get => Project.Difficulty;
+        set => Apply(p => p.Difficulty = Math.Clamp(value, 1, 5), nameof(ProjectDifficulty));
+    }
+
+    public string Description
+    {
+        get => Project.Description;
+        set => Apply(p => p.Description = value, nameof(Description), coalesce: true);
+    }
+
+    public string ThreadColor
+    {
+        get => Project.ThreadColor;
+        set
+        {
+            if (ColorUtil.IsValid(value)) Apply(p => p.ThreadColor = ColorUtil.Normalize(value), nameof(ThreadColor));
+        }
+    }
+
+    public string Mannequin
+    {
+        get => Project.Preview.Mannequin;
+        set => Apply(p => p.Preview.Mannequin = value, nameof(Mannequin));
+    }
+
+    public string ActiveProfile
+    {
+        get => string.IsNullOrEmpty(Project.ActiveProfile) ? L["DefaultMeasurements"] : Project.ActiveProfile;
+        set
+        {
+            if (value == null) return;
+            var name = value == L["DefaultMeasurements"] ? "" : value;
+            if (name == Project.ActiveProfile) return;
+            Apply(p => ProjectEditor.SetActiveProfile(p, name), nameof(ActiveProfile));
+        }
+    }
+
+    public IEnumerable<string> ProfileChoices => new[] { L["DefaultMeasurements"] }.Concat(ProfileNames);
+
+    // ------------------------------------------------------------------ editing core
+
+    private string? _lastCoalesceKey;
+
+    /// <summary>Applies an edit with undo support, re-evaluates and refreshes the UI.</summary>
+    public bool Apply(Action<Project> edit, string? changedProperty = null, bool coalesce = false)
+    {
+        if (_isRebuilding) return false;
+        var snapshot = ProjectSerializer.Serialize(Project);
+        try
+        {
+            edit(Project);
+        }
+        catch (Exception ex) when (ex is EditException or ExpressionException or ArgumentException)
+        {
+            // restore model (edit may have partially applied)
+            Project = ProjectSerializer.Deserialize(snapshot);
+            Status = ex.Message;
+            RefreshAfterEdit();
+            return false;
+        }
+
+        if (ProjectSerializer.Serialize(Project) == snapshot)
+        {
+            // no-op (e.g. a binding echoing the current value): keep undo/redo history intact
+            return true;
+        }
+
+        if (!(coalesce && _lastCoalesceKey == changedProperty))
+        {
+            _undo.Push(snapshot);
+            if (_undo.Count > 200) TrimUndo();
+        }
+        _lastCoalesceKey = coalesce ? changedProperty : null;
+        _redo.Clear();
+        IsDirty = true;
+        Status = "";
+        if (changedProperty != null) OnPropertyChanged(changedProperty);
+        RefreshAfterEdit();
+        return true;
+    }
+
+    private void TrimUndo()
+    {
+        var items = _undo.Take(150).Reverse().ToList();
+        _undo.Clear();
+        foreach (var i in items) _undo.Push(i);
+    }
+
+    public bool CanUndo => _undo.Count > 0;
+    public bool CanRedo => _redo.Count > 0;
+
+    [RelayCommand]
+    public void Undo()
+    {
+        if (_undo.Count == 0) return;
+        _redo.Push(ProjectSerializer.Serialize(Project));
+        Project = ProjectSerializer.Deserialize(_undo.Pop());
+        _lastCoalesceKey = null;
+        IsDirty = true;
+        RefreshAll();
+    }
+
+    [RelayCommand]
+    public void Redo()
+    {
+        if (_redo.Count == 0) return;
+        _undo.Push(ProjectSerializer.Serialize(Project));
+        Project = ProjectSerializer.Deserialize(_redo.Pop());
+        _lastCoalesceKey = null;
+        IsDirty = true;
+        RefreshAll();
+    }
+
+    /// <summary>Replaces the whole project (used by MCP live sync and reload).</summary>
+    public void ReplaceProject(Project project, bool markDirty)
+    {
+        _undo.Push(ProjectSerializer.Serialize(Project));
+        Project = project;
+        IsDirty = markDirty;
+        RefreshAll();
+    }
+
+    private void RefreshAll()
+    {
+        var selectedPiece = SelectedPiece?.Model.Id;
+        var stepIndex = SelectedStep == null ? -1 : Steps.IndexOf(SelectedStep);
+        Evaluated = ProjectEvaluator.Evaluate(Project);
+        RebuildAll();
+        SelectedPiece = Pieces.FirstOrDefault(p => p.Model.Id == selectedPiece) ?? Pieces.FirstOrDefault();
+        SelectedStep = stepIndex >= 0 && stepIndex < Steps.Count ? Steps[stepIndex] : Steps.FirstOrDefault();
+        OnPropertyChanged(string.Empty);
+        RequestRedraw();
+    }
+
+    private void RefreshAfterEdit()
+    {
+        Evaluated = ProjectEvaluator.Evaluate(Project);
+        RebuildAll();
+        OnPropertyChanged(nameof(CurrentEvaluated));
+        OnPropertyChanged(nameof(CurrentPiece));
+        OnPropertyChanged(nameof(CanUndo));
+        OnPropertyChanged(nameof(CanRedo));
+        OnPropertyChanged(nameof(FabricUsage));
+        RequestRedraw();
+    }
+
+    private void RebuildAll()
+    {
+        _isRebuilding = true;
+        try
+        {
+            Sync(Measurements, Project.Measurements, m => new MeasurementRow(this, m), r => r.Model);
+            Sync(Variables, Project.Variables, v => new VariableRow(this, v), r => r.Model);
+            SyncStrings(ProfileNames, Project.Profiles.Select(p => p.Name).ToList());
+            Sync(Pieces, Project.Pieces, p => new PieceRow(this, p), r => r.Model);
+            Sync(Materials, Project.Materials, m => new MaterialRow(this, m), r => r.Model);
+            Sync(Accessories, Project.Accessories, a => new AccessoryRow(this, a), r => r.Model);
+            Sync(Seams, Project.Seams, s => new SeamRow(this, s), r => r.Model);
+            Sync(Steps, Project.Instructions, s => new StepRow(this, s), r => r.Model);
+            if (SelectedPiece != null && !Pieces.Contains(SelectedPiece)) SelectedPiece = Pieces.FirstOrDefault();
+            RebuildPieceDetails();
+            SyncStrings(Errors, Evaluated.AllErrors.Select(e => e.ToString()).ToList());
+            OnPropertyChanged(nameof(HasErrors));
+            OnPropertyChanged(nameof(ErrorSummary));
+            OnPropertyChanged(nameof(ProfileChoices));
+            OnPropertyChanged(nameof(ActiveProfile));
+            foreach (var r in Measurements) r.Refresh();
+            foreach (var r in Variables) r.Refresh();
+            foreach (var r in Pieces) r.Refresh();
+            foreach (var r in Materials) r.Refresh();
+            foreach (var r in Accessories) r.Refresh();
+            foreach (var r in Seams) r.Refresh();
+            foreach (var r in Steps) r.Refresh();
+        }
+        finally
+        {
+            _isRebuilding = false;
+        }
+    }
+
+    private void RebuildPieceDetails()
+    {
+        var piece = CurrentPiece;
+        var wasRebuilding = _isRebuilding;
+        _isRebuilding = true;
+        try
+        {
+            if (piece == null)
+            {
+                Points.Clear();
+                Edges.Clear();
+                InternalLines.Clear();
+                return;
+            }
+            Sync(Points, piece.Points, p => new PointRow(this, piece, p), r => r.Model, r => r.Piece == piece);
+            Sync(Edges, piece.Outline, s => new SegmentRow(this, piece, s, false), r => r.Model, r => r.Piece == piece);
+            Sync(InternalLines, piece.InternalLines, s => new SegmentRow(this, piece, s, true), r => r.Model, r => r.Piece == piece);
+            for (var i = 0; i < Edges.Count; i++) Edges[i].Index = i;
+            for (var i = 0; i < InternalLines.Count; i++) InternalLines[i].Index = i;
+            foreach (var p in Points)
+            {
+                p.Refresh();
+                p.IsSelected = p.Name == SelectedPointName;
+            }
+            foreach (var e in Edges) e.Refresh();
+            foreach (var e in InternalLines) e.Refresh();
+        }
+        finally
+        {
+            _isRebuilding = wasRebuilding;
+        }
+    }
+
+    /// <summary>Keeps row view models stable (so focused text boxes survive refreshes).</summary>
+    private static void Sync<TRow, TModel>(ObservableCollection<TRow> rows, IList<TModel> models, Func<TModel, TRow> create,
+        Func<TRow, TModel> modelOf, Func<TRow, bool>? stillValid = null) where TModel : class
+    {
+        for (var i = 0; i < models.Count; i++)
+        {
+            var m = models[i];
+            if (i < rows.Count && ReferenceEquals(modelOf(rows[i]), m) && (stillValid?.Invoke(rows[i]) ?? true)) continue;
+            var existing = -1;
+            for (var j = i + 1; j < rows.Count; j++)
+                if (ReferenceEquals(modelOf(rows[j]), m) && (stillValid?.Invoke(rows[j]) ?? true)) { existing = j; break; }
+            if (existing >= 0) rows.Move(existing, i);
+            else rows.Insert(i, create(m));
+        }
+        while (rows.Count > models.Count) rows.RemoveAt(rows.Count - 1);
+    }
+
+    private static void SyncStrings(ObservableCollection<string> target, IList<string> values)
+    {
+        if (target.SequenceEqual(values)) return;
+        target.Clear();
+        foreach (var v in values) target.Add(v);
+    }
+
+    // ------------------------------------------------------------------ file commands
+
+    [RelayCommand]
+    public async Task<bool> Save()
+    {
+        if (FilePath == null) return await SaveAs();
+        return SaveTo(FilePath);
+    }
+
+    [RelayCommand]
+    public async Task<bool> SaveAs()
+    {
+        var path = await Main.Dialogs.SaveFileAsync(L["SaveProject"], SafeFileName(Project.Name) + Project.FileExtension, Project.FileExtension, "SewingCAD");
+        return path != null && SaveTo(path);
+    }
+
+    public bool SaveTo(string path)
+    {
+        try
+        {
+            ProjectSerializer.Save(Project, path);
+            FilePath = path;
+            IsDirty = false;
+            Main.Settings.AddRecent(path, Project.Name);
+            Main.SaveSettings();
+            Status = Loc.Instance.Format("SavedTo", path);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            Status = ex.Message;
+            return false;
+        }
+    }
+
+    private static string SafeFileName(string name)
+    {
+        foreach (var c in Path.GetInvalidFileNameChars()) name = name.Replace(c, '_');
+        return string.IsNullOrWhiteSpace(name) ? "project" : name;
+    }
+
+    // ------------------------------------------------------------------ export / print
+
+    [ObservableProperty] private PaperSize _paper = PaperSize.A4;
+    [ObservableProperty] private bool _landscape;
+    public static IReadOnlyList<PaperSize> PaperSizes { get; } = Enum.GetValues<PaperSize>();
+
+    private PrintOptions BuildPrintOptions() => new()
+    {
+        Paper = Paper,
+        Landscape = Landscape,
+        Language = Loc.Instance.Language,
+        ProfileName = string.IsNullOrEmpty(Project.ActiveProfile) ? L["DefaultMeasurements"] : Project.ActiveProfile,
+        Render = new RenderOptions(),
+    };
+
+    [RelayCommand]
+    private async Task ExportPdf()
+    {
+        var path = await Main.Dialogs.SaveFileAsync(L["ExportPdf"], SafeFileName(Project.Name) + ".pdf", ".pdf", "PDF");
+        if (path == null) return;
+        ExportPdfTo(path);
+    }
+
+    public void ExportPdfTo(string path)
+    {
+        PrintExporter.Save(Evaluated, path, BuildPrintOptions());
+        Status = Loc.Instance.Format("ExportedTo", path);
+    }
+
+    [RelayCommand]
+    private async Task ExportSvg()
+    {
+        var path = await Main.Dialogs.SaveFileAsync(L["ExportSvg"], SafeFileName(Project.Name) + ".svg", ".svg", "SVG");
+        if (path == null) return;
+        SvgExporter.Save(PatternRenderer.Render(Evaluated, new RenderOptions { Title = Project.Name }), path);
+        Status = Loc.Instance.Format("ExportedTo", path);
+    }
+
+    /// <summary>Generates a temporary PDF and opens it in the system viewer for printing.</summary>
+    [RelayCommand]
+    private void Print()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "SewingCAD", SafeFileName(Project.Name) + "-print.pdf");
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        ExportPdfTo(path);
+        Shell.Open(path);
+    }
+
+    public string FabricUsage
+    {
+        get
+        {
+            var parts = new List<string>();
+            foreach (var (matId, area) in Evaluated.FabricAreaByMaterial())
+            {
+                var m = Project.FindMaterial(matId);
+                var width = m?.Width > 0 ? m.Width : 150;
+                // rough estimate with 25% layout waste
+                var length = area * 1.25 / width;
+                parts.Add($"{m?.Name ?? "?"}: {area / 10000:0.00} m² ≈ {length / 100:0.00} m × {width:0} cm");
+            }
+            return string.Join("\n", parts);
+        }
+    }
+
+    // ------------------------------------------------------------------ measurements & variables
+
+    [RelayCommand]
+    private void AddMeasurement()
+    {
+        var name = UniqueName("m", n => Project.Measurements.Any(m => m.Name == n) || Project.Variables.Any(v => v.Name == n));
+        Apply(p => ProjectEditor.SetMeasurement(p, name, 10));
+    }
+
+    [RelayCommand]
+    private void AddStandardMeasurements() =>
+        Apply(p => ProjectTemplates.AddStandardMeasurements(p, Loc.Instance.IsPolish, p.Audience == "women"));
+
+    [RelayCommand]
+    private void AddVariable()
+    {
+        var name = UniqueName("v", n => Project.Measurements.Any(m => m.Name == n) || Project.Variables.Any(v => v.Name == n));
+        Apply(p => ProjectEditor.SetVariable(p, name, "0"));
+    }
+
+    [ObservableProperty] private string _newProfileName = "";
+
+    [RelayCommand]
+    private void AddProfile()
+    {
+        var name = string.IsNullOrWhiteSpace(NewProfileName) ? UniqueName(L["Person"], n => Project.FindProfile(n) != null) : NewProfileName.Trim();
+        var values = Project.Measurements.ToDictionary(m => m.Name, m => Evaluated.Values.GetValueOrDefault(m.Name, m.Value));
+        if (Apply(p => ProjectEditor.SetProfile(p, name, values, activate: true)))
+            NewProfileName = "";
+    }
+
+    [RelayCommand]
+    private void RemoveActiveProfile()
+    {
+        if (string.IsNullOrEmpty(Project.ActiveProfile)) return;
+        Apply(p =>
+        {
+            p.Profiles.RemoveAll(x => x.Name == p.ActiveProfile);
+            p.ActiveProfile = "";
+        });
+    }
+
+    /// <summary>Sets a measurement value: in the active profile if one is selected, otherwise the default.</summary>
+    public void SetMeasurementValue(Measurement m, double value)
+    {
+        Apply(p =>
+        {
+            var profile = string.IsNullOrEmpty(p.ActiveProfile) ? null : p.FindProfile(p.ActiveProfile);
+            if (profile != null) profile.Values[m.Name] = value;
+            else m.Value = value;
+        });
+    }
+
+    private static string UniqueName(string prefix, Func<string, bool> taken)
+    {
+        for (var i = 1; ; i++)
+        {
+            var n = $"{prefix}{i}";
+            if (!taken(n)) return n;
+        }
+    }
+
+    // ------------------------------------------------------------------ pieces
+
+    [RelayCommand]
+    private void AddPiece()
+    {
+        var name = UniqueName(L["PieceDefaultName"] + " ", n => Project.Pieces.Any(p => p.Name == n));
+        string? id = null;
+        Apply(p => id = ProjectTemplates.AddRectangle(p, name, "30", "40").Id);
+        SelectedPiece = Pieces.FirstOrDefault(r => r.Model.Id == id);
+    }
+
+    [RelayCommand]
+    private void DuplicatePiece()
+    {
+        if (CurrentPiece is not { } piece) return;
+        string? id = null;
+        Apply(p => id = ProjectEditor.DuplicatePiece(p, piece.Id, piece.Name + " (2)").Id);
+        SelectedPiece = Pieces.FirstOrDefault(r => r.Model.Id == id);
+    }
+
+    [RelayCommand]
+    private void RemovePiece()
+    {
+        if (CurrentPiece is not { } piece) return;
+        Apply(p => ProjectEditor.RemovePiece(p, piece.Id));
+        SelectedPiece = Pieces.FirstOrDefault();
+    }
+
+    [RelayCommand]
+    private void AddPoint()
+    {
+        if (CurrentPiece is not { } piece) return;
+        var name = NextPointName(piece);
+        Apply(p => ProjectEditor.SetPoint(p, piece.Id, name, "0", "0"));
+        SelectedPointName = name;
+    }
+
+    public string NextPointName(Piece piece)
+    {
+        for (var i = 0; i < 26 * 10; i++)
+        {
+            var letter = (char)('A' + i % 26);
+            var n = i < 26 ? letter.ToString() : $"{letter}{i / 26}";
+            if (piece.FindPoint(n) == null) return n;
+        }
+        return UniqueName("P", x => piece.FindPoint(x) != null);
+    }
+
+    public void RemovePointRow(PointRow row) => Apply(p => ProjectEditor.RemovePoint(p, row.Piece.Id, row.Model.Name));
+
+    [RelayCommand]
+    private void AddEdge()
+    {
+        if (CurrentPiece is not { } piece || piece.Points.Count < 2) return;
+        var from = piece.Outline.Count > 0 ? piece.Outline[^1].To : piece.Points[0].Name;
+        var to = piece.Points.FirstOrDefault(x => x.Name != from)?.Name ?? from;
+        Apply(p => ProjectEditor.AddSegment(p, piece.Id, from, to));
+    }
+
+    [RelayCommand]
+    private void AddInternalLine()
+    {
+        if (CurrentPiece is not { } piece || piece.Points.Count < 2) return;
+        Apply(p => ProjectEditor.AddSegment(p, piece.Id, piece.Points[0].Name, piece.Points[1].Name, isInternal: true));
+    }
+
+    public void RemoveSegmentRow(SegmentRow row) =>
+        Apply(_ => (row.IsInternal ? row.Piece.InternalLines : row.Piece.Outline).Remove(row.Model));
+
+    public void MoveSegmentRow(SegmentRow row, int delta)
+    {
+        var list = row.IsInternal ? row.Piece.InternalLines : row.Piece.Outline;
+        var i = list.IndexOf(row.Model);
+        var j = i + delta;
+        if (i < 0 || j < 0 || j >= list.Count) return;
+        Apply(_ => (list[i], list[j]) = (list[j], list[i]));
+    }
+
+    // ---- canvas interaction helpers (coordinates in piece space, cm)
+
+    public void SelectPiece(Piece piece) => SelectedPiece = Pieces.FirstOrDefault(r => r.Model == piece);
+
+    public string? AddPointAt(Piece piece, double x, double y)
+    {
+        var name = NextPointName(piece);
+        return Apply(p => ProjectEditor.SetPoint(p, piece.Id, name, Expression.FormatNumber(x), Expression.FormatNumber(y))) ? name : null;
+    }
+
+    public void AddSegmentBetween(Piece piece, string from, string to, bool curve)
+    {
+        if (from == to) return;
+        Apply(p =>
+        {
+            if (curve)
+            {
+                var a = Evaluated.Piece(piece.Id)!.Points[from];
+                var b = Evaluated.Piece(piece.Id)!.Points[to];
+                var mid = (a + b) / 2 + (b - a).Perp.Normalized * (Core.Geometry.Vec2.Distance(a, b) * 0.2);
+                var c = NextPointName(piece);
+                ProjectEditor.SetPoint(p, piece.Id, c, Expression.FormatNumber(mid.X), Expression.FormatNumber(mid.Y), construction: true);
+                ProjectEditor.AddSegment(p, piece.Id, from, to, SegmentKind.Quadratic, c);
+            }
+            else ProjectEditor.AddSegment(p, piece.Id, from, to);
+        });
+    }
+
+    /// <summary>
+    /// Moves a point by (dx, dy). Numeric formulas are replaced, formulas ending in "+/- number" get the constant adjusted,
+    /// other formulas get an offset appended — so parametric relationships are preserved.
+    /// </summary>
+    public void MovePoint(Piece piece, string name, double dx, double dy)
+    {
+        var pt = piece.FindPoint(name);
+        if (pt == null) return;
+        var nx = Math.Abs(dx) > 1e-9 ? FormulaMath.Shift(pt.X, dx) : pt.X;
+        var ny = Math.Abs(dy) > 1e-9 ? FormulaMath.Shift(pt.Y, dy) : pt.Y;
+        Apply(p => ProjectEditor.SetPoint(p, piece.Id, name, nx, ny), coalesce: false);
+    }
+
+    public void MovePiece(Piece piece, double dx, double dy) =>
+        Apply(_ =>
+        {
+            piece.LayoutX = Math.Round(piece.LayoutX + dx, 2);
+            piece.LayoutY = Math.Round(piece.LayoutY + dy, 2);
+        });
+
+    public void AddEmbroideryStroke(Piece piece, IReadOnlyList<double> points) =>
+        Apply(p => ProjectEditor.AddEmbroideryStroke(p, piece.Id, points, EmbroideryColor, EmbroideryStitch, EmbroideryWidth));
+
+    [RelayCommand]
+    private void ClearEmbroidery()
+    {
+        if (CurrentPiece is not { } piece) return;
+        Apply(p => p.Embroideries.RemoveAll(e => e.PieceId == piece.Id));
+    }
+
+    [RelayCommand]
+    private void UndoLastEmbroideryStroke()
+    {
+        if (CurrentPiece is not { } piece) return;
+        var emb = Project.Embroideries.LastOrDefault(e => e.PieceId == piece.Id && e.Strokes.Count > 0);
+        if (emb == null) return;
+        Apply(_ => emb.Strokes.RemoveAt(emb.Strokes.Count - 1));
+    }
+
+    [RelayCommand]
+    private void SetTool(EditorTool tool) => Tool = tool;
+
+    // ------------------------------------------------------------------ materials, accessories, seams
+
+    [RelayCommand]
+    private void AddMaterial()
+    {
+        var name = UniqueName(L["Fabric"] + " ", n => Project.Materials.Any(m => m.Name == n));
+        Apply(p => ProjectEditor.AddMaterial(p, name, FabricTypes.Cotton, "#DDE3EA", 140));
+    }
+
+    public void RemoveMaterialRow(MaterialRow row) => Apply(p => ProjectEditor.RemoveMaterial(p, row.Model.Id));
+
+    [RelayCommand]
+    private void AddAccessory(string? type)
+    {
+        if (CurrentPiece is not { } piece) return;
+        var b = CurrentEvaluated?.Bounds ?? new Core.Geometry.Rect(0, 0, 10, 10);
+        var cx = Expression.FormatNumber(b.Center.X);
+        var cy = Expression.FormatNumber(b.Center.Y);
+        type ??= AccessoryTypes.Button;
+        var linear = type is AccessoryTypes.Zipper or AccessoryTypes.Ribbon or AccessoryTypes.Fringe or AccessoryTypes.Lace or AccessoryTypes.Drawstring;
+        Apply(p => ProjectEditor.AddAccessory(p, type, piece.Id, cx, cy,
+            linear ? cx : null, linear ? Expression.FormatNumber(b.Center.Y + 15) : null,
+            color: type == AccessoryTypes.Zipper ? "#2B2B2B" : "#F2F2F2",
+            size: type switch { AccessoryTypes.Patch => 6, AccessoryTypes.Ribbon => 1.5, AccessoryTypes.Fringe => 4, _ => 1.2 }));
+    }
+
+    public void RemoveAccessoryRow(AccessoryRow row) => Apply(p => p.Accessories.Remove(row.Model));
+
+    [RelayCommand]
+    private void AddSeam()
+    {
+        if (Project.Pieces.Count == 0) return;
+        var a = CurrentPiece ?? Project.Pieces[0];
+        var b = Project.Pieces.FirstOrDefault(x => x != a) ?? a;
+        if (a.Outline.Count == 0 || b.Outline.Count == 0) return;
+        Apply(p => ProjectEditor.AddSeam(p, a.Id, 0, b.Id, 0));
+    }
+
+    public void RemoveSeamRow(SeamRow row) => Apply(p =>
+    {
+        p.Seams.Remove(row.Model);
+        foreach (var s in p.Instructions) s.Seams.Remove(row.Model.Id);
+    });
+
+    // ------------------------------------------------------------------ instructions
+
+    [RelayCommand]
+    private void AddStep()
+    {
+        var index = SelectedStep == null ? Project.Instructions.Count : Steps.IndexOf(SelectedStep) + 1;
+        Apply(p => ProjectEditor.AddInstruction(p, Loc.Instance.Format("StepN", p.Instructions.Count + 1), "", index: index));
+        SelectedStep = Steps[Math.Min(index, Steps.Count - 1)];
+    }
+
+    [RelayCommand]
+    private void RemoveStep()
+    {
+        if (SelectedStep is not { } step) return;
+        var i = Steps.IndexOf(step);
+        Apply(p => p.Instructions.Remove(step.Model));
+        SelectedStep = Steps.Count == 0 ? null : Steps[Math.Clamp(i, 0, Steps.Count - 1)];
+    }
+
+    [RelayCommand]
+    private void MoveStepUp() => MoveStep(-1);
+
+    [RelayCommand]
+    private void MoveStepDown() => MoveStep(1);
+
+    private void MoveStep(int delta)
+    {
+        if (SelectedStep is not { } step) return;
+        var i = Project.Instructions.IndexOf(step.Model);
+        var j = i + delta;
+        if (j < 0 || j >= Project.Instructions.Count) return;
+        Apply(p => (p.Instructions[i], p.Instructions[j]) = (p.Instructions[j], p.Instructions[i]));
+        SelectedStep = Steps[j];
+    }
+
+    [RelayCommand]
+    private void PreviousStep()
+    {
+        if (SelectedStep == null || Steps.Count == 0) return;
+        SelectedStep = Steps[Math.Max(0, Steps.IndexOf(SelectedStep) - 1)];
+    }
+
+    [RelayCommand]
+    private void NextStep()
+    {
+        if (SelectedStep == null || Steps.Count == 0) return;
+        SelectedStep = Steps[Math.Min(Steps.Count - 1, Steps.IndexOf(SelectedStep) + 1)];
+    }
+
+    partial void OnSelectedStepChanged(StepRow? value) => RequestRedraw();
+
+    public string StepPosition =>
+        SelectedStep == null ? "" : $"{Steps.IndexOf(SelectedStep) + 1} / {Steps.Count}";
+
+    /// <summary>All instruction steps rendered as one Markdown document.</summary>
+    public string InstructionsMarkdown =>
+        string.Join("\n\n", Project.Instructions.Select((s, i) => $"## {i + 1}. {s.Title}\n\n{s.Body}"));
+
+    [RelayCommand]
+    private void GoHome() => Main.GoHome();
+}

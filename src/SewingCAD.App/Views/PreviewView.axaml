@@ -1,0 +1,10 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SewingCAD.App.ViewModels"
+             xmlns:l="using:SewingCAD.App.Localization"
+             x:Class="SewingCAD.App.Views.PreviewView"
+             x:DataType="vm:EditorViewModel">
+  <Border Classes="card" Margin="0,6">
+    <TextBlock Classes="muted" Text="{l:T Tab3D}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+  </Border>
+</UserControl>

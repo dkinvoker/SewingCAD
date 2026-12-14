@@ -1,0 +1,244 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using SewingCAD.App.Controls;
+using SewingCAD.App.Localization;
+using SewingCAD.App.ViewModels;
+using SewingCAD.App.Views;
+using SewingCAD.Core.Editing;
+using SewingCAD.Core.IO;
+
+namespace SewingCAD.UI.Tests;
+
+public class UiTests
+{
+    private static (MainWindow Window, MainViewModel Vm, FakeDialogs Dialogs) Open(string lang = "en")
+    {
+        var dialogs = new FakeDialogs();
+        var vm = new MainViewModel(dialogs, Screenshots.TempSettings()) { Language = lang };
+        var window = new MainWindow { DataContext = vm, Width = 1440, Height = 900 };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        return (window, vm, dialogs);
+    }
+
+    private static T Find<T>(Visual root, string name) where T : Control =>
+        root.GetVisualDescendants().OfType<T>().FirstOrDefault(c => c.Name == name)
+        ?? throw new InvalidOperationException($"Control '{name}' not found");
+
+    private static void Click(Button b)
+    {
+        if (b.Command != null) b.Command.Execute(b.CommandParameter);
+        else b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    [AvaloniaFact]
+    public void StartPageShowsActionsAndSamples()
+    {
+        var (window, vm, _) = Open();
+        Assert.IsType<StartViewModel>(vm.Content);
+        Assert.Equal("New project", Find<Button>(window, "NewButton").Content);
+        Screenshots.Save(window, "start-page-en");
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void LanguageSwitchUpdatesUi()
+    {
+        var (window, vm, _) = Open();
+        Click(Find<Button>(window, "LangPl"));
+        Assert.Equal("pl", Loc.Instance.Language);
+        Assert.Equal("Nowy projekt", Find<Button>(window, "NewButton").Content);
+        Screenshots.Save(window, "start-page-pl");
+        Click(Find<Button>(window, "LangEn"));
+        Assert.Equal("New project", Find<Button>(window, "NewButton").Content);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void NewProjectOpensEditorAndAddsPiece()
+    {
+        var (window, vm, _) = Open();
+        Click(Find<Button>(window, "NewButton"));
+        var editor = Assert.IsType<EditorViewModel>(vm.Content);
+        Assert.Empty(editor.Project.Pieces);
+
+        Click(Find<Button>(window, "AddPieceButton"));
+        Assert.Single(editor.Project.Pieces);
+        Assert.Equal(editor.Pieces[0], editor.SelectedPiece);
+        Assert.Equal(6, editor.Points.Count); // A B C D + grainline points
+        Assert.Empty(editor.Errors);
+
+        var canvas = Find<PatternCanvas>(window, "Canvas");
+        Assert.True(canvas.Bounds.Width > 100);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void EditingPointFormulaRedrawsAndUndoRestores()
+    {
+        var (window, vm, _) = Open();
+        vm.NewProject();
+        Dispatcher.UIThread.RunJobs();
+        var editor = vm.Editor!;
+        editor.AddPieceCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+
+        var pointB = editor.Points.First(p => p.Name == "B");
+        pointB.X = "waist/2";
+        Assert.Equal("waist/2", editor.Project.Pieces[0].FindPoint("B")!.X);
+        Assert.Equal(43, editor.CurrentEvaluated!.Points["B"].X, 3);
+        Assert.True(editor.IsDirty);
+
+        editor.Undo();
+        Assert.Equal("30", editor.Project.Pieces[0].FindPoint("B")!.X);
+        editor.Redo();
+        Assert.Equal("waist/2", editor.Project.Pieces[0].FindPoint("B")!.X);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void InvalidFormulaShowsStatusAndKeepsModel()
+    {
+        var (window, vm, _) = Open();
+        vm.NewProject();
+        var editor = vm.Editor!;
+        editor.AddPieceCommand.Execute(null);
+        editor.Points.First(p => p.Name == "C").Y = "40 +";
+        Assert.Equal("40", editor.Project.Pieces[0].FindPoint("C")!.Y);
+        Assert.False(string.IsNullOrEmpty(editor.Status));
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void ProfilesChangeEvaluatedGeometry()
+    {
+        var (window, vm, _) = Open();
+        vm.NewProject();
+        var editor = vm.Editor!;
+        editor.AddPieceCommand.Execute(null);
+        editor.Points.First(p => p.Name == "B").X = "waist/4";
+        editor.NewProfileName = "Big";
+        editor.AddProfileCommand.Execute(null);
+        Assert.Equal("Big", editor.ActiveProfile);
+        editor.Measurements.First(m => m.Name == "waist").Value = "120";
+        Assert.Equal(30, editor.CurrentEvaluated!.Points["B"].X, 3);
+        editor.ActiveProfile = Loc.T("DefaultMeasurements");
+        Assert.Equal(21.5, editor.CurrentEvaluated!.Points["B"].X, 3);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task SaveAndReopenProject()
+    {
+        var (window, vm, dialogs) = Open();
+        vm.NewProject();
+        var editor = vm.Editor!;
+        editor.ProjectName = "Round trip";
+        editor.AddPieceCommand.Execute(null);
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".swcad");
+        dialogs.NextSave = path;
+        Assert.True(await editor.Save());
+        Assert.False(editor.IsDirty);
+        Assert.True(File.Exists(path));
+
+        vm.GoHome();
+        Assert.Contains(vm.Start.Recent, r => r.Path == Path.GetFullPath(path));
+        Assert.True(vm.OpenFile(path));
+        Assert.Equal("Round trip", vm.Editor!.Project.Name);
+        File.Delete(path);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void CanvasPointToolAddsPoint()
+    {
+        var (window, vm, _) = Open();
+        vm.NewProject();
+        var editor = vm.Editor!;
+        editor.AddPieceCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        var canvas = Find<PatternCanvas>(window, "Canvas");
+        editor.Tool = EditorTool.Point;
+        var before = editor.Project.Pieces[0].Points.Count;
+        var center = canvas.TranslatePoint(new Point(canvas.Bounds.Width / 2, canvas.Bounds.Height / 2), window)!.Value;
+        window.MouseDown(center, MouseButton.Left);
+        window.MouseUp(center, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(before + 1, editor.Project.Pieces[0].Points.Count);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void CanvasDragMovesPiece()
+    {
+        var (window, vm, _) = Open();
+        vm.NewProject();
+        var editor = vm.Editor!;
+        editor.AddPieceCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        var canvas = Find<PatternCanvas>(window, "Canvas");
+        canvas.ZoomToFit();
+        var piece = editor.Project.Pieces[0];
+        // middle of the piece (away from its points)
+        var start = canvas.TranslatePoint(new Point(canvas.Bounds.Width / 2 + 3, canvas.Bounds.Height / 2 + 25), window)!.Value;
+        window.MouseDown(start, MouseButton.Left);
+        window.MouseMove(start + new Point(50, 0));
+        window.MouseUp(start + new Point(50, 0), MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(piece.LayoutX > 0);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void InstructionsStepsCanBeAddedAndReordered()
+    {
+        var (window, vm, _) = Open();
+        vm.NewProject();
+        var editor = vm.Editor!;
+        editor.AddStepCommand.Execute(null);
+        editor.AddStepCommand.Execute(null);
+        Assert.Equal(2, editor.Steps.Count);
+        editor.Steps[1].Title = "Second";
+        editor.SelectedStep = editor.Steps[1];
+        editor.MoveStepUpCommand.Execute(null);
+        Assert.Equal("Second", editor.Project.Instructions[0].Title);
+        editor.SelectedTabIndex = 2;
+        Dispatcher.UIThread.RunJobs();
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void SampleProjectsOpenWithoutErrors()
+    {
+        var (window, vm, _) = Open();
+        foreach (var sample in SampleLibrary.List())
+        {
+            vm.OpenSample(sample.Id);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Empty(vm.Editor!.Errors);
+        }
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void MarkdownViewRendersBlocks()
+    {
+        var blocks = MarkdownView.Parse("# Title\n\nSome **bold** text.\n\n- one\n- two\n\n| a | b |\n|---|---|\n| 1 | 2 |");
+        Assert.Equal(5, blocks.Count);
+    }
+
+    [AvaloniaFact]
+    public void BlankProjectHasStandardMeasurements()
+    {
+        var p = ProjectTemplates.Blank(polish: true);
+        Assert.Contains(p.Measurements, m => m.Name == "waist");
+        Assert.Equal("Nowy projekt", p.Name);
+    }
+}

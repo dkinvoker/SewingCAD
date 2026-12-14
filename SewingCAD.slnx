@@ -1,8 +1,10 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/SewingCAD.App/SewingCAD.App.csproj" />
     <Project Path="src/SewingCAD.Core/SewingCAD.Core.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/SewingCAD.Core.Tests/SewingCAD.Core.Tests.csproj" />
+    <Project Path="tests/SewingCAD.UI.Tests/SewingCAD.UI.Tests.csproj" />
   </Folder>
 </Solution>

@@ -1,0 +1,51 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+using SewingCAD.Core.Expressions;
+
+namespace SewingCAD.Core.Editing;
+
+/// <summary>Helpers to adjust formulas while keeping their parametric structure.</summary>
+public static partial class FormulaMath
+{
+    [GeneratedRegex(@"^(?<head>.*?)\s*(?<op>[+-])\s*(?<num>\d+(?:[.,]\d+)?)\s*$")]
+    private static partial Regex TrailingConstant();
+
+    /// <summary>
+    /// Returns a formula whose value is the original value + delta.
+    /// "12" + 3 → "15"; "waist/4 + 2" + 1 → "waist/4 + 3"; "A.x" + 2 → "A.x + 2".
+    /// </summary>
+    public static string Shift(string formula, double delta)
+    {
+        delta = Math.Round(delta, 2);
+        if (Math.Abs(delta) < 1e-9) return formula;
+        formula = formula.Trim();
+        if (double.TryParse(formula.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var number))
+            return Expression.FormatNumber(number + delta);
+
+        var m = TrailingConstant().Match(formula);
+        if (m.Success && m.Groups["head"].Value.Length > 0 && IsSafeHead(m.Groups["head"].Value))
+        {
+            var c = double.Parse(m.Groups["num"].Value.Replace(',', '.'), CultureInfo.InvariantCulture);
+            if (m.Groups["op"].Value == "-") c = -c;
+            var nc = Math.Round(c + delta, 4);
+            var head = m.Groups["head"].Value;
+            if (Math.Abs(nc) < 1e-9) return head;
+            return nc >= 0 ? $"{head} + {Expression.FormatNumber(nc)}" : $"{head} - {Expression.FormatNumber(-nc)}";
+        }
+        return delta >= 0 ? $"{formula} + {Expression.FormatNumber(delta)}" : $"{formula} - {Expression.FormatNumber(-delta)}";
+    }
+
+    /// <summary>The head must not end inside a higher precedence operation (e.g. "a * 2 + 3" is fine, "a * 2" handled by append).</summary>
+    private static bool IsSafeHead(string head)
+    {
+        // parentheses must be balanced so we don't split "(a + 2)" incorrectly
+        var depth = 0;
+        foreach (var ch in head)
+        {
+            if (ch == '(') depth++;
+            else if (ch == ')') depth--;
+            if (depth < 0) return false;
+        }
+        return depth == 0 && !head.TrimEnd().EndsWith('^') && !head.TrimEnd().EndsWith('*') && !head.TrimEnd().EndsWith('/');
+    }
+}
