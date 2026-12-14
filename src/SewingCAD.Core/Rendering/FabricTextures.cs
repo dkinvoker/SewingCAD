@@ -12,6 +12,7 @@ public sealed class FabricTexture
     private const int Size = 256;
     private readonly Rgb[] _color = new Rgb[Size * Size];
     private readonly float[] _bump = new float[Size * Size];
+    private Rgb[] _colorBlur = [];
 
     /// <summary>Size of one tile in cm.</summary>
     public float TileCm { get; }
@@ -26,6 +27,49 @@ public sealed class FabricTexture
         Shininess = shininess;
         Specular = specular;
         Sheen = sheen;
+    }
+
+    /// <summary>Texels per cm of the full-resolution tile.</summary>
+    public double TexelsPerCm => Size / TileCm;
+
+    /// <summary>Samples with a simple level-of-detail choice to avoid moiré when the weave is smaller than a pixel.</summary>
+    public (Rgb Color, float Bump) Sample(double u, double v, double pixelsPerCm)
+    {
+        if (pixelsPerCm * 5 >= TexelsPerCm || _colorBlur.Length == 0) return Sample(u, v);
+        var fu = u / TileCm;
+        var fv = v / TileCm;
+        var x = (int)Math.Floor((fu - Math.Floor(fu)) * Size) & (Size - 1);
+        var y = (int)Math.Floor((fv - Math.Floor(fv)) * Size) & (Size - 1);
+        return (_colorBlur[y * Size + x], 0.5f);
+    }
+
+    private void BuildBlur(int radius)
+    {
+        var tmp = new Rgb[Size * Size];
+        _colorBlur = new Rgb[Size * Size];
+        var n = 2 * radius + 1;
+        for (var y = 0; y < Size; y++)
+        for (var x = 0; x < Size; x++)
+        {
+            float r = 0, g = 0, b = 0;
+            for (var k = -radius; k <= radius; k++)
+            {
+                var c = _color[y * Size + ((x + k) & (Size - 1))];
+                r += c.R; g += c.G; b += c.B;
+            }
+            tmp[y * Size + x] = new Rgb(r / n, g / n, b / n);
+        }
+        for (var y = 0; y < Size; y++)
+        for (var x = 0; x < Size; x++)
+        {
+            float r = 0, g = 0, b = 0;
+            for (var k = -radius; k <= radius; k++)
+            {
+                var c = tmp[((y + k) & (Size - 1)) * Size + x];
+                r += c.R; g += c.G; b += c.B;
+            }
+            _colorBlur[y * Size + x] = new Rgb(r / n, g / n, b / n);
+        }
     }
 
     public (Rgb Color, float Bump) Sample(double u, double v)
@@ -267,6 +311,8 @@ public sealed class FabricTexture
             tex._color[i] = color * shade;
             tex._bump[i] = bump;
         }
+        // blur radius ≈ one thread so the weave averages out at low zoom while prints/stripes stay visible
+        tex.BuildBlur(Math.Max(1, Size / threadsPerTile));
         return tex;
     }
 

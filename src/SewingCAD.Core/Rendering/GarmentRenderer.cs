@@ -742,7 +742,7 @@ public sealed class GarmentRenderer
         Rgb? Shader(double u, double v, Vec3 n)
         {
             if (!inst.Inside(u, v)) return null;
-            var (col, bump) = tex.Sample(mirror ? -u : u, v);
+            var (col, bump) = tex.Sample(mirror ? -u : u, v, PxPerCm);
             var c = Shade(col, n, tex.Specular * (0.6f + bump * 0.8f), tex.Shininess, tex.Sheen);
             if (n.Z < 0) c = c * 0.75f; // inside of the garment
             return c;
