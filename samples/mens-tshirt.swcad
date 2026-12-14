@@ -742,7 +742,7 @@
   ],
   "accessories": [
     {
-      "id": "8e0d6d09",
+      "id": "acc1",
       "type": "label",
       "name": "Metka",
       "pieceId": "back",
@@ -758,7 +758,7 @@
   "embroideries": [],
   "seams": [
     {
-      "id": "c75ecb69",
+      "id": "seam1",
       "name": "Ramiona",
       "pieceA": "front",
       "edgeA": 1,
@@ -770,7 +770,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "0cf977b9",
+      "id": "seam2",
       "name": "\u015Aci\u0105gacz do dekoltu",
       "pieceA": "band",
       "edgeA": 0,
@@ -782,7 +782,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "d6f9a976",
+      "id": "seam3",
       "name": "G\u0142\u00F3wka \u2013 prz\u00F3d",
       "pieceA": "sleeve",
       "edgeA": 1,
@@ -794,7 +794,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "1d960dc0",
+      "id": "seam4",
       "name": "G\u0142\u00F3wka \u2013 ty\u0142",
       "pieceA": "sleeve",
       "edgeA": 0,
@@ -806,7 +806,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "8546edc6",
+      "id": "seam5",
       "name": "Boki",
       "pieceA": "front",
       "edgeA": 3,
@@ -818,7 +818,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "4de51c37",
+      "id": "seam6",
       "name": "Szew r\u0119kawa",
       "pieceA": "sleeve",
       "edgeA": 2,
@@ -851,7 +851,7 @@
         "back"
       ],
       "seams": [
-        "c75ecb69"
+        "seam1"
       ],
       "poses": {}
     },
@@ -864,7 +864,7 @@
         "back"
       ],
       "seams": [
-        "0cf977b9"
+        "seam2"
       ],
       "poses": {}
     },
@@ -877,8 +877,8 @@
         "back"
       ],
       "seams": [
-        "d6f9a976",
-        "1d960dc0"
+        "seam3",
+        "seam4"
       ],
       "poses": {
         "sleeve": {
@@ -901,8 +901,8 @@
         "sleeve"
       ],
       "seams": [
-        "8546edc6",
-        "4de51c37"
+        "seam5",
+        "seam6"
       ],
       "poses": {}
     },

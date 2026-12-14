@@ -4,6 +4,22 @@ namespace SampleGenerator;
 
 public static partial class Samples
 {
+    /// <summary>Replaces random ids with stable ones so regenerating the samples gives identical files.</summary>
+    private static void StableIds(Project p)
+    {
+        for (var i = 0; i < p.Seams.Count; i++)
+        {
+            var old = p.Seams[i].Id;
+            var id = $"seam{i + 1}";
+            p.Seams[i].Id = id;
+            foreach (var step in p.Instructions)
+                for (var k = 0; k < step.Seams.Count; k++)
+                    if (step.Seams[k] == old) step.Seams[k] = id;
+        }
+        for (var i = 0; i < p.Accessories.Count; i++) p.Accessories[i].Id = $"acc{i + 1}";
+        for (var i = 0; i < p.Embroideries.Count; i++) p.Embroideries[i].Id = $"emb{i + 1}";
+    }
+
     /// <summary>All sample projects: 14 menswear (70%), 3 womenswear, 1 kids, 2 accessories.</summary>
     public static IEnumerable<(string Id, Project Project)> All()
     {
@@ -20,6 +36,7 @@ public static partial class Samples
         {
             var p = make();
             Kit.Layout(p);
+            StableIds(p);
             yield return (id, p);
         }
     }

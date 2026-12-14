@@ -641,7 +641,7 @@
   ],
   "accessories": [
     {
-      "id": "1806daa6",
+      "id": "acc1",
       "type": "drawstring",
       "name": "Sznurek",
       "pieceId": "front",
@@ -659,7 +659,7 @@
   "embroideries": [],
   "seams": [
     {
-      "id": "f0905ce5",
+      "id": "seam1",
       "name": "Boki z kieszeniami",
       "pieceA": "front",
       "edgeA": 1,
@@ -671,7 +671,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "82c42f2b",
+      "id": "seam2",
       "name": "Szew wewn\u0119trzny",
       "pieceA": "front",
       "edgeA": 5,
@@ -683,7 +683,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "b7e0adfb",
+      "id": "seam3",
       "name": "Krok",
       "pieceA": "front",
       "edgeA": 7,
@@ -705,7 +705,7 @@
         "pocket"
       ],
       "seams": [
-        "f0905ce5"
+        "seam1"
       ],
       "poses": {
         "pocket": {
@@ -727,8 +727,8 @@
         "back"
       ],
       "seams": [
-        "82c42f2b",
-        "b7e0adfb"
+        "seam2",
+        "seam3"
       ],
       "poses": {}
     },

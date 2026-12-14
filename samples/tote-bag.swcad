@@ -439,7 +439,7 @@
   ],
   "accessories": [
     {
-      "id": "2252b495",
+      "id": "acc1",
       "type": "ribbon",
       "name": "Uchwyt lewy",
       "pieceId": "body",
@@ -454,7 +454,7 @@
       "text": ""
     },
     {
-      "id": "ea65c69e",
+      "id": "acc2",
       "type": "ribbon",
       "name": "Uchwyt prawy",
       "pieceId": "body",
@@ -471,7 +471,7 @@
   ],
   "embroideries": [
     {
-      "id": "ff1826e8",
+      "id": "emb1",
       "name": "Napis: ZAKUPY",
       "pieceId": "body",
       "strokes": [
@@ -624,7 +624,7 @@
       ]
     },
     {
-      "id": "1bb4aef3",
+      "id": "emb2",
       "name": "Listek",
       "pieceId": "body",
       "strokes": [
@@ -647,7 +647,7 @@
       ]
     },
     {
-      "id": "c720a07d",
+      "id": "emb3",
       "name": "Ogonek",
       "pieceId": "body",
       "strokes": [
@@ -668,7 +668,7 @@
   ],
   "seams": [
     {
-      "id": "b9db3260",
+      "id": "seam1",
       "name": "Boki",
       "pieceA": "body",
       "edgeA": 1,
@@ -680,7 +680,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "8c19647e",
+      "id": "seam2",
       "name": "Dno",
       "pieceA": "body",
       "edgeA": 4,
@@ -710,8 +710,8 @@
         "pocket"
       ],
       "seams": [
-        "b9db3260",
-        "8c19647e"
+        "seam1",
+        "seam2"
       ],
       "poses": {}
     },

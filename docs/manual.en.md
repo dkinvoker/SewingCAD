@@ -1,0 +1,95 @@
+# SewingCAD – short user guide
+
+[Wersja polska](manual.pl.md)
+
+## 1. Start page
+
+![Start page](images/en-start.png)
+
+Create a **new project**, open a `.swcad` file or one of the **20 sample projects** (dots show the difficulty).
+On the right: language (English/Polish), updates, `.swcad` file association (for the portable version) and the
+**MCP** configuration for AI agents.
+
+## 2. Pattern
+
+![Pattern editor](images/en-pattern.png)
+
+- **Left panel** – tabs *Pieces, Measurements, Materials, Notions, Seams*.
+- **Centre** – the drafting canvas. Mouse wheel zooms, middle or right button (or Alt + drag) pans, *Fit* shows everything.
+  Tools: **Select** (drag points and pieces), **Point**, **Line**, **Curve**, **Embroidery** (draw stitches with the mouse).
+- **Right panel** – properties of the selected piece: material, cut count, cut on fold / mirrored pair, seam allowance,
+  **points** and **edges**, 3D placement.
+
+### Formulas
+Every point coordinate is a formula, e.g. `waist/4 + 2`, `NS.x + shoulder`, `max(chest, hip)/4` or `back.A.y`
+(a point of another piece). Dragging a point **adjusts its formula** (adds an offset) instead of replacing it with a
+number. An edge can be a line, a Bézier curve (control points) or a **fold**, and can have its own allowance (e.g. 3 cm
+for a hem). Construction (control) points are not printed.
+
+## 3. Measurements, sizes and variables
+
+![Measurements](images/en-measurements.png)
+
+The **Measurements** tab holds body measurements (with how-to-measure descriptions), **variables** (formulas shared by the
+pattern, e.g. `ease`) and **profiles** – measurement sets for people or sizes. Pick a profile in the top bar
+(*Measurements:*) and the pattern, 3D preview and print update instantly. *Save as person* creates a profile from the
+current values.
+
+## 4. Materials, notions, seams
+
+![Materials](images/en-materials.png)
+
+- **Materials**: fabric type (cotton, denim, linen, wool, tweed, silk, jersey…), colour, print (stripes, checks, dots,
+  herringbone) and weight in g/m². The panel footer estimates fabric usage.
+- **Notions**: buttons, zippers, ribbons, patches, snaps, rivets, buckles, drawstrings, lace, fringe, labels – with colour
+  and finish (plastic, metal, wood, horn, pearl…). Positions can be formulas; give a second point and a count to space
+  buttons evenly.
+- **Seams**: which edges are sewn together, thread colour and topstitching rows. Edge lengths are compared.
+
+## 5. 3D preview
+
+![3D preview](images/en-3d.png)
+
+The garment on a male or female mannequin built from the current measurements. Drag to rotate, wheel to zoom,
+*Front / Side / Back* buttons. Fabric textures, seam threads, topstitching, notions and embroidery are shown.
+*Save image…* writes a high-resolution PNG.
+
+![Embroidery in 3D](images/en-embroidery-3d.png)
+
+Draw **embroidery** with the *Embroidery* tool on the canvas (colour, stitch and width in the toolbar) or let an AI agent
+add lettering. Where a piece sits on the body is set in *3D placement* in the piece panel (body region, distance below
+the neck base, offset, mirror, "folded" for rib bands and cuffs).
+
+![Jeans from the back](images/en-jeans-3d.png)
+
+## 6. Sewing instructions
+
+![Instructions](images/en-instructions.png)
+
+Write steps in **Markdown** (headings, lists, bold, tables). Tick the pieces used in each step – the step's 3D view shows
+only those. In *Position in this step* every piece can be turned, tilted, pulled away from the body or shown wrong side
+out to illustrate how it is sewn. The **Description** tab holds a longer formatted project description.
+
+## 7. Printing
+
+*Print* creates a 1:1 PDF and opens it in your PDF viewer (print at **100 %** scale). *Export* saves PDF or SVG.
+The PDF has a cover page with the measurements, a piece list, a sheet assembly map and a **5 cm test square** – measure
+it after printing. Sheets have alignment marks; A4, A3, Letter and a single plotter sheet are available.
+
+## 8. AI agents (MCP)
+
+Copy the configuration from the start page into your agent's MCP settings (e.g. Claude Desktop). The agent can create and
+edit projects, render previews and export PDFs. If the same file is open in SewingCAD, the editor picks up the agent's
+changes automatically.
+
+## Shortcuts
+
+| Shortcut | Action |
+|---|---|
+| Ctrl+S / Ctrl+Shift+S | save / save as |
+| Ctrl+Z / Ctrl+Y | undo / redo |
+| Ctrl+P | print |
+| F | fit the canvas |
+| Delete / arrows (canvas) | delete / nudge the selected point |
+| Esc | cancel drawing, back to Select |
+| arrows, +/− (3D preview) | rotate, tilt, zoom |

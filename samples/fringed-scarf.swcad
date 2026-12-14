@@ -211,7 +211,7 @@
   ],
   "accessories": [
     {
-      "id": "5e8f3bd6",
+      "id": "acc1",
       "type": "fringe",
       "name": "Fr\u0119dzle d\u00F3\u0142",
       "pieceId": "scarf",
@@ -226,7 +226,7 @@
       "text": ""
     },
     {
-      "id": "b929b397",
+      "id": "acc2",
       "type": "fringe",
       "name": "Fr\u0119dzle g\u00F3ra",
       "pieceId": "scarf",
@@ -243,7 +243,7 @@
   ],
   "embroideries": [
     {
-      "id": "7014a284",
+      "id": "emb1",
       "name": "Napis: JK",
       "pieceId": "scarf",
       "strokes": [

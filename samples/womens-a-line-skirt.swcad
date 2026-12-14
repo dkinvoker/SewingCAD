@@ -564,7 +564,7 @@
   ],
   "accessories": [
     {
-      "id": "ac3d4e53",
+      "id": "acc1",
       "type": "zipper",
       "name": "Kryty zamek",
       "pieceId": "front",
@@ -579,7 +579,7 @@
       "text": ""
     },
     {
-      "id": "02b81373",
+      "id": "acc2",
       "type": "button",
       "name": "Guzik",
       "pieceId": "waistband",
@@ -595,7 +595,7 @@
   "embroideries": [],
   "seams": [
     {
-      "id": "9fcb34fe",
+      "id": "seam1",
       "name": "Boki",
       "pieceA": "front",
       "edgeA": 1,
@@ -607,7 +607,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "b1debb55",
+      "id": "seam2",
       "name": "Pasek",
       "pieceA": "waistband",
       "edgeA": 2,
@@ -638,7 +638,7 @@
         "back"
       ],
       "seams": [
-        "9fcb34fe"
+        "seam1"
       ],
       "poses": {
         "front": {
@@ -661,7 +661,7 @@
         "back"
       ],
       "seams": [
-        "b1debb55"
+        "seam2"
       ],
       "poses": {}
     }

@@ -1,0 +1,97 @@
+# SewingCAD – krótka instrukcja
+
+[English version](manual.en.md)
+
+## 1. Start
+
+![Strona startowa](images/pl-start.png)
+
+Na stronie startowej utworzysz **nowy projekt**, otworzysz plik `.swcad` albo jeden z **20 przykładowych projektów**
+(kropki oznaczają trudność). Po prawej: język (polski/angielski), aktualizacje, skojarzenie plików `.swcad`
+(w wersji przenośnej) i konfiguracja **MCP** dla agentów AI.
+
+## 2. Wykrój
+
+![Edytor wykroju](images/pl-pattern.png)
+
+- **Lewy panel** – zakładki *Elementy, Wymiary, Materiały, Dodatki, Szwy*.
+- **Środek** – kanwa. Kółko myszy: zoom, środkowy lub prawy przycisk (albo Alt + przeciąganie): przesuwanie, *Dopasuj*: cały wykrój.
+  Narzędzia: **Zaznacz** (przeciąganie punktów i elementów), **Punkt**, **Linia**, **Krzywa**, **Haft** (rysowanie
+  ściegu myszą).
+- **Prawy panel** – właściwości wybranego elementu: materiał, liczba sztuk, krój na złożeniu / para lustrzana, zapas
+  na szew, **punkty** i **krawędzie**, umiejscowienie w 3D.
+
+### Formuły
+Każda współrzędna punktu to formuła, np. `waist/4 + 2`, `NS.x + shoulder`, `max(chest, hip)/4`, `back.A.y`
+(punkt z innego elementu). Przeciągnięcie punktu myszą **poprawia formułę** (dodaje przesunięcie), nie zamienia jej
+na liczbę. Krawędź może być linią, krzywą Béziera (punkty kontrolne) lub **złożeniem**; może mieć własny zapas
+(np. 3 cm na podwinięcie dołu). Punkty pomocnicze (kontrolne) nie są drukowane.
+
+## 3. Wymiary, rozmiary i zmienne
+
+![Wymiary](images/pl-measurements.png)
+
+Zakładka **Wymiary** zawiera wymiary ciała (z opisem, jak je zdjąć), **zmienne** (formuły wspólne dla wykroju,
+np. `ease` – luz) i **profile** – zestawy wymiarów osób lub rozmiarów. Profil wybierasz na górnym pasku
+(*Wymiary:*), a wykrój, podgląd 3D i wydruk natychmiast się przeliczają. *Zapisz jako osobę* tworzy profil
+z bieżących wartości.
+
+## 4. Materiały, dodatki, szwy
+
+![Materiały](images/pl-materials.png)
+
+- **Materiały**: rodzaj tkaniny (bawełna, denim, len, wełna, tweed, jedwab, dzianina…), kolor, wzór (paski, krata,
+  groszki, jodełka) i gramatura g/m². Na dole panelu widać szacunkowe zużycie tkaniny.
+- **Dodatki**: guziki, zamki, wstążki, naszywki, napy, nity, klamry, sznurki, koronki, frędzle, metki – z kolorem
+  i wykończeniem (plastik, metal, drewno, róg, masa perłowa…). Pozycje też mogą być formułami; guziki rozkładasz
+  równomiernie podając drugi punkt i liczbę.
+- **Szwy**: które krawędzie są zszywane, kolor nici i liczba rzędów przeszycia. Program porównuje długości krawędzi.
+
+## 5. Podgląd 3D
+
+![Podgląd 3D](images/pl-3d.png)
+
+Ubranie na manekinie (męskim lub damskim) zbudowanym z bieżących wymiarów. Przeciągnij, aby obrócić; kółko myszy –
+zoom; przyciski *Przód / Bok / Tył*. Widać tekstury tkanin, nici na szwach, przeszycia, dodatki i haft.
+*Zapisz obraz…* zapisuje PNG w wysokiej rozdzielczości.
+
+![Haft w 3D](images/pl-embroidery-3d.png)
+
+**Haft** rysujesz narzędziem *Haft* na kanwie (kolor, rodzaj ściegu i szerokość ustawiasz na pasku narzędzi) albo
+dodajesz napisy przez agenta AI. Gdzie element trafia na ciele, określa *Umiejscowienie w 3D* w panelu elementu
+(część ciała, wysokość od podstawy szyi, przesunięcie, lustro, „składany” dla ściągaczy i mankietów).
+
+![Jeansy – widok z tyłu](images/pl-jeans-3d.png)
+
+## 6. Instrukcja szycia
+
+![Instrukcja](images/pl-instructions.png)
+
+Kroki instrukcji piszesz w **Markdown** (nagłówki, listy, pogrubienia, tabele). Dla każdego kroku zaznaczasz elementy,
+które biorą w nim udział – podgląd 3D kroku pokazuje tylko je. W sekcji *Ułożenie w tym kroku* możesz każdy element
+obrócić, pochylić, odsunąć od ciała albo pokazać lewą stroną, żeby zilustrować sposób zszycia.
+Zakładka **Opis** to dłuższy, sformatowany opis projektu.
+
+## 7. Druk
+
+*Drukuj* tworzy PDF 1:1 i otwiera go w przeglądarce PDF (drukuj w skali **100%**). *Eksport* zapisuje PDF lub SVG.
+PDF ma stronę tytułową z wymiarami, listę elementów, mapę sklejania kartek i **kwadrat kontrolny 5 cm** – zmierz go
+po wydruku. Arkusze mają znaczniki do sklejania; dostępne formaty A4, A3, Letter i jeden arkusz ploterowy.
+
+## 8. Agent AI (MCP)
+
+Skopiuj konfigurację ze strony startowej do ustawień MCP swojego agenta (np. Claude Desktop). Agent może tworzyć
+i edytować projekty, renderować podgląd i eksportować PDF. Jeśli ten sam plik jest otwarty w SewingCAD, zmiany
+agenta pojawiają się w edytorze automatycznie.
+
+## Skróty
+
+| Skrót | Działanie |
+|---|---|
+| Ctrl+S / Ctrl+Shift+S | zapisz / zapisz jako |
+| Ctrl+Z / Ctrl+Y | cofnij / ponów |
+| Ctrl+P | drukuj |
+| F | dopasuj widok kanwy |
+| Delete / strzałki (kanwa) | usuń / przesuń zaznaczony punkt |
+| Esc | anuluj rysowanie, wróć do zaznaczania |
+| strzałki, +/− (podgląd 3D) | obrót, pochylenie, zoom |

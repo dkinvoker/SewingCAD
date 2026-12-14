@@ -23,7 +23,8 @@ public static class SampleLibrary
             var p = Load(id);
             list.Add(new SampleInfo(id, p.Name, p.Category, p.Audience, p.Difficulty, p.Summary));
         }
-        return list;
+        static int Group(string audience) => audience switch { "men" => 0, "women" => 1, "kids" => 2, _ => 3 };
+        return [.. list.OrderBy(s => Group(s.Audience)).ThenBy(s => s.Difficulty).ThenBy(s => s.Name, StringComparer.CurrentCulture)];
     }
 
     public static Project Load(string id)

@@ -929,7 +929,7 @@
   ],
   "accessories": [
     {
-      "id": "0d6b350a",
+      "id": "acc1",
       "type": "button",
       "name": "Guzik paska",
       "pieceId": "waistband",
@@ -942,7 +942,7 @@
       "text": ""
     },
     {
-      "id": "0fd8ffcd",
+      "id": "acc2",
       "type": "zipper",
       "name": "Zamek rozporka",
       "pieceId": "front",
@@ -960,7 +960,7 @@
   "embroideries": [],
   "seams": [
     {
-      "id": "5f5958a8",
+      "id": "seam1",
       "name": "Szew boczny",
       "pieceA": "front",
       "edgeA": 1,
@@ -972,7 +972,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "28d204d2",
+      "id": "seam2",
       "name": "Szew wewn\u0119trzny",
       "pieceA": "front",
       "edgeA": 5,
@@ -984,7 +984,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "f44833d6",
+      "id": "seam3",
       "name": "Krok",
       "pieceA": "front",
       "edgeA": 7,
@@ -996,7 +996,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "5d0f99b3",
+      "id": "seam4",
       "name": "Pasek",
       "pieceA": "waistband",
       "edgeA": 2,
@@ -1065,8 +1065,8 @@
         "back"
       ],
       "seams": [
-        "5f5958a8",
-        "28d204d2"
+        "seam1",
+        "seam2"
       ],
       "poses": {}
     },
@@ -1078,7 +1078,7 @@
         "back"
       ],
       "seams": [
-        "f44833d6"
+        "seam3"
       ],
       "poses": {}
     },
@@ -1092,7 +1092,7 @@
         "loops"
       ],
       "seams": [
-        "5d0f99b3"
+        "seam4"
       ],
       "poses": {
         "waistband": {

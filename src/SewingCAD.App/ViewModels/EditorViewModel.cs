@@ -44,6 +44,7 @@ public sealed partial class EditorViewModel : ViewModelBase
     [ObservableProperty] private string _status = "";
     [ObservableProperty] private EditorTool _tool = EditorTool.Select;
     [ObservableProperty] private int _selectedTabIndex;
+    [ObservableProperty] private int _sideTabIndex;
     [ObservableProperty] private string? _selectedPointName;
     [ObservableProperty] private int _selectedEdgeIndex = -1;
     [ObservableProperty] private bool _showPointNames = true;
@@ -590,6 +591,22 @@ public sealed partial class EditorViewModel : ViewModelBase
         Status = Loc.Instance.Format("ExportedTo", path);
     }
 
+    [RelayCommand]
+    private async Task ExportBooklet()
+    {
+        var path = await Main.Dialogs.SaveFileAsync(L["ExportBooklet"], SafeFileName(Project.Name) + "-instrukcja.pdf", ".pdf", "PDF");
+        if (path == null) return;
+        Status = L["Working"];
+        var project = ProjectSerializer.Clone(Project);
+        var options = new BookletOptions
+        {
+            Language = Loc.Instance.Language,
+            ProfileName = string.IsNullOrEmpty(Project.ActiveProfile) ? null : Project.ActiveProfile,
+        };
+        await Task.Run(() => BookletExporter.Save(ProjectEvaluator.Evaluate(project), path, options));
+        Status = Loc.Instance.Format("ExportedTo", path);
+    }
+
     /// <summary>Generates a temporary PDF and opens it in the system viewer for printing.</summary>
     [RelayCommand]
     private void Print()
@@ -605,14 +622,10 @@ public sealed partial class EditorViewModel : ViewModelBase
         get
         {
             var parts = new List<string>();
-            foreach (var (matId, area) in Evaluated.FabricAreaByMaterial())
-            {
-                var m = Project.FindMaterial(matId);
-                var width = m?.Width > 0 ? m.Width : 150;
-                // rough estimate with 25% layout waste
-                var length = area * 1.25 / width;
-                parts.Add($"{m?.Name ?? "?"}: {area / 10000:0.00} m² ≈ {length / 100:0.00} m × {width:0} cm");
-            }
+            // length from a quick cutting layout of all piece copies on the fabric width
+            var areas = Evaluated.FabricAreaByMaterial();
+            foreach (var layout in CuttingLayout.Compute(Evaluated))
+                parts.Add($"{layout.Material.Name}: {areas.GetValueOrDefault(layout.Material.Id) / 10000:0.00} m² → {layout.BuyLength / 100:0.0#} m × {layout.FabricWidth:0} cm");
             return string.Join("\n", parts);
         }
     }
@@ -923,6 +936,7 @@ public sealed partial class EditorViewModel : ViewModelBase
     partial void OnSelectedStepChanged(StepRow? value)
     {
         OnPropertyChanged(nameof(SelectedStepIndex));
+        OnPropertyChanged(nameof(StepPosition));
         RequestRedraw();
     }
 

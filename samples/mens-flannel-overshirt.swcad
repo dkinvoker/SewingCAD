@@ -1180,7 +1180,7 @@
   ],
   "accessories": [
     {
-      "id": "3a3f767e",
+      "id": "acc1",
       "type": "button",
       "name": "Guziki z rogu",
       "pieceId": "front",
@@ -1195,7 +1195,7 @@
       "text": ""
     },
     {
-      "id": "7f4475f3",
+      "id": "acc2",
       "type": "button",
       "name": "Guzik patki",
       "pieceId": "flap",
@@ -1211,7 +1211,7 @@
   "embroideries": [],
   "seams": [
     {
-      "id": "0facdf24",
+      "id": "seam1",
       "name": "Karczek",
       "pieceA": "yoke",
       "edgeA": 3,
@@ -1223,7 +1223,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "ef152acb",
+      "id": "seam2",
       "name": "Ramiona",
       "pieceA": "yoke",
       "edgeA": 1,
@@ -1235,7 +1235,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "94afc348",
+      "id": "seam3",
       "name": "R\u0119kawy",
       "pieceA": "sleeve",
       "edgeA": 1,
@@ -1247,7 +1247,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "679289cc",
+      "id": "seam4",
       "name": "Boki",
       "pieceA": "front",
       "edgeA": 3,
@@ -1290,8 +1290,8 @@
         "front"
       ],
       "seams": [
-        "0facdf24",
-        "ef152acb"
+        "seam1",
+        "seam2"
       ],
       "poses": {}
     },
@@ -1304,8 +1304,8 @@
         "sleeve"
       ],
       "seams": [
-        "94afc348",
-        "679289cc"
+        "seam3",
+        "seam4"
       ],
       "poses": {}
     },

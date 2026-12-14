@@ -3,6 +3,23 @@
 All notable changes to SewingCAD. Versions are `major.minor.build`; the build number is assigned by CI on every push to `main`.
 The newest section is used as the GitHub release notes.
 
+## [0.4] – 2026-12-14
+
+### Added
+- **Sewing booklet PDF** (*Export → Sewing booklet*): A4 booklet with front/back 3D renders, a shopping list
+  (fabric lengths, notions, thread colours), the measurements used, a **cutting plan**, the project description and
+  every instruction step illustrated with its 3D step view.
+- **Cutting layout**: all piece copies are laid out on the fabric width (fold pieces opened, mirrored pairs flipped);
+  the fabric usage in the editor now shows the length to buy from this layout instead of a rough area estimate.
+- PDF writer: embedded images; typographic quotes are printed correctly.
+- MCP tools `export_booklet_pdf` and `get_shopping_list` (51 tools).
+- Documentation: full README, illustrated user guide in Polish and English (`docs/`), `Development.md` with the
+  architecture, file format and road map, and an agent skill for designing garments (`docs/agent-skill.md`).
+- 3D preview: labelled rotation and zoom sliders; samples are listed menswear first, by difficulty.
+
+### Fixed
+- Instruction step counter did not update when a step was selected from the list.
+
 ## [0.3] – 2026-12-14
 
 ### Added

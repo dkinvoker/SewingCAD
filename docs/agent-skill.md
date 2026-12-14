@@ -1,0 +1,48 @@
+---
+name: sewingcad-garment-design
+description: Design parametric clothing patterns with the SewingCAD MCP server – draft pieces from body measurements, add materials, seams, notions, embroidery and illustrated sewing instructions, check them in 2D/3D and export print-ready PDFs.
+---
+
+# Designing garments with SewingCAD
+
+Use this skill when the user asks to design, draft, grade, modify or document a garment or sewn accessory and the
+`sewingcad` MCP server is available (tools such as `new_project`, `set_points`, `render_preview`).
+
+## Workflow
+
+1. **Start**: call `get_guide` once. For a garment type that exists among the samples, call `list_samples` and
+   `open_sample` (e.g. `mens-shirt`, `mens-jeans`, `mens-hoodie`, `womens-a-line-skirt`) and either adapt it or study its
+   pieces with `get_project` – proven drafting is better than inventing from scratch. Otherwise `new_project(path,
+   name, audience, language)` – always give a file path so the work is saved (and the open editor reloads it live).
+2. **Measurements**: keep the standard measurements; set the user's values with `set_measurement` or add a profile per
+   person/size with `set_profile` + `set_active_profile`. Put ease, lengths and derived sizes into **variables**
+   (`set_variable`, e.g. `q = chest/4 + ease`) so the pattern stays parametric.
+3. **Pieces**: draft half pieces with the **centre line at x = 0** (side seam at positive x, y down from the neck
+   base or waist). Use `set_points` with formulas only (never hard-code sizes that depend on the body), `set_outline`,
+   then `set_edge` for curves (necklines, armholes, crotch, hems) and fold edges, per-edge seam allowances (hems 2–4 cm),
+   `set_markings` for notches and the grainline, `add_segment(internal: true)` for darts, pockets, fold lines.
+   Set `cutCount`, `cutOnFold` / `mirroredPair` and 3D placement with `set_piece_properties` (region, top, offset,
+   folded for rib bands/cuffs/waistbands; waist ≈ 45 cm below the neck base for men, 41 for women).
+4. **Materials & notions**: `add_material` (fabric type, colour, print, g/m², width), `set_piece_properties(materialId)`;
+   `add_accessory` for buttons (use `count` with x2/y2 to space them), zippers, rivets, patches, drawstrings, labels…
+5. **Seams**: `add_seam` for every pair of edges sewn together with thread colour and topstitching rows. Run
+   `evaluate` and compare seam lengths: matching edges should be within ~0.5 cm, sleeve caps may have 1–3 cm ease.
+6. **Embroidery**: `add_text_embroidery` for lettering/monograms, `add_embroidery_stroke` for shapes (satin, chain,
+   stem, running, cross, french-knot, fill). Coordinates are piece cm.
+7. **Instructions**: `add_instruction_step` in sewing order (cutting & interfacing → darts/pockets → shoulders →
+   collar/neckline → sleeves → side seams → closures → hems → finishing). Write Markdown with concrete measurements,
+   list the pieces of each step and use `set_step_pose` to turn or pull pieces away when it clarifies the step.
+   Fill the project description (`set_project_info`) with materials, quantities and fitting notes.
+8. **Check visually**: `render_preview(path, view="pattern")` and `render_preview(path, view="3d", angle=20 / 200)` and look at
+   the PNG images; fix gaps, overlaps or wrong placements before finishing. `evaluate` must report no problems.
+9. **Deliver**: `save_project`; `export_pdf` (1:1 tiled pattern for the chosen profile), `export_booklet_pdf`
+   (illustrated booklet with cutting plan and shopping list) and `get_shopping_list` when the user wants to buy
+   materials. Tell the user where the files are and which measurements/profile were used.
+
+## Rules of thumb
+
+- Ease (per quarter of the chest): T-shirt 2–3 cm, shirt 4 cm, hoodie 6 cm, jacket 6–7 cm, close-fitting 0–1 cm.
+- Armhole depth ≈ chest/8 + 9…13 cm; neck width ≈ neck/6 + 1…2 cm; front neck depth ≈ neck width + 1…3 cm.
+- Trouser length = inseam + rise; front crotch extension ≈ hip/16, back ≈ hip/8.
+- Prefer formulas that reference points (`NS.x + shoulder`, `back.SH.y`) so edits propagate.
+- Write user-facing text (names, instructions) in the user's language; SewingCAD supports Polish and English.

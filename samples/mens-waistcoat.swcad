@@ -770,7 +770,7 @@
   ],
   "accessories": [
     {
-      "id": "b00df37d",
+      "id": "acc1",
       "type": "button",
       "name": "Guziki",
       "pieceId": "front",
@@ -785,7 +785,7 @@
       "text": ""
     },
     {
-      "id": "f63d29c3",
+      "id": "acc2",
       "type": "buckle",
       "name": "Klamra",
       "pieceId": "back",
@@ -801,7 +801,7 @@
   "embroideries": [],
   "seams": [
     {
-      "id": "8605e12d",
+      "id": "seam1",
       "name": "Ramiona",
       "pieceA": "front",
       "edgeA": 1,
@@ -813,7 +813,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "6dc64702",
+      "id": "seam2",
       "name": "Boki",
       "pieceA": "front",
       "edgeA": 3,
@@ -893,8 +893,8 @@
         "back"
       ],
       "seams": [
-        "8605e12d",
-        "6dc64702"
+        "seam1",
+        "seam2"
       ],
       "poses": {}
     }

@@ -556,7 +556,7 @@
   ],
   "accessories": [
     {
-      "id": "2431b6d1",
+      "id": "acc1",
       "type": "label",
       "name": "Metka",
       "pieceId": "back",
@@ -572,7 +572,7 @@
   "embroideries": [],
   "seams": [
     {
-      "id": "a52ce5c3",
+      "id": "seam1",
       "name": "Boki",
       "pieceA": "front",
       "edgeA": 1,
@@ -584,7 +584,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "c81ab039",
+      "id": "seam2",
       "name": "Szew wewn\u0119trzny",
       "pieceA": "front",
       "edgeA": 5,
@@ -596,7 +596,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "5d1a04f0",
+      "id": "seam3",
       "name": "Krok",
       "pieceA": "front",
       "edgeA": 7,
@@ -617,8 +617,8 @@
         "back"
       ],
       "seams": [
-        "a52ce5c3",
-        "c81ab039"
+        "seam1",
+        "seam2"
       ],
       "poses": {}
     },
@@ -630,7 +630,7 @@
         "back"
       ],
       "seams": [
-        "5d1a04f0"
+        "seam3"
       ],
       "poses": {}
     },

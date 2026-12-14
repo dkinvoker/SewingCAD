@@ -1086,7 +1086,7 @@
   ],
   "accessories": [
     {
-      "id": "4bd0150a",
+      "id": "acc1",
       "type": "zipper",
       "name": "Zamek rozdzielczy",
       "pieceId": "front",
@@ -1101,7 +1101,7 @@
       "text": ""
     },
     {
-      "id": "c1636a12",
+      "id": "acc2",
       "type": "patch",
       "name": "Naszywka",
       "pieceId": "sleeve",
@@ -1114,7 +1114,7 @@
       "text": "PL"
     },
     {
-      "id": "8611a59b",
+      "id": "acc3",
       "type": "zipper",
       "name": "Kieszonka na r\u0119kawie",
       "pieceId": "sleeve",
@@ -1132,7 +1132,7 @@
   "embroideries": [],
   "seams": [
     {
-      "id": "e1f15c73",
+      "id": "seam1",
       "name": "Ramiona",
       "pieceA": "front",
       "edgeA": 1,
@@ -1144,7 +1144,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "61e34957",
+      "id": "seam2",
       "name": "R\u0119kawy",
       "pieceA": "sleeve",
       "edgeA": 1,
@@ -1156,7 +1156,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "63f1de3c",
+      "id": "seam3",
       "name": "Boki",
       "pieceA": "front",
       "edgeA": 3,
@@ -1168,7 +1168,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "bfec4fbc",
+      "id": "seam4",
       "name": "\u015Aci\u0105gacz do\u0142u",
       "pieceA": "band",
       "edgeA": 0,
@@ -1180,7 +1180,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "41de93fc",
+      "id": "seam5",
       "name": "Ko\u0142nierz",
       "pieceA": "collar",
       "edgeA": 0,
@@ -1221,9 +1221,9 @@
         "sleeve"
       ],
       "seams": [
-        "e1f15c73",
-        "61e34957",
-        "63f1de3c"
+        "seam1",
+        "seam2",
+        "seam3"
       ],
       "poses": {}
     },
@@ -1239,8 +1239,8 @@
         "sleeve"
       ],
       "seams": [
-        "bfec4fbc",
-        "41de93fc"
+        "seam4",
+        "seam5"
       ],
       "poses": {
         "collar": {

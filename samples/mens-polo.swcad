@@ -852,7 +852,7 @@
   ],
   "accessories": [
     {
-      "id": "cc6ac798",
+      "id": "acc1",
       "type": "button",
       "name": "Guziki listwy",
       "pieceId": "front",
@@ -869,7 +869,7 @@
   ],
   "embroideries": [
     {
-      "id": "da3c2d94",
+      "id": "emb1",
       "name": "Logo",
       "pieceId": "front",
       "strokes": [
@@ -904,7 +904,7 @@
       ]
     },
     {
-      "id": "5d2a5b07",
+      "id": "emb2",
       "name": "Napis: SC",
       "pieceId": "front",
       "strokes": [
@@ -969,7 +969,7 @@
   ],
   "seams": [
     {
-      "id": "12954ccd",
+      "id": "seam1",
       "name": "Listwa",
       "pieceA": "placket",
       "edgeA": 0,
@@ -981,7 +981,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "1af763be",
+      "id": "seam2",
       "name": "Ramiona",
       "pieceA": "front",
       "edgeA": 1,
@@ -993,7 +993,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "34a15285",
+      "id": "seam3",
       "name": "Ko\u0142nierz",
       "pieceA": "collar",
       "edgeA": 2,
@@ -1005,7 +1005,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "7e816dff",
+      "id": "seam4",
       "name": "G\u0142\u00F3wka \u2013 prz\u00F3d",
       "pieceA": "sleeve",
       "edgeA": 1,
@@ -1017,7 +1017,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "f45e2b86",
+      "id": "seam5",
       "name": "Boki z rozporkami",
       "pieceA": "front",
       "edgeA": 3,
@@ -1038,7 +1038,7 @@
         "placket"
       ],
       "seams": [
-        "12954ccd"
+        "seam1"
       ],
       "poses": {
         "placket": {
@@ -1061,8 +1061,8 @@
         "collar"
       ],
       "seams": [
-        "1af763be",
-        "34a15285"
+        "seam2",
+        "seam3"
       ],
       "poses": {
         "collar": {
@@ -1085,8 +1085,8 @@
         "sleeve"
       ],
       "seams": [
-        "7e816dff",
-        "f45e2b86"
+        "seam4",
+        "seam5"
       ],
       "poses": {}
     },

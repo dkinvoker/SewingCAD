@@ -503,7 +503,7 @@
   ],
   "accessories": [
     {
-      "id": "279d94e3",
+      "id": "acc1",
       "type": "ribbon",
       "name": "Pasek na szyj\u0119",
       "pieceId": "apron",
@@ -518,7 +518,7 @@
       "text": ""
     },
     {
-      "id": "fe677adb",
+      "id": "acc2",
       "type": "ribbon",
       "name": "Pasek na szyj\u0119 2",
       "pieceId": "apron",
@@ -533,7 +533,7 @@
       "text": ""
     },
     {
-      "id": "cd80171a",
+      "id": "acc3",
       "type": "rivet",
       "name": "Nity pask\u00F3w",
       "pieceId": "apron",
@@ -548,7 +548,7 @@
       "text": ""
     },
     {
-      "id": "2848aa48",
+      "id": "acc4",
       "type": "rivet",
       "name": "Nity kieszeni",
       "pieceId": "pocket",
@@ -563,7 +563,7 @@
       "text": ""
     },
     {
-      "id": "21a6bdc3",
+      "id": "acc5",
       "type": "patch",
       "name": "Naszywka",
       "pieceId": "chestPocket",

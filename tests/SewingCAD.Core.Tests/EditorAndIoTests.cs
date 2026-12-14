@@ -162,4 +162,49 @@ public class EditorAndIoTests
             Assert.True(png.Length > 1000);
         }
     }
+
+    [Fact]
+    public void CuttingLayoutPlacesEveryCopyWithinTheFabricWidth()
+    {
+        var ev = ProjectEvaluator.Evaluate(SampleLibrary.Load("mens-shirt"));
+        var layouts = CuttingLayout.Compute(ev);
+        var oxford = Assert.Single(layouts);
+        var expected = ev.Pieces.Where(p => p.Source.MaterialId == "oxford").Sum(p => p.Source.CutCount);
+        Assert.Equal(expected, oxford.Pieces.Count);
+        Assert.All(oxford.Pieces, p => Assert.True(p.Box.Right <= oxford.FabricWidth + 0.01));
+        Assert.InRange(oxford.BuyLength, 100, 300);
+        // no two boxes overlap
+        for (var i = 0; i < oxford.Pieces.Count; i++)
+            for (var j = i + 1; j < oxford.Pieces.Count; j++)
+            {
+                var a = oxford.Pieces[i].Box;
+                var b = oxford.Pieces[j].Box;
+                Assert.False(a.X < b.Right - 0.01 && b.X < a.Right - 0.01 && a.Y < b.Bottom - 0.01 && b.Y < a.Bottom - 0.01);
+            }
+    }
+
+    [Fact]
+    public void BookletContainsCoverPlanAndSteps()
+    {
+        var project = SampleLibrary.Load("mens-tshirt");
+        var ev = ProjectEvaluator.Evaluate(project);
+        var doc = BookletExporter.Export(ev, new BookletOptions { Language = "pl", Illustrations = false });
+        Assert.True(doc.Pages.Count >= 3);
+        var bytes = doc.ToBytes();
+        Assert.StartsWith("%PDF", Encoding.ASCII.GetString(bytes, 0, 4));
+        var bom = BillOfMaterials.Compute(ev);
+        Assert.Equal(2, bom.Fabrics.Count);
+        Assert.Contains(bom.Notions, n => n.Type == "label");
+    }
+
+    [Fact]
+    public void PdfEmbedsImages()
+    {
+        var doc = new PdfDocument();
+        var img = new Rendering.RasterImage(4, 3);
+        doc.AddPage(100, 100).Image(PdfImage.FromRaster(img), 10, 10, 40, 30);
+        var text = Encoding.Latin1.GetString(doc.ToBytes());
+        Assert.Contains("/Subtype /Image", text);
+        Assert.Contains("/Im0 Do", text);
+    }
 }

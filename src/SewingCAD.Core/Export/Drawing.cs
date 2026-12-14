@@ -66,6 +66,15 @@ public static class ColorUtil
         return $"#{(int)Math.Round(r * 255):X2}{(int)Math.Round(g * 255):X2}{(int)Math.Round(b * 255):X2}";
     }
 
+    /// <summary>Blends colour a towards b (t = 0 → a, 1 → b).</summary>
+    public static string Mix(string a, string b, double t)
+    {
+        var (r1, g1, b1) = Parse(a);
+        var (r2, g2, b2) = Parse(b);
+        static int C(double x, double y, double t) => (int)Math.Round((x + (y - x) * t) * 255);
+        return $"#{C(r1, r2, t):X2}{C(g1, g2, t):X2}{C(b1, b2, t):X2}";
+    }
+
     public static bool IsValid(string? hex)
     {
         if (string.IsNullOrWhiteSpace(hex)) return false;

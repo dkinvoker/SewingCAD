@@ -1090,7 +1090,7 @@
   ],
   "accessories": [
     {
-      "id": "8b9adbd9",
+      "id": "acc1",
       "type": "drawstring",
       "name": "Sznurek",
       "pieceId": "hood",
@@ -1105,7 +1105,7 @@
       "text": ""
     },
     {
-      "id": "97f4f2b9",
+      "id": "acc2",
       "type": "rivet",
       "name": "Przelotki",
       "pieceId": "hood",
@@ -1120,7 +1120,7 @@
   ],
   "embroideries": [
     {
-      "id": "0230d9c5",
+      "id": "emb1",
       "name": "Napis: TATRY",
       "pieceId": "front",
       "strokes": [
@@ -1261,7 +1261,7 @@
       ]
     },
     {
-      "id": "46acf158",
+      "id": "emb2",
       "name": "G\u00F3ry",
       "pieceId": "front",
       "strokes": [
@@ -1292,7 +1292,7 @@
   ],
   "seams": [
     {
-      "id": "fef81cee",
+      "id": "seam1",
       "name": "Ramiona",
       "pieceA": "front",
       "edgeA": 1,
@@ -1304,7 +1304,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "6c994538",
+      "id": "seam2",
       "name": "Szew \u015Brodkowy kaptura",
       "pieceA": "hood",
       "edgeA": 3,
@@ -1316,7 +1316,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "d8111478",
+      "id": "seam3",
       "name": "Kaptur do dekoltu",
       "pieceA": "hood",
       "edgeA": 1,
@@ -1328,7 +1328,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "e45ac073",
+      "id": "seam4",
       "name": "R\u0119kawy",
       "pieceA": "sleeve",
       "edgeA": 1,
@@ -1340,7 +1340,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "c14e81f6",
+      "id": "seam5",
       "name": "Boki",
       "pieceA": "front",
       "edgeA": 3,
@@ -1352,7 +1352,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "1c418926",
+      "id": "seam6",
       "name": "Mankiety",
       "pieceA": "cuff",
       "edgeA": 0,
@@ -1364,7 +1364,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "640b1e33",
+      "id": "seam7",
       "name": "\u015Aci\u0105gacz do\u0142u",
       "pieceA": "band",
       "edgeA": 0,
@@ -1415,8 +1415,8 @@
         "back"
       ],
       "seams": [
-        "6c994538",
-        "d8111478"
+        "seam2",
+        "seam3"
       ],
       "poses": {
         "hood": {
@@ -1439,9 +1439,9 @@
         "sleeve"
       ],
       "seams": [
-        "fef81cee",
-        "e45ac073",
-        "c14e81f6"
+        "seam1",
+        "seam4",
+        "seam5"
       ],
       "poses": {}
     },
@@ -1456,8 +1456,8 @@
         "back"
       ],
       "seams": [
-        "1c418926",
-        "640b1e33"
+        "seam6",
+        "seam7"
       ],
       "poses": {}
     }

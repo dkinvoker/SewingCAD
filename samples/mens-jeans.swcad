@@ -979,7 +979,7 @@
   ],
   "accessories": [
     {
-      "id": "a50b3faa",
+      "id": "acc1",
       "type": "rivet",
       "name": "Nit kieszeni",
       "pieceId": "front",
@@ -992,7 +992,7 @@
       "text": ""
     },
     {
-      "id": "47de5d9f",
+      "id": "acc2",
       "type": "rivet",
       "name": "Nit kieszeni bok",
       "pieceId": "front",
@@ -1005,7 +1005,7 @@
       "text": ""
     },
     {
-      "id": "34fe6e84",
+      "id": "acc3",
       "type": "button",
       "name": "Guzik jeansowy",
       "pieceId": "waistband",
@@ -1018,7 +1018,7 @@
       "text": ""
     },
     {
-      "id": "4830e1ac",
+      "id": "acc4",
       "type": "patch",
       "name": "Naszywka sk\u00F3rzana",
       "pieceId": "waistband",
@@ -1031,7 +1031,7 @@
       "text": "SC"
     },
     {
-      "id": "c1319a7d",
+      "id": "acc5",
       "type": "zipper",
       "name": "Zamek",
       "pieceId": "front",
@@ -1048,7 +1048,7 @@
   ],
   "embroideries": [
     {
-      "id": "87fddcf4",
+      "id": "emb1",
       "name": "Ozdobne stebnowanie",
       "pieceId": "backPocket",
       "strokes": [
@@ -1069,7 +1069,7 @@
       ]
     },
     {
-      "id": "2be6891c",
+      "id": "emb2",
       "name": "Ozdobne stebnowanie 2",
       "pieceId": "backPocket",
       "strokes": [
@@ -1092,7 +1092,7 @@
   ],
   "seams": [
     {
-      "id": "ceb715f0",
+      "id": "seam1",
       "name": "Szew wewn\u0119trzny",
       "pieceA": "front",
       "edgeA": 5,
@@ -1104,7 +1104,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "02299504",
+      "id": "seam2",
       "name": "Krok",
       "pieceA": "front",
       "edgeA": 7,
@@ -1116,7 +1116,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "4debd9d5",
+      "id": "seam3",
       "name": "Boki",
       "pieceA": "front",
       "edgeA": 1,
@@ -1128,7 +1128,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "9836e599",
+      "id": "seam4",
       "name": "Pasek",
       "pieceA": "waistband",
       "edgeA": 2,
@@ -1208,8 +1208,8 @@
         "back"
       ],
       "seams": [
-        "ceb715f0",
-        "02299504"
+        "seam1",
+        "seam2"
       ],
       "poses": {}
     },
@@ -1221,7 +1221,7 @@
         "back"
       ],
       "seams": [
-        "4debd9d5"
+        "seam3"
       ],
       "poses": {}
     },
@@ -1234,7 +1234,7 @@
         "back"
       ],
       "seams": [
-        "9836e599"
+        "seam4"
       ],
       "poses": {}
     }

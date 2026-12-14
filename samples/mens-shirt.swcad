@@ -1195,7 +1195,7 @@
   ],
   "accessories": [
     {
-      "id": "6e7a5df4",
+      "id": "acc1",
       "type": "button",
       "name": "Guziki listwy",
       "pieceId": "front",
@@ -1210,7 +1210,7 @@
       "text": ""
     },
     {
-      "id": "96c8195a",
+      "id": "acc2",
       "type": "button",
       "name": "Guzik mankietu",
       "pieceId": "cuff",
@@ -1223,7 +1223,7 @@
       "text": ""
     },
     {
-      "id": "7c3286c3",
+      "id": "acc3",
       "type": "label",
       "name": "Metka",
       "pieceId": "yoke",
@@ -1239,7 +1239,7 @@
   "embroideries": [],
   "seams": [
     {
-      "id": "58b0e70a",
+      "id": "seam1",
       "name": "Karczek \u2013 ty\u0142",
       "pieceA": "yoke",
       "edgeA": 3,
@@ -1251,7 +1251,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "ab8b5712",
+      "id": "seam2",
       "name": "Ramiona",
       "pieceA": "yoke",
       "edgeA": 1,
@@ -1263,7 +1263,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "bb81d738",
+      "id": "seam3",
       "name": "G\u0142\u00F3wka \u2013 prz\u00F3d",
       "pieceA": "sleeve",
       "edgeA": 1,
@@ -1275,7 +1275,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "0cb51c83",
+      "id": "seam4",
       "name": "G\u0142\u00F3wka \u2013 ty\u0142",
       "pieceA": "sleeve",
       "edgeA": 0,
@@ -1287,7 +1287,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "9b0f285a",
+      "id": "seam5",
       "name": "Boki (szew francuski)",
       "pieceA": "front",
       "edgeA": 3,
@@ -1299,7 +1299,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "c7b6a362",
+      "id": "seam6",
       "name": "Mankiet",
       "pieceA": "cuff",
       "edgeA": 2,
@@ -1311,7 +1311,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "11286b02",
+      "id": "seam7",
       "name": "Ko\u0142nierz do st\u00F3jki",
       "pieceA": "stand",
       "edgeA": 0,
@@ -1323,7 +1323,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "b0ff1dad",
+      "id": "seam8",
       "name": "St\u00F3jka do dekoltu",
       "pieceA": "stand",
       "edgeA": 2,
@@ -1381,8 +1381,8 @@
         "front"
       ],
       "seams": [
-        "58b0e70a",
-        "ab8b5712"
+        "seam1",
+        "seam2"
       ],
       "poses": {
         "yoke": {
@@ -1406,8 +1406,8 @@
         "yoke"
       ],
       "seams": [
-        "11286b02",
-        "b0ff1dad"
+        "seam7",
+        "seam8"
       ],
       "poses": {
         "collar": {
@@ -1439,8 +1439,8 @@
         "back"
       ],
       "seams": [
-        "bb81d738",
-        "0cb51c83"
+        "seam3",
+        "seam4"
       ],
       "poses": {
         "sleeve": {
@@ -1463,7 +1463,7 @@
         "sleeve"
       ],
       "seams": [
-        "9b0f285a"
+        "seam5"
       ],
       "poses": {}
     },
@@ -1477,7 +1477,7 @@
         "back"
       ],
       "seams": [
-        "c7b6a362"
+        "seam6"
       ],
       "poses": {}
     }

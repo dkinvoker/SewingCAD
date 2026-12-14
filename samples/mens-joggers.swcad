@@ -751,7 +751,7 @@
   ],
   "accessories": [
     {
-      "id": "40ac8623",
+      "id": "acc1",
       "type": "drawstring",
       "name": "Sznurek",
       "pieceId": "waistband",
@@ -769,7 +769,7 @@
   "embroideries": [],
   "seams": [
     {
-      "id": "6fa5de42",
+      "id": "seam1",
       "name": "Boki",
       "pieceA": "front",
       "edgeA": 1,
@@ -781,7 +781,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "1cfd4e89",
+      "id": "seam2",
       "name": "Szew wewn\u0119trzny",
       "pieceA": "front",
       "edgeA": 5,
@@ -793,7 +793,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "e405b54f",
+      "id": "seam3",
       "name": "Krok",
       "pieceA": "front",
       "edgeA": 7,
@@ -805,7 +805,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "6145da72",
+      "id": "seam4",
       "name": "Pasek",
       "pieceA": "waistband",
       "edgeA": 2,
@@ -826,8 +826,8 @@
         "back"
       ],
       "seams": [
-        "6fa5de42",
-        "1cfd4e89"
+        "seam1",
+        "seam2"
       ],
       "poses": {}
     },
@@ -839,7 +839,7 @@
         "back"
       ],
       "seams": [
-        "e405b54f"
+        "seam3"
       ],
       "poses": {}
     },
@@ -853,7 +853,7 @@
         "back"
       ],
       "seams": [
-        "6145da72"
+        "seam4"
       ],
       "poses": {}
     }

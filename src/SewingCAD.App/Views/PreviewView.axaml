@@ -36,7 +36,9 @@
           <Button Classes="secondary" Padding="4,6" Margin="0,0,4,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{l:T ViewSide}" Command="{Binding ViewSideCommand}" />
           <Button Classes="secondary" Padding="4,6" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{l:T ViewBack}" Command="{Binding ViewBackCommand}" />
         </UniformGrid>
+        <TextBlock Classes="muted small" Text="{l:T Rotation}" Margin="0,4,0,-6" />
         <Slider Minimum="0" Maximum="360" Value="{Binding PreviewAngle}" />
+        <TextBlock Classes="muted small" Text="{l:T ZoomLabel}" Margin="0,0,0,-6" />
         <Slider Minimum="0.4" Maximum="4" Value="{Binding PreviewZoom}" />
         <CheckBox Content="{l:T ShowMannequin}" IsChecked="{Binding PreviewShowMannequin}" />
         <CheckBox Content="{l:T ShowSeams}" IsChecked="{Binding PreviewShowSeams}" />

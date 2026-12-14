@@ -777,7 +777,7 @@
   ],
   "accessories": [
     {
-      "id": "66bbeb76",
+      "id": "acc1",
       "type": "ribbon",
       "name": "Kokarda",
       "pieceId": "front",
@@ -792,7 +792,7 @@
       "text": ""
     },
     {
-      "id": "71e19cf1",
+      "id": "acc2",
       "type": "button",
       "name": "Guzik z p\u0119telk\u0105",
       "pieceId": "back",
@@ -808,7 +808,7 @@
   "embroideries": [],
   "seams": [
     {
-      "id": "37c11875",
+      "id": "seam1",
       "name": "Ramiona",
       "pieceA": "front",
       "edgeA": 1,
@@ -820,7 +820,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "bf953157",
+      "id": "seam2",
       "name": "R\u0119kawy",
       "pieceA": "sleeve",
       "edgeA": 1,
@@ -832,7 +832,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "4419aac7",
+      "id": "seam3",
       "name": "Boki (szew francuski)",
       "pieceA": "front",
       "edgeA": 3,
@@ -863,7 +863,7 @@
         "tie"
       ],
       "seams": [
-        "37c11875"
+        "seam1"
       ],
       "poses": {}
     },
@@ -876,7 +876,7 @@
         "sleeve"
       ],
       "seams": [
-        "bf953157"
+        "seam2"
       ],
       "poses": {
         "sleeve": {
@@ -899,7 +899,7 @@
         "sleeve"
       ],
       "seams": [
-        "4419aac7"
+        "seam3"
       ],
       "poses": {}
     }

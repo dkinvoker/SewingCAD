@@ -65,12 +65,24 @@ public sealed class PdfDocument
         BeginObj(4);
         Write($"<< /Producer (SewingCAD) /Title {PdfText.Literal(Title)} >>\nendobj\n");
 
+        // image XObjects are numbered after all pages
+        var nextImageObj = 5 + n * 2;
+        var imageIds = new List<int[]>();
+        foreach (var p in _pages)
+        {
+            var ids = new int[p.Images.Count];
+            for (var k = 0; k < ids.Length; k++) ids[k] = nextImageObj++;
+            imageIds.Add(ids);
+        }
+
         for (var i = 0; i < n; i++)
         {
             var p = _pages[i];
             BeginObj(PageObj(i));
+            var xobjects = imageIds[i].Length == 0 ? ""
+                : " /XObject << " + string.Join(' ', imageIds[i].Select((id, k) => $"/Im{k} {id} 0 R")) + " >>";
             Write($"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {PdfPage.F(p.Width)} {PdfPage.F(p.Height)}] " +
-                  $"/Resources << /Font << /F1 3 0 R >> >> /Contents {ContentObj(i)} 0 R >>\nendobj\n");
+                  $"/Resources << /Font << /F1 3 0 R >>{xobjects} >> /Contents {ContentObj(i)} 0 R >>\nendobj\n");
             var content = latin1.GetBytes(p.Content);
             BeginObj(ContentObj(i));
             Write($"<< /Length {content.Length} >>\nstream\n");
@@ -78,16 +90,61 @@ public sealed class PdfDocument
             Write("\nendstream\nendobj\n");
         }
 
+        for (var i = 0; i < n; i++)
+            for (var k = 0; k < _pages[i].Images.Count; k++)
+            {
+                var img = _pages[i].Images[k];
+                var data = Deflate(img.Rgb);
+                BeginObj(imageIds[i][k]);
+                Write($"<< /Type /XObject /Subtype /Image /Width {img.Width} /Height {img.Height} /ColorSpace /DeviceRGB " +
+                      $"/BitsPerComponent 8 /Filter /FlateDecode /Length {data.Length} >>\nstream\n");
+                stream.Write(data, 0, data.Length);
+                Write("\nendstream\nendobj\n");
+            }
+
         var xref = stream.Position;
         Write($"xref\n0 {offsets.Count + 1}\n0000000000 65535 f \n");
         foreach (var o in offsets) Write($"{o:D10} 00000 n \n");
         Write($"trailer\n<< /Size {offsets.Count + 1} /Root 1 0 R /Info 4 0 R >>\nstartxref\n{xref}\n%%EOF\n");
+    }
+
+    private static byte[] Deflate(byte[] raw)
+    {
+        using var ms = new MemoryStream();
+        using (var z = new System.IO.Compression.ZLibStream(ms, System.IO.Compression.CompressionLevel.Optimal, leaveOpen: true))
+            z.Write(raw, 0, raw.Length);
+        return ms.ToArray();
+    }
+}
+
+/// <summary>An RGB raster embedded in a PDF page.</summary>
+public sealed record PdfImage(int Width, int Height, byte[] Rgb)
+{
+    public static PdfImage FromRaster(Rendering.RasterImage image)
+    {
+        var rgb = new byte[image.Width * image.Height * 3];
+        for (var i = 0; i < image.Pixels.Length; i++)
+        {
+            var p = image.Pixels[i];
+            rgb[i * 3] = (byte)(p >> 16);
+            rgb[i * 3 + 1] = (byte)(p >> 8);
+            rgb[i * 3 + 2] = (byte)p;
+        }
+        return new PdfImage(image.Width, image.Height, rgb);
     }
 }
 
 public sealed class PdfPage(double width, double height)
 {
     private readonly StringBuilder _sb = new();
+    internal List<PdfImage> Images { get; } = [];
+
+    /// <summary>Draws an image with its lower-left corner at (x, y) scaled to w × h points.</summary>
+    public PdfPage Image(PdfImage image, double x, double y, double w, double h)
+    {
+        Images.Add(image);
+        return Raw($"q {F(w)} 0 0 {F(h)} {F(x)} {F(y)} cm /Im{Images.Count - 1} Do Q");
+    }
     public double Width { get; } = width;
     public double Height { get; } = height;
     internal string Content => _sb.ToString();
@@ -179,6 +236,7 @@ internal static class PdfText
 
     public static byte Encode(char c)
     {
+        c = c switch { '„' or '”' or '“' or '«' or '»' => '"', '’' or '‘' or '‚' => '\'', '…' => '.', '×' => 'x', _ => c };
         var idx = Array.IndexOf(ExtraChars, c);
         if (idx >= 0) return (byte)(128 + idx);
         if (c is >= ' ' and <= '~') return (byte)c;

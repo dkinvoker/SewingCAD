@@ -399,8 +399,18 @@ public sealed class GarmentRenderer
                         flare = 1 + stand * 0.012 + 0.08 + fall * 0.06;
                         r += 0.35;
                     }
+                    // the neckline is lower at the front: the collar follows it
+                    var front = Math.Max(0, Math.Cos(rad));
+                    yy -= 4 * front * front * front;
+                    var rr = r * flare;
+                    if (yy < _body.NeckBaseY)
+                    {
+                        // below the neck base the collar must sit on the chest, not inside it
+                        var tp = _body.TorsoPoint(yy, ang, 1, 0.9).P;
+                        rr = Math.Max(rr, Math.Sqrt(tp.X * tp.X + (tp.Z + 0.5) * (tp.Z + 0.5)));
+                    }
                     var n = new Vec3(Math.Sin(rad), 0.15, Math.Cos(rad)).Normalized;
-                    return (new Vec3(Math.Sin(rad) * r * flare, yy, -0.5 + Math.Cos(rad) * r * flare), n);
+                    return (new Vec3(Math.Sin(rad) * rr, yy, -0.5 + Math.Cos(rad) * rr), n);
                 };
             }
             case "waistband":

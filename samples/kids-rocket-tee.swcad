@@ -689,7 +689,7 @@
   "accessories": [],
   "embroideries": [
     {
-      "id": "8cd2fbd9",
+      "id": "emb1",
       "name": "Rakieta \u2013 kad\u0142ub",
       "pieceId": "front",
       "strokes": [
@@ -716,7 +716,7 @@
       ]
     },
     {
-      "id": "f250cdf2",
+      "id": "emb2",
       "name": "Rakieta \u2013 okienko",
       "pieceId": "front",
       "strokes": [
@@ -755,7 +755,7 @@
       ]
     },
     {
-      "id": "52fafcd1",
+      "id": "emb3",
       "name": "Rakieta \u2013 lotki",
       "pieceId": "front",
       "strokes": [
@@ -776,7 +776,7 @@
       ]
     },
     {
-      "id": "1dbab402",
+      "id": "emb4",
       "name": "Rakieta \u2013 lotki 2",
       "pieceId": "front",
       "strokes": [
@@ -797,7 +797,7 @@
       ]
     },
     {
-      "id": "56538c4a",
+      "id": "emb5",
       "name": "P\u0142omie\u0144",
       "pieceId": "front",
       "strokes": [
@@ -818,7 +818,7 @@
       ]
     },
     {
-      "id": "70b327be",
+      "id": "emb6",
       "name": "Gwiazdka 1",
       "pieceId": "front",
       "strokes": [
@@ -853,7 +853,7 @@
       ]
     },
     {
-      "id": "08f2ca7f",
+      "id": "emb7",
       "name": "Gwiazdka 2",
       "pieceId": "front",
       "strokes": [
@@ -888,7 +888,7 @@
       ]
     },
     {
-      "id": "deb6378b",
+      "id": "emb8",
       "name": "Gwiazdka 3",
       "pieceId": "front",
       "strokes": [
@@ -907,7 +907,7 @@
       ]
     },
     {
-      "id": "60d08612",
+      "id": "emb9",
       "name": "Napis: OLEK",
       "pieceId": "back",
       "strokes": [
@@ -1020,7 +1020,7 @@
   ],
   "seams": [
     {
-      "id": "998f4577",
+      "id": "seam1",
       "name": "Ramiona",
       "pieceA": "front",
       "edgeA": 1,
@@ -1032,7 +1032,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "d6733489",
+      "id": "seam2",
       "name": "\u015Aci\u0105gacz",
       "pieceA": "band",
       "edgeA": 0,
@@ -1044,7 +1044,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "7d542b88",
+      "id": "seam3",
       "name": "R\u0119kawy",
       "pieceA": "sleeve",
       "edgeA": 1,
@@ -1056,7 +1056,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "5908b513",
+      "id": "seam4",
       "name": "Boki",
       "pieceA": "front",
       "edgeA": 3,
@@ -1098,8 +1098,8 @@
         "band"
       ],
       "seams": [
-        "998f4577",
-        "d6733489"
+        "seam1",
+        "seam2"
       ],
       "poses": {}
     },
@@ -1112,8 +1112,8 @@
         "sleeve"
       ],
       "seams": [
-        "7d542b88",
-        "5908b513"
+        "seam3",
+        "seam4"
       ],
       "poses": {}
     },

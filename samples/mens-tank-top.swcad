@@ -571,7 +571,7 @@
   "embroideries": [],
   "seams": [
     {
-      "id": "7063cc3e",
+      "id": "seam1",
       "name": "Ramiona",
       "pieceA": "front",
       "edgeA": 1,
@@ -583,7 +583,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "1ac0d2e6",
+      "id": "seam2",
       "name": "Boki",
       "pieceA": "front",
       "edgeA": 3,
@@ -604,7 +604,7 @@
         "back"
       ],
       "seams": [
-        "7063cc3e"
+        "seam1"
       ],
       "poses": {}
     },
@@ -627,7 +627,7 @@
         "back"
       ],
       "seams": [
-        "1ac0d2e6"
+        "seam2"
       ],
       "poses": {}
     }

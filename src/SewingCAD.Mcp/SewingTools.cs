@@ -583,6 +583,38 @@ public sealed class SewingTools(McpSession session)
         return Ok(new { ok = true, path, pages = doc.Pages.Count });
     }
 
+    [McpServerTool(Name = "export_booklet_pdf")]
+    [Description("Exports an A4 sewing booklet PDF: cover with 3D renders, shopping list (fabric lengths from a cutting layout, notions, threads), measurements, cutting plan, the project description and every instruction step illustrated in 3D.")]
+    public string ExportBookletPdf(string path, string? profile = null, [Description("pl or en")] string language = "en")
+    {
+        var p = session.Require();
+        var clone = ProjectSerializer.Clone(p);
+        if (profile != null) ProjectEditor.SetActiveProfile(clone, profile);
+        var doc = BookletExporter.Export(ProjectEvaluator.Evaluate(clone), new BookletOptions
+        {
+            Language = language, ProfileName = string.IsNullOrEmpty(clone.ActiveProfile) ? null : clone.ActiveProfile,
+        });
+        doc.Save(path);
+        return Ok(new { ok = true, path, pages = doc.Pages.Count });
+    }
+
+    [McpServerTool(Name = "get_shopping_list")]
+    [Description("Bill of materials: fabric needed per material (length to buy from a cutting layout on the fabric width, area), notions with quantities and thread colours.")]
+    public string GetShoppingList(string? profile = null)
+    {
+        var p = session.Require();
+        var clone = ProjectSerializer.Clone(p);
+        if (profile != null) ProjectEditor.SetActiveProfile(clone, profile);
+        var bom = BillOfMaterials.Compute(ProjectEvaluator.Evaluate(clone));
+        return Ok(new
+        {
+            fabrics = bom.Fabrics.Select(f => new { material = f.Material.Name, id = f.Material.Id, fabric = f.Material.Fabric, color = f.Material.Color,
+                widthCm = f.Material.Width, lengthToBuyCm = f.LengthCm, areaM2 = Math.Round(f.AreaM2, 2) }),
+            notions = bom.Notions.Select(n => new { n.Type, n.Name, n.Color, n.Finish, sizeCm = n.Size, n.Quantity }),
+            threads = bom.ThreadColors,
+        });
+    }
+
     [McpServerTool(Name = "export_svg")]
     [Description("Exports all pieces as a 1:1 SVG (cm units). showPointNames helps when reviewing construction.")]
     public string ExportSvg(string path, bool showPointNames = false)
