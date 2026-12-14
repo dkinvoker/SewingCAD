@@ -69,12 +69,18 @@
 
     <!-- ======================= main tabs ======================= -->
     <TabControl Grid.Row="1" Name="MainTabs" SelectedIndex="{Binding SelectedTabIndex}" Padding="0" Margin="8,0,8,0">
+      <TabControl.Resources>
+        <x:Double x:Key="TabItemHeaderFontSize">17</x:Double>
+      </TabControl.Resources>
       <!-- ================= PATTERN ================= -->
       <TabItem Header="{l:T TabPattern}" Name="PatternTab">
         <Grid ColumnDefinitions="330,4,*,4,420">
           <!-- left side panel -->
           <Border Grid.Column="0" Classes="card" Padding="0" Margin="0,6,0,6">
             <TabControl Classes="side" Padding="8">
+              <TabControl.Resources>
+                <x:Double x:Key="TabItemHeaderFontSize">13</x:Double>
+              </TabControl.Resources>
               <TabItem Header="{l:T Pieces}">
                 <DockPanel>
                   <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="4" Margin="0,0,0,6">
@@ -90,7 +96,7 @@
                     <ListBox.ItemTemplate>
                       <DataTemplate x:DataType="vm:PieceRow">
                         <Grid ColumnDefinitions="Auto,*">
-                          <Border Width="14" Height="14" CornerRadius="3" Margin="0,0,8,0" Background="{Binding ColorHex}" BorderBrush="#9CA3AF" BorderThickness="1" />
+                          <Border Width="14" Height="14" CornerRadius="3" Margin="0,0,8,0" Background="{Binding ColorHex, Converter={x:Static vm:Converters.ToBrush}}" BorderBrush="#9CA3AF" BorderThickness="1" />
                           <StackPanel Grid.Column="1">
                             <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
                             <TextBlock Classes="muted" Text="{Binding Summary}" />
@@ -309,7 +315,7 @@
           <!-- canvas -->
           <Grid Grid.Column="2" RowDefinitions="Auto,*" Margin="0,6,0,6">
             <Border Classes="card" Padding="4" Margin="0,0,0,4">
-              <StackPanel Orientation="Horizontal" Spacing="2">
+              <WrapPanel Orientation="Horizontal">
                 <ToggleButton Classes="tool" Name="ToolSelect" Content="{l:T ToolSelect}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Select}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Select}" />
                 <ToggleButton Classes="tool" Name="ToolPoint" Content="{l:T ToolPoint}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Point}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Point}" />
                 <ToggleButton Classes="tool" Name="ToolLine" Content="{l:T ToolLine}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Line}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Line}" />
@@ -324,7 +330,7 @@
                 <CheckBox Content="{l:T ShowAllowance}" IsChecked="{Binding ShowSeamAllowance}" Margin="4,0" />
                 <CheckBox Content="{l:T ShowConstruction}" IsChecked="{Binding ShowConstruction}" Margin="4,0" />
                 <CheckBox Content="{l:T ShowNotions}" IsChecked="{Binding ShowAccessories}" Margin="4,0" />
-              </StackPanel>
+              </WrapPanel>
             </Border>
             <Border Grid.Row="1" Classes="card" Padding="0" ClipToBounds="True">
               <c:PatternCanvas Name="Canvas" Editor="{Binding}" />
@@ -358,7 +364,7 @@
                   <TextBlock Classes="h3" Text="{l:T Points}" />
                 </DockPanel>
                 <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T PointsHelp}" />
-                <Grid ColumnDefinitions="44,*,*,24,24" Margin="0,4,0,0">
+                <Grid ColumnDefinitions="60,*,*,26,26" Margin="0,4,0,0">
                   <TextBlock Classes="muted" Text="{l:T Name}" />
                   <TextBlock Grid.Column="1" Classes="muted" Text="X" Margin="4,0" />
                   <TextBlock Grid.Column="2" Classes="muted" Text="Y" Margin="4,0" />
@@ -367,7 +373,7 @@
                 <ItemsControl ItemsSource="{Binding Points}" Name="PointsList">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:PointRow">
-                      <Grid ColumnDefinitions="44,*,*,24,24" Margin="0,1" ToolTip.Tip="{Binding Value}">
+                      <Grid ColumnDefinitions="60,*,*,26,26" Margin="0,1" ToolTip.Tip="{Binding Value}">
                         <TextBox Classes="formula" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" FontWeight="{Binding IsSelected, Converter={x:Static vm:Converters.BoolToBold}}" GotFocus="OnPointFocus" />
                         <TextBox Grid.Column="1" Classes="formula" Margin="4,0,0,0" Text="{Binding X, UpdateSourceTrigger=LostFocus}" GotFocus="OnPointFocus" />
                         <TextBox Grid.Column="2" Classes="formula" Margin="4,0,0,0" Text="{Binding Y, UpdateSourceTrigger=LostFocus}" GotFocus="OnPointFocus" />

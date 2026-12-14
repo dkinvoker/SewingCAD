@@ -2,9 +2,13 @@
   <Folder Name="/src/">
     <Project Path="src/SewingCAD.App/SewingCAD.App.csproj" />
     <Project Path="src/SewingCAD.Core/SewingCAD.Core.csproj" />
+    <Project Path="src/SewingCAD.Mcp/SewingCAD.Mcp.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/SewingCAD.Core.Tests/SewingCAD.Core.Tests.csproj" />
     <Project Path="tests/SewingCAD.UI.Tests/SewingCAD.UI.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/SampleGenerator/SampleGenerator.csproj" />
   </Folder>
 </Solution>

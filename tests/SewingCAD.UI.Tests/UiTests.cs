@@ -77,6 +77,7 @@ public class UiTests
 
         var canvas = Find<PatternCanvas>(window, "Canvas");
         Assert.True(canvas.Bounds.Width > 100);
+        Screenshots.Save(window, "editor-new-piece");
         window.Close();
     }
 

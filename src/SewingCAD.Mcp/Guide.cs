@@ -1,0 +1,57 @@
+namespace SewingCAD.Mcp;
+
+public static class Guide
+{
+    public const string Short =
+        "SewingCAD: parametric sewing pattern CAD. Call get_guide first. Typical flow: new_project -> set_variable (ease etc.) -> " +
+        "add_material -> add_piece + set_points + set_outline/add_segment/set_edge -> set_markings -> add_seam -> add_accessory / " +
+        "add_embroidery_stroke -> add_instruction_step -> evaluate -> render_preview -> export_pdf. Units: cm, y grows downward.";
+
+    public const string Text = """
+# SewingCAD for agents
+
+## Model
+- A **project** (.swcad, JSON) holds measurements, variables, profiles, materials, pieces, seams, notions (accessories),
+  embroidery and step-by-step instructions. Mutating tools auto-save to the current file; the desktop app reloads it live.
+- **Units are centimetres.** The drafting coordinate system is **y-down** (x to the right, y towards the hem).
+- **Measurements** are body inputs (chest, waist, hip, neck, shoulder, backWidth, backLength, armLength, upperArm, wrist,
+  inseam, thigh, rise, head, height). **Variables** are formulas (ease, derived widths).
+- **Profiles** store measurement values for a person/size. The active profile drives evaluation and printing.
+
+## Formulas
+Numbers, + - * / ^ %, parentheses, measurement/variable names, point coordinates `A.x`, `A.y` (same piece) or
+`pieceId.A.x` (other piece). Functions: sqrt abs min max sin cos tan asin acos atan atan2 (degrees) hypot round floor
+ceil pow clamp; constant `pi`. Example: x = `chest/4 + ease/4`, y = `backLength + 2`.
+
+## Pieces
+1. `add_piece(name, id)` – use short ids like `front`, `back`, `sleeve`, `collar`, `cuff`, `yoke`, `pocket`.
+2. `set_points` – define named points (A, B, C... or meaningful names like `neckSide`, `shoulderTip`). Points used only
+   as Bézier controls or helpers should be `construction: true` (not printed).
+3. `set_outline(points)` – closed loop of straight edges in order (clockwise looks best). Then `set_edge(index, kind=
+   Quadratic|Cubic, control1, control2)` for curves (armholes, necklines, crotch, hems), `seamAllowance` per edge
+   (e.g. hem "3", fold edges get none automatically with `fold: true`).
+4. `set_markings` – notches (points on the outline to match) and grainline (two points, usually construction points).
+5. `add_segment(internal: true)` – darts, pocket placement, fold lines.
+6. `set_piece_properties` – cutCount, cutOnFold, mirroredPair, material, seam allowance (default 1 cm), and 3D placement:
+   region (front, back, left, right, sleeve-left, sleeve-right, collar, cuff, pocket, waistband, hood, flat),
+   `top` = cm below the neck base where the piece top sits, `offset` = cm from the body centre line, `mirror`.
+
+Draft half-pieces for symmetric fronts/backs and set `cutOnFold` (centre edge with `fold: true`) or `mirroredPair`.
+The 3D preview mirrors fold/pair pieces automatically.
+
+## Seams, notions, embroidery
+- `add_seam(pieceA, edgeA, pieceB, edgeB, threadColor, topstitchRows)` – evaluate reports both lengths: they should match
+  (ease in sleeves is fine).
+- `add_accessory` – buttons (count + x2,y2 to space them), zipper, ribbon, patch (with text), snap, clip, fringe, rivet,
+  buckle, drawstring, lace, label.
+- `add_embroidery_stroke` (free-hand polyline) or `add_text_embroidery` (lettering/monograms).
+
+## Instructions
+`add_instruction_step(title, markdown body, pieces)` – write clear, ordered steps: cutting, interfacing, darts, shoulder
+seams, collar, sleeves, side seams, hems, buttonholes, pressing. `set_step_pose` positions pieces in 3D for a step.
+
+## Checking
+`evaluate` (problems, sizes, seam lengths), `render_preview(view="pattern"|"3d")` then read the PNG,
+`export_pdf` for printing. Study `list_samples` / `open_sample` (e.g. men's shirt) to copy proven drafting.
+""";
+}

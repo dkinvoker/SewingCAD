@@ -17,6 +17,9 @@ public static class Converters
     public static readonly IValueConverter BoolToBold =
         new FuncValueConverter<bool, FontWeight>(b => b ? FontWeight.Bold : FontWeight.Normal);
 
+    public static readonly IValueConverter ToBrush =
+        new FuncValueConverter<string?, IBrush>(s => Color.TryParse(s, out var c) ? new SolidColorBrush(c) : Brushes.LightGray);
+
     public static readonly IValueConverter ToolIs = new ToolIsConverter();
 
     private sealed class ToolIsConverter : IValueConverter

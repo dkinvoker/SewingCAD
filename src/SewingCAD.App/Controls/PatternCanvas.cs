@@ -73,7 +73,7 @@ public sealed class PatternCanvas : Control
     private void Fit(bool invalidate)
     {
         var ev = Editor?.Evaluated;
-        if (ev == null || Bounds.Width < 10 || Bounds.Height < 10) return;
+        if (ev == null || Bounds.Width < 50 || Bounds.Height < 50) return;
         Core.Geometry.Rect? all = null;
         foreach (var p in ev.Pieces)
         {
@@ -618,7 +618,7 @@ public sealed class PatternCanvas : Control
     protected override void OnSizeChanged(SizeChangedEventArgs e)
     {
         base.OnSizeChanged(e);
-        if (!_fitted) InvalidateVisual();
+        if (!_fitted) Avalonia.Threading.Dispatcher.UIThread.Post(ZoomToFit);
     }
 
     /// <summary>Tool changes cancel a pending line.</summary>

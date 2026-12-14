@@ -98,6 +98,9 @@
     <Setter Property="MinHeight" Value="26" />
     <Setter Property="Padding" Value="6,3" />
   </Style>
+  <Style Selector="TextBox.formula, TextBox.small">
+    <Setter Property="MinHeight" Value="28" />
+  </Style>
   <Style Selector="TextBox.formula">
     <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, DejaVu Sans Mono, monospace" />
     <Setter Property="FontSize" Value="12" />

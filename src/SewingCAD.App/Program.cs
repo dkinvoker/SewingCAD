@@ -17,7 +17,7 @@ internal static class Program
             .Run();
 
         if (args.Contains("--mcp"))
-            return 0; // MCP_PLACEHOLDER
+            return Mcp.McpHost.RunAsync(args).GetAwaiter().GetResult();
         if (args.Contains("--register"))
             return FileAssociation.Register() ? 0 : 1;
         if (args.Contains("--unregister"))
