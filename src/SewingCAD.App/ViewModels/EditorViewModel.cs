@@ -79,8 +79,56 @@ public sealed partial class EditorViewModel : ViewModelBase
     public static IReadOnlyList<string> PatternList { get; } = ["none", "stripes", "checks", "dots", "herringbone"];
     public static IReadOnlyList<string> FinishList { get; } = ["plastic", "metal", "wood", "horn", "pearl", "fabric", "leather"];
     public static IReadOnlyList<string> StitchList { get; } = ["running", "backstitch", "satin", "chain", "stem", "cross", "french-knot", "fill"];
-    public static IReadOnlyList<string> RegionList { get; } =
-        ["front", "back", "left", "right", "sleeve-left", "sleeve-right", "collar", "cuff", "pocket", "waistband", "hood", "flat"];
+    public static IReadOnlyList<string> RegionList => Core.Rendering.GarmentRenderer.Regions;
+    public static IReadOnlyList<string> MannequinList { get; } = ["male", "female"];
+
+    // ------------------------------------------------------------------ 3D preview state
+
+    /// <summary>Incremented after every change of the project; the 3D views re-render when it changes.</summary>
+    [ObservableProperty] private int _revision;
+    [ObservableProperty] private double _previewAngle = 20;
+    [ObservableProperty] private double _previewElevation = 6;
+    [ObservableProperty] private double _previewZoom = 1;
+    [ObservableProperty] private bool _previewShowMannequin = true;
+    [ObservableProperty] private bool _previewShowSeams = true;
+    [ObservableProperty] private bool _previewShowAccessories = true;
+    [ObservableProperty] private bool _previewShowEmbroidery = true;
+    [ObservableProperty] private double _stepAngle = 20;
+    [ObservableProperty] private double _stepZoom = 1;
+
+    public int? SelectedStepIndex => SelectedStep == null ? null : Steps.IndexOf(SelectedStep);
+
+    [RelayCommand]
+    private void ResetPreview()
+    {
+        PreviewAngle = 20;
+        PreviewElevation = 6;
+        PreviewZoom = 1;
+    }
+
+    [RelayCommand]
+    private void ViewFront() => PreviewAngle = 0;
+
+    [RelayCommand]
+    private void ViewSide() => PreviewAngle = 90;
+
+    [RelayCommand]
+    private void ViewBack() => PreviewAngle = 180;
+
+    [RelayCommand]
+    private async Task SavePreviewImage()
+    {
+        var path = await Main.Dialogs.SaveFileAsync(L["SaveImage"], SafeFileName(Project.Name) + "-3d.png", ".png", "PNG");
+        if (path == null) return;
+        var png = Core.Rendering.GarmentRenderer.Render(Project, new Core.Rendering.GarmentRenderOptions
+        {
+            Width = 1600, Height = 2000, Angle = PreviewAngle, Elevation = PreviewElevation, Zoom = PreviewZoom,
+            ShowMannequin = PreviewShowMannequin, ShowSeams = PreviewShowSeams,
+            ShowAccessories = PreviewShowAccessories, ShowEmbroidery = PreviewShowEmbroidery,
+        }).ToPng();
+        await File.WriteAllBytesAsync(path, png);
+        Status = Loc.Instance.Format("ExportedTo", path);
+    }
     public static IReadOnlyList<string> AudienceList { get; } = ["men", "women", "unisex", "kids"];
 
     [ObservableProperty] private PieceRow? _selectedPiece;
@@ -278,6 +326,7 @@ public sealed partial class EditorViewModel : ViewModelBase
         SelectedPiece = Pieces.FirstOrDefault(p => p.Model.Id == selectedPiece) ?? Pieces.FirstOrDefault();
         SelectedStep = stepIndex >= 0 && stepIndex < Steps.Count ? Steps[stepIndex] : Steps.FirstOrDefault();
         OnPropertyChanged(string.Empty);
+        Revision++;
         RequestRedraw();
     }
 
@@ -290,6 +339,7 @@ public sealed partial class EditorViewModel : ViewModelBase
         OnPropertyChanged(nameof(CanUndo));
         OnPropertyChanged(nameof(CanRedo));
         OnPropertyChanged(nameof(FabricUsage));
+        Revision++;
         RequestRedraw();
     }
 
@@ -793,7 +843,11 @@ public sealed partial class EditorViewModel : ViewModelBase
         SelectedStep = Steps[Math.Min(Steps.Count - 1, Steps.IndexOf(SelectedStep) + 1)];
     }
 
-    partial void OnSelectedStepChanged(StepRow? value) => RequestRedraw();
+    partial void OnSelectedStepChanged(StepRow? value)
+    {
+        OnPropertyChanged(nameof(SelectedStepIndex));
+        RequestRedraw();
+    }
 
     public string StepPosition =>
         SelectedStep == null ? "" : $"{Steps.IndexOf(SelectedStep) + 1} / {Steps.Count}";

@@ -37,6 +37,22 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
+          <Expander Header="{l:T StepPose}" HorizontalAlignment="Stretch">
+            <ItemsControl ItemsSource="{Binding SelectedStep.PieceToggles}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:StepPieceToggle">
+                  <Grid ColumnDefinitions="110,*,*,*,*,Auto" ColumnSpacing="4" Margin="0,2" IsVisible="{Binding IsIncluded}">
+                    <TextBlock VerticalAlignment="Center" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    <NumericUpDown Grid.Column="1" Classes="small" Increment="15" FormatString="0" Value="{Binding RotY}" ToolTip.Tip="{l:T RotateY}" />
+                    <NumericUpDown Grid.Column="2" Classes="small" Increment="15" FormatString="0" Value="{Binding RotX}" ToolTip.Tip="{l:T RotateX}" />
+                    <NumericUpDown Grid.Column="3" Classes="small" Increment="15" FormatString="0" Value="{Binding RotZ}" ToolTip.Tip="{l:T RotateZ}" />
+                    <NumericUpDown Grid.Column="4" Classes="small" Increment="5" FormatString="0" Value="{Binding Lift}" ToolTip.Tip="{l:T Lift}" />
+                    <CheckBox Grid.Column="5" Content="{l:T Flipped}" IsChecked="{Binding Flipped}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Expander>
           <TextBlock Classes="h3" Text="{l:T StepTextMarkdown}" />
         </StackPanel>
         <TextBox Name="StepBodyBox" AcceptsReturn="True" TextWrapping="Wrap" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="13"
@@ -51,12 +67,18 @@
           <TextBlock VerticalAlignment="Center" Text="{Binding StepPosition}" />
           <Button Classes="secondary" Content="▶" Command="{Binding NextStepCommand}" />
         </StackPanel>
-        <ScrollViewer>
-          <StackPanel Spacing="6">
-            <TextBlock Classes="h2" Text="{Binding SelectedStep.Header}" TextWrapping="Wrap" />
-            <c:MarkdownView Markdown="{Binding SelectedStep.Body}" />
-          </StackPanel>
-        </ScrollViewer>
+        <Grid RowDefinitions="*,8,*">
+          <Border CornerRadius="6" ClipToBounds="True">
+            <c:GarmentView Name="StepGarment" Project="{Binding Project}" Revision="{Binding Revision}" Step="{Binding SelectedStepIndex}"
+                           Angle="{Binding StepAngle, Mode=TwoWay}" Zoom="{Binding StepZoom, Mode=TwoWay}" />
+          </Border>
+          <ScrollViewer Grid.Row="2">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="h2" Text="{Binding SelectedStep.Header}" TextWrapping="Wrap" />
+              <c:MarkdownView Markdown="{Binding SelectedStep.Body}" />
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
       </DockPanel>
     </Border>
   </Grid>

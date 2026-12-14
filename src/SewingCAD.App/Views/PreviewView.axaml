@@ -1,10 +1,50 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:SewingCAD.App.ViewModels"
+             xmlns:c="using:SewingCAD.App.Controls"
              xmlns:l="using:SewingCAD.App.Localization"
              x:Class="SewingCAD.App.Views.PreviewView"
              x:DataType="vm:EditorViewModel">
-  <Border Classes="card" Margin="0,6">
-    <TextBlock Classes="muted" Text="{l:T Tab3D}" HorizontalAlignment="Center" VerticalAlignment="Center" />
-  </Border>
+  <Grid ColumnDefinitions="*,260" Margin="0,6">
+    <Border Classes="card" Padding="0" ClipToBounds="True">
+      <Grid>
+        <c:GarmentView Name="Garment"
+                       Project="{Binding Project}" Revision="{Binding Revision}"
+                       Angle="{Binding PreviewAngle, Mode=TwoWay}" Elevation="{Binding PreviewElevation, Mode=TwoWay}"
+                       Zoom="{Binding PreviewZoom, Mode=TwoWay}"
+                       ShowMannequin="{Binding PreviewShowMannequin}" ShowSeams="{Binding PreviewShowSeams}"
+                       ShowAccessories="{Binding PreviewShowAccessories}" ShowEmbroidery="{Binding PreviewShowEmbroidery}" />
+        <TextBlock Classes="muted small" Margin="12,8" VerticalAlignment="Bottom" HorizontalAlignment="Left" Text="{l:T PreviewHint}" />
+      </Grid>
+    </Border>
+
+    <Border Grid.Column="1" Classes="card" Margin="6,0,0,0">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="h3" Text="{l:T Mannequin}" />
+        <ComboBox HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:EditorViewModel.MannequinList}" SelectedItem="{Binding Mannequin}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <TextBlock Text="{Binding Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=Man_}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding ProfileChoices}" SelectedItem="{Binding ActiveProfile}" />
+
+        <TextBlock Classes="h3" Text="{l:T Tab3D}" Margin="0,8,0,0" />
+        <UniformGrid Columns="3">
+          <Button Classes="secondary" Padding="4,6" Margin="0,0,4,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{l:T ViewFront}" Command="{Binding ViewFrontCommand}" />
+          <Button Classes="secondary" Padding="4,6" Margin="0,0,4,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{l:T ViewSide}" Command="{Binding ViewSideCommand}" />
+          <Button Classes="secondary" Padding="4,6" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{l:T ViewBack}" Command="{Binding ViewBackCommand}" />
+        </UniformGrid>
+        <Slider Minimum="0" Maximum="360" Value="{Binding PreviewAngle}" />
+        <Slider Minimum="0.4" Maximum="4" Value="{Binding PreviewZoom}" />
+        <CheckBox Content="{l:T ShowMannequin}" IsChecked="{Binding PreviewShowMannequin}" />
+        <CheckBox Content="{l:T ShowSeams}" IsChecked="{Binding PreviewShowSeams}" />
+        <CheckBox Content="{l:T ShowNotions}" IsChecked="{Binding PreviewShowAccessories}" />
+        <CheckBox Content="{l:T ShowEmbroidery}" IsChecked="{Binding PreviewShowEmbroidery}" />
+        <Button Classes="secondary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,6,0,0" Content="{l:T ResetView}" Command="{Binding ResetPreviewCommand}" />
+        <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{l:T SaveImage}" Command="{Binding SavePreviewImageCommand}" />
+      </StackPanel>
+    </Border>
+  </Grid>
 </UserControl>

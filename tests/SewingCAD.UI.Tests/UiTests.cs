@@ -242,4 +242,47 @@ public class UiTests
         Assert.Contains(p.Measurements, m => m.Name == "waist");
         Assert.Equal("Nowy projekt", p.Name);
     }
+
+    [AvaloniaFact]
+    public void PreviewTabRenders3DAndRotates()
+    {
+        GarmentView.Synchronous = true;
+        try
+        {
+            var (window, vm, _) = Open();
+            vm.NewProject();
+            var editor = vm.Editor!;
+            editor.AddPieceCommand.Execute(null);
+            editor.SelectedTabIndex = 1;
+            Dispatcher.UIThread.RunJobs();
+            var view = Find<GarmentView>(window, "Garment");
+            Assert.True(view.Bounds.Width > 100);
+            Assert.Same(editor.Project, view.Project);
+            editor.ViewBackCommand.Execute(null);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(180, view.Angle);
+            var png = view.RenderPng(200, 260);
+            Assert.True(png.Length > 1000);
+            Screenshots.Save(window, "editor-3d");
+            window.Close();
+        }
+        finally { GarmentView.Synchronous = false; }
+    }
+
+    [AvaloniaFact]
+    public void StepPoseIsStoredInProject()
+    {
+        var (window, vm, _) = Open();
+        vm.NewProject();
+        var editor = vm.Editor!;
+        editor.AddPieceCommand.Execute(null);
+        editor.AddStepCommand.Execute(null);
+        var toggle = editor.SelectedStep!.PieceToggles.First();
+        toggle.IsIncluded = true;
+        toggle = editor.SelectedStep!.PieceToggles.First();
+        toggle.RotY = 90;
+        Assert.Equal(90, editor.Project.Instructions[0].Poses[editor.Project.Pieces[0].Id].RotY);
+        Assert.Equal(0, editor.SelectedStepIndex);
+        window.Close();
+    }
 }

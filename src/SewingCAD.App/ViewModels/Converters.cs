@@ -14,6 +14,17 @@ public static class Converters
     public static readonly IValueConverter Localize =
         new FuncValueConverter<string?, string>(s => s == null ? "" : Loc.Instance.Get("Acc_" + s));
 
+    /// <summary>Translates an identifier with the prefix given as converter parameter ("Reg_" + "front").</summary>
+    public static readonly IValueConverter LocalizeKey = new LocalizeKeyConverter();
+
+    private sealed class LocalizeKeyConverter : IValueConverter
+    {
+        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+            value == null ? "" : Loc.Instance.Get(parameter + value.ToString());
+
+        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) => null;
+    }
+
     public static readonly IValueConverter BoolToBold =
         new FuncValueConverter<bool, FontWeight>(b => b ? FontWeight.Bold : FontWeight.Normal);
 

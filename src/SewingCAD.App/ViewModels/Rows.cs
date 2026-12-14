@@ -725,4 +725,22 @@ public sealed class StepPieceToggle(StepRow step, Piece piece)
         get => step.Involves(piece.Id);
         set => step.TogglePiece(piece.Id, value);
     }
+
+    private PieceTransform Pose => step.GetPose(piece.Id);
+
+    private void Update(Action<PieceTransform> change)
+    {
+        var p = Pose;
+        var copy = new PieceTransform { X = p.X, Y = p.Y, Z = p.Z, RotX = p.RotX, RotY = p.RotY, RotZ = p.RotZ, Flipped = p.Flipped };
+        change(copy);
+        step.SetPose(piece.Id, copy);
+    }
+
+    /// <summary>Rotation around the vertical axis (degrees) shown in the step's 3D view.</summary>
+    public double RotY { get => Pose.RotY; set => Update(t => t.RotY = value); }
+    public double RotX { get => Pose.RotX; set => Update(t => t.RotX = value); }
+    public double RotZ { get => Pose.RotZ; set => Update(t => t.RotZ = value); }
+    /// <summary>Distance (cm) the piece is pulled away from the body, to show it "in hand".</summary>
+    public double Lift { get => Pose.Z; set => Update(t => t.Z = value); }
+    public bool Flipped { get => Pose.Flipped; set => Update(t => t.Flipped = value); }
 }
