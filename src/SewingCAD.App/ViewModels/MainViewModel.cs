@@ -38,8 +38,9 @@ public sealed partial class MainViewModel : ViewModelBase
 
     public EditorViewModel? Editor => Content as EditorViewModel;
 
-    partial void OnContentChanged(ViewModelBase value)
+    partial void OnContentChanged(ViewModelBase? oldValue, ViewModelBase newValue)
     {
+        if (oldValue is EditorViewModel old && !ReferenceEquals(old, newValue)) old.StopWatching();
         OnPropertyChanged(nameof(Editor));
         OnPropertyChanged(nameof(Title));
     }

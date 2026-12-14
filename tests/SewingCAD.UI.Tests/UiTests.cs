@@ -285,4 +285,22 @@ public class UiTests
         Assert.Equal(0, editor.SelectedStepIndex);
         window.Close();
     }
+
+    [AvaloniaFact]
+    public void ExternalChangeToFileIsReloaded()
+    {
+        var (window, vm, _) = Open();
+        vm.NewProject();
+        var editor = vm.Editor!;
+        var path = Path.Combine(Path.GetTempPath(), "swcad-reload-" + Guid.NewGuid().ToString("N") + ".swcad");
+        Assert.True(editor.SaveTo(path));
+        var other = ProjectSerializer.Load(path);
+        other.Name = "Changed by agent";
+        ProjectSerializer.Save(other, path);
+        editor.ReloadFromDisk();
+        Assert.Equal("Changed by agent", editor.Project.Name);
+        Assert.False(editor.IsDirty);
+        window.Close();
+        File.Delete(path);
+    }
 }

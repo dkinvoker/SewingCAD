@@ -57,7 +57,83 @@ public sealed partial class EditorViewModel : ViewModelBase
     public string DisplayName => (FilePath != null ? Path.GetFileNameWithoutExtension(FilePath) : Project.Name) + (IsDirty ? " •" : "");
 
     partial void OnIsDirtyChanged(bool value) => Main.RaiseTitle();
-    partial void OnFilePathChanged(string? value) => Main.RaiseTitle();
+    partial void OnFilePathChanged(string? value)
+    {
+        Main.RaiseTitle();
+        Watch(value);
+    }
+
+    // ------------------------------------------------------------------ live reload (e.g. edits made by an AI agent through MCP)
+
+    private FileSystemWatcher? _watcher;
+    private string? _lastDiskText;
+    private bool _reloadQueued;
+
+    private void Watch(string? path)
+    {
+        StopWatching();
+        if (path == null || !File.Exists(path)) return;
+        try
+        {
+            _lastDiskText = File.ReadAllText(path);
+            _watcher = new FileSystemWatcher(Path.GetDirectoryName(Path.GetFullPath(path))!, Path.GetFileName(path))
+            {
+                NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.Size | NotifyFilters.FileName,
+            };
+            _watcher.Changed += (_, _) => QueueReload();
+            _watcher.Renamed += (_, _) => QueueReload();
+            _watcher.Created += (_, _) => QueueReload();
+            _watcher.EnableRaisingEvents = true;
+        }
+        catch (Exception ex) when (ex is IOException or ArgumentException or UnauthorizedAccessException)
+        {
+            _watcher = null;
+        }
+    }
+
+    public void StopWatching()
+    {
+        _watcher?.Dispose();
+        _watcher = null;
+    }
+
+    private void QueueReload()
+    {
+        if (_reloadQueued) return;
+        _reloadQueued = true;
+        Avalonia.Threading.DispatcherTimer.RunOnce(() =>
+        {
+            _reloadQueued = false;
+            ReloadFromDisk();
+        }, TimeSpan.FromMilliseconds(350));
+    }
+
+    /// <summary>Reloads the file if another program (typically the MCP server) changed it.</summary>
+    public void ReloadFromDisk()
+    {
+        if (FilePath == null || !File.Exists(FilePath)) return;
+        string text;
+        try { text = File.ReadAllText(FilePath); }
+        catch (IOException) { QueueReload(); return; }
+        if (text == _lastDiskText) return;
+        if (IsDirty)
+        {
+            Status = L["ChangedOnDiskConflict"];
+            return;
+        }
+        try
+        {
+            var project = ProjectSerializer.Deserialize(text);
+            _lastDiskText = text;
+            ReplaceProject(project, markDirty: false);
+            Status = L["ReloadedFromDisk"];
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // half-written file; try again shortly
+            Status = ex.Message;
+        }
+    }
 
     // ------------------------------------------------------------------ collections
 
@@ -455,6 +531,7 @@ public sealed partial class EditorViewModel : ViewModelBase
         try
         {
             ProjectSerializer.Save(Project, path);
+            _lastDiskText = File.ReadAllText(path);
             FilePath = path;
             IsDirty = false;
             Main.Settings.AddRecent(path, Project.Name);

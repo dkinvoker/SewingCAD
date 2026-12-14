@@ -180,6 +180,9 @@ internal static class Strings
         ["Man_male"] = ("Male", "Męski"),
         ["Man_female"] = ("Female", "Damski"),
 
+        ["ReloadedFromDisk"] = ("Reloaded — the file was changed by another program (e.g. an AI agent).", "Wczytano ponownie — plik zmienił inny program (np. agent AI)."),
+        ["ChangedOnDiskConflict"] = ("The file was changed on disk, but you have unsaved changes. Save to keep yours or reopen the file.", "Plik zmienił się na dysku, ale masz niezapisane zmiany. Zapisz, aby zachować swoje, albo otwórz plik ponownie."),
+
         // 3D preview
         ["Mannequin"] = ("Mannequin", "Manekin"),
         ["ShowMannequin"] = ("Mannequin", "Manekin"),

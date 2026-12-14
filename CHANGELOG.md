@@ -3,6 +3,21 @@
 All notable changes to SewingCAD. Versions are `major.minor.build`; the build number is assigned by CI on every push to `main`.
 The newest section is used as the GitHub release notes.
 
+## [0.2] – 2026-12-14
+
+### Added
+- **Interactive 3D preview tab**: the garment on a male or female mannequin built from the active measurements; drag to
+  rotate, mouse wheel to zoom, arrow keys, front/side/back buttons, toggles for mannequin, seams and topstitching,
+  notions and embroidery, switching measurement profile, saving a high-resolution PNG.
+- **3D view of instruction steps**: each step shows only its pieces; every piece can be turned, tilted, rolled, pulled
+  away from the body or shown wrong side out, so the step illustrates how pieces are put together.
+- **Live reload**: when the open file is changed by another program (e.g. an AI agent using the MCP server), the editor
+  reloads it automatically; with unsaved local changes it warns instead.
+- Body regions in the piece panel are now localised and match the 3D renderer (left/right cuffs, leg front/back).
+
+### Changed
+- Fabric textures use a blurred level of detail when seen from far away, which removes moiré in the 3D view.
+
 ## [0.1] – 2026-12-14
 
 First public build.
