@@ -37,6 +37,8 @@ public static partial class Samples
             var p = make();
             Kit.Layout(p);
             StableIds(p);
+            // samples are written in Polish, so their measurement and variable names are Polish too
+            SewingCAD.Core.Editing.NameLocalizer.Localize(p, "pl");
             yield return (id, p);
         }
     }

@@ -24,6 +24,7 @@ public sealed class Loc : INotifyPropertyChanged
             var lang = Languages.Contains(value) ? value : "en";
             if (lang == _language) return;
             _language = lang;
+            Core.Localization.CoreText.Language = lang;
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("Item[]"));
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Language)));
         }

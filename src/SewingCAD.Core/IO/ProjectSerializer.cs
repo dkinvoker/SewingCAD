@@ -30,7 +30,7 @@ public static class ProjectSerializer
     public static Project Deserialize(string json)
     {
         var project = JsonSerializer.Deserialize(json, SewingJsonContext.Default.Project)
-                      ?? throw new InvalidDataException("Empty project file");
+                      ?? throw new InvalidDataException(Localization.CoreText.T("Empty project file"));
         if (project.FormatVersion > Project.CurrentFormatVersion)
             throw new InvalidDataException(
                 $"This project was created by a newer SewingCAD (format {project.FormatVersion}). Please update the application.");

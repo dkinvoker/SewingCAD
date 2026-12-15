@@ -3,30 +3,46 @@
              xmlns:vm="using:SewingCAD.App.ViewModels"
              xmlns:c="using:SewingCAD.App.Controls"
              xmlns:l="using:SewingCAD.App.Localization"
+             xmlns:m="using:SewingCAD.Core.Model"
              x:Class="SewingCAD.App.Views.InstructionsView"
              x:DataType="vm:EditorViewModel">
-  <Grid ColumnDefinitions="280,6,*,6,*" Margin="0,6">
-    <Border Classes="card">
+  <Grid Margin="0,6">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="250" MinWidth="180" MaxWidth="420" />
+      <ColumnDefinition Width="6" />
+      <ColumnDefinition Width="*" MinWidth="360" />
+      <ColumnDefinition Width="6" />
+      <ColumnDefinition Width="*" MinWidth="320" />
+    </Grid.ColumnDefinitions>
+    <GridSplitter Grid.Column="1" Classes="pane" ResizeDirection="Columns" />
+    <GridSplitter Grid.Column="3" Classes="pane" ResizeDirection="Columns" />
+
+    <!-- ================= step list ================= -->
+    <Border Classes="card" Padding="10">
       <DockPanel>
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="4" Margin="0,0,0,6">
+        <WrapPanel DockPanel.Dock="Top" Orientation="Horizontal" ItemSpacing="4" LineSpacing="4" Margin="0,0,0,6">
           <Button Classes="small" Name="AddStepButton" Content="{l:T AddStep}" Command="{Binding AddStepCommand}" />
-          <Button Classes="small" Content="▲" Command="{Binding MoveStepUpCommand}" />
-          <Button Classes="small" Content="▼" Command="{Binding MoveStepDownCommand}" />
+          <Button Classes="small" Content="▲" Command="{Binding MoveStepUpCommand}" ToolTip.Tip="{l:T MoveUp}" />
+          <Button Classes="small" Content="▼" Command="{Binding MoveStepDownCommand}" ToolTip.Tip="{l:T MoveDown}" />
           <Button Classes="small" Content="{l:T Delete}" Command="{Binding RemoveStepCommand}" />
-        </StackPanel>
+        </WrapPanel>
         <ListBox Classes="plain" Name="StepList" ItemsSource="{Binding Steps}" SelectedItem="{Binding SelectedStep}">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:StepRow">
-              <TextBlock Text="{Binding Header}" TextWrapping="Wrap" />
+              <StackPanel>
+                <TextBlock Text="{Binding Header}" TextWrapping="Wrap" />
+                <TextBlock Classes="muted" FontSize="11" Text="{Binding FiguresSummary}" IsVisible="{Binding HasFigures}" />
+              </StackPanel>
             </DataTemplate>
           </ListBox.ItemTemplate>
         </ListBox>
       </DockPanel>
     </Border>
 
-    <Border Grid.Column="2" Classes="card" IsVisible="{Binding SelectedStep, Converter={x:Static ObjectConverters.IsNotNull}}">
-      <DockPanel>
-        <StackPanel DockPanel.Dock="Top" Spacing="6">
+    <!-- ================= step editor ================= -->
+    <Border Grid.Column="2" Classes="card" Padding="0" IsVisible="{Binding SelectedStep, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <ScrollViewer Name="StepEditorScroll">
+        <StackPanel Spacing="6" Margin="14">
           <TextBox Name="StepTitleBox" FontSize="16" FontWeight="SemiBold" Text="{Binding SelectedStep.Title, UpdateSourceTrigger=LostFocus}" />
           <TextBlock Classes="h3" Text="{l:T PiecesInStep}" />
           <ItemsControl ItemsSource="{Binding SelectedStep.PieceToggles}">
@@ -37,48 +53,187 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-          <Expander Header="{l:T StepPose}" HorizontalAlignment="Stretch">
+
+          <TextBlock Classes="h3" Text="{l:T StepTextMarkdown}" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T StepTextHelp}" />
+          <TextBox Name="StepBodyBox" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="160" MaxHeight="320"
+                   FontFamily="Cascadia Mono, Consolas, monospace" FontSize="13"
+                   Text="{Binding SelectedStep.Body, UpdateSourceTrigger=PropertyChanged}" />
+
+          <!-- figures -->
+          <TextBlock Classes="h3" Text="{l:T Figures}" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T FiguresHelp}" />
+          <WrapPanel Orientation="Horizontal" ItemSpacing="4" LineSpacing="4">
+            <Button Classes="small" Name="AddAutoFiguresButton" Content="{l:T AddAutoFigures}" Command="{Binding AddAutoFiguresCommand}" ToolTip.Tip="{l:T AddAutoFiguresHelp}" />
+            <Button Classes="small" Name="AddSectionButton" Content="{l:T AddSectionFigure}">
+              <Button.Flyout>
+                <MenuFlyout ItemsSource="{x:Static vm:FigureRow.SectionList}">
+                  <MenuFlyout.ItemContainerTheme>
+                    <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="x:String">
+                      <Setter Property="Header" Value="{Binding Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=Sec_}" />
+                      <Setter Property="Command" Value="{Binding $parent[UserControl].((vm:EditorViewModel)DataContext).AddSectionFigureCommand}" />
+                      <Setter Property="CommandParameter" Value="{Binding}" />
+                    </ControlTheme>
+                  </MenuFlyout.ItemContainerTheme>
+                </MenuFlyout>
+              </Button.Flyout>
+            </Button>
+            <Button Classes="small" Name="AddMachineButton" Content="{l:T AddMachineFigure}" Command="{Binding AddMachineFigureCommand}" />
+            <Button Classes="small" Content="{l:T AddCuttingFigure}" Command="{Binding AddCuttingFigureCommand}" />
+            <Button Classes="small" Name="AddImageButton" Content="{l:T AddImageFigure}" Command="{Binding AddImageFigureCommand}" />
+          </WrapPanel>
+
+          <ItemsControl ItemsSource="{Binding SelectedStep.Figures}" Name="FigureEditors">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:FigureRow">
+                <Border Classes="card" Padding="10" Margin="0,4,0,0">
+                  <StackPanel Spacing="6">
+                    <DockPanel>
+                      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2">
+                        <Button Classes="toolbar" Padding="4" Content="▲" Command="{Binding MoveUpCommand}" ToolTip.Tip="{l:T MoveUp}" />
+                        <Button Classes="toolbar" Padding="4" Content="▼" Command="{Binding MoveDownCommand}" ToolTip.Tip="{l:T MoveDown}" />
+                        <Button Classes="toolbar" Padding="4" Content="✕" Command="{Binding RemoveCommand}" ToolTip.Tip="{l:T Delete}" />
+                      </StackPanel>
+                      <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Header}" />
+                    </DockPanel>
+                    <TextBox Classes="small" Watermark="{l:T FigureCaption}" Text="{Binding Caption, UpdateSourceTrigger=LostFocus}" />
+
+                    <!-- diagram -->
+                    <StackPanel Spacing="4" IsVisible="{Binding IsDiagram}">
+                      <TextBlock Classes="muted" Text="{l:T FigurePieces}" />
+                      <ItemsControl ItemsSource="{Binding Pieces}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:FigurePieceRow">
+                            <Grid ColumnDefinitions="*,*,70,Auto,Auto" ColumnSpacing="4" Margin="0,1">
+                              <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding $parent[ItemsControl].((vm:FigureRow)DataContext).AllPieces}" SelectedItem="{Binding Piece}">
+                                <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:PieceRow"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+                              </ComboBox>
+                              <ComboBox Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:FigurePieceRow.Sides}" SelectedItem="{Binding Side}">
+                                <ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=Side_}" /></DataTemplate></ComboBox.ItemTemplate>
+                              </ComboBox>
+                              <NumericUpDown Grid.Column="2" Classes="small" Increment="90" FormatString="0°" Value="{Binding Rotation}" ToolTip.Tip="{l:T RotationDeg}" />
+                              <CheckBox Grid.Column="3" MinWidth="0" Content="{l:T InterfacingShort}" IsChecked="{Binding Interfacing}" ToolTip.Tip="{l:T Interfacing}" />
+                              <Button Grid.Column="4" Classes="toolbar" Padding="3" Content="✕" Command="{Binding RemoveCommand}" />
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <TextBlock Classes="muted" Text="{l:T FigureStitches}" />
+                      <ItemsControl ItemsSource="{Binding Stitches}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:FigureStitchRow">
+                            <Grid ColumnDefinitions="*,*,*,Auto" ColumnSpacing="4" Margin="0,1">
+                              <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding Pieces}" SelectedItem="{Binding Piece}">
+                                <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:PieceRow"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+                              </ComboBox>
+                              <ComboBox Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding Edges}" SelectedItem="{Binding Edge}" />
+                              <ComboBox Grid.Column="2" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:FigureStitchRow.Styles}" SelectedItem="{Binding Style}">
+                                <ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=Sty_}" /></DataTemplate></ComboBox.ItemTemplate>
+                              </ComboBox>
+                              <Button Grid.Column="3" Classes="toolbar" Padding="3" Content="✕" Command="{Binding RemoveCommand}" />
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <WrapPanel ItemSpacing="6">
+                        <Button Classes="small" Content="{l:T FigureAddPiece}" Command="{Binding AddPieceCommand}" />
+                        <Button Classes="small" Content="{l:T FigureAddStitch}" Command="{Binding AddStitchCommand}" />
+                        <CheckBox Content="{l:T FigurePins}" IsChecked="{Binding Pins}" />
+                      </WrapPanel>
+                    </StackPanel>
+
+                    <!-- section -->
+                    <ComboBox Classes="small" HorizontalAlignment="Stretch" IsVisible="{Binding IsSection}" ItemsSource="{x:Static vm:FigureRow.SectionList}" SelectedItem="{Binding Section}">
+                      <ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=Sec_}" /></DataTemplate></ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <!-- machine -->
+                    <Grid IsVisible="{Binding IsMachine}" ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="6" RowSpacing="4">
+                      <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T MachineStitch}" />
+                      <ComboBox Grid.Column="1" Grid.ColumnSpan="3" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:FigureRow.MachineStitchList}" SelectedItem="{Binding MachineStitch}">
+                        <ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=MSt_}" /></DataTemplate></ComboBox.ItemTemplate>
+                      </ComboBox>
+                      <TextBlock Grid.Row="1" Classes="muted" VerticalAlignment="Center" Text="{l:T StitchLengthMm}" />
+                      <TextBox Grid.Row="1" Grid.Column="1" Classes="small" Text="{Binding MachineLength, UpdateSourceTrigger=LostFocus}" />
+                      <TextBlock Grid.Row="1" Grid.Column="2" Classes="muted" VerticalAlignment="Center" Text="{l:T StitchWidthMm}" />
+                      <TextBox Grid.Row="1" Grid.Column="3" Classes="small" Text="{Binding MachineWidth, UpdateSourceTrigger=LostFocus}" />
+                      <TextBlock Grid.Row="2" Classes="muted" VerticalAlignment="Center" Text="{l:T Needle}" />
+                      <TextBox Grid.Row="2" Grid.Column="1" Classes="small" Text="{Binding MachineNeedle, UpdateSourceTrigger=LostFocus}" />
+                      <TextBlock Grid.Row="2" Grid.Column="2" Classes="muted" VerticalAlignment="Center" Text="{l:T Foot}" />
+                      <TextBox Grid.Row="2" Grid.Column="3" Classes="small" Text="{Binding MachineFoot, UpdateSourceTrigger=LostFocus}" />
+                      <TextBox Grid.Row="3" Grid.ColumnSpan="4" Classes="small" Watermark="{l:T MachineNotes}" Text="{Binding MachineNotes, UpdateSourceTrigger=LostFocus}" />
+                    </Grid>
+
+                    <!-- cutting plan -->
+                    <ComboBox Classes="small" HorizontalAlignment="Stretch" IsVisible="{Binding IsCutting}" ItemsSource="{Binding $parent[UserControl].((vm:EditorViewModel)DataContext).Materials}" SelectedItem="{Binding CuttingMaterial}">
+                      <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:MaterialRow"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <!-- picture -->
+                    <Image IsVisible="{Binding IsImage}" Source="{Binding Bitmap}" MaxHeight="140" HorizontalAlignment="Left" Stretch="Uniform" />
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <Expander Header="{l:T StepPose}" HorizontalAlignment="Stretch" Margin="0,8,0,0">
             <ItemsControl ItemsSource="{Binding SelectedStep.PieceToggles}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:StepPieceToggle">
-                  <Grid ColumnDefinitions="110,*,*,*,*,Auto" ColumnSpacing="4" Margin="0,2" IsVisible="{Binding IsIncluded}">
+                  <Grid ColumnDefinitions="100,*,*,*,*,Auto" ColumnSpacing="4" Margin="0,2" IsVisible="{Binding IsIncluded}">
                     <TextBlock VerticalAlignment="Center" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                     <NumericUpDown Grid.Column="1" Classes="small" Increment="15" FormatString="0" Value="{Binding RotY}" ToolTip.Tip="{l:T RotateY}" />
                     <NumericUpDown Grid.Column="2" Classes="small" Increment="15" FormatString="0" Value="{Binding RotX}" ToolTip.Tip="{l:T RotateX}" />
                     <NumericUpDown Grid.Column="3" Classes="small" Increment="15" FormatString="0" Value="{Binding RotZ}" ToolTip.Tip="{l:T RotateZ}" />
                     <NumericUpDown Grid.Column="4" Classes="small" Increment="5" FormatString="0" Value="{Binding Lift}" ToolTip.Tip="{l:T Lift}" />
-                    <CheckBox Grid.Column="5" Content="{l:T Flipped}" IsChecked="{Binding Flipped}" />
+                    <CheckBox Grid.Column="5" MinWidth="0" Content="{l:T Flipped}" IsChecked="{Binding Flipped}" />
                   </Grid>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </Expander>
-          <TextBlock Classes="h3" Text="{l:T StepTextMarkdown}" />
         </StackPanel>
-        <TextBox Name="StepBodyBox" AcceptsReturn="True" TextWrapping="Wrap" FontFamily="Cascadia Mono, Consolas, monospace" FontSize="13"
-                 Text="{Binding SelectedStep.Body, UpdateSourceTrigger=PropertyChanged}" />
-      </DockPanel>
+      </ScrollViewer>
     </Border>
 
-    <Border Grid.Column="4" Classes="card">
+    <!-- ================= page preview (as in a sewing book) ================= -->
+    <Border Grid.Column="4" Classes="card" Padding="0">
       <DockPanel>
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,0,0,8">
-          <Button Classes="secondary" Content="◀" Command="{Binding PreviousStepCommand}" />
-          <TextBlock VerticalAlignment="Center" Text="{Binding StepPosition}" />
-          <Button Classes="secondary" Content="▶" Command="{Binding NextStepCommand}" />
-        </StackPanel>
-        <Grid RowDefinitions="*,8,*">
-          <Border CornerRadius="6" ClipToBounds="True">
-            <c:GarmentView Name="StepGarment" Project="{Binding Project}" Revision="{Binding Revision}" Step="{Binding SelectedStepIndex}"
-                           Angle="{Binding StepAngle, Mode=TwoWay}" Zoom="{Binding StepZoom, Mode=TwoWay}" />
-          </Border>
-          <ScrollViewer Grid.Row="2">
-            <StackPanel Spacing="6">
-              <TextBlock Classes="h2" Text="{Binding SelectedStep.Header}" TextWrapping="Wrap" />
+        <Border DockPanel.Dock="Top" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="0,0,0,1" Padding="10,8">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <Button Classes="secondary" Padding="10,4" Content="◀" Command="{Binding PreviousStepCommand}" />
+            <TextBlock VerticalAlignment="Center" Text="{Binding StepPosition}" />
+            <Button Classes="secondary" Padding="10,4" Content="▶" Command="{Binding NextStepCommand}" />
+            <ToggleButton Classes="tool" Name="Show3DToggle" Margin="10,0,0,0" Content="{l:T Step3D}" IsChecked="{Binding ShowStep3D}" />
+          </StackPanel>
+        </Border>
+        <Border DockPanel.Dock="Bottom" Height="300" IsVisible="{Binding ShowStep3D}" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="0,1,0,0">
+          <c:GarmentView Name="StepGarment" Project="{Binding Project}" Revision="{Binding Revision}" Step="{Binding SelectedStepIndex}"
+                         Angle="{Binding StepAngle, Mode=TwoWay}" Zoom="{Binding StepZoom, Mode=TwoWay}" />
+        </Border>
+        <ScrollViewer Background="#F3F4F6">
+          <Border Background="White" Margin="14" Padding="22,18" CornerRadius="4" BoxShadow="0 1 4 0 #22000000">
+            <StackPanel Spacing="10">
+              <TextBlock Classes="h2" FontSize="20" Text="{Binding SelectedStep.Header}" TextWrapping="Wrap" />
               <c:MarkdownView Markdown="{Binding SelectedStep.Body}" />
+              <ItemsControl ItemsSource="{Binding SelectedStep.Figures}" Name="FigurePreview">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:FigureRow">
+                    <StackPanel Spacing="4" Margin="0,8,0,4">
+                      <c:DrawingView Drawing="{Binding Drawing}" IsVisible="{Binding IsVector}" HorizontalAlignment="Center" MaxDrawingHeight="460" />
+                      <Image Source="{Binding Bitmap}" IsVisible="{Binding IsImage}" MaxHeight="420" Stretch="Uniform" HorizontalAlignment="Center" />
+                      <TextBlock HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" FontSize="12" FontStyle="Italic" Foreground="#4B5563">
+                        <Run FontWeight="SemiBold" Text="{Binding FigureLabel}" />
+                        <Run Text="{Binding Caption}" />
+                      </TextBlock>
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
             </StackPanel>
-          </ScrollViewer>
-        </Grid>
+          </Border>
+        </ScrollViewer>
       </DockPanel>
     </Border>
   </Grid>

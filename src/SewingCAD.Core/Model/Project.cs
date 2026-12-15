@@ -38,6 +38,8 @@ public sealed class Project
     public List<Embroidery> Embroideries { get; set; } = [];
     public List<Seam> Seams { get; set; } = [];
     public List<InstructionStep> Instructions { get; set; } = [];
+    /// <summary>Pictures used by instruction figures.</summary>
+    public List<ProjectImage> Images { get; set; } = [];
 
     /// <summary>Default thread colour (hex #RRGGBB) for seams that do not define their own.</summary>
     public string ThreadColor { get; set; } = "#2B2B2B";
@@ -46,6 +48,7 @@ public sealed class Project
 
     public Piece? FindPiece(string id) => Pieces.FirstOrDefault(p => p.Id == id);
     public Material? FindMaterial(string id) => Materials.FirstOrDefault(m => m.Id == id);
+    public ProjectImage? FindImage(string? id) => id == null ? null : Images.FirstOrDefault(i => i.Id == id);
     public MeasurementProfile? FindProfile(string name) => Profiles.FirstOrDefault(p => p.Name == name);
 }
 

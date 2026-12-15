@@ -94,10 +94,12 @@ public sealed class PdfDocument
             for (var k = 0; k < _pages[i].Images.Count; k++)
             {
                 var img = _pages[i].Images[k];
-                var data = Deflate(img.Rgb);
+                var data = img.Jpeg ?? Deflate(img.Rgb);
+                var filter = img.Jpeg != null ? "/DCTDecode" : "/FlateDecode";
+                var space = img.Jpeg != null && img.JpegComponents == 1 ? "/DeviceGray" : img.Jpeg != null && img.JpegComponents == 4 ? "/DeviceCMYK" : "/DeviceRGB";
                 BeginObj(imageIds[i][k]);
-                Write($"<< /Type /XObject /Subtype /Image /Width {img.Width} /Height {img.Height} /ColorSpace /DeviceRGB " +
-                      $"/BitsPerComponent 8 /Filter /FlateDecode /Length {data.Length} >>\nstream\n");
+                Write($"<< /Type /XObject /Subtype /Image /Width {img.Width} /Height {img.Height} /ColorSpace {space} " +
+                      $"/BitsPerComponent 8 /Filter {filter} /Length {data.Length} >>\nstream\n");
                 stream.Write(data, 0, data.Length);
                 Write("\nendstream\nendobj\n");
             }
@@ -120,6 +122,22 @@ public sealed class PdfDocument
 /// <summary>An RGB raster embedded in a PDF page.</summary>
 public sealed record PdfImage(int Width, int Height, byte[] Rgb)
 {
+    /// <summary>When set, the image is embedded as JPEG (DCTDecode) instead of <see cref="Rgb"/>.</summary>
+    public byte[]? Jpeg { get; init; }
+    public int JpegComponents { get; init; } = 3;
+
+    /// <summary>Picture stored in a project (JPEG embedded as is, PNG decoded).</summary>
+    public static PdfImage? FromProjectImage(Model.ProjectImage image)
+    {
+        byte[] data;
+        try { data = Convert.FromBase64String(image.Data); }
+        catch (FormatException) { return null; }
+        if (Rendering.ImageCodec.ProbeJpeg(data) is { } j)
+            return new PdfImage(j.Width, j.Height, []) { Jpeg = data, JpegComponents = j.Components };
+        if (Rendering.ImageCodec.DecodePng(data) is { } png) return new PdfImage(png.Width, png.Height, png.Rgb);
+        return null;
+    }
+
     public static PdfImage FromRaster(Rendering.RasterImage image)
     {
         var rgb = new byte[image.Width * image.Height * 3];

@@ -1,0 +1,104 @@
+using System.Globalization;
+
+namespace SewingCAD.Core.Localization;
+
+/// <summary>
+/// Translates messages produced by the core library (validation errors, evaluation errors).
+/// The English template is the key; <see cref="Language"/> is set by the desktop app when the user switches language.
+/// The MCP server keeps English.
+/// </summary>
+public static class CoreText
+{
+    private static volatile string _language = "en";
+
+    /// <summary>"en" or "pl".</summary>
+    public static string Language
+    {
+        get => _language;
+        set => _language = value == "pl" ? "pl" : "en";
+    }
+
+    public static bool IsPolish => _language == "pl";
+
+    /// <summary>Translates a fixed English text.</summary>
+    public static string T(string english) =>
+        IsPolish && Polish.TryGetValue(english, out var pl) ? pl : english;
+
+    /// <summary>Translates an English template and formats it with the arguments.</summary>
+    public static string F(string englishTemplate, params object?[] args) =>
+        string.Format(CultureInfo.InvariantCulture, T(englishTemplate), args);
+
+    private static readonly Dictionary<string, string> Polish = new(StringComparer.Ordinal)
+    {
+        // name kinds (used inside other messages, genitive in Polish)
+        ["measurement"] = "wymiaru",
+        ["variable"] = "zmiennej",
+        ["point"] = "punktu",
+        ["piece id"] = "identyfikatora elementu",
+        ["seam allowance"] = "zapasu na szew",
+
+        // editing
+        ["Invalid {0} name '{1}'. Use letters, digits and '_' (must not start with a digit)."] =
+            "Nieprawidłowa nazwa {0}: „{1}”. Używaj liter, cyfr i „_” (nazwa nie może zaczynać się od cyfry).",
+        ["Invalid formula for {0}: {1}"] = "Błędna formuła dla {0}: {1}",
+        ["'{0}' is already a variable"] = "„{0}” jest już zmienną",
+        ["'{0}' is already a measurement"] = "„{0}” jest już wymiarem",
+        ["'{0}' already exists"] = "„{0}” już istnieje",
+        ["No measurement '{0}'"] = "Brak wymiaru „{0}”",
+        ["No variable '{0}'"] = "Brak zmiennej „{0}”",
+        ["Profile name is required"] = "Podaj nazwę osoby / rozmiaru",
+        ["Unknown measurement '{0}'"] = "Nieznany wymiar „{0}”",
+        ["No profile '{0}'"] = "Brak osoby / rozmiaru „{0}”",
+        ["No piece '{0}'"] = "Brak elementu „{0}”",
+        ["Piece name is required"] = "Podaj nazwę elementu",
+        ["Piece id '{0}' already exists"] = "Element o identyfikatorze „{0}” już istnieje",
+        ["No material '{0}'"] = "Brak materiału „{0}”",
+        ["No point '{0}' in {1}"] = "Brak punktu „{0}” w elemencie {1}",
+        ["No point '{0}'"] = "Brak punktu „{0}”",
+        ["Point '{0}' already exists"] = "Punkt „{0}” już istnieje",
+        ["Quadratic curve needs control1"] = "Krzywa kwadratowa potrzebuje punktu kontrolnego",
+        ["Cubic curve needs control1 and control2"] = "Krzywa sześcienna potrzebuje dwóch punktów kontrolnych",
+        ["An outline needs at least 3 points"] = "Obrys musi mieć co najmniej 3 punkty",
+        ["Edge index {0} out of range"] = "Nie ma krawędzi o numerze {0}",
+        ["Invalid colour '{0}' (use #RRGGBB)"] = "Nieprawidłowy kolor „{0}” (użyj #RRGGBB)",
+        ["Invalid colour '{0}'"] = "Nieprawidłowy kolor „{0}”",
+        ["Material id '{0}' already exists"] = "Materiał o identyfikatorze „{0}” już istnieje",
+        ["Edge {0} out of range for {1}"] = "Element {1} nie ma krawędzi {0}",
+        ["Embroidery stroke needs pairs of coordinates (at least 2 points)"] = "Ścieg haftu potrzebuje par współrzędnych (co najmniej 2 punkty)",
+        ["No seam '{0}'"] = "Brak szwu „{0}”",
+        ["Unknown fabric '{0}'. Known: {1}"] = "Nieznany rodzaj tkaniny „{0}”. Dostępne: {1}",
+        ["Unknown accessory type '{0}'. Known: {1}"] = "Nieznany rodzaj dodatku „{0}”. Dostępne: {1}",
+        ["Empty project file"] = "Pusty plik projektu",
+        ["Invalid name '{0}'"] = "Nieprawidłowa nazwa „{0}”",
+        ["No image '{0}'"] = "Brak obrazka „{0}”",
+        ["Only JPEG and PNG pictures are supported"] = "Obsługiwane są tylko obrazy JPEG i PNG",
+        ["No step {0}"] = "Brak kroku {0}",
+        ["Unknown figure kind '{0}'"] = "Nieznany rodzaj ilustracji „{0}”",
+        ["The point is used by an edge – delete the edge first"] = "Punkt jest używany przez krawędź – najpierw usuń krawędź",
+
+        // evaluation
+        ["Unknown point '{0}'"] = "Nieznany punkt „{0}”",
+        ["Circular reference involving '{0}'"] = "Odwołanie cykliczne (formuła zależy sama od siebie): „{0}”",
+        ["Result is not a finite number"] = "Wynik nie jest liczbą skończoną",
+        ["Variable {0}"] = "Zmienna {0}",
+        ["{0} seam allowance"] = "{0}: zapas na szew",
+        ["{0} edge {1}"] = "{0}: krawędź {1}",
+        ["{0} edge {1} seam allowance"] = "{0}: zapas na szew krawędzi {1}",
+        ["{0} line {1}"] = "{0}: linia {1}",
+        ["{0} outline"] = "{0}: obrys",
+        ["Edge {0} ends at '{1}' but the next edge starts at '{2}' (outline must be a closed loop)"] =
+            "Krawędź {0} kończy się w „{1}”, a następna zaczyna w „{2}” (obrys musi być zamknięty)",
+
+        // expressions
+        ["Unknown identifier '{0}'"] = "Nieznana nazwa „{0}” (nie ma takiego wymiaru, zmiennej ani punktu)",
+        ["Division by zero"] = "Dzielenie przez zero",
+        ["Unknown operator '{0}'"] = "Nieznany operator „{0}”",
+        ["sqrt of negative number"] = "Pierwiastek z liczby ujemnej",
+        ["Unknown function '{0}'"] = "Nieznana funkcja „{0}”",
+        ["Empty expression"] = "Pusta formuła",
+        ["Unexpected '{0}' at position {1}"] = "Nieoczekiwany znak „{0}” na pozycji {1}",
+        ["Unexpected end of expression"] = "Formuła urywa się w połowie",
+        ["Expected '{0}'"] = "Brakuje „{0}”",
+        ["Wrong number of arguments for '{0}'"] = "Zła liczba argumentów funkcji „{0}”",
+    };
+}

@@ -75,7 +75,16 @@
       </TabControl.Resources>
       <!-- ================= PATTERN ================= -->
       <TabItem Header="{l:T TabPattern}" Name="PatternTab">
-        <Grid ColumnDefinitions="330,4,*,4,420">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="340" MinWidth="260" MaxWidth="600" />
+            <ColumnDefinition Width="6" />
+            <ColumnDefinition Width="*" MinWidth="300" />
+            <ColumnDefinition Width="6" />
+            <ColumnDefinition Width="380" MinWidth="300" MaxWidth="700" />
+          </Grid.ColumnDefinitions>
+          <GridSplitter Grid.Column="1" Classes="pane" ResizeDirection="Columns" />
+          <GridSplitter Grid.Column="3" Classes="pane" ResizeDirection="Columns" />
           <!-- left side panel -->
           <Border Grid.Column="0" Classes="card" Padding="0" Margin="0,6,0,6">
             <TabControl Classes="side" Padding="8" SelectedIndex="{Binding SideTabIndex}">
@@ -113,6 +122,12 @@
                 <ScrollViewer>
                   <StackPanel Spacing="4">
                     <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T MeasurementsHelp}" />
+                    <Border Classes="hint" IsVisible="{Binding CanLocalizeNames}">
+                      <StackPanel Spacing="6">
+                        <TextBlock TextWrapping="Wrap" FontSize="12" Text="{l:T LocalizeNamesHint}" />
+                        <Button Classes="small" Name="LocalizeNamesButton" Content="{l:T LocalizeNames}" Command="{Binding LocalizeNamesCommand}" />
+                      </StackPanel>
+                    </Border>
                     <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,4">
                       <Button Classes="small" Content="{l:T Add}" Command="{Binding AddMeasurementCommand}" />
                       <Button Classes="small" Content="{l:T AddStandard}" Command="{Binding AddStandardMeasurementsCommand}" />
@@ -171,8 +186,12 @@
                                 <Button Grid.Column="2" Classes="toolbar" Content="✕" Command="{Binding RemoveCommand}" />
                               </Grid>
                               <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
-                                <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:EditorViewModel.FabricTypeList}" SelectedItem="{Binding Fabric}" />
-                                <ComboBox Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:EditorViewModel.PatternList}" SelectedItem="{Binding Pattern}" />
+                                <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:EditorViewModel.FabricTypeList}" SelectedItem="{Binding Fabric}" >
+<ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=Fab_}" /></DataTemplate></ComboBox.ItemTemplate>
+</ComboBox>
+                                <ComboBox Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:EditorViewModel.PatternList}" SelectedItem="{Binding Pattern}" >
+<ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=Pat_}" /></DataTemplate></ComboBox.ItemTemplate>
+</ComboBox>
                               </Grid>
                               <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="4">
                                 <TextBlock Classes="muted" VerticalAlignment="Center" Text="g/m²" />
@@ -221,8 +240,12 @@
                                 <Button Grid.Column="2" Classes="toolbar" Content="✕" Command="{Binding RemoveCommand}" />
                               </Grid>
                               <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
-                                <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:EditorViewModel.AccessoryTypeList}" SelectedItem="{Binding Type}" />
-                                <ComboBox Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:EditorViewModel.FinishList}" SelectedItem="{Binding Finish}" />
+                                <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:EditorViewModel.AccessoryTypeList}" SelectedItem="{Binding Type}" >
+<ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=Acc_}" /></DataTemplate></ComboBox.ItemTemplate>
+</ComboBox>
+                                <ComboBox Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:EditorViewModel.FinishList}" SelectedItem="{Binding Finish}" >
+<ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=Fin_}" /></DataTemplate></ComboBox.ItemTemplate>
+</ComboBox>
                               </Grid>
                               <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding $parent[UserControl].((vm:EditorViewModel)DataContext).Pieces}" SelectedItem="{Binding Piece}">
                                 <ComboBox.ItemTemplate>
@@ -255,7 +278,9 @@
                     <TextBlock Classes="h3" Text="{l:T Embroidery}" />
                     <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T EmbroideryHelp}" />
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
-                      <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:EditorViewModel.StitchList}" SelectedItem="{Binding EmbroideryStitch}" />
+                      <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:EditorViewModel.StitchList}" SelectedItem="{Binding EmbroideryStitch}" >
+<ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=St_}" /></DataTemplate></ComboBox.ItemTemplate>
+</ComboBox>
                       <TextBox Grid.Column="1" Classes="formula" Text="{Binding EmbroideryColor}" />
                     </Grid>
                     <StackPanel Orientation="Horizontal" Spacing="6">
@@ -343,7 +368,7 @@
             <ScrollViewer>
               <StackPanel Margin="12" Spacing="4" IsVisible="{Binding SelectedPiece, Converter={x:Static ObjectConverters.IsNotNull}}">
                 <TextBlock Classes="h2" Text="{Binding SelectedPiece.Name}" />
-                <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="4">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="4">
                   <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T Name}" />
                   <TextBox Grid.Column="1" Classes="small" Name="PieceNameBox" Text="{Binding SelectedPiece.Name, UpdateSourceTrigger=LostFocus}" />
                   <TextBlock Grid.Row="1" Classes="muted" VerticalAlignment="Center" Text="{l:T Material}" />
@@ -351,13 +376,13 @@
                     <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:MaterialRow"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
                   </ComboBox>
                   <TextBlock Grid.Row="2" Classes="muted" VerticalAlignment="Center" Text="{l:T CutCount}" />
-                  <NumericUpDown Grid.Row="2" Grid.Column="1" Minimum="1" Maximum="20" Increment="1" FormatString="0" Value="{Binding SelectedPiece.CutCount}" />
+                  <NumericUpDown Grid.Row="2" Grid.Column="1" Classes="small" Minimum="1" Maximum="20" Increment="1" FormatString="0" Value="{Binding SelectedPiece.CutCount}" />
                   <TextBlock Grid.Row="3" Classes="muted" VerticalAlignment="Center" Text="{l:T SeamAllowance}" />
                   <TextBox Grid.Row="3" Grid.Column="1" Classes="formula" Text="{Binding SelectedPiece.SeamAllowance, UpdateSourceTrigger=LostFocus}" />
-                  <StackPanel Grid.Row="4" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="12">
+                  <WrapPanel Grid.Row="4" Grid.ColumnSpan="2" Orientation="Horizontal" ItemSpacing="12">
                     <CheckBox Content="{l:T CutOnFold}" IsChecked="{Binding SelectedPiece.CutOnFold}" />
                     <CheckBox Content="{l:T MirroredPair}" IsChecked="{Binding SelectedPiece.MirroredPair}" />
-                  </StackPanel>
+                  </WrapPanel>
                 </Grid>
 
                 <DockPanel Margin="0,10,0,0">
@@ -365,7 +390,7 @@
                   <TextBlock Classes="h3" Text="{l:T Points}" />
                 </DockPanel>
                 <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T PointsHelp}" />
-                <Grid ColumnDefinitions="60,*,*,26,26" Margin="0,4,0,0">
+                <Grid ColumnDefinitions="64,*,*,30,26" Margin="0,4,0,0">
                   <TextBlock Classes="muted" Text="{l:T Name}" />
                   <TextBlock Grid.Column="1" Classes="muted" Text="X" Margin="4,0" />
                   <TextBlock Grid.Column="2" Classes="muted" Text="Y" Margin="4,0" />
@@ -374,11 +399,11 @@
                 <ItemsControl ItemsSource="{Binding Points}" Name="PointsList">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:PointRow">
-                      <Grid ColumnDefinitions="60,*,*,26,26" Margin="0,1" ToolTip.Tip="{Binding Value}">
+                      <Grid ColumnDefinitions="64,*,*,30,26" Margin="0,1" ToolTip.Tip="{Binding Value}">
                         <TextBox Classes="formula" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" FontWeight="{Binding IsSelected, Converter={x:Static vm:Converters.BoolToBold}}" GotFocus="OnPointFocus" />
                         <TextBox Grid.Column="1" Classes="formula" Margin="4,0,0,0" Text="{Binding X, UpdateSourceTrigger=LostFocus}" GotFocus="OnPointFocus" />
                         <TextBox Grid.Column="2" Classes="formula" Margin="4,0,0,0" Text="{Binding Y, UpdateSourceTrigger=LostFocus}" GotFocus="OnPointFocus" />
-                        <CheckBox Grid.Column="3" IsChecked="{Binding IsNotch}" MinWidth="0" Margin="4,0,0,0" />
+                        <CheckBox Grid.Column="3" IsChecked="{Binding IsNotch}" MinWidth="0" Padding="0" Margin="6,0,0,0" ToolTip.Tip="{l:T Notch}" />
                         <Button Grid.Column="4" Classes="toolbar" Padding="2" Content="✕" Command="{Binding RemoveCommand}" />
                       </Grid>
                     </DataTemplate>
@@ -403,7 +428,9 @@
                             <Button Grid.Column="5" Classes="toolbar" Padding="3" Content="✕" Command="{Binding RemoveCommand}" />
                           </Grid>
                           <Grid ColumnDefinitions="*,*,*" ColumnSpacing="4">
-                            <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:SegmentRow.Kinds}" SelectedItem="{Binding Kind}" />
+                            <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:SegmentRow.Kinds}" SelectedItem="{Binding Kind}" >
+<ComboBox.ItemTemplate><DataTemplate x:DataType="m:SegmentKind"><TextBlock Text="{Binding Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=Kind_}" /></DataTemplate></ComboBox.ItemTemplate>
+</ComboBox>
                             <ComboBox Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" IsVisible="{Binding IsCurve}" ItemsSource="{Binding PointNames}" SelectedItem="{Binding Control1}" />
                             <ComboBox Grid.Column="2" Classes="small" HorizontalAlignment="Stretch" IsVisible="{Binding IsCubic}" ItemsSource="{Binding PointNames}" SelectedItem="{Binding Control2}" />
                           </Grid>
@@ -430,7 +457,9 @@
                       <Grid ColumnDefinitions="*,*,*,*,Auto" ColumnSpacing="4" Margin="0,1">
                         <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding PointNames}" SelectedItem="{Binding From}" />
                         <ComboBox Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding PointNames}" SelectedItem="{Binding To}" />
-                        <ComboBox Grid.Column="2" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:SegmentRow.Kinds}" SelectedItem="{Binding Kind}" />
+                        <ComboBox Grid.Column="2" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:SegmentRow.Kinds}" SelectedItem="{Binding Kind}" >
+<ComboBox.ItemTemplate><DataTemplate x:DataType="m:SegmentKind"><TextBlock Text="{Binding Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=Kind_}" /></DataTemplate></ComboBox.ItemTemplate>
+</ComboBox>
                         <ComboBox Grid.Column="3" Classes="small" HorizontalAlignment="Stretch" IsVisible="{Binding IsCurve}" ItemsSource="{Binding PointNames}" SelectedItem="{Binding Control1}" />
                         <Button Grid.Column="4" Classes="toolbar" Padding="3" Content="✕" Command="{Binding RemoveCommand}" />
                       </Grid>
@@ -439,7 +468,7 @@
                 </ItemsControl>
 
                 <TextBlock Classes="h3" Text="{l:T Placement3D}" Margin="0,14,0,4" />
-                <Grid ColumnDefinitions="110,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="4">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="4">
                   <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T Region}" />
                   <ComboBox Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:EditorViewModel.RegionList}" SelectedItem="{Binding SelectedPiece.Region}">
                     <ComboBox.ItemTemplate>
@@ -452,11 +481,11 @@
                   <TextBox Grid.Row="1" Grid.Column="1" Classes="formula" Text="{Binding SelectedPiece.PlacementTop, UpdateSourceTrigger=LostFocus}" />
                   <TextBlock Grid.Row="2" Classes="muted" VerticalAlignment="Center" Text="{l:T PlacementOffset}" />
                   <TextBox Grid.Row="2" Grid.Column="1" Classes="formula" Text="{Binding SelectedPiece.PlacementOffset, UpdateSourceTrigger=LostFocus}" />
-                  <StackPanel Grid.Row="3" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="12">
+                  <WrapPanel Grid.Row="3" Grid.ColumnSpan="2" Orientation="Horizontal" ItemSpacing="12">
                     <CheckBox Content="{l:T Mirror}" IsChecked="{Binding SelectedPiece.PlacementMirror}" />
                     <CheckBox Content="{l:T Hidden3D}" IsChecked="{Binding SelectedPiece.Hidden3D}" />
                     <CheckBox Content="{l:T Folded3D}" IsChecked="{Binding SelectedPiece.Folded3D}" ToolTip.Tip="{l:T Folded3DHelp}" />
-                  </StackPanel>
+                  </WrapPanel>
                 </Grid>
                 <TextBlock Classes="h3" Text="{l:T Notes}" />
                 <TextBox AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" Text="{Binding SelectedPiece.Notes, UpdateSourceTrigger=LostFocus}" />
@@ -489,7 +518,9 @@
               <TextBlock Classes="muted" Text="{l:T Category}" />
               <TextBox Text="{Binding ProjectCategory, UpdateSourceTrigger=LostFocus}" />
               <TextBlock Classes="muted" Text="{l:T Audience}" />
-              <ComboBox HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:EditorViewModel.AudienceList}" SelectedItem="{Binding ProjectAudience}" />
+              <ComboBox HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:EditorViewModel.AudienceList}" SelectedItem="{Binding ProjectAudience}" >
+<ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=Aud_}" /></DataTemplate></ComboBox.ItemTemplate>
+</ComboBox>
               <TextBlock Classes="muted" Text="{l:T Difficulty}" />
               <NumericUpDown Minimum="1" Maximum="5" Increment="1" FormatString="0" Value="{Binding ProjectDifficulty}" />
             </StackPanel>

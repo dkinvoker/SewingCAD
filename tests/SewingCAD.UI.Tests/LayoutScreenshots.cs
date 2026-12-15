@@ -1,0 +1,59 @@
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
+using SewingCAD.App.Controls;
+using SewingCAD.App.ViewModels;
+using SewingCAD.App.Views;
+
+namespace SewingCAD.UI.Tests;
+
+/// <summary>Captures every editor panel at small window sizes (only when SEWINGCAD_LAYOUT_SHOTS is set) to spot clipped controls.</summary>
+public class LayoutScreenshots
+{
+    [AvaloniaFact]
+    public void CaptureLayouts()
+    {
+        var dir = Environment.GetEnvironmentVariable("SEWINGCAD_LAYOUT_SHOTS");
+        if (string.IsNullOrEmpty(dir)) return;
+        Directory.CreateDirectory(dir);
+        GarmentView.Synchronous = true;
+        try
+        {
+            foreach (var (w, h) in new[] { (1280, 720), (1920, 1080) })
+            {
+                var vm = new MainViewModel(new FakeDialogs(), Screenshots.TempSettings()) { Language = "pl" };
+                var window = new MainWindow { DataContext = vm, Width = w, Height = h };
+                window.Show();
+                void Pump() { for (var i = 0; i < 3; i++) Dispatcher.UIThread.RunJobs(); }
+                void Shot(string name)
+                {
+                    Pump();
+                    using var frame = window.CaptureRenderedFrame();
+                    frame?.Save(Path.Combine(dir, $"{w}-{name}.png"));
+                }
+                Pump();
+                Shot("start");
+                vm.OpenSample("mens-shirt");
+                var ed = vm.Editor!;
+                ed.SelectedPiece = ed.Pieces.First();
+                for (var i = 0; i < 5; i++) { ed.SideTabIndex = i; Shot($"side{i}"); }
+                ed.SideTabIndex = 0;
+                ed.SelectedTabIndex = 2;
+                Shot("instructions");
+                ed.SelectedStep = ed.Steps[2];
+                if (ed.SelectedStep.Model.Figures.Count == 0)
+                {
+                    ed.AddAutoFiguresCommand.Execute(null);
+                    ed.AddSectionFigureCommand.Execute("seam-flat-felled");
+                    ed.AddMachineFigureCommand.Execute(null);
+                }
+                Shot("instructions-figures");
+                ed.SelectedTabIndex = 3;
+                Shot("description");
+                ed.IsDirty = false;
+                window.Close();
+            }
+        }
+        finally { GarmentView.Synchronous = false; }
+    }
+}

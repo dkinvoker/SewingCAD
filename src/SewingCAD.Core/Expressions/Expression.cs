@@ -1,3 +1,4 @@
+using SewingCAD.Core.Localization;
 using System.Globalization;
 using System.Text;
 
@@ -108,7 +109,7 @@ internal sealed class IdentifierNode(string name) : Expression
     {
         if (resolver.TryResolve(Name, out var v)) return v;
         if (Name.Equals("pi", StringComparison.OrdinalIgnoreCase)) return Math.PI;
-        throw new ExpressionException($"Unknown identifier '{Name}'");
+        throw new ExpressionException(CoreText.F("Unknown identifier '{0}'", Name));
     }
 
     public override void CollectIdentifiers(ISet<string> into)
@@ -139,10 +140,10 @@ internal sealed class BinaryNode(char op, Expression left, Expression right) : E
             '+' => a + b,
             '-' => a - b,
             '*' => a * b,
-            '/' => b == 0 ? throw new ExpressionException("Division by zero") : a / b,
-            '%' => b == 0 ? throw new ExpressionException("Division by zero") : a % b,
+            '/' => b == 0 ? throw new ExpressionException(CoreText.T("Division by zero")) : a / b,
+            '%' => b == 0 ? throw new ExpressionException(CoreText.T("Division by zero")) : a % b,
             '^' => Math.Pow(a, b),
-            _ => throw new ExpressionException($"Unknown operator '{op}'"),
+            _ => throw new ExpressionException(CoreText.F("Unknown operator '{0}'", op)),
         };
     }
 
@@ -163,7 +164,7 @@ internal sealed class FunctionNode(string name, IReadOnlyList<Expression> args) 
         for (var i = 0; i < v.Length; i++) v[i] = args[i].Evaluate(resolver);
         return name.ToLowerInvariant() switch
         {
-            "sqrt" => Need(1, v)[0] < 0 ? throw new ExpressionException("sqrt of negative number") : Math.Sqrt(v[0]),
+            "sqrt" => Need(1, v)[0] < 0 ? throw new ExpressionException(CoreText.T("sqrt of negative number")) : Math.Sqrt(v[0]),
             "abs" => Math.Abs(Need(1, v)[0]),
             "min" => v.Length == 0 ? throw Arity() : v.Min(),
             "max" => v.Length == 0 ? throw Arity() : v.Max(),
@@ -180,11 +181,11 @@ internal sealed class FunctionNode(string name, IReadOnlyList<Expression> args) 
             "pow" => Math.Pow(Need(2, v)[0], v[1]),
             "hypot" => Math.Sqrt(Need(2, v)[0] * v[0] + v[1] * v[1]),
             "clamp" => Math.Clamp(Need(3, v)[0], v[1], Math.Max(v[1], v[2])),
-            _ => throw new ExpressionException($"Unknown function '{name}'"),
+            _ => throw new ExpressionException(CoreText.F("Unknown function '{0}'", name)),
         };
 
         double[] Need(int n, double[] values) => values.Length == n ? values : throw Arity();
-        ExpressionException Arity() => new($"Wrong number of arguments for '{name}'");
+        ExpressionException Arity() => new(CoreText.F("Wrong number of arguments for '{0}'", name));
     }
 
     public override void CollectIdentifiers(ISet<string> into)
@@ -205,10 +206,10 @@ internal sealed class Parser(string text)
 
     public Expression ParseAll()
     {
-        if (string.IsNullOrWhiteSpace(text)) throw new ExpressionException("Empty expression");
+        if (string.IsNullOrWhiteSpace(text)) throw new ExpressionException(CoreText.T("Empty expression"));
         var e = ParseAdditive();
         SkipWs();
-        if (_pos < text.Length) throw new ExpressionException($"Unexpected '{text[_pos]}' at position {_pos + 1}");
+        if (_pos < text.Length) throw new ExpressionException(CoreText.F("Unexpected '{0}' at position {1}", text[_pos], _pos + 1));
         return e;
     }
 
@@ -268,7 +269,7 @@ internal sealed class Parser(string text)
     private Expression ParsePrimary()
     {
         SkipWs();
-        if (_pos >= text.Length) throw new ExpressionException("Unexpected end of expression");
+        if (_pos >= text.Length) throw new ExpressionException(CoreText.T("Unexpected end of expression"));
         var c = text[_pos];
         if (c == '(')
         {
@@ -285,7 +286,7 @@ internal sealed class Parser(string text)
             SkipWs();
             if (Peek('('))
             {
-                if (!FunctionNode.Known.Contains(name)) throw new ExpressionException($"Unknown function '{name}'");
+                if (!FunctionNode.Known.Contains(name)) throw new ExpressionException(CoreText.F("Unknown function '{0}'", name));
                 _pos++;
                 var args = new List<Expression>();
                 SkipWs();
@@ -308,7 +309,7 @@ internal sealed class Parser(string text)
             }
             return new IdentifierNode(name);
         }
-        throw new ExpressionException($"Unexpected '{c}' at position {_pos + 1}");
+        throw new ExpressionException(CoreText.F("Unexpected '{0}' at position {1}", c, _pos + 1));
     }
 
     private Expression ParseNumber()
@@ -363,7 +364,7 @@ internal sealed class Parser(string text)
     private void Expect(char c)
     {
         SkipWs();
-        if (!Peek(c)) throw new ExpressionException($"Expected '{c}'");
+        if (!Peek(c)) throw new ExpressionException(CoreText.F("Expected '{0}'", c));
         _pos++;
     }
 

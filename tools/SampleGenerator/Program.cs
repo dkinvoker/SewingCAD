@@ -16,7 +16,9 @@ internal static class Program
         var report = args.Contains("--report");
         var renderIdx = Array.IndexOf(args, "--render");
         var renderDir = renderIdx >= 0 && renderIdx + 1 < args.Length ? args[renderIdx + 1] : null;
-        var positional = args.Where((a, i) => !a.StartsWith("--") && (renderIdx < 0 || i != renderIdx + 1)).ToList();
+        var figIdx = Array.IndexOf(args, "--figures");
+        var figDir = figIdx >= 0 && figIdx + 1 < args.Length ? args[figIdx + 1] : null;
+        var positional = args.Where((a, i) => !a.StartsWith("--") && (renderIdx < 0 || i != renderIdx + 1) && (figIdx < 0 || i != figIdx + 1)).ToList();
         var dir = positional.Count > 0 ? positional[0] : Path.Combine(FindRepoRoot(), "samples");
         Directory.CreateDirectory(dir);
         var failed = false;
@@ -47,6 +49,30 @@ internal static class Program
                     var b = Len(s.PieceB, s.EdgeB);
                     Console.WriteLine($"   seam {s.Name,-32} {a,7:0.0} / {b,7:0.0}  diff {a - b,6:0.0}");
                 }
+            if (figDir != null)
+            {
+                Directory.CreateDirectory(figDir);
+                if (id == "mens-tshirt")
+                {
+                    foreach (var sec in SewingCAD.Core.Model.SectionTypes.All)
+                        SewingCAD.Core.Export.SvgExporter.Save(SewingCAD.Core.Export.FigureRenderer.Render(ev, SewingCAD.Core.Editing.FigureFactory.Section(sec)),
+                            Path.Combine(figDir, $"zz-section-{sec}.svg"));
+                    foreach (var st in SewingCAD.Core.Model.MachineStitches.All)
+                        SewingCAD.Core.Export.SvgExporter.Save(SewingCAD.Core.Export.FigureRenderer.Render(ev,
+                                SewingCAD.Core.Editing.FigureFactory.Machine(st, 2.5, st == "zigzag" ? 4 : 0, "80/12 stretch", "standardowa", notes: "Docisk stopki lekko zmniejszony, transport różnicowy 1,3.")),
+                            Path.Combine(figDir, $"zz-machine-{st}.svg"));
+                    SewingCAD.Core.Export.SvgExporter.Save(SewingCAD.Core.Export.FigureRenderer.Render(ev, SewingCAD.Core.Editing.FigureFactory.Cutting()),
+                        Path.Combine(figDir, "zz-cutting.svg"));
+                }
+                for (var i = 0; i < project.Instructions.Count; i++)
+                {
+                    var step = project.Instructions[i];
+                    var figs = step.Figures.Count > 0 ? step.Figures : SewingCAD.Core.Editing.FigureFactory.ForStep(project, step);
+                    for (var k = 0; k < figs.Count; k++)
+                        SewingCAD.Core.Export.SvgExporter.Save(SewingCAD.Core.Export.FigureRenderer.Render(ev, figs[k]),
+                            Path.Combine(figDir, $"{id}-s{i + 1:00}-{k + 1}-{figs[k].Kind}.svg"));
+                }
+            }
             if (renderDir != null)
             {
                 Directory.CreateDirectory(renderDir);

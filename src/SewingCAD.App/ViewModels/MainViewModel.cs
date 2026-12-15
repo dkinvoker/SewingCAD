@@ -58,6 +58,7 @@ public sealed partial class MainViewModel : ViewModelBase
             Settings.Language = value;
             SaveSettings();
             OnPropertyChanged();
+            (Content as EditorViewModel)?.OnLanguageChanged();
         }
     }
 
@@ -112,6 +113,8 @@ public sealed partial class MainViewModel : ViewModelBase
     public void OpenSample(string id)
     {
         var p = SampleLibrary.Load(id);
+        // samples use Polish measurement names; show English ones ("waist") in the English UI
+        Core.Editing.NameLocalizer.Localize(p, Loc.Instance.Language);
         Content = new EditorViewModel(this, p, null) { IsDirty = false };
     }
 
