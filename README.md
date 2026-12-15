@@ -28,8 +28,10 @@
   number of *profiles* (people or sizes S–XL / 36–42) to switch between.
 - **Print for a person's measurements** – 1:1 tiled PDF (A4, A3, Letter) with a cover page, assembly map and a 5 cm test
   square, or a single plotter page; SVG export.
-- **3D preview on a mannequin** built from the measurements: fabric textures (cotton, denim, linen, wool, tweed, silk,
-  jersey, fleece, leather, corduroy, canvas, oxford, flannel, satin, knit, with stripes, checks, dots or herringbone),
+- **3D preview on a mannequin** built from the measurements: the pieces are sewn together and draped by a **cloth
+  simulation**, shown in an OpenGL view with soft shadows; photographed fabric textures (cotton, denim, linen, wool,
+  tweed, silk, jersey, fleece, leather, corduroy, canvas, oxford, flannel, satin, knit, with stripes, checks, dots or
+  herringbone),
   thread colour on visible seams and topstitching, notions (buttons, zippers, ribbons, patches, snaps, rivets, buckles,
   drawstrings, lace, fringe, labels) and **free-hand embroidery** (satin, chain, stem, cross stitch, French knots,
   fill, lettering).
@@ -99,7 +101,7 @@ road map are in [Development.md](Development.md).
 ### Po polsku
 
 **SewingCAD** to program do projektowania parametrycznych wykrojów odzieży: wykroje z formuł zależnych od wymiarów,
-rozmiary i profile osób, wydruk 1:1 na A4/A3, podgląd 3D na manekinie z teksturami tkanin, nićmi, dodatkami i haftem,
+rozmiary i profile osób, wydruk 1:1 na A4/A3, podgląd 3D z symulacją tkaniny na manekinie, zdjęciowymi teksturami tkanin, nićmi, dodatkami i haftem,
 instrukcje szycia krok po kroku z ilustracją 3D, interfejs po polsku i angielsku oraz serwer MCP dla agentów AI.
 Pobierz instalator z zakładki [Releases](../../releases/latest) i przeczytaj [instrukcję](docs/manual.pl.md).
 

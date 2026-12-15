@@ -34,6 +34,8 @@ public sealed class BodyModel
     public double ThighRadius { get; }
     public double HeadRadius { get; }
     public bool Female { get; }
+    /// <summary>Identifies the measurements the body was built from (for caching).</summary>
+    public string Key { get; }
 
     private readonly List<(double Y, double A, double B, double Z)> _torso = [];
 
@@ -41,6 +43,8 @@ public sealed class BodyModel
     {
         double M(string n, double male, double fem) => m.TryGetValue(n, out var v) && v > 0 ? v : female ? fem : male;
         Female = female;
+        Key = (female ? "f" : "m") + string.Join(";", new[] { "height", "chest", "waist", "hip", "neck", "shoulder", "backLength", "armLength", "upperArm", "wrist", "thigh", "rise", "head", "inseam" }
+            .Select(n => m.TryGetValue(n, out var v) ? v.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) : ""));
         Height = M("height", 178, 166);
         var chest = M("chest", 100, 92);
         var waist = M("waist", 86, 74);
@@ -55,13 +59,15 @@ public sealed class BodyModel
         var rise = M("rise", 27, 26);
         var head = M("head", 57, 55);
 
-        NeckBaseY = Height * 0.818;
+        NeckBaseY = Height * 0.853; // cervicale (C7) height of an average adult
         NeckRadius = neck / (2 * Math.PI);
-        ShoulderY = NeckBaseY - 4;
+        ShoulderY = NeckBaseY - 5.5;
         ChestY = NeckBaseY - backLength * 0.42;
         WaistY = NeckBaseY - backLength;
         HipY = WaistY - 20;
         CrotchY = WaistY - rise;
+        // the inside leg length, when known, decides the crotch height (rise then only shapes the hips)
+        if (m.TryGetValue("inseam", out var inseam) && inseam > 40) CrotchY = (CrotchY + inseam + 1) / 2;
         ShoulderHalfWidth = NeckRadius + shoulder;
         UpperArmRadius = upperArm / (2 * Math.PI);
         WristRadius = wrist / (2 * Math.PI);
@@ -73,8 +79,9 @@ public sealed class BodyModel
         var (ha, hb) = EllipseFromPerimeter(hip, 1.38);
         // (height, half width, half depth, z centre offset)
         _torso.Add((NeckBaseY + 2, NeckRadius, NeckRadius, -0.5));
-        _torso.Add((NeckBaseY - 1, NeckRadius + 2.5, NeckRadius + 1.6, -0.6));
-        _torso.Add((ShoulderY, ShoulderHalfWidth - 2, cb * 0.92, -1));
+        _torso.Add((NeckBaseY - 0.5, NeckRadius + 2.2, NeckRadius + 1.4, -0.7));
+        _torso.Add((NeckBaseY - 2.8, NeckRadius + shoulder * 0.55, cb * 0.7, -1.1));
+        _torso.Add((ShoulderY, ShoulderHalfWidth - 2.5, cb * 0.86, -1));
         _torso.Add((ShoulderY - 5, ShoulderHalfWidth - 3, cb * 0.98, -0.6));
         _torso.Add((ChestY, ca, cb, female ? 0.6 : 0));
         _torso.Add(((ChestY + WaistY) / 2, (ca + wa) / 2 * 0.98, (cb + wb) / 2, 0));
@@ -157,10 +164,13 @@ public sealed class BodyModel
 
     // ----------------------------------------------------------------- limbs
 
-    public Vec3 ShoulderJoint(int side) => new(side * (ShoulderHalfWidth - 3.5), ShoulderY - 2, -1);
+    public Vec3 ShoulderJoint(int side) => new(side * (ShoulderHalfWidth - UpperArmRadius * 0.75), ShoulderY - UpperArmRadius - 0.3, -1);
 
     /// <summary>Unit direction of the arm (hanging slightly away from the body).</summary>
-    public Vec3 ArmDirection(int side) => new Vec3(side * Math.Sin(9 * Math.PI / 180), -Math.Cos(9 * Math.PI / 180), 0.05).Normalized;
+    public Vec3 ArmDirection(int side) => new Vec3(side * Math.Sin(ArmAngle * Math.PI / 180), -Math.Cos(ArmAngle * Math.PI / 180), 0.05).Normalized;
+
+    /// <summary>Angle of the arms from vertical (an A pose leaves room for the cloth under the arms).</summary>
+    public const double ArmAngle = 15;
 
     public double ArmRadius(double s)
     {
@@ -174,7 +184,7 @@ public sealed class BodyModel
     {
         var o = ShoulderJoint(side);
         var d = ArmDirection(side);
-        var outward = new Vec3(side * Math.Cos(9 * Math.PI / 180), Math.Sin(9 * Math.PI / 180) * side * side, 0).Normalized;
+        var outward = new Vec3(side * Math.Cos(ArmAngle * Math.PI / 180), Math.Sin(ArmAngle * Math.PI / 180) * side * side, 0).Normalized;
         // make outward perpendicular to d
         outward = (outward - d * Vec3.Dot(outward, d)).Normalized;
         var fwd = Vec3.Cross(outward, d).Normalized * -side;

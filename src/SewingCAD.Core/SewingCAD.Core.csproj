@@ -5,5 +5,9 @@
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="../../samples/*.swcad" LogicalName="samples.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets/Fabrics/*.jpg" LogicalName="fabrics.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="StbImageSharp" Version="2.30.16" />
   </ItemGroup>
 </Project>

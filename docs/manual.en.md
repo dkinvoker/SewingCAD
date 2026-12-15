@@ -60,15 +60,19 @@ current values.
 
 ![3D preview](images/en-3d.png)
 
-The garment on a male or female mannequin built from the current measurements. Drag to rotate, wheel to zoom,
-*Front / Side / Back* buttons. Fabric textures, seam threads, topstitching, notions and embroidery are shown.
+The garment on a male or female mannequin built from the current measurements. The pieces are sewn along their seams
+and draped on the mannequin by a physical cloth simulation – after a change you see the fabric settle for a few seconds
+(*Sewing and draping the fabric…*). Drag to rotate, wheel to zoom, *Front / Side / Back* buttons. Photographed fabric
+textures, seam threads, topstitching, notions and embroidery are shown; they are sewn onto their piece, so they stay in
+place when the view turns. Seams the project does not list (e.g. the back of a sleeve cap) are matched automatically.
 *Save image…* writes a high-resolution PNG.
 
 ![Embroidery in 3D](images/en-embroidery-3d.png)
 
 Draw **embroidery** with the *Embroidery* tool on the canvas (colour, stitch and width in the toolbar) or let an AI agent
 add lettering. Where a piece sits on the body is set in *3D placement* in the piece panel (body region, distance below
-the neck base, offset, mirror, "folded" for rib bands and cuffs).
+the neck base, offset, mirror, "folded" for rib bands and cuffs). The *Around the neck* region drapes a scarf over
+the back of the neck with both ends in front.
 
 ![Jeans from the back](images/en-jeans-3d.png)
 

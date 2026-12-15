@@ -17,6 +17,17 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            var preview = Array.IndexOf(StartupArgs, "--preview-window");
+            if (preview >= 0 && preview + 1 < StartupArgs.Length)
+            {
+                // developer aid: only the 3D view of a sample (checks the OpenGL path and its speed)
+                var view = new Controls.GarmentView { Project = Core.IO.SampleLibrary.Load(StartupArgs[preview + 1]) };
+                if (preview + 2 < StartupArgs.Length && double.TryParse(StartupArgs[preview + 2], System.Globalization.CultureInfo.InvariantCulture, out var angle))
+                    view.Angle = angle;
+                desktop.MainWindow = new Avalonia.Controls.Window { Width = 900, Height = 900, Content = view, Title = "SewingCAD 3D" };
+                base.OnFrameworkInitializationCompleted();
+                return;
+            }
             var vm = new MainViewModel();
             desktop.MainWindow = new MainWindow { DataContext = vm };
             var file = StartupArgs.FirstOrDefault(a => !a.StartsWith('-') && File.Exists(a));

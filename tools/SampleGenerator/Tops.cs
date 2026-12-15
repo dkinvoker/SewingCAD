@@ -227,7 +227,6 @@ public static partial class Samples
         cuff.Pt("M1", "0", "cuffH").Pt("M2", "B.x", "cuffH").Line("M1", "M2", "linia złamania");
         var collar = Rect(p, "collar", "Kołnierz", "oxford", "neck + 3", "7", "collar").Cut(2).Allowance("1");
         var stand = Rect(p, "stand", "Stójka", "oxford", "neck + 3.6", "3.5", "collar").Cut(2).Allowance("1");
-        p.FindPiece(stand.Id)!.Placement.Hidden = true;
         var pocket = Rect(p, "pocket", "Kieszeń", "oxford", "12", "13.5", "pocket").Allowance("1").Sa("A", "2.5", "obłożenie");
         pocket.Place("pocket", top: 21, offset: 5);
 
