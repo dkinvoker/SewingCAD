@@ -366,6 +366,43 @@ public sealed class SewingTools(McpSession session)
         [Description("Edge lies on the fold")] bool fold = false, string? label = null) =>
         Mutate(p => ProjectEditor.AddSegment(p, piece, from, to, ParseKind(kind), control1, control2, @internal, seamAllowance, fold, label));
 
+    [McpServerTool(Name = "list_blocks", ReadOnly = true)]
+    [Description("Lists ready parametric blocks (bodice, sleeve, trousers, skirt, rectangle, circle) that insert_block can add.")]
+    public static string ListBlocks() =>
+        string.Join("\n", BlockLibrary.All.Select(b => $"{b.Id}: {b.NameEn} – {b.DescriptionEn}"));
+
+    [McpServerTool(Name = "insert_block")]
+    [Description("Inserts a parametric block from list_blocks as a new piece drafted from the project's measurements. Missing measurements and block variables (ease, lengths…) are added; Polish projects get Polish names. Returns the new piece id.")]
+    public string InsertBlock(string blockId, string? name = null, string? materialId = null)
+    {
+        string? id = null;
+        return Mutate(p => id = BlockLibrary.Insert(p, blockId, name, materialId).Id, _ => id);
+    }
+
+    [McpServerTool(Name = "split_edge")]
+    [Description("Splits outline edge `index` (0-based) at parameter t (0..1) by inserting a new point. The point (and curve handles) are formulas of the edge points, so the pattern stays parametric. Returns the new point name.")]
+    public string SplitEdge(string piece, int index, double t = 0.5)
+    {
+        string? name = null;
+        return Mutate(p => name = ProjectEditor.SplitEdge(p, piece, index, t), _ => name);
+    }
+
+    [McpServerTool(Name = "curve_edge")]
+    [Description("Turns straight outline edge `index` into a cubic curve with two new handle points (construction). bulge bends it sideways by that fraction of the edge length (0 = still straight). Returns the handle names.")]
+    public string CurveEdge(string piece, int index, double bulge = 0.12)
+    {
+        string? names = null;
+        return Mutate(p =>
+        {
+            var (c1, c2) = ProjectEditor.MakeEdgeCurve(p, piece, index, bulge);
+            names = c1 + "," + c2;
+        }, _ => names);
+    }
+
+    [McpServerTool(Name = "straighten_edge")]
+    [Description("Turns curved outline edge `index` back into a straight line and removes its unused handle points.")]
+    public string StraightenEdge(string piece, int index) => Mutate(p => ProjectEditor.MakeEdgeStraight(p, piece, index));
+
     [McpServerTool(Name = "set_edge")]
     [Description("Modifies outline edge number `index` (0-based): curve kind/control points, seam allowance, fold flag, label.")]
     public string SetEdge(string piece, int index, string? kind = null, string? control1 = null, string? control2 = null,
@@ -516,6 +553,55 @@ public sealed class SewingTools(McpSession session)
             if (body != null) s.Body = body;
             if (pieces != null) s.Pieces = pieces.Select(x => ProjectEditor.GetPiece(p, x).Id).ToList();
             if (seams != null) s.Seams = [.. seams];
+        });
+
+    [McpServerTool(Name = "add_step_figure")]
+    [Description("Adds an illustration to instruction step `index` (0-based), like in sewing books. kind: auto (drawings of the step's seams), seam (seamId: the two pieces right sides together with stitching and pins), pieces (pieceIds laid flat, side 'right'/'wrong'), section (sectionType: seam-open, seam-side, seam-overlock, seam-french, seam-flat-felled, seam-topstitched, hem-double, hem-single, band-folded, facing-understitched, binding, enclosed-edge), machine (stitch: straight, zigzag, stretch, overlock, coverstitch, twin-needle, blind-hem, buttonhole, bartack; length/width mm, needle, foot, notes), cutting (materialId optional). caption is printed under the figure.")]
+    public string AddStepFigure(int index, string kind, string? caption = null, string? seamId = null, List<string>? pieceIds = null, string side = "right",
+        string? sectionType = null, string? stitch = null, double length = 2.5, double width = 0, string? needle = null, string? foot = null,
+        string? notes = null, string? materialId = null) =>
+        Mutate(p =>
+        {
+            if (index < 0 || index >= p.Instructions.Count) throw new EditException("Index out of range");
+            var step = p.Instructions[index];
+            var ev = ProjectEvaluator.Evaluate(p);
+            List<StepFigure> figs = kind switch
+            {
+                "auto" => FigureFactory.ForStep(p, step),
+                "seam" => [FigureFactory.ForSeam(p, p.Seams.FirstOrDefault(x => x.Id == seamId) ?? throw new EditException($"No seam '{seamId}'"))],
+                "pieces" => [FigureFactory.ForPieces(p, (pieceIds ?? step.Pieces).Select(x => ProjectEditor.GetPiece(p, x).Id), side)],
+                "section" => [FigureFactory.Section(sectionType ?? throw new EditException("sectionType is required"))],
+                "machine" => [FigureFactory.Machine(stitch ?? "straight", length, width, needle ?? "", foot ?? "", notes: notes ?? "")],
+                "cutting" => [FigureFactory.Cutting(materialId)],
+                _ => throw new EditException($"Unknown figure kind '{kind}'"),
+            };
+            foreach (var f in figs)
+            {
+                if (caption != null) f.Caption = caption;
+                ProjectEditor.AddFigure(p, index, f);
+            }
+            _ = ev;
+        });
+
+    [McpServerTool(Name = "add_step_image")]
+    [Description("Adds a photo or drawing (JPEG/PNG file) as a figure of instruction step `index`.")]
+    public string AddStepImage(int index, [Description("Absolute path of a .jpg or .png file")] string path, string? caption = null) =>
+        Mutate(p =>
+        {
+            var img = ProjectEditor.AddImage(p, File.ReadAllBytes(path), Path.GetFileName(path));
+            ProjectEditor.AddFigure(p, index, new StepFigure { Kind = FigureKinds.Image, ImageId = img.Id, Caption = caption ?? "" });
+        });
+
+    [McpServerTool(Name = "remove_step_figure")]
+    [Description("Removes figure `figure` (0-based) from instruction step `index`.")]
+    public string RemoveStepFigure(int index, int figure) =>
+        Mutate(p =>
+        {
+            if (index < 0 || index >= p.Instructions.Count) throw new EditException("Index out of range");
+            var figs = p.Instructions[index].Figures;
+            if (figure < 0 || figure >= figs.Count) throw new EditException("Figure out of range");
+            figs.RemoveAt(figure);
+            ProjectEditor.RemoveUnusedImages(p);
         });
 
     [McpServerTool(Name = "set_step_pose")]

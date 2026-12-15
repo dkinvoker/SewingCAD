@@ -1,3 +1,4 @@
+using SewingCAD.Core.Localization;
 using System.Text.RegularExpressions;
 using SewingCAD.Core.Expressions;
 using SewingCAD.Core.Model;
@@ -12,7 +13,7 @@ public sealed class EditException(string message) : Exception(message);
 /// </summary>
 public static partial class ProjectEditor
 {
-    [GeneratedRegex("^[A-Za-z_][A-Za-z0-9_]*$")]
+    [GeneratedRegex(@"^[\p{L}_][\p{L}\p{Nd}_]*$")]
     private static partial Regex IdentifierRegex();
 
     public static bool IsValidName(string name) => IdentifierRegex().IsMatch(name ?? "");
@@ -20,13 +21,13 @@ public static partial class ProjectEditor
     private static void RequireName(string name, string what)
     {
         if (!IsValidName(name))
-            throw new EditException($"Invalid {what} name '{name}'. Use letters, digits and '_' (must not start with a digit).");
+            throw new EditException(CoreText.F("Invalid {0} name '{1}'. Use letters, digits and '_' (must not start with a digit).", CoreText.T(what), name));
     }
 
     private static void RequireFormula(string formula, string what)
     {
         if (!Expression.TryParse(formula, out _, out var error))
-            throw new EditException($"Invalid formula for {what}: {error}");
+            throw new EditException(CoreText.F("Invalid formula for {0}: {1}", CoreText.T(what), error));
     }
 
     private static bool NameTaken(Project p, string name) =>
@@ -40,7 +41,7 @@ public static partial class ProjectEditor
         var m = p.Measurements.FirstOrDefault(x => x.Name == name);
         if (m == null)
         {
-            if (p.Variables.Any(v => v.Name == name)) throw new EditException($"'{name}' is already a variable");
+            if (p.Variables.Any(v => v.Name == name)) throw new EditException(CoreText.F("'{0}' is already a variable", name));
             m = new Measurement { Name = name };
             p.Measurements.Add(m);
         }
@@ -51,7 +52,7 @@ public static partial class ProjectEditor
 
     public static void RemoveMeasurement(Project p, string name)
     {
-        if (p.Measurements.RemoveAll(m => m.Name == name) == 0) throw new EditException($"No measurement '{name}'");
+        if (p.Measurements.RemoveAll(m => m.Name == name) == 0) throw new EditException(CoreText.F("No measurement '{0}'", name));
         foreach (var profile in p.Profiles) profile.Values.Remove(name);
     }
 
@@ -62,7 +63,7 @@ public static partial class ProjectEditor
         var v = p.Variables.FirstOrDefault(x => x.Name == name);
         if (v == null)
         {
-            if (p.Measurements.Any(m => m.Name == name)) throw new EditException($"'{name}' is already a measurement");
+            if (p.Measurements.Any(m => m.Name == name)) throw new EditException(CoreText.F("'{0}' is already a measurement", name));
             v = new Variable { Name = name };
             p.Variables.Add(v);
         }
@@ -73,12 +74,12 @@ public static partial class ProjectEditor
 
     public static void RemoveVariable(Project p, string name)
     {
-        if (p.Variables.RemoveAll(v => v.Name == name) == 0) throw new EditException($"No variable '{name}'");
+        if (p.Variables.RemoveAll(v => v.Name == name) == 0) throw new EditException(CoreText.F("No variable '{0}'", name));
     }
 
     public static MeasurementProfile SetProfile(Project p, string name, IReadOnlyDictionary<string, double> values, bool activate = false)
     {
-        if (string.IsNullOrWhiteSpace(name)) throw new EditException("Profile name is required");
+        if (string.IsNullOrWhiteSpace(name)) throw new EditException(CoreText.T("Profile name is required"));
         var profile = p.FindProfile(name);
         if (profile == null)
         {
@@ -88,7 +89,7 @@ public static partial class ProjectEditor
         foreach (var kv in values)
         {
             if (p.Measurements.All(m => m.Name != kv.Key))
-                throw new EditException($"Unknown measurement '{kv.Key}'");
+                throw new EditException(CoreText.F("Unknown measurement '{0}'", kv.Key));
             profile.Values[kv.Key] = kv.Value;
         }
         if (activate) p.ActiveProfile = name;
@@ -97,7 +98,7 @@ public static partial class ProjectEditor
 
     public static void SetActiveProfile(Project p, string? name)
     {
-        if (!string.IsNullOrEmpty(name) && p.FindProfile(name) == null) throw new EditException($"No profile '{name}'");
+        if (!string.IsNullOrEmpty(name) && p.FindProfile(name) == null) throw new EditException(CoreText.F("No profile '{0}'", name));
         p.ActiveProfile = name ?? "";
     }
 
@@ -105,21 +106,21 @@ public static partial class ProjectEditor
 
     public static Piece GetPiece(Project p, string idOrName) =>
         p.FindPiece(idOrName) ?? p.Pieces.FirstOrDefault(x => x.Name == idOrName)
-        ?? throw new EditException($"No piece '{idOrName}'");
+        ?? throw new EditException(CoreText.F("No piece '{0}'", idOrName));
 
     public static Piece AddPiece(Project p, string name, string? materialId = null, string? id = null)
     {
-        if (string.IsNullOrWhiteSpace(name)) throw new EditException("Piece name is required");
+        if (string.IsNullOrWhiteSpace(name)) throw new EditException(CoreText.T("Piece name is required"));
         var piece = new Piece { Name = name };
         if (!string.IsNullOrEmpty(id))
         {
             RequireName(id, "piece id");
-            if (p.FindPiece(id) != null) throw new EditException($"Piece id '{id}' already exists");
+            if (p.FindPiece(id) != null) throw new EditException(CoreText.F("Piece id '{0}' already exists", id));
             piece.Id = id;
         }
         if (!string.IsNullOrEmpty(materialId))
         {
-            if (p.FindMaterial(materialId) == null) throw new EditException($"No material '{materialId}'");
+            if (p.FindMaterial(materialId) == null) throw new EditException(CoreText.F("No material '{0}'", materialId));
             piece.MaterialId = materialId;
         }
         else if (p.Materials.Count > 0) piece.MaterialId = p.Materials[0].Id;
@@ -180,7 +181,7 @@ public static partial class ProjectEditor
     public static void RemovePoint(Project p, string pieceIdOrName, string name)
     {
         var piece = GetPiece(p, pieceIdOrName);
-        if (piece.Points.RemoveAll(x => x.Name == name) == 0) throw new EditException($"No point '{name}' in {piece.Name}");
+        if (piece.Points.RemoveAll(x => x.Name == name) == 0) throw new EditException(CoreText.F("No point '{0}' in {1}", name, piece.Name));
         bool Uses(Segment s) => s.From == name || s.To == name || s.Control1 == name || s.Control2 == name;
         piece.Outline.RemoveAll(Uses);
         piece.InternalLines.RemoveAll(Uses);
@@ -193,16 +194,16 @@ public static partial class ProjectEditor
     {
         var piece = GetPiece(p, pieceIdOrName);
         RequireName(newName, "point");
-        var pt = piece.FindPoint(oldName) ?? throw new EditException($"No point '{oldName}'");
-        if (piece.FindPoint(newName) != null) throw new EditException($"Point '{newName}' already exists");
+        var pt = piece.FindPoint(oldName) ?? throw new EditException(CoreText.F("No point '{0}'", oldName));
+        if (piece.FindPoint(newName) != null) throw new EditException(CoreText.F("Point '{0}' already exists", newName));
         pt.Name = newName;
-        var local = new Regex($@"(?<![A-Za-z0-9_.]){Regex.Escape(oldName)}\.(?=[xXyY]\b)");
+        var local = new Regex($@"(?<![\p{{L}}\p{{Nd}}_.]){Regex.Escape(oldName)}\.(?=[xXyY]\b)");
         foreach (var q in piece.Points)
         {
             q.X = local.Replace(q.X, newName + ".");
             q.Y = local.Replace(q.Y, newName + ".");
         }
-        var remote = new Regex($@"(?<![A-Za-z0-9_.])({Regex.Escape(piece.Id)}|{Regex.Escape(piece.Name.Replace(" ", ""))})\.{Regex.Escape(oldName)}\.(?=[xXyY]\b)");
+        var remote = new Regex($@"(?<![\p{{L}}\p{{Nd}}_.])({Regex.Escape(piece.Id)}|{Regex.Escape(piece.Name.Replace(" ", ""))})\.{Regex.Escape(oldName)}\.(?=[xXyY]\b)");
         foreach (var other in p.Pieces.Where(o => o != piece))
         foreach (var q in other.Points)
         {
@@ -225,9 +226,9 @@ public static partial class ProjectEditor
     {
         var piece = GetPiece(p, pieceIdOrName);
         foreach (var n in new[] { from, to, control1, control2 }.Where(n => n != null))
-            if (piece.FindPoint(n!) == null) throw new EditException($"No point '{n}' in {piece.Name}");
-        if (kind == SegmentKind.Quadratic && control1 == null) throw new EditException("Quadratic curve needs control1");
-        if (kind == SegmentKind.Cubic && (control1 == null || control2 == null)) throw new EditException("Cubic curve needs control1 and control2");
+            if (piece.FindPoint(n!) == null) throw new EditException(CoreText.F("No point '{0}' in {1}", n, piece.Name));
+        if (kind == SegmentKind.Quadratic && control1 == null) throw new EditException(CoreText.T("Quadratic curve needs control1"));
+        if (kind == SegmentKind.Cubic && (control1 == null || control2 == null)) throw new EditException(CoreText.T("Cubic curve needs control1 and control2"));
         if (seamAllowance != null) RequireFormula(seamAllowance, "seam allowance");
         var seg = new Segment
         {
@@ -242,9 +243,9 @@ public static partial class ProjectEditor
     public static void SetOutlineFromPoints(Project p, string pieceIdOrName, IReadOnlyList<string> pointNames)
     {
         var piece = GetPiece(p, pieceIdOrName);
-        if (pointNames.Count < 3) throw new EditException("An outline needs at least 3 points");
+        if (pointNames.Count < 3) throw new EditException(CoreText.T("An outline needs at least 3 points"));
         foreach (var n in pointNames)
-            if (piece.FindPoint(n) == null) throw new EditException($"No point '{n}' in {piece.Name}");
+            if (piece.FindPoint(n) == null) throw new EditException(CoreText.F("No point '{0}' in {1}", n, piece.Name));
         piece.Outline.Clear();
         for (var i = 0; i < pointNames.Count; i++)
             piece.Outline.Add(new Segment { From = pointNames[i], To = pointNames[(i + 1) % pointNames.Count] });
@@ -254,9 +255,9 @@ public static partial class ProjectEditor
     public static void SetEdgeCurve(Project p, string pieceIdOrName, int edgeIndex, SegmentKind kind, string? control1, string? control2)
     {
         var piece = GetPiece(p, pieceIdOrName);
-        if (edgeIndex < 0 || edgeIndex >= piece.Outline.Count) throw new EditException($"Edge index {edgeIndex} out of range");
+        if (edgeIndex < 0 || edgeIndex >= piece.Outline.Count) throw new EditException(CoreText.F("Edge index {0} out of range", edgeIndex));
         foreach (var n in new[] { control1, control2 }.Where(n => n != null))
-            if (piece.FindPoint(n!) == null) throw new EditException($"No point '{n}'");
+            if (piece.FindPoint(n!) == null) throw new EditException(CoreText.F("No point '{0}'", n));
         var s = piece.Outline[edgeIndex];
         s.Kind = kind;
         s.Control1 = kind == SegmentKind.Line ? null : control1;
@@ -267,12 +268,12 @@ public static partial class ProjectEditor
 
     public static Material AddMaterial(Project p, string name, string fabric, string color, double? gsm = null, string? id = null)
     {
-        if (!FabricTypes.All.Contains(fabric)) throw new EditException($"Unknown fabric '{fabric}'. Known: {string.Join(", ", FabricTypes.All)}");
-        if (!Export.ColorUtil.IsValid(color)) throw new EditException($"Invalid colour '{color}' (use #RRGGBB)");
+        if (!FabricTypes.All.Contains(fabric)) throw new EditException(CoreText.F("Unknown fabric '{0}'. Known: {1}", fabric, string.Join(", ", FabricTypes.All)));
+        if (!Export.ColorUtil.IsValid(color)) throw new EditException(CoreText.F("Invalid colour '{0}' (use #RRGGBB)", color));
         var m = new Material { Name = name, Fabric = fabric, Color = Export.ColorUtil.Normalize(color), Gsm = gsm };
         if (!string.IsNullOrEmpty(id))
         {
-            if (p.FindMaterial(id) != null) throw new EditException($"Material id '{id}' already exists");
+            if (p.FindMaterial(id) != null) throw new EditException(CoreText.F("Material id '{0}' already exists", id));
             m.Id = id;
         }
         p.Materials.Add(m);
@@ -282,13 +283,13 @@ public static partial class ProjectEditor
     public static void AssignMaterial(Project p, string pieceIdOrName, string materialId)
     {
         var piece = GetPiece(p, pieceIdOrName);
-        if (p.FindMaterial(materialId) == null) throw new EditException($"No material '{materialId}'");
+        if (p.FindMaterial(materialId) == null) throw new EditException(CoreText.F("No material '{0}'", materialId));
         piece.MaterialId = materialId;
     }
 
     public static void RemoveMaterial(Project p, string materialId)
     {
-        if (p.Materials.RemoveAll(m => m.Id == materialId) == 0) throw new EditException($"No material '{materialId}'");
+        if (p.Materials.RemoveAll(m => m.Id == materialId) == 0) throw new EditException(CoreText.F("No material '{0}'", materialId));
         foreach (var piece in p.Pieces.Where(x => x.MaterialId == materialId))
             piece.MaterialId = p.Materials.FirstOrDefault()?.Id ?? "";
     }
@@ -299,9 +300,9 @@ public static partial class ProjectEditor
     {
         var a = GetPiece(p, pieceA);
         var b = GetPiece(p, pieceB);
-        if (edgeA < 0 || edgeA >= a.Outline.Count) throw new EditException($"Edge {edgeA} out of range for {a.Name}");
-        if (edgeB < 0 || edgeB >= b.Outline.Count) throw new EditException($"Edge {edgeB} out of range for {b.Name}");
-        if (threadColor != null && !Export.ColorUtil.IsValid(threadColor)) throw new EditException($"Invalid colour '{threadColor}'");
+        if (edgeA < 0 || edgeA >= a.Outline.Count) throw new EditException(CoreText.F("Edge {0} out of range for {1}", edgeA, a.Name));
+        if (edgeB < 0 || edgeB >= b.Outline.Count) throw new EditException(CoreText.F("Edge {0} out of range for {1}", edgeB, b.Name));
+        if (threadColor != null && !Export.ColorUtil.IsValid(threadColor)) throw new EditException(CoreText.F("Invalid colour '{0}'", threadColor));
         var seam = new Seam
         {
             Name = name ?? $"{a.Name} + {b.Name}", PieceA = a.Id, EdgeA = edgeA, PieceB = b.Id, EdgeB = edgeB,
@@ -314,13 +315,13 @@ public static partial class ProjectEditor
     public static Accessory AddAccessory(Project p, string type, string pieceIdOrName, string x, string y, string? x2 = null, string? y2 = null,
         int count = 1, double size = 1.2, string color = "#F2F2F2", string finish = "plastic", string? name = null, string? text = null)
     {
-        if (!AccessoryTypes.All.Contains(type)) throw new EditException($"Unknown accessory type '{type}'. Known: {string.Join(", ", AccessoryTypes.All)}");
+        if (!AccessoryTypes.All.Contains(type)) throw new EditException(CoreText.F("Unknown accessory type '{0}'. Known: {1}", type, string.Join(", ", AccessoryTypes.All)));
         var piece = GetPiece(p, pieceIdOrName);
         RequireFormula(x, "x");
         RequireFormula(y, "y");
         if (x2 != null) RequireFormula(x2, "x2");
         if (y2 != null) RequireFormula(y2, "y2");
-        if (!Export.ColorUtil.IsValid(color)) throw new EditException($"Invalid colour '{color}'");
+        if (!Export.ColorUtil.IsValid(color)) throw new EditException(CoreText.F("Invalid colour '{0}'", color));
         var a = new Accessory
         {
             Type = type, PieceId = piece.Id, X = x, Y = y, X2 = x2, Y2 = y2, Count = Math.Max(1, count), Size = size,
@@ -334,8 +335,8 @@ public static partial class ProjectEditor
         string stitch = "satin", double widthMm = 2, bool closed = false, string? embroideryName = null)
     {
         var piece = GetPiece(p, pieceIdOrName);
-        if (points.Count < 4 || points.Count % 2 != 0) throw new EditException("Embroidery stroke needs pairs of coordinates (at least 2 points)");
-        if (!Export.ColorUtil.IsValid(color)) throw new EditException($"Invalid colour '{color}'");
+        if (points.Count < 4 || points.Count % 2 != 0) throw new EditException(CoreText.T("Embroidery stroke needs pairs of coordinates (at least 2 points)"));
+        if (!Export.ColorUtil.IsValid(color)) throw new EditException(CoreText.F("Invalid colour '{0}'", color));
         var name = embroideryName ?? "Embroidery";
         var emb = p.Embroideries.FirstOrDefault(e => e.PieceId == piece.Id && e.Name == name);
         if (emb == null)
@@ -356,7 +357,7 @@ public static partial class ProjectEditor
         if (seams != null)
             foreach (var s in seams)
             {
-                if (p.Seams.All(z => z.Id != s)) throw new EditException($"No seam '{s}'");
+                if (p.Seams.All(z => z.Id != s)) throw new EditException(CoreText.F("No seam '{0}'", s));
                 step.Seams.Add(s);
             }
         if (index is { } i && i >= 0 && i <= p.Instructions.Count) p.Instructions.Insert(i, step);

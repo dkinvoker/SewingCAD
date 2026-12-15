@@ -9,100 +9,100 @@
   "description": "# Szorty lniane\n\nPrzewiewne szorty z **lnu**, z paskiem na gumie i ozdobnym sznurkiem. Kieszenie ukryte w szwach bocznych.\n\n## Materia\u0142y\n- len 180 g/m\u00B2 \u2013 0,9 m, guma 3,5 cm \u00D7 obw\u00F3d talii, sznurek 120 cm.",
   "measurements": [
     {
-      "name": "height",
+      "name": "wzrost",
       "value": 178,
       "description": "Wzrost"
     },
     {
-      "name": "chest",
+      "name": "klatka",
       "value": 100,
       "description": "Obw\u00F3d klatki piersiowej / biustu"
     },
     {
-      "name": "waist",
+      "name": "talia",
       "value": 86,
       "description": "Obw\u00F3d talii"
     },
     {
-      "name": "hip",
+      "name": "biodra",
       "value": 100,
       "description": "Obw\u00F3d bioder"
     },
     {
-      "name": "neck",
+      "name": "szyja",
       "value": 40,
       "description": "Obw\u00F3d szyi"
     },
     {
-      "name": "shoulder",
+      "name": "rami\u0119",
       "value": 15.5,
       "description": "D\u0142ugo\u015B\u0107 ramienia (od szyi do barku)"
     },
     {
-      "name": "backWidth",
+      "name": "szeroko\u015B\u0107Plec\u00F3w",
       "value": 40,
       "description": "Szeroko\u015B\u0107 plec\u00F3w"
     },
     {
-      "name": "backLength",
+      "name": "d\u0142ugo\u015B\u0107Plec\u00F3w",
       "value": 45,
       "description": "D\u0142ugo\u015B\u0107 plec\u00F3w (od karku do talii)"
     },
     {
-      "name": "armLength",
+      "name": "d\u0142ugo\u015B\u0107R\u0119ki",
       "value": 63,
       "description": "D\u0142ugo\u015B\u0107 r\u0119ki (od barku do nadgarstka)"
     },
     {
-      "name": "upperArm",
+      "name": "obw\u00F3dRamienia",
       "value": 32,
       "description": "Obw\u00F3d ramienia"
     },
     {
-      "name": "wrist",
+      "name": "nadgarstek",
       "value": 18,
       "description": "Obw\u00F3d nadgarstka"
     },
     {
-      "name": "inseam",
+      "name": "d\u0142ugo\u015B\u0107Nogi",
       "value": 81,
       "description": "D\u0142ugo\u015B\u0107 nogawki wewn\u0119trzna"
     },
     {
-      "name": "thigh",
+      "name": "udo",
       "value": 58,
       "description": "Obw\u00F3d uda"
     },
     {
-      "name": "rise",
+      "name": "g\u0142\u0119boko\u015B\u0107Siedzenia",
       "value": 27,
       "description": "G\u0142\u0119boko\u015B\u0107 siedzenia"
     },
     {
-      "name": "head",
+      "name": "g\u0142owa",
       "value": 57,
       "description": "Obw\u00F3d g\u0142owy"
     }
   ],
   "variables": [
     {
-      "name": "pantLen",
-      "formula": "rise \u002B inseam*0.25",
+      "name": "d\u0142Spodni",
+      "formula": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B d\u0142ugo\u015B\u0107Nogi*0.25",
       "description": "D\u0142ugo\u015B\u0107 od talii do do\u0142u"
     },
     {
-      "name": "kneeHalf",
+      "name": "po\u0142Kolana",
       "formula": "14",
       "description": "Po\u0142owa szeroko\u015Bci w kolanie"
     },
     {
-      "name": "hemHalf",
+      "name": "po\u0142Do\u0142u",
       "formula": "14",
       "description": "Po\u0142owa szeroko\u015Bci do\u0142u"
     },
     {
-      "name": "wbW",
-      "formula": "waist \u002B 8",
+      "name": "szerPaska",
+      "formula": "talia \u002B 8",
       "description": "D\u0142ugo\u015B\u0107 paska"
     }
   ],
@@ -110,49 +110,49 @@
     {
       "name": "S",
       "values": {
-        "chest": 92,
-        "waist": 78,
-        "hip": 94,
-        "neck": 38,
-        "height": 174,
-        "upperArm": 30,
-        "thigh": 54
+        "klatka": 92,
+        "talia": 78,
+        "biodra": 94,
+        "szyja": 38,
+        "wzrost": 174,
+        "obw\u00F3dRamienia": 30,
+        "udo": 54
       }
     },
     {
       "name": "M",
       "values": {
-        "chest": 100,
-        "waist": 86,
-        "hip": 100,
-        "neck": 40,
-        "height": 178,
-        "upperArm": 32,
-        "thigh": 58
+        "klatka": 100,
+        "talia": 86,
+        "biodra": 100,
+        "szyja": 40,
+        "wzrost": 178,
+        "obw\u00F3dRamienia": 32,
+        "udo": 58
       }
     },
     {
       "name": "L",
       "values": {
-        "chest": 108,
-        "waist": 96,
-        "hip": 106,
-        "neck": 42,
-        "height": 182,
-        "upperArm": 34,
-        "thigh": 62
+        "klatka": 108,
+        "talia": 96,
+        "biodra": 106,
+        "szyja": 42,
+        "wzrost": 182,
+        "obw\u00F3dRamienia": 34,
+        "udo": 62
       }
     },
     {
       "name": "XL",
       "values": {
-        "chest": 116,
-        "waist": 106,
-        "hip": 112,
-        "neck": 44,
-        "height": 184,
-        "upperArm": 36,
-        "thigh": 66
+        "klatka": 116,
+        "talia": 106,
+        "biodra": 112,
+        "szyja": 44,
+        "wzrost": 184,
+        "obw\u00F3dRamienia": 36,
+        "udo": 66
       }
     }
   ],
@@ -178,86 +178,86 @@
         },
         {
           "name": "WS",
-          "x": "waist/4 \u002B 2",
+          "x": "talia/4 \u002B 2",
           "y": "0",
           "isConstruction": false
         },
         {
           "name": "H",
-          "x": "hip/4 \u002B 1",
+          "x": "biodra/4 \u002B 1",
           "y": "20",
           "isConstruction": false
         },
         {
           "name": "CR",
-          "x": "(H.x - (hip/16 \u002B 0.5))/2",
-          "y": "rise",
+          "x": "(H.x - (biodra/16 \u002B 0.5))/2",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia",
           "isConstruction": true
         },
         {
           "name": "KO",
-          "x": "CR.x \u002B kneeHalf",
-          "y": "rise \u002B (pantLen - rise)*0.48",
+          "x": "CR.x \u002B po\u0142Kolana",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B (d\u0142Spodni - g\u0142\u0119boko\u015B\u0107Siedzenia)*0.48",
           "isConstruction": false
         },
         {
           "name": "HO",
-          "x": "CR.x \u002B hemHalf",
-          "y": "pantLen",
+          "x": "CR.x \u002B po\u0142Do\u0142u",
+          "y": "d\u0142Spodni",
           "isConstruction": false
         },
         {
           "name": "HI",
-          "x": "CR.x - hemHalf",
-          "y": "pantLen",
+          "x": "CR.x - po\u0142Do\u0142u",
+          "y": "d\u0142Spodni",
           "isConstruction": false
         },
         {
           "name": "KI",
-          "x": "CR.x - kneeHalf",
-          "y": "rise \u002B (pantLen - rise)*0.48",
+          "x": "CR.x - po\u0142Kolana",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B (d\u0142Spodni - g\u0142\u0119boko\u015B\u0107Siedzenia)*0.48",
           "isConstruction": false
         },
         {
           "name": "CX",
-          "x": "-(hip/16 \u002B 0.5)",
-          "y": "rise",
+          "x": "-(biodra/16 \u002B 0.5)",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia",
           "isConstruction": false
         },
         {
           "name": "C0",
           "x": "0",
-          "y": "rise - 6",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia - 6",
           "isConstruction": false
         },
         {
           "name": "hs",
-          "x": "hip/4 \u002B 1.2",
+          "x": "biodra/4 \u002B 1.2",
           "y": "9",
           "isConstruction": true
         },
         {
           "name": "cc",
           "x": "0",
-          "y": "rise",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia",
           "isConstruction": true
         },
         {
           "name": "ki",
-          "x": "CR.x - kneeHalf*1.15",
-          "y": "rise \u002B 8",
+          "x": "CR.x - po\u0142Kolana*1.15",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B 8",
           "isConstruction": true
         },
         {
           "name": "G1",
           "x": "CR.x",
-          "y": "rise \u002B 5",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B 5",
           "isConstruction": true
         },
         {
           "name": "G2",
           "x": "CR.x",
-          "y": "pantLen - 10",
+          "y": "d\u0142Spodni - 10",
           "isConstruction": true
         }
       ],
@@ -369,86 +369,86 @@
         },
         {
           "name": "WS",
-          "x": "waist/4 \u002B 3.5",
+          "x": "talia/4 \u002B 3.5",
           "y": "0",
           "isConstruction": false
         },
         {
           "name": "H",
-          "x": "hip/4 \u002B 2.5",
+          "x": "biodra/4 \u002B 2.5",
           "y": "20",
           "isConstruction": false
         },
         {
           "name": "CR",
-          "x": "(H.x - (hip/8 \u002B 0.5))/2",
-          "y": "rise",
+          "x": "(H.x - (biodra/8 \u002B 0.5))/2",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia",
           "isConstruction": true
         },
         {
           "name": "KO",
-          "x": "CR.x \u002B kneeHalf",
-          "y": "rise \u002B (pantLen - rise)*0.48",
+          "x": "CR.x \u002B po\u0142Kolana",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B (d\u0142Spodni - g\u0142\u0119boko\u015B\u0107Siedzenia)*0.48",
           "isConstruction": false
         },
         {
           "name": "HO",
-          "x": "CR.x \u002B hemHalf",
-          "y": "pantLen",
+          "x": "CR.x \u002B po\u0142Do\u0142u",
+          "y": "d\u0142Spodni",
           "isConstruction": false
         },
         {
           "name": "HI",
-          "x": "CR.x - hemHalf",
-          "y": "pantLen",
+          "x": "CR.x - po\u0142Do\u0142u",
+          "y": "d\u0142Spodni",
           "isConstruction": false
         },
         {
           "name": "KI",
-          "x": "CR.x - kneeHalf",
-          "y": "rise \u002B (pantLen - rise)*0.48",
+          "x": "CR.x - po\u0142Kolana",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B (d\u0142Spodni - g\u0142\u0119boko\u015B\u0107Siedzenia)*0.48",
           "isConstruction": false
         },
         {
           "name": "CX",
-          "x": "-(hip/8 \u002B 0.5)",
-          "y": "rise",
+          "x": "-(biodra/8 \u002B 0.5)",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia",
           "isConstruction": false
         },
         {
           "name": "C0",
           "x": "0.6",
-          "y": "rise - 6",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia - 6",
           "isConstruction": false
         },
         {
           "name": "hs",
-          "x": "hip/4 \u002B 2.8",
+          "x": "biodra/4 \u002B 2.8",
           "y": "9",
           "isConstruction": true
         },
         {
           "name": "cc",
           "x": "-1",
-          "y": "rise",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia",
           "isConstruction": true
         },
         {
           "name": "ki",
-          "x": "CR.x - kneeHalf*1.15",
-          "y": "rise \u002B 8",
+          "x": "CR.x - po\u0142Kolana*1.15",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B 8",
           "isConstruction": true
         },
         {
           "name": "G1",
           "x": "CR.x",
-          "y": "rise \u002B 5",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B 5",
           "isConstruction": true
         },
         {
           "name": "G2",
           "x": "CR.x",
-          "y": "pantLen - 10",
+          "y": "d\u0142Spodni - 10",
           "isConstruction": true
         }
       ],
@@ -697,8 +697,47 @@
   ],
   "instructions": [
     {
-      "title": "Kieszenie",
-      "body": "Przyszyj worki kieszeni do bok\u00F3w przodu i ty\u0142u, przestebnuj, zszyj boki omijaj\u0105c wej\u015Bcie.",
+      "title": "Krojenie i obrzucanie",
+      "body": "1. Len zdekatyzuj (pranie 40\u00B0C) \u2013 kurczy si\u0119 do 5% i po praniu jest przyjemnie mi\u0119kki.\n2. Z\u0142\u00F3\u017C wzd\u0142u\u017C, tnij prz\u00F3d, ty\u0142 i 4 worki kieszeni (dwie pary).\n3. Len mocno si\u0119 strz\u0119pi: **obrzu\u0107 wszystkie brzegi** owerlokiem lub zygzakiem od razu po wykrojeniu.",
+      "pieces": [
+        "front",
+        "back",
+        "pocket"
+      ],
+      "seams": [],
+      "poses": {},
+      "figures": [
+        {
+          "kind": "cutting",
+          "caption": "Uk\u0142ad na lnie z\u0142o\u017Conym wzd\u0142u\u017C",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "materialId": "linen"
+        },
+        {
+          "kind": "machine",
+          "caption": "",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "machine": {
+            "stitch": "straight",
+            "length": 2.5,
+            "width": 0,
+            "needle": "80/12 universal",
+            "foot": "standardowa",
+            "thread": "",
+            "notes": "Len: \u017Celazko gor\u0105ce z par\u0105"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Kieszenie w szwie bocznym",
+      "body": "1. Worek przy\u0142\u00F3\u017C do boku przodu prawymi stronami (mi\u0119dzy naci\u0119ciami) i przyszyj na 1 cm.\n2. Drugi worek tak samo przyszyj do boku ty\u0142u.\n3. Odwi\u0144 worki na zewn\u0105trz, naddatki do worka i przestebnuj worek 2 mm od szwu \u2013 nie b\u0119dzie wychodzi\u0142 na wierzch.\n4. Przy\u0142\u00F3\u017C prz\u00F3d do ty\u0142u prawymi stronami i zszyj bok **od paska do g\u00F3rnego naci\u0119cia**, dalej dooko\u0142a worka,\n   i od dolnego naci\u0119cia do do\u0142u nogawki.\n5. Zaprasuj worek w stron\u0119 przodu.",
       "pieces": [
         "front",
         "back",
@@ -717,11 +756,81 @@
           "rotZ": 0,
           "flipped": false
         }
-      }
+      },
+      "figures": [
+        {
+          "kind": "diagram",
+          "caption": "Worek przyszyty do boku przodu",
+          "pieces": [
+            {
+              "pieceId": "front",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "pocket",
+              "side": "wrong",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [],
+          "marks": [],
+          "pins": false
+        },
+        {
+          "kind": "diagram",
+          "caption": "Boki z workami \u2013 szew omija wej\u015Bcie",
+          "pieces": [
+            {
+              "pieceId": "back",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "front",
+              "side": "wrong",
+              "alignTo": "back:1",
+              "edge": 1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "front",
+              "edge": 1,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [],
+          "pins": true
+        }
+      ]
     },
     {
       "title": "Nogawki i krok",
-      "body": "Zszyj szwy wewn\u0119trzne, wsu\u0144 nogawk\u0119 w nogawk\u0119 i zszyj krok.",
+      "body": "1. Zszyj szwy wewn\u0119trzne obu nogawek prawymi stronami, zaprasuj.\n2. Wywr\u00F3\u0107 jedn\u0105 nogawk\u0119 na praw\u0105 stron\u0119 i wsu\u0144 w drug\u0105.\n3. Zszyj krok jednym szwem od przodu do ty\u0142u, w kroku przeszyj podw\u00F3jnie.",
       "pieces": [
         "front",
         "back"
@@ -730,19 +839,146 @@
         "seam2",
         "seam3"
       ],
-      "poses": {}
+      "poses": {},
+      "figures": [
+        {
+          "kind": "diagram",
+          "caption": "Szew wewn\u0119trzny",
+          "pieces": [
+            {
+              "pieceId": "back",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "front",
+              "side": "wrong",
+              "alignTo": "back:5",
+              "edge": 5,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "front",
+              "edge": 5,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [],
+          "pins": true
+        },
+        {
+          "kind": "diagram",
+          "caption": "Krok \u2013 nogawka w nogawce",
+          "pieces": [
+            {
+              "pieceId": "front",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "back",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "front",
+              "edge": 7,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "back",
+              "edge": 7,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [],
+          "pins": false
+        }
+      ]
     },
     {
-      "title": "Tunel i d\u00F3\u0142",
-      "body": "Wykonaj dwie dziurki na sznurek na przodzie, podwi\u0144 tunel 4 cm, przestebnuj zostawiaj\u0105c otw\u00F3r, wci\u0105gnij gum\u0119 i sznurek.\nPod\u0142\u00F3\u017C nogawki 3 cm.",
+      "title": "Tunel na gum\u0119 i d\u00F3\u0142",
+      "body": "1. Na przodzie wykonaj **dwie dziurki** na sznurek 2 cm od \u015Brodka, 2,5 cm poni\u017Cej linii z\u0142amania tunelu\n   (od lewej strony podklej kawa\u0142ek flizeliny).\n2. Podwi\u0144 g\u00F3r\u0119 1 cm, potem 3,5 cm i przestebnuj dolny brzeg tunelu, zostawiaj\u0105c 5 cm otworu na tyle.\n3. Wci\u0105gnij gum\u0119 3 cm agrafk\u0105, zszyj jej ko\u0144ce zak\u0142adk\u0105, zaszyj otw\u00F3r. Przeci\u0105gnij sznurek przez dziurki.\n4. Podwi\u0144 nogawki 1 \u002B 2 cm i przestebnuj.",
       "pieces": [
         "front",
         "back"
       ],
       "seams": [],
-      "poses": {}
+      "poses": {},
+      "figures": [
+        {
+          "kind": "section",
+          "caption": "Tunel z gum\u0105",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "section": "hem-double"
+        },
+        {
+          "kind": "diagram",
+          "caption": "Tunel \u2013 stebnowanie",
+          "pieces": [
+            {
+              "pieceId": "front",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "front",
+              "edge": 0,
+              "offset": -1,
+              "style": "topstitch",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [],
+          "pins": false
+        }
+      ]
     }
   ],
+  "images": [],
   "threadColor": "#2E4A62",
   "preview": {
     "mannequin": "male",

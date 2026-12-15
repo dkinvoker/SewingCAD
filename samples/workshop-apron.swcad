@@ -9,99 +9,99 @@
   "description": "# Fartuch warsztatowy\n\nSolidny fartuch do warsztatu, kuchni albo grilla. **P\u0142\u00F3tno canvas**, paski ze sk\u00F3ry, wzmocnienia nitami.\n\n## Materia\u0142y\n- canvas 400 g/m\u00B2 \u2013 1 m,\n- pasek sk\u00F3rzany 2,5 cm \u2013 2,5 m, 8 nit\u00F3w, 2 k\u00F3\u0142ka/klamry.\n\n## Parametry\nSzeroko\u015B\u0107 i d\u0142ugo\u015B\u0107 wynikaj\u0105 ze wzrostu i obwodu bioder \u2013 fartuch ro\u015Bnie razem z w\u0142a\u015Bcicielem.",
   "measurements": [
     {
-      "name": "height",
+      "name": "wzrost",
       "value": 178,
       "description": "Wzrost"
     },
     {
-      "name": "chest",
+      "name": "klatka",
       "value": 100,
       "description": "Obw\u00F3d klatki piersiowej / biustu"
     },
     {
-      "name": "waist",
+      "name": "talia",
       "value": 86,
       "description": "Obw\u00F3d talii"
     },
     {
-      "name": "hip",
+      "name": "biodra",
       "value": 100,
       "description": "Obw\u00F3d bioder"
     },
     {
-      "name": "neck",
+      "name": "szyja",
       "value": 40,
       "description": "Obw\u00F3d szyi"
     },
     {
-      "name": "shoulder",
+      "name": "rami\u0119",
       "value": 15.5,
       "description": "D\u0142ugo\u015B\u0107 ramienia (od szyi do barku)"
     },
     {
-      "name": "backWidth",
+      "name": "szeroko\u015B\u0107Plec\u00F3w",
       "value": 40,
       "description": "Szeroko\u015B\u0107 plec\u00F3w"
     },
     {
-      "name": "backLength",
+      "name": "d\u0142ugo\u015B\u0107Plec\u00F3w",
       "value": 45,
       "description": "D\u0142ugo\u015B\u0107 plec\u00F3w (od karku do talii)"
     },
     {
-      "name": "armLength",
+      "name": "d\u0142ugo\u015B\u0107R\u0119ki",
       "value": 63,
       "description": "D\u0142ugo\u015B\u0107 r\u0119ki (od barku do nadgarstka)"
     },
     {
-      "name": "upperArm",
+      "name": "obw\u00F3dRamienia",
       "value": 32,
       "description": "Obw\u00F3d ramienia"
     },
     {
-      "name": "wrist",
+      "name": "nadgarstek",
       "value": 18,
       "description": "Obw\u00F3d nadgarstka"
     },
     {
-      "name": "inseam",
+      "name": "d\u0142ugo\u015B\u0107Nogi",
       "value": 81,
       "description": "D\u0142ugo\u015B\u0107 nogawki wewn\u0119trzna"
     },
     {
-      "name": "thigh",
+      "name": "udo",
       "value": 58,
       "description": "Obw\u00F3d uda"
     },
     {
-      "name": "rise",
+      "name": "g\u0142\u0119boko\u015B\u0107Siedzenia",
       "value": 27,
       "description": "G\u0142\u0119boko\u015B\u0107 siedzenia"
     },
     {
-      "name": "head",
+      "name": "g\u0142owa",
       "value": 57,
       "description": "Obw\u00F3d g\u0142owy"
     }
   ],
   "variables": [
     {
-      "name": "bibW",
+      "name": "szerNapier\u015Bnika",
       "formula": "26",
       "description": "Szeroko\u015B\u0107 \u015Bliniaka"
     },
     {
-      "name": "skirtW",
-      "formula": "hip*0.6",
+      "name": "szerSp\u00F3dnicy",
+      "formula": "biodra*0.6",
       "description": "Szeroko\u015B\u0107 do\u0142u"
     },
     {
-      "name": "apronL",
-      "formula": "height*0.5",
+      "name": "d\u0142Fartucha",
+      "formula": "wzrost*0.5",
       "description": "D\u0142ugo\u015B\u0107"
     },
     {
-      "name": "bibH",
+      "name": "wysNapier\u015Bnika",
       "formula": "26",
       "description": "Wysoko\u015B\u0107 \u015Bliniaka"
     }
@@ -123,62 +123,62 @@
       "points": [
         {
           "name": "TL",
-          "x": "-bibW/2",
+          "x": "-szerNapier\u015Bnika/2",
           "y": "0",
           "isConstruction": false
         },
         {
           "name": "TR",
-          "x": "bibW/2",
+          "x": "szerNapier\u015Bnika/2",
           "y": "0",
           "isConstruction": false
         },
         {
           "name": "SR",
-          "x": "skirtW/2",
-          "y": "bibH \u002B 8",
+          "x": "szerSp\u00F3dnicy/2",
+          "y": "wysNapier\u015Bnika \u002B 8",
           "isConstruction": false
         },
         {
           "name": "BR",
-          "x": "skirtW/2",
-          "y": "apronL",
+          "x": "szerSp\u00F3dnicy/2",
+          "y": "d\u0142Fartucha",
           "isConstruction": false
         },
         {
           "name": "BL",
-          "x": "-skirtW/2",
-          "y": "apronL",
+          "x": "-szerSp\u00F3dnicy/2",
+          "y": "d\u0142Fartucha",
           "isConstruction": false
         },
         {
           "name": "SL",
-          "x": "-skirtW/2",
-          "y": "bibH \u002B 8",
+          "x": "-szerSp\u00F3dnicy/2",
+          "y": "wysNapier\u015Bnika \u002B 8",
           "isConstruction": false
         },
         {
           "name": "r1",
-          "x": "bibW/2 \u002B 1",
-          "y": "bibH*0.8",
+          "x": "szerNapier\u015Bnika/2 \u002B 1",
+          "y": "wysNapier\u015Bnika*0.8",
           "isConstruction": true
         },
         {
           "name": "r2",
-          "x": "skirtW/2 - 6",
-          "y": "bibH \u002B 6",
+          "x": "szerSp\u00F3dnicy/2 - 6",
+          "y": "wysNapier\u015Bnika \u002B 6",
           "isConstruction": true
         },
         {
           "name": "l1",
-          "x": "-skirtW/2 \u002B 6",
-          "y": "bibH \u002B 6",
+          "x": "-szerSp\u00F3dnicy/2 \u002B 6",
+          "y": "wysNapier\u015Bnika \u002B 6",
           "isConstruction": true
         },
         {
           "name": "l2",
-          "x": "-bibW/2 - 1",
-          "y": "bibH*0.8",
+          "x": "-szerNapier\u015Bnika/2 - 1",
+          "y": "wysNapier\u015Bnika*0.8",
           "isConstruction": true
         },
         {
@@ -190,7 +190,7 @@
         {
           "name": "G2",
           "x": "0",
-          "y": "apronL - 10",
+          "y": "d\u0142Fartucha - 10",
           "isConstruction": true
         }
       ],
@@ -279,7 +279,7 @@
         },
         {
           "name": "B",
-          "x": "skirtW - 10",
+          "x": "szerSp\u00F3dnicy - 10",
           "y": "0",
           "isConstruction": false
         },
@@ -507,9 +507,9 @@
       "type": "ribbon",
       "name": "Pasek na szyj\u0119",
       "pieceId": "apron",
-      "x": "-bibW/2 \u002B 2",
+      "x": "-szerNapier\u015Bnika/2 \u002B 2",
       "y": "0",
-      "x2": "-bibW/2 \u002B 2",
+      "x2": "-szerNapier\u015Bnika/2 \u002B 2",
       "y2": "-30",
       "size": 2.5,
       "color": "#5A3A22",
@@ -522,9 +522,9 @@
       "type": "ribbon",
       "name": "Pasek na szyj\u0119 2",
       "pieceId": "apron",
-      "x": "bibW/2 - 2",
+      "x": "szerNapier\u015Bnika/2 - 2",
       "y": "0",
-      "x2": "bibW/2 - 2",
+      "x2": "szerNapier\u015Bnika/2 - 2",
       "y2": "-30",
       "size": 2.5,
       "color": "#5A3A22",
@@ -537,9 +537,9 @@
       "type": "rivet",
       "name": "Nity pask\u00F3w",
       "pieceId": "apron",
-      "x": "-bibW/2 \u002B 2",
+      "x": "-szerNapier\u015Bnika/2 \u002B 2",
       "y": "2",
-      "x2": "bibW/2 - 2",
+      "x2": "szerNapier\u015Bnika/2 - 2",
       "y2": "2",
       "size": 1,
       "color": "#B87333",
@@ -580,17 +580,135 @@
   "seams": [],
   "instructions": [
     {
-      "title": "Obr\u0119bienie",
-      "body": "Podwi\u0144 wszystkie brzegi fartucha podw\u00F3jnie i przestebnuj podw\u00F3jnym \u015Bciegiem jasn\u0105 nici\u0105.",
+      "title": "Krojenie i maszyna",
+      "body": "1. Canvas woskowany **nie lubi szpilek** \u2013 zostawiaj\u0105 trwa\u0142e dziurki. U\u017Cywaj klips\u00F3w krawieckich.\n2. Tnij w pojedynczej warstwie no\u017Cem kr\u0105\u017Ckowym, nitka prosta pionowo.\n3. Nie prasuj gor\u0105cym \u017Celazkiem \u2013 wosk si\u0119 topi. Zagi\u0119cia zaginaj kostk\u0105 krawieck\u0105 lub m\u0142otkiem gumowym.",
+      "pieces": [
+        "apron",
+        "pocket",
+        "chestPocket"
+      ],
+      "seams": [],
+      "poses": {},
+      "figures": [
+        {
+          "kind": "cutting",
+          "caption": "Uk\u0142ad na canvasie",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "materialId": "canvas"
+        },
+        {
+          "kind": "machine",
+          "caption": "",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "machine": {
+            "stitch": "straight",
+            "length": 3.5,
+            "width": 0,
+            "needle": "110/18 jeans",
+            "foot": "teflonowa lub rolkowa",
+            "thread": "",
+            "notes": "Ni\u0107 30 jasna; stopka nie klei si\u0119 do wosku"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Obr\u0119bienie fartucha",
+      "body": "1. Podwi\u0144 wszystkie brzegi fartucha 1 cm, potem jeszcze raz 1 cm (ob\u0142o\u017Cenie g\u00F3ry i d\u00F3\u0142 \u2013 po 1,5 cm).\n2. Na \u0142ukach pod pachami nacinaj tylko pierwsz\u0105 warstw\u0119 \u2013 druga \u0142adnie si\u0119 u\u0142o\u017Cy.\n3. Przestebnuj **podw\u00F3jnym \u015Bciegiem** (2 mm i 8 mm od brzegu) jasn\u0105 nici\u0105.",
       "pieces": [
         "apron"
       ],
       "seams": [],
-      "poses": {}
+      "poses": {},
+      "figures": [
+        {
+          "kind": "diagram",
+          "caption": "Obr\u0119bienie dooko\u0142a \u2013 podw\u00F3jne stebnowanie",
+          "pieces": [
+            {
+              "pieceId": "apron",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "apron",
+              "edge": 0,
+              "offset": -1,
+              "style": "topstitch",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "apron",
+              "edge": 1,
+              "offset": -1,
+              "style": "topstitch",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "apron",
+              "edge": 2,
+              "offset": -1,
+              "style": "topstitch",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "apron",
+              "edge": 3,
+              "offset": -1,
+              "style": "topstitch",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "apron",
+              "edge": 4,
+              "offset": -1,
+              "style": "topstitch",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "apron",
+              "edge": 5,
+              "offset": -1,
+              "style": "topstitch",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [],
+          "pins": false
+        },
+        {
+          "kind": "section",
+          "caption": "Brzeg podwini\u0119ty dwukrotnie",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "section": "hem-double"
+        }
+      ]
     },
     {
       "title": "Kieszenie",
-      "body": "Podwi\u0144 g\u00F3r\u0119 kieszeni 3 cm, zaprasuj boki, przyszyj kiesze\u0144 i wykonaj przeszycia przegr\u00F3dek. Rogi wzmocnij nitami.",
+      "body": "1. G\u00F3r\u0119 kieszeni podwi\u0144 1,5 \u002B 3 cm i przestebnuj. Pozosta\u0142e brzegi zagnij na 1,5 cm.\n2. Przypnij klipsami kiesze\u0144 na fartuchu (wg oznacze\u0144) i przyszyj 2 mm od brzegu, potem drugi raz 8 mm.\n3. Przeszyj pionowe przegr\u00F3dki wzd\u0142u\u017C linii na kieszeni \u2013 od do\u0142u do g\u00F3ry, zako\u0144cz ryglem.\n4. Kieszonk\u0119 na piersi przyszyj tak samo, naszywk\u0119 przynituj lub przyszyj przed przyszyciem kieszonki.\n5. G\u00F3rne rogi kieszeni wzmocnij nitami.",
       "pieces": [
         "apron",
         "pocket",
@@ -616,18 +734,105 @@
           "rotZ": 0,
           "flipped": false
         }
-      }
+      },
+      "figures": [
+        {
+          "kind": "diagram",
+          "caption": "Kieszenie na fartuchu",
+          "pieces": [
+            {
+              "pieceId": "apron",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "pocket",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "chestPocket",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [],
+          "marks": [],
+          "pins": false
+        },
+        {
+          "kind": "diagram",
+          "caption": "Kiesze\u0144 \u2013 przyszycie i przegr\u00F3dki",
+          "pieces": [
+            {
+              "pieceId": "pocket",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "pocket",
+              "edge": 1,
+              "offset": -1,
+              "style": "topstitch",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "pocket",
+              "edge": 2,
+              "offset": -1,
+              "style": "topstitch",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "pocket",
+              "edge": 3,
+              "offset": -1,
+              "style": "topstitch",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [],
+          "pins": false
+        }
+      ]
     },
     {
-      "title": "Paski",
-      "body": "Przynituj sk\u00F3rzane paski do \u015Bliniaka i do bok\u00F3w (paski wi\u0105zane w talii).",
+      "title": "Paski sk\u00F3rzane",
+      "body": "1. Ko\u0144ce pask\u00F3w na szyj\u0119 przy\u0142\u00F3\u017C od lewej strony \u015Bliniaka, 2 cm od rog\u00F3w.\n2. Przebij otwory dziurkaczem i zamocuj nity (2 na ka\u017Cdy pasek).\n3. Paski w talii przynituj do bok\u00F3w fartucha na wysoko\u015Bci \u0142uku. Ko\u0144ce pask\u00F3w \u015Bci\u0119te uko\u015Bnie,\n   kraw\u0119dzie sk\u00F3ry mo\u017Cesz wyg\u0142adzi\u0107 woskiem.",
       "pieces": [
         "apron"
       ],
       "seams": [],
-      "poses": {}
+      "poses": {},
+      "figures": []
     }
   ],
+  "images": [],
   "threadColor": "#E8DCC0",
   "preview": {
     "mannequin": "male",

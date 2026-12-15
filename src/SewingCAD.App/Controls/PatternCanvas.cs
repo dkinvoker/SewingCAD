@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
+using SewingCAD.App.Localization;
 using SewingCAD.App.ViewModels;
 using SewingCAD.Core.Evaluation;
 using SewingCAD.Core.Export;
@@ -22,7 +23,7 @@ public sealed class PatternCanvas : Control
     private Vector _offset = new(40, 40);
     private bool _fitted;
 
-    private enum DragMode { None, Pan, Point, Piece, Embroidery }
+    private enum DragMode { None, Pan, Point, Piece, Embroidery, PenHandle }
 
     private DragMode _drag;
     private Point _dragStart;
@@ -33,6 +34,13 @@ public sealed class PatternCanvas : Control
     private string? _lineStart;
     private readonly List<Vec2> _stroke = [];
     private Point? _hover;
+    // pen tool state
+    private string? _penPrev;
+    private string? _penFirst;
+    private string? _penHit;
+    private Vec2 _penWorld;
+    private bool _spaceDown;
+    private int _hoverEdge = -1;
 
     public PatternCanvas()
     {
@@ -53,14 +61,31 @@ public sealed class PatternCanvas : Control
         base.OnPropertyChanged(change);
         if (change.Property == EditorProperty)
         {
-            if (change.OldValue is EditorViewModel old) old.RedrawRequested -= OnRedraw;
-            if (change.NewValue is EditorViewModel ed) ed.RedrawRequested += OnRedraw;
+            if (change.OldValue is EditorViewModel old)
+            {
+                old.RedrawRequested -= OnRedraw;
+                old.FitRequested -= OnFitRequested;
+                old.PropertyChanged -= OnEditorPropertyChanged;
+            }
+            if (change.NewValue is EditorViewModel ed)
+            {
+                ed.RedrawRequested += OnRedraw;
+                ed.FitRequested += OnFitRequested;
+                ed.PropertyChanged += OnEditorPropertyChanged;
+            }
+            ResetTool();
             _fitted = false;
             InvalidateVisual();
         }
     }
 
     private void OnRedraw(object? sender, EventArgs e) => InvalidateVisual();
+    private void OnFitRequested(object? sender, EventArgs e) => Avalonia.Threading.Dispatcher.UIThread.Post(ZoomToFit);
+
+    private void OnEditorPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(EditorViewModel.Tool) or nameof(EditorViewModel.SelectedPiece)) ResetTool();
+    }
 
     // ---------------------------------------------------------------- transforms
 
@@ -117,6 +142,8 @@ public sealed class PatternCanvas : Control
     private static readonly IPen InternalPen = new Pen(new SolidColorBrush(Color.Parse("#1E5AA8")), 1.2);
     private static readonly IPen ControlPen = new Pen(new SolidColorBrush(Color.Parse("#E67E22")), 1, new DashStyle([3, 3], 0));
     private static readonly IPen EdgeHighlightPen = new Pen(new SolidColorBrush(Color.Parse("#F59E0B")), 4);
+    private static readonly IPen HoverEdgePen = new Pen(new SolidColorBrush(Color.Parse("#4F46E5"), 0.35), 6);
+    private static readonly IPen PenPreview = new Pen(new SolidColorBrush(Color.Parse("#4F46E5")), 1.5, new DashStyle([4, 3], 0));
     private static readonly IPen ErrorPen = new Pen(new SolidColorBrush(Color.Parse("#DC2626")), 1.5, new DashStyle([4, 2], 0));
     private static readonly Typeface UiFont = new(FontFamily.Default);
 
@@ -143,6 +170,48 @@ public sealed class PatternCanvas : Control
         {
             var pen = new Pen(new SolidColorBrush(Color.Parse(ed.EmbroideryColor)), Math.Max(1, ed.EmbroideryWidth / 10 * _scale), lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round);
             ctx.DrawGeometry(null, pen, Polyline(_stroke.Select(p => p + Layout(cp)), false));
+        }
+
+        // hovered edge (pen: click to add a point there; select: double-click)
+        if (_hoverEdge >= 0 && _drag == DragMode.None && ed.CurrentEvaluated is { } he && _hoverEdge < he.Edges.Count &&
+            (ed.Tool == EditorTool.Pen || ed.Tool == EditorTool.Select))
+            ctx.DrawGeometry(null, HoverEdgePen, Polyline(he.Edges[_hoverEdge].Points.Select(p => p + Layout(he.Source)), false));
+
+        // pen preview
+        if (ed.Tool == EditorTool.Pen && ed.CurrentEvaluated is { } pe && _hover is { } ph)
+        {
+            var off = Layout(pe.Source);
+            Vec2? from = _penPrev != null && pe.Points.TryGetValue(_penPrev, out var pv) ? pv + off : null;
+            var target = _drag == DragMode.PenHandle ? ToScreen(_penWorld + off) : ph;
+            if (from is { } f)
+            {
+                var a = ToScreen(f);
+                if (_drag == DragMode.PenHandle && Vector.Distance(ph, target) > 4)
+                {
+                    var hv0 = ToWorld(ph) - ToWorld(target);
+                    var c2 = ToScreen(_penWorld + off - hv0);
+                    var c1 = new Point(a.X + (target.X - a.X) / 3, a.Y + (target.Y - a.Y) / 3);
+                    var g = new StreamGeometry();
+                    using (var gc = g.Open())
+                    {
+                        gc.BeginFigure(a, false);
+                        gc.CubicBezierTo(c1, c2, target);
+                        gc.EndFigure(false);
+                    }
+                    ctx.DrawGeometry(null, PenPreview, g);
+                }
+                else ctx.DrawLine(PenPreview, a, target);
+            }
+            if (_drag == DragMode.PenHandle && Vector.Distance(ph, target) > 4)
+            {
+                var mirror = target - (ph - target);
+                ctx.DrawLine(ControlPen, mirror, ph);
+                ctx.DrawEllipse(Brushes.White, ControlPen, ph, 4, 4);
+            }
+            // closing hint on the first point
+            if (_penFirst != null && _penPrev != null && pe.Points.TryGetValue(_penFirst, out var fp) &&
+                Vector.Distance(ToScreen(fp + off), ph) < 10)
+                ctx.DrawEllipse(null, new Pen(new SolidColorBrush(Color.Parse("#16A34A")), 2), ToScreen(fp + off), 9, 9);
         }
 
         // pending line start
@@ -284,11 +353,12 @@ public sealed class PatternCanvas : Control
                 ctx.DrawLine(ControlPen, ToScreen(P(s.To, t) + off), ToScreen(P(lastControl, c2) + off));
         }
 
-        // points
+        // points (curve handles are always shown on the selected piece)
+        var handles = Handles(piece.Source);
         foreach (var pp in piece.Source.Points)
         {
             if (!piece.Points.TryGetValue(pp.Name, out var v)) continue;
-            if (pp.IsConstruction && !ed.ShowConstruction) continue;
+            if (pp.IsConstruction && !ed.ShowConstruction && !handles.Contains(pp.Name)) continue;
             var sp = ToScreen(P(pp.Name, v) + off);
             var isSel = pp.Name == ed.SelectedPointName;
             var r = isSel ? 5.5 : 4;
@@ -392,9 +462,10 @@ public sealed class PatternCanvas : Control
     {
         if (Editor is not { CurrentEvaluated: { } piece }) return null;
         var off = Layout(piece.Source);
+        var handles = Handles(piece.Source);
         foreach (var pp in piece.Source.Points.AsEnumerable().Reverse())
         {
-            if (pp.IsConstruction && !Editor.ShowConstruction) continue;
+            if (pp.IsConstruction && !Editor.ShowConstruction && !handles.Contains(pp.Name)) continue;
             if (!piece.Points.TryGetValue(pp.Name, out var v)) continue;
             var s = ToScreen(v + off);
             if (Math.Abs(s.X - screen.X) <= 8 && Math.Abs(s.Y - screen.Y) <= 8) return (piece.Source, pp.Name);
@@ -413,6 +484,47 @@ public sealed class PatternCanvas : Control
             if (poly.Count >= 3 && Core.Geometry.Polygon.Contains(poly, w - Layout(p.Source))) return p;
         }
         return null;
+    }
+
+    /// <summary>Control points of curved segments (draggable handles).</summary>
+    private static HashSet<string> Handles(Piece piece)
+    {
+        var set = new HashSet<string>();
+        foreach (var s in piece.Outline.Concat(piece.InternalLines))
+        {
+            if (s.Kind == SegmentKind.Line) continue;
+            if (s.Control1 != null) set.Add(s.Control1);
+            if (s.Control2 != null) set.Add(s.Control2);
+        }
+        return set;
+    }
+
+    /// <summary>Outline edge under the pointer and the curve parameter (0..1) of the closest spot.</summary>
+    private (int Edge, double T) HitEdgeT(Point screen)
+    {
+        if (Editor is not { CurrentEvaluated: { } piece }) return (-1, 0);
+        var w = ToWorld(screen) - Layout(piece.Source);
+        var tol = 6 / _scale;
+        var best = (-1, 0.0);
+        var bestD = double.MaxValue;
+        for (var i = 0; i < piece.Edges.Count; i++)
+        {
+            var pts = piece.Edges[i].Points;
+            for (var k = 0; k + 1 < pts.Count; k++)
+            {
+                var a = pts[k];
+                var ab = pts[k + 1] - a;
+                var l2 = Vec2.Dot(ab, ab);
+                var t = l2 < 1e-12 ? 0 : Math.Clamp(Vec2.Dot(w - a, ab) / l2, 0, 1);
+                var d = Vec2.Distance(w, a + ab * t);
+                if (d <= tol && d < bestD)
+                {
+                    bestD = d;
+                    best = (i, (k + t) / (pts.Count - 1));
+                }
+            }
+        }
+        return best;
     }
 
     private int HitEdge(Point screen)
@@ -455,7 +567,7 @@ public sealed class PatternCanvas : Control
         _dragStart = _lastPointer = pos;
         _dragDelta = default;
 
-        if (props.IsMiddleButtonPressed || props.IsRightButtonPressed || e.KeyModifiers.HasFlag(KeyModifiers.Alt))
+        if (props.IsMiddleButtonPressed || props.IsRightButtonPressed || e.KeyModifiers.HasFlag(KeyModifiers.Alt) || _spaceDown)
         {
             _drag = DragMode.Pan;
             e.Pointer.Capture(this);
@@ -467,6 +579,11 @@ public sealed class PatternCanvas : Control
         {
             case EditorTool.Select:
             {
+                if (e.ClickCount == 2 && HitPoint(pos) == null && HitEdgeT(pos) is { Edge: >= 0 } split && ed.CurrentPiece is { } sp)
+                {
+                    ed.SplitEdgeAt(sp, split.Edge, split.T);
+                    break;
+                }
                 if (HitPoint(pos) is { } hp)
                 {
                     ed.SelectedPointName = hp.Point;
@@ -488,6 +605,38 @@ public sealed class PatternCanvas : Control
                     _dragPiece = piece.Source;
                 }
                 else _drag = DragMode.Pan;
+                break;
+            }
+            case EditorTool.Pen:
+            {
+                if (ed.CurrentPiece == null) ed.DrawNewPieceCommand.Execute(null);
+                if (ed.CurrentPiece is not { } piece) return;
+                var hit = HitPoint(pos);
+                var outline = piece.Outline;
+                var closed = outline.Count >= 2 && outline[^1].To == outline[0].From;
+                if (_penPrev == null && outline.Count > 0)
+                {
+                    // an existing outline: clicking an edge inserts a point there
+                    var eh = hit == null ? HitEdgeT(pos) : (-1, 0.0);
+                    if (eh.Item1 >= 0)
+                    {
+                        ed.SplitEdgeAt(piece, eh.Item1, eh.Item2);
+                        break;
+                    }
+                    if (closed)
+                    {
+                        if (hit is { } h0) ed.SelectedPointName = h0.Point;
+                        else ed.Status = Loc.Instance["HintPenClosed"];
+                        break;
+                    }
+                    // open outline: continue drawing from its end
+                    _penPrev = outline[^1].To;
+                    _penFirst = outline[0].From;
+                }
+                _penHit = hit?.Point;
+                var w = ToWorld(pos) - Layout(piece);
+                _penWorld = _penHit != null && ed.CurrentEvaluated!.Points.TryGetValue(_penHit, out var hv) ? hv : new Vec2(Math.Round(w.X, 1), Math.Round(w.Y, 1));
+                _drag = DragMode.PenHandle;
                 break;
             }
             case EditorTool.Point:
@@ -533,6 +682,12 @@ public sealed class PatternCanvas : Control
         base.OnPointerMoved(e);
         var pos = e.GetPosition(this);
         _hover = pos;
+        var he = _drag == DragMode.None && Editor?.Tool is EditorTool.Pen or EditorTool.Select && HitPoint(pos) == null ? HitEdgeT(pos).Edge : -1;
+        if (he != _hoverEdge)
+        {
+            _hoverEdge = he;
+            InvalidateVisual();
+        }
         switch (_drag)
         {
             case DragMode.Pan:
@@ -553,7 +708,7 @@ public sealed class PatternCanvas : Control
             }
         }
         _lastPointer = pos;
-        if (_drag != DragMode.None || _lineStart != null) InvalidateVisual();
+        if (_drag != DragMode.None || _lineStart != null || Editor?.Tool == EditorTool.Pen) InvalidateVisual();
     }
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
@@ -572,6 +727,26 @@ public sealed class PatternCanvas : Control
             case DragMode.Piece when _dragPiece != null && (_dragDelta.X != 0 || _dragDelta.Y != 0):
                 ed.MovePiece(_dragPiece, _dragDelta.X, _dragDelta.Y);
                 break;
+            case DragMode.PenHandle when ed.CurrentPiece is { } piece:
+            {
+                var pos = e.GetPosition(this);
+                var dragged = Vector.Distance(pos, ToScreen(_penWorld + Layout(piece))) > 4;
+                Vec2? handle = dragged ? ToWorld(pos) - ToWorld(ToScreen(_penWorld + Layout(piece))) : null;
+                var closing = _penHit != null && _penHit == _penFirst && _penPrev != null;
+                var name = ed.PenClick(piece, _penPrev, _penHit, _penWorld.X, _penWorld.Y, handle);
+                if (name == null) break;
+                if (closing)
+                {
+                    _penPrev = _penFirst = null;
+                    ed.Status = Loc.Instance["PenClosed"];
+                }
+                else
+                {
+                    _penFirst ??= name;
+                    _penPrev = name;
+                }
+                break;
+            }
             case DragMode.Embroidery when ed.CurrentPiece is { } piece && _stroke.Count > 1:
                 ed.AddEmbroideryStroke(piece, _stroke.SelectMany(p => new[] { Math.Round(p.X, 2), Math.Round(p.Y, 2) }).ToList());
                 break;
@@ -589,6 +764,29 @@ public sealed class PatternCanvas : Control
         if (Editor is not { } ed) return;
         switch (e.Key)
         {
+            case Key.Space:
+                _spaceDown = true;
+                Cursor = new Cursor(StandardCursorType.Hand);
+                e.Handled = true;
+                break;
+            case Key.Enter when ed.Tool == EditorTool.Pen:
+                ResetTool();
+                InvalidateVisual();
+                e.Handled = true;
+                break;
+            case Key.V when e.KeyModifiers == KeyModifiers.None:
+                ed.Tool = EditorTool.Select;
+                e.Handled = true;
+                break;
+            case Key.P when e.KeyModifiers == KeyModifiers.None:
+                ed.Tool = EditorTool.Pen;
+                e.Handled = true;
+                break;
+            case Key.Escape when ed.Tool == EditorTool.Pen && _penPrev != null:
+                ResetTool();
+                InvalidateVisual();
+                e.Handled = true;
+                break;
             case Key.Escape:
                 _lineStart = null;
                 ed.Tool = EditorTool.Select;
@@ -615,6 +813,17 @@ public sealed class PatternCanvas : Control
         }
     }
 
+    protected override void OnKeyUp(KeyEventArgs e)
+    {
+        base.OnKeyUp(e);
+        if (e.Key == Key.Space)
+        {
+            _spaceDown = false;
+            Cursor = null;
+            e.Handled = true;
+        }
+    }
+
     protected override void OnSizeChanged(SizeChangedEventArgs e)
     {
         base.OnSizeChanged(e);
@@ -622,5 +831,9 @@ public sealed class PatternCanvas : Control
     }
 
     /// <summary>Tool changes cancel a pending line.</summary>
-    public void ResetTool() => _lineStart = null;
+    public void ResetTool()
+    {
+        _lineStart = null;
+        _penPrev = _penFirst = _penHit = null;
+    }
 }

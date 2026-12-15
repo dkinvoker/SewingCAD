@@ -9,77 +9,77 @@
   "description": "# Tank top\n\nNajprostszy projekt w kolekcji: **dwa elementy i lam\u00F3wki**. Idealny do nauki szycia dzianin.\n\n## Materia\u0142y\n- jersey lub dzianina wiskozowa 0,8 m,\n- lam\u00F3wka z tej samej dzianiny (pas 4 cm wyci\u0119ty w poprzek).",
   "measurements": [
     {
-      "name": "height",
+      "name": "wzrost",
       "value": 178,
       "description": "Wzrost"
     },
     {
-      "name": "chest",
+      "name": "klatka",
       "value": 100,
       "description": "Obw\u00F3d klatki piersiowej / biustu"
     },
     {
-      "name": "waist",
+      "name": "talia",
       "value": 86,
       "description": "Obw\u00F3d talii"
     },
     {
-      "name": "hip",
+      "name": "biodra",
       "value": 100,
       "description": "Obw\u00F3d bioder"
     },
     {
-      "name": "neck",
+      "name": "szyja",
       "value": 40,
       "description": "Obw\u00F3d szyi"
     },
     {
-      "name": "shoulder",
+      "name": "rami\u0119",
       "value": 15.5,
       "description": "D\u0142ugo\u015B\u0107 ramienia (od szyi do barku)"
     },
     {
-      "name": "backWidth",
+      "name": "szeroko\u015B\u0107Plec\u00F3w",
       "value": 40,
       "description": "Szeroko\u015B\u0107 plec\u00F3w"
     },
     {
-      "name": "backLength",
+      "name": "d\u0142ugo\u015B\u0107Plec\u00F3w",
       "value": 45,
       "description": "D\u0142ugo\u015B\u0107 plec\u00F3w (od karku do talii)"
     },
     {
-      "name": "armLength",
+      "name": "d\u0142ugo\u015B\u0107R\u0119ki",
       "value": 63,
       "description": "D\u0142ugo\u015B\u0107 r\u0119ki (od barku do nadgarstka)"
     },
     {
-      "name": "upperArm",
+      "name": "obw\u00F3dRamienia",
       "value": 32,
       "description": "Obw\u00F3d ramienia"
     },
     {
-      "name": "wrist",
+      "name": "nadgarstek",
       "value": 18,
       "description": "Obw\u00F3d nadgarstka"
     },
     {
-      "name": "inseam",
+      "name": "d\u0142ugo\u015B\u0107Nogi",
       "value": 81,
       "description": "D\u0142ugo\u015B\u0107 nogawki wewn\u0119trzna"
     },
     {
-      "name": "thigh",
+      "name": "udo",
       "value": 58,
       "description": "Obw\u00F3d uda"
     },
     {
-      "name": "rise",
+      "name": "g\u0142\u0119boko\u015B\u0107Siedzenia",
       "value": 27,
       "description": "G\u0142\u0119boko\u015B\u0107 siedzenia"
     },
     {
-      "name": "head",
+      "name": "g\u0142owa",
       "value": 57,
       "description": "Obw\u00F3d g\u0142owy"
     }
@@ -87,22 +87,22 @@
   "variables": [
     {
       "name": "q",
-      "formula": "chest/4 \u002B 1.5",
+      "formula": "klatka/4 \u002B 1.5",
       "description": "\u0106wiartka obwodu"
     },
     {
-      "name": "length",
-      "formula": "height*0.41",
+      "name": "d\u0142ugo\u015B\u0107",
+      "formula": "wzrost*0.41",
       "description": "D\u0142ugo\u015B\u0107"
     },
     {
-      "name": "neckW",
-      "formula": "neck/6 \u002B 4",
+      "name": "szerDekoltu",
+      "formula": "szyja/6 \u002B 4",
       "description": "Szeroki dekolt"
     },
     {
-      "name": "armDepth",
-      "formula": "chest/8 \u002B 15",
+      "name": "g\u0142\u0119bPachy",
+      "formula": "klatka/8 \u002B 15",
       "description": "G\u0142\u0119boka pacha"
     }
   ],
@@ -110,49 +110,49 @@
     {
       "name": "S",
       "values": {
-        "chest": 92,
-        "waist": 78,
-        "hip": 94,
-        "neck": 38,
-        "height": 174,
-        "upperArm": 30,
-        "thigh": 54
+        "klatka": 92,
+        "talia": 78,
+        "biodra": 94,
+        "szyja": 38,
+        "wzrost": 174,
+        "obw\u00F3dRamienia": 30,
+        "udo": 54
       }
     },
     {
       "name": "M",
       "values": {
-        "chest": 100,
-        "waist": 86,
-        "hip": 100,
-        "neck": 40,
-        "height": 178,
-        "upperArm": 32,
-        "thigh": 58
+        "klatka": 100,
+        "talia": 86,
+        "biodra": 100,
+        "szyja": 40,
+        "wzrost": 178,
+        "obw\u00F3dRamienia": 32,
+        "udo": 58
       }
     },
     {
       "name": "L",
       "values": {
-        "chest": 108,
-        "waist": 96,
-        "hip": 106,
-        "neck": 42,
-        "height": 182,
-        "upperArm": 34,
-        "thigh": 62
+        "klatka": 108,
+        "talia": 96,
+        "biodra": 106,
+        "szyja": 42,
+        "wzrost": 182,
+        "obw\u00F3dRamienia": 34,
+        "udo": 62
       }
     },
     {
       "name": "XL",
       "values": {
-        "chest": 116,
-        "waist": 106,
-        "hip": 112,
-        "neck": 44,
-        "height": 184,
-        "upperArm": 36,
-        "thigh": 66
+        "klatka": 116,
+        "talia": 106,
+        "biodra": 112,
+        "szyja": 44,
+        "wzrost": 184,
+        "obw\u00F3dRamienia": 36,
+        "udo": 66
       }
     }
   ],
@@ -173,12 +173,12 @@
         {
           "name": "CN",
           "x": "0",
-          "y": "neckW \u002B 6",
+          "y": "szerDekoltu \u002B 6",
           "isConstruction": false
         },
         {
           "name": "NS",
-          "x": "neckW",
+          "x": "szerDekoltu",
           "y": "0",
           "isConstruction": false
         },
@@ -191,19 +191,19 @@
         {
           "name": "AP",
           "x": "q",
-          "y": "armDepth",
+          "y": "g\u0142\u0119bPachy",
           "isConstruction": false
         },
         {
           "name": "HS",
           "x": "q \u002B 1",
-          "y": "length",
+          "y": "d\u0142ugo\u015B\u0107",
           "isConstruction": false
         },
         {
           "name": "CH",
           "x": "0",
-          "y": "length \u002B 0",
+          "y": "d\u0142ugo\u015B\u0107 \u002B 0",
           "isConstruction": false
         },
         {
@@ -227,19 +227,19 @@
         {
           "name": "hc",
           "x": "q * 0.55",
-          "y": "length \u002B 0",
+          "y": "d\u0142ugo\u015B\u0107 \u002B 0",
           "isConstruction": true
         },
         {
           "name": "G1",
           "x": "q * 0.45",
-          "y": "armDepth",
+          "y": "g\u0142\u0119bPachy",
           "isConstruction": true
         },
         {
           "name": "G2",
           "x": "q * 0.45",
-          "y": "length - 8",
+          "y": "d\u0142ugo\u015B\u0107 - 8",
           "isConstruction": true
         }
       ],
@@ -329,7 +329,7 @@
         },
         {
           "name": "NS",
-          "x": "neckW",
+          "x": "szerDekoltu",
           "y": "0",
           "isConstruction": false
         },
@@ -342,19 +342,19 @@
         {
           "name": "AP",
           "x": "q",
-          "y": "armDepth",
+          "y": "g\u0142\u0119bPachy",
           "isConstruction": false
         },
         {
           "name": "HS",
           "x": "q \u002B 1",
-          "y": "length",
+          "y": "d\u0142ugo\u015B\u0107",
           "isConstruction": false
         },
         {
           "name": "CH",
           "x": "0",
-          "y": "length \u002B 0",
+          "y": "d\u0142ugo\u015B\u0107 \u002B 0",
           "isConstruction": false
         },
         {
@@ -378,19 +378,19 @@
         {
           "name": "hc",
           "x": "q * 0.55",
-          "y": "length \u002B 0",
+          "y": "d\u0142ugo\u015B\u0107 \u002B 0",
           "isConstruction": true
         },
         {
           "name": "G1",
           "x": "q * 0.45",
-          "y": "armDepth",
+          "y": "g\u0142\u0119bPachy",
           "isConstruction": true
         },
         {
           "name": "G2",
           "x": "q * 0.45",
-          "y": "length - 8",
+          "y": "d\u0142ugo\u015B\u0107 - 8",
           "isConstruction": true
         }
       ],
@@ -480,7 +480,7 @@
         },
         {
           "name": "B",
-          "x": "neck*1.6",
+          "x": "szyja*1.6",
           "y": "0",
           "isConstruction": false
         },
@@ -597,8 +597,30 @@
   ],
   "instructions": [
     {
+      "title": "Krojenie",
+      "body": "1. Z\u0142\u00F3\u017C jersey wzd\u0142u\u017C praw\u0105 stron\u0105 do \u015Brodka, prz\u00F3d i ty\u0142 przy\u0142\u00F3\u017C do z\u0142o\u017Cenia.\n2. Lam\u00F3wki tnij w poprzek kolumienek (najwi\u0119ksza rozci\u0105gliwo\u015B\u0107 wzd\u0142u\u017C lam\u00F3wki), szeroko\u015B\u0107 4 cm.\n3. Zaznacz \u015Brodek przodu i ty\u0142u na dekolcie.",
+      "pieces": [
+        "front",
+        "back",
+        "binding"
+      ],
+      "seams": [],
+      "poses": {},
+      "figures": [
+        {
+          "kind": "cutting",
+          "caption": "Uk\u0142ad na jerseyu z\u0142o\u017Conym wzd\u0142u\u017C",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "materialId": "jersey"
+        }
+      ]
+    },
+    {
       "title": "Ramiona",
-      "body": "Zszyj ramiona owerlokiem.",
+      "body": "1. Z\u0142\u00F3\u017C prz\u00F3d z ty\u0142em prawymi stronami, ramiona do ramion.\n2. Zszyj owerlokiem, wszywaj\u0105c cienk\u0105 tasiemk\u0119 stabilizuj\u0105c\u0105 \u2013 w\u0105skie rami\u0105czka \u0142atwo si\u0119 wyci\u0105gaj\u0105.\n3. Naddatki zaprasuj do ty\u0142u.",
       "pieces": [
         "front",
         "back"
@@ -606,22 +628,108 @@
       "seams": [
         "seam1"
       ],
-      "poses": {}
+      "poses": {},
+      "figures": [
+        {
+          "kind": "diagram",
+          "caption": "Ramiona prawymi stronami",
+          "pieces": [
+            {
+              "pieceId": "back",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "front",
+              "side": "wrong",
+              "alignTo": "back:1",
+              "edge": 1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "front",
+              "edge": 1,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [],
+          "pins": true
+        },
+        {
+          "kind": "machine",
+          "caption": "",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "machine": {
+            "stitch": "overlock",
+            "length": 2.5,
+            "width": 4,
+            "needle": "75/11 stretch",
+            "foot": "standardowa",
+            "thread": "",
+            "notes": "Transport r\u00F3\u017Cnicowy 1,3"
+          }
+        }
+      ]
     },
     {
-      "title": "Lam\u00F3wki",
-      "body": "Z\u0142\u00F3\u017C lam\u00F3wk\u0119 na p\u00F3\u0142, przyszyj do dekoltu i pach lekko naci\u0105gaj\u0105c, prze\u0142\u00F3\u017C na lew\u0105 stron\u0119 i przestebnuj podw\u00F3jn\u0105 ig\u0142\u0105.",
+      "title": "Lam\u00F3wki dekoltu i pach",
+      "body": "1. Z\u0142\u00F3\u017C lam\u00F3wk\u0119 wzd\u0142u\u017C na p\u00F3\u0142 lew\u0105 stron\u0105 do \u015Brodka i zaprasuj.\n2. Przy\u0142\u00F3\u017C do dekoltu od prawej strony, surowe brzegi razem, i przyszyj owerlokiem na 6 mm,\n   **lekko naci\u0105gaj\u0105c lam\u00F3wk\u0119** (ok. 10%) \u2013 na zaokr\u0105gleniach odrobin\u0119 mocniej.\n3. Zaprasuj lam\u00F3wk\u0119 do g\u00F3ry, naddatki do \u015Brodka i przestebnuj podw\u00F3jn\u0105 ig\u0142\u0105 3 mm od szwu.\n4. Tak samo wyko\u0144cz podkroje pach (przed zszyciem bok\u00F3w \u2013 na p\u0142asko).",
       "pieces": [
         "front",
         "back",
         "binding"
       ],
       "seams": [],
-      "poses": {}
+      "poses": {},
+      "figures": [
+        {
+          "kind": "section",
+          "caption": "Lam\u00F3wka \u2013 przekr\u00F3j",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "section": "binding"
+        },
+        {
+          "kind": "machine",
+          "caption": "",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "machine": {
+            "stitch": "twin-needle",
+            "length": 3,
+            "width": 0,
+            "needle": "podw\u00F3jna stretch 2,5/75",
+            "foot": "standardowa",
+            "thread": "",
+            "notes": ""
+          }
+        }
+      ]
     },
     {
       "title": "Boki i d\u00F3\u0142",
-      "body": "Zszyj boki i pod\u0142\u00F3\u017C d\u00F3\u0142 2 cm.",
+      "body": "1. Zszyj boki jednym szwem od pachy do do\u0142u \u2013 ko\u0144ce lam\u00F3wek pach musz\u0105 si\u0119 spotka\u0107.\n2. Podwi\u0144 d\u00F3\u0142 na 2 cm i przeszyj podw\u00F3jn\u0105 ig\u0142\u0105.\n3. Zaprasuj przez zaparzaczk\u0119.",
       "pieces": [
         "front",
         "back"
@@ -629,9 +737,60 @@
       "seams": [
         "seam2"
       ],
-      "poses": {}
+      "poses": {},
+      "figures": [
+        {
+          "kind": "diagram",
+          "caption": "Boki prawymi stronami",
+          "pieces": [
+            {
+              "pieceId": "back",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "front",
+              "side": "wrong",
+              "alignTo": "back:3",
+              "edge": 3,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "front",
+              "edge": 3,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [],
+          "pins": true
+        },
+        {
+          "kind": "section",
+          "caption": "Podwini\u0119cie do\u0142u",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "section": "hem-single"
+        }
+      ]
     }
   ],
+  "images": [],
   "threadColor": "#BDB6AA",
   "preview": {
     "mannequin": "male",

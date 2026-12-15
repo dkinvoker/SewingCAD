@@ -49,6 +49,13 @@
     <Setter Property="CornerRadius" Value="10" />
     <Setter Property="Padding" Value="14" />
   </Style>
+  <Style Selector="Border.hint">
+    <Setter Property="Background" Value="#FFF7E6" />
+    <Setter Property="BorderBrush" Value="#F5C46B" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="10,8" />
+  </Style>
   <Style Selector="Border.panel">
     <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
     <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSoft}" />
@@ -98,8 +105,28 @@
     <Setter Property="MinHeight" Value="26" />
     <Setter Property="Padding" Value="6,3" />
   </Style>
+  <Style Selector="TextBox.formula, TextBox.small, ComboBox.small">
+    <Setter Property="MinWidth" Value="0" />
+  </Style>
   <Style Selector="TextBox.formula, TextBox.small">
     <Setter Property="MinHeight" Value="28" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ComboBox.small">
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="NumericUpDown.small">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="Height" Value="30" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="GridSplitter.pane">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="MinWidth" Value="6" />
+  </Style>
+  <Style Selector="GridSplitter.pane:pointerover">
+    <Setter Property="Background" Value="{StaticResource BorderBrushSoft}" />
   </Style>
   <Style Selector="TextBox.formula">
     <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, DejaVu Sans Mono, monospace" />
@@ -110,10 +137,35 @@
   <Style Selector="TabControl.side TabItem">
     <Setter Property="FontSize" Value="13" />
     <Setter Property="MinHeight" Value="32" />
-    <Setter Property="Padding" Value="10,0" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="Padding" Value="6,0" />
+  </Style>
+  <!-- side tabs share one row (no wrapping onto a second line in narrow panels) -->
+  <Style Selector="TabControl.side">
+    <Setter Property="ItemsPanel">
+      <ItemsPanelTemplate>
+        <UniformGrid Rows="1" />
+      </ItemsPanelTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="TabControl.side TabItem">
+    <Setter Property="FontSize" Value="12.5" />
+    <Setter Property="Padding" Value="2,0" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
   </Style>
   <Style Selector="ListBox.plain ListBoxItem">
     <Setter Property="Padding" Value="8,5" />
     <Setter Property="CornerRadius" Value="6" />
+  </Style>
+  <Style Selector="Border.canvasHint">
+    <Setter Property="Background" Value="#E6FFFFFF" />
+    <Setter Property="BorderBrush" Value="#DDE1E8" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="8,4" />
+  </Style>
+  <Style Selector="Border.canvasHint TextBlock">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="#4B5563" />
   </Style>
 </Styles>

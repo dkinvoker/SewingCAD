@@ -39,7 +39,7 @@
   turned, tilted, pulled away or shown wrong side out to illustrate how it is sewn.
 - **Materials** per piece with colour, print and weight (g/m²), and an estimate of fabric usage.
 - **Polish and English** user interface, a clean, light design and undo/redo everywhere.
-- **MCP server** – every feature is available to AI agents (Claude, etc.) through 51 tools; the open editor reloads
+- **MCP server** – every feature is available to AI agents (Claude, etc.) through 59 tools; the open editor reloads
   the file live while an agent edits it.
 - **20 sample projects** of varying difficulty (14 menswear): shirts, jeans, chinos, hoodie, bomber, waistcoat, …
 

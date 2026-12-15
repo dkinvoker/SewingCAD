@@ -12,7 +12,7 @@ using SewingCAD.Core.Model;
 
 namespace SewingCAD.App.ViewModels;
 
-public enum EditorTool { Select, Point, Line, Curve, Embroidery }
+public enum EditorTool { Select, Pen, Point, Line, Curve, Embroidery }
 
 public enum EditorTab { Pattern, Preview3D, Instructions, Description }
 
@@ -172,6 +172,8 @@ public sealed partial class EditorViewModel : ViewModelBase
     [ObservableProperty] private bool _previewShowEmbroidery = true;
     [ObservableProperty] private double _stepAngle = 20;
     [ObservableProperty] private double _stepZoom = 1;
+    /// <summary>Show the 3D view of the selected instruction step under the page preview.</summary>
+    [ObservableProperty] private bool _showStep3D;
 
     public int? SelectedStepIndex => SelectedStep == null ? null : Steps.IndexOf(SelectedStep);
 
@@ -233,7 +235,13 @@ public sealed partial class EditorViewModel : ViewModelBase
         RequestRedraw();
     }
 
-    partial void OnSelectedEdgeIndexChanged(int value) => RequestRedraw();
+    partial void OnSelectedEdgeIndexChanged(int value)
+    {
+        OnPropertyChanged(nameof(HasSelectedEdge));
+        OnPropertyChanged(nameof(SelectedEdgeIsCurve));
+        OnPropertyChanged(nameof(SelectedEdgeIsLine));
+        RequestRedraw();
+    }
     partial void OnShowPointNamesChanged(bool value) => RequestRedraw();
     partial void OnShowSeamAllowanceChanged(bool value) => RequestRedraw();
     partial void OnShowConstructionChanged(bool value) => RequestRedraw();
@@ -412,10 +420,15 @@ public sealed partial class EditorViewModel : ViewModelBase
         Evaluated = ProjectEvaluator.Evaluate(Project);
         RebuildAll();
         OnPropertyChanged(nameof(CurrentEvaluated));
+        OnPropertyChanged(nameof(IsEmptyProject));
+        OnPropertyChanged(nameof(HasSelectedEdge));
+        OnPropertyChanged(nameof(SelectedEdgeIsCurve));
+        OnPropertyChanged(nameof(SelectedEdgeIsLine));
         OnPropertyChanged(nameof(CurrentPiece));
         OnPropertyChanged(nameof(CanUndo));
         OnPropertyChanged(nameof(CanRedo));
         OnPropertyChanged(nameof(FabricUsage));
+        OnPropertyChanged(nameof(CanLocalizeNames));
         Revision++;
         RequestRedraw();
     }
@@ -642,6 +655,35 @@ public sealed partial class EditorViewModel : ViewModelBase
     [RelayCommand]
     private void AddStandardMeasurements() =>
         Apply(p => ProjectTemplates.AddStandardMeasurements(p, Loc.Instance.IsPolish, p.Audience == "women"));
+
+    /// <summary>True when the project uses standard names from the other language (e.g. "waist" in the Polish UI).</summary>
+    public bool CanLocalizeNames
+    {
+        get
+        {
+            var lang = Loc.Instance.Language;
+            return Project.Measurements.Select(m => m.Name).Concat(Project.Variables.Select(v => v.Name))
+                .Any(n => NameLocalizer.Translate(n, lang) != n);
+        }
+    }
+
+    /// <summary>Renames standard measurements / variables to the UI language, rewriting all formulas.</summary>
+    [RelayCommand]
+    private void LocalizeNames()
+    {
+        var lang = Loc.Instance.Language;
+        var count = 0;
+        if (Apply(p => count = NameLocalizer.Localize(p, lang)))
+            Status = Loc.Instance.Format("NamesLocalized", count);
+    }
+
+    /// <summary>Re-evaluates (error messages are localised) and refreshes all rows after a language switch.</summary>
+    public void OnLanguageChanged()
+    {
+        RefreshAll();
+        OnPropertyChanged(nameof(Blocks));
+        OnPropertyChanged(nameof(ToolHint));
+    }
 
     [RelayCommand]
     private void AddVariable()
@@ -917,6 +959,68 @@ public sealed partial class EditorViewModel : ViewModelBase
         if (j < 0 || j >= Project.Instructions.Count) return;
         Apply(p => (p.Instructions[i], p.Instructions[j]) = (p.Instructions[j], p.Instructions[i]));
         SelectedStep = Steps[j];
+    }
+
+    // ---- step figures
+
+    private int SelectedStepModelIndex => SelectedStep == null ? -1 : Project.Instructions.IndexOf(SelectedStep.Model);
+
+    private void AddFigures(Func<Project, InstructionStep, IEnumerable<StepFigure>> make)
+    {
+        var i = SelectedStepModelIndex;
+        if (i < 0) return;
+        Apply(p =>
+        {
+            foreach (var f in make(p, p.Instructions[i]).ToList()) ProjectEditor.AddFigure(p, i, f);
+        });
+    }
+
+    /// <summary>Drawings generated from the step's pieces and seams (right sides together, stitching line, pins).</summary>
+    [RelayCommand]
+    private void AddAutoFigures() => AddFigures((p, step) =>
+    {
+        var figs = FigureFactory.ForStep(p, step);
+        if (figs.Count == 0 && p.Pieces.Count > 0) figs.Add(FigureFactory.ForPieces(p, [p.Pieces[0].Id]));
+        return figs;
+    });
+
+    [RelayCommand]
+    private void AddSectionFigure(string? type) => AddFigures((_, _) => [FigureFactory.Section(type ?? SectionTypes.PlainSeamOpen)]);
+
+    [RelayCommand]
+    private void AddMachineFigure() => AddFigures((_, _) => [FigureFactory.Machine("straight", 2.5, needle: L["DefaultNeedle"], foot: L["DefaultFoot"])]);
+
+    [RelayCommand]
+    private void AddCuttingFigure() => AddFigures((p, _) => [FigureFactory.Cutting(p.Materials.FirstOrDefault()?.Id)]);
+
+    [RelayCommand]
+    private async Task AddImageFigure()
+    {
+        var i = SelectedStepModelIndex;
+        if (i < 0) return;
+        var path = await Main.Dialogs.OpenImageAsync();
+        if (path == null) return;
+        AddImageFigureFromFile(path, i);
+    }
+
+    /// <summary>Imports a picture (downscaled, JPEG) into the step.</summary>
+    public void AddImageFigureFromFile(string path, int stepIndex)
+    {
+        byte[] data;
+        try
+        {
+            data = Services.ImageImport.Prepare(File.ReadAllBytes(path));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            Status = Loc.Instance.Format("ImageImportFailed", ex.Message);
+            return;
+        }
+        Apply(p =>
+        {
+            var img = ProjectEditor.AddImage(p, data, Path.GetFileNameWithoutExtension(path));
+            ProjectEditor.AddFigure(p, stepIndex, new StepFigure { Kind = FigureKinds.Image, ImageId = img.Id, Caption = "" });
+        });
     }
 
     [RelayCommand]

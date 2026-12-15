@@ -141,6 +141,176 @@ public sealed class InstructionStep
     public List<string> Seams { get; set; } = [];
     /// <summary>Optional 3D pose of pieces at this step: piece id -> transform.</summary>
     public Dictionary<string, PieceTransform> Poses { get; set; } = [];
+    /// <summary>Illustrations of the step (drawn from the pattern, cross-sections, machine settings, pictures).</summary>
+    public List<StepFigure> Figures { get; set; } = [];
+}
+
+/// <summary>Kinds of <see cref="StepFigure"/>.</summary>
+public static class FigureKinds
+{
+    /// <summary>Pieces drawn from the pattern: right/wrong side, stitching lines, pins, arrows.</summary>
+    public const string Diagram = "diagram";
+    /// <summary>Schematic cross-section of a seam or hem (see <see cref="SectionTypes"/>).</summary>
+    public const string Section = "section";
+    /// <summary>Sewing machine settings card.</summary>
+    public const string Machine = "machine";
+    /// <summary>A picture stored in the project (<see cref="Project.Images"/>).</summary>
+    public const string Image = "image";
+    /// <summary>Cutting plan of one material (or all).</summary>
+    public const string Cutting = "cutting";
+
+    public static readonly string[] All = [Diagram, Section, Machine, Image, Cutting];
+}
+
+/// <summary>An illustration of an instruction step.</summary>
+public sealed class StepFigure
+{
+    /// <summary>See <see cref="FigureKinds"/>.</summary>
+    public string Kind { get; set; } = FigureKinds.Diagram;
+    public string Caption { get; set; } = "";
+    /// <summary>For <see cref="FigureKinds.Image"/>: id of the picture in <see cref="Project.Images"/>.</summary>
+    public string? ImageId { get; set; }
+    /// <summary>For diagrams: pieces shown.</summary>
+    public List<FigurePiece> Pieces { get; set; } = [];
+    /// <summary>For diagrams: stitching lines.</summary>
+    public List<FigureStitch> Stitches { get; set; } = [];
+    /// <summary>For diagrams: arrows, labels, fold and press marks.</summary>
+    public List<FigureMark> Marks { get; set; } = [];
+    /// <summary>For diagrams: draw pins along stitched edges.</summary>
+    public bool Pins { get; set; }
+    /// <summary>For <see cref="FigureKinds.Section"/>: see <see cref="SectionTypes"/>.</summary>
+    public string? Section { get; set; }
+    /// <summary>For <see cref="FigureKinds.Machine"/>.</summary>
+    public MachineSettings? Machine { get; set; }
+    /// <summary>For <see cref="FigureKinds.Cutting"/>: material id (empty = first material).</summary>
+    public string? MaterialId { get; set; }
+}
+
+/// <summary>A piece drawn in a step diagram.</summary>
+public sealed class FigurePiece
+{
+    public string PieceId { get; set; } = "";
+    /// <summary>"right" (right side of the fabric up, shaded) or "wrong" (wrong side up, white).</summary>
+    public string Side { get; set; } = "right";
+    /// <summary>
+    /// Optional "pieceId:edgeIndex": lay this piece on top of that edge, right sides together, with its own <see cref="Edge"/>
+    /// on the edge (start matched to start). Otherwise the piece is placed automatically next to the previous one.
+    /// </summary>
+    public string? AlignTo { get; set; }
+    /// <summary>Outline edge index used with <see cref="AlignTo"/>.</summary>
+    public int Edge { get; set; } = -1;
+    /// <summary>Rotation in degrees (multiples of 90 are typical).</summary>
+    public double Rotation { get; set; }
+    /// <summary>Mirror horizontally (the other piece of a pair).</summary>
+    public bool Mirror { get; set; }
+    /// <summary>Show fusible interfacing (dotted) on the piece.</summary>
+    public bool Interfacing { get; set; }
+    /// <summary>Extra manual offset (cm) after automatic placement.</summary>
+    public double DX { get; set; }
+    public double DY { get; set; }
+}
+
+/// <summary>A stitching line along an outline edge.</summary>
+public sealed class FigureStitch
+{
+    public string PieceId { get; set; } = "";
+    public int Edge { get; set; }
+    /// <summary>Distance from the cut edge in cm; negative = the seam allowance of the edge.</summary>
+    public double Offset { get; set; } = -1;
+    /// <summary>See <see cref="StitchStyles"/>.</summary>
+    public string Style { get; set; } = StitchStyles.Seam;
+    /// <summary>Part of the edge stitched (0..1).</summary>
+    public double From { get; set; }
+    public double To { get; set; } = 1;
+}
+
+public static class StitchStyles
+{
+    public const string Seam = "seam";
+    public const string Topstitch = "topstitch";
+    public const string Edgestitch = "edgestitch";
+    public const string Zigzag = "zigzag";
+    public const string Overlock = "overlock";
+    public const string Baste = "baste";
+    public const string Gather = "gather";
+    public const string TwinNeedle = "twin-needle";
+
+    public static readonly string[] All = [Seam, Topstitch, Edgestitch, Zigzag, Overlock, Baste, Gather, TwinNeedle];
+}
+
+/// <summary>Annotation of a step diagram. Coordinates are in cm of the piece given by <see cref="PieceId"/> (or of the figure).</summary>
+public sealed class FigureMark
+{
+    /// <summary>"arrow", "label", "fold" (dash-dot line), "press" (iron hint), "match" (notch match).</summary>
+    public string Type { get; set; } = "arrow";
+    public string PieceId { get; set; } = "";
+    /// <summary>Optional point name used as the start (piece coordinates).</summary>
+    public string? Point { get; set; }
+    public double X { get; set; }
+    public double Y { get; set; }
+    public double X2 { get; set; }
+    public double Y2 { get; set; }
+    public string Text { get; set; } = "";
+}
+
+/// <summary>Cross-section drawings of common seams and hems.</summary>
+public static class SectionTypes
+{
+    public const string PlainSeamOpen = "seam-open";
+    public const string PlainSeamSide = "seam-side";
+    public const string OverlockedSeam = "seam-overlock";
+    public const string FrenchSeam = "seam-french";
+    public const string FlatFelledSeam = "seam-flat-felled";
+    public const string TopstitchedSeam = "seam-topstitched";
+    public const string DoubleFoldHem = "hem-double";
+    public const string SingleFoldHem = "hem-single";
+    public const string FoldedBand = "band-folded";
+    public const string Facing = "facing-understitched";
+    public const string Binding = "binding";
+    public const string Enclosed = "enclosed-edge";
+
+    public static readonly string[] All =
+    [
+        PlainSeamOpen, PlainSeamSide, OverlockedSeam, FrenchSeam, FlatFelledSeam, TopstitchedSeam,
+        DoubleFoldHem, SingleFoldHem, FoldedBand, Facing, Binding, Enclosed,
+    ];
+}
+
+/// <summary>Sewing machine settings shown as a card in the instructions.</summary>
+public sealed class MachineSettings
+{
+    /// <summary>"straight", "zigzag", "stretch", "overlock", "coverstitch", "twin-needle", "blind-hem", "buttonhole", "bartack".</summary>
+    public string Stitch { get; set; } = "straight";
+    /// <summary>Stitch length in mm (0 = not applicable).</summary>
+    public double Length { get; set; } = 2.5;
+    /// <summary>Stitch width in mm (0 = not applicable).</summary>
+    public double Width { get; set; }
+    /// <summary>Needle, e.g. "80/12 universal", "90/14 jeans".</summary>
+    public string Needle { get; set; } = "";
+    /// <summary>Presser foot, e.g. "standard", "zipper", "edge".</summary>
+    public string Foot { get; set; } = "";
+    /// <summary>Thread, e.g. "polyester 120".</summary>
+    public string Thread { get; set; } = "";
+    /// <summary>Extra hint (tension, differential feed...).</summary>
+    public string Notes { get; set; } = "";
+}
+
+public static class MachineStitches
+{
+    public static readonly string[] All = ["straight", "zigzag", "stretch", "overlock", "coverstitch", "twin-needle", "blind-hem", "buttonhole", "bartack"];
+}
+
+/// <summary>A picture embedded in the project (JPEG or PNG, base64).</summary>
+public sealed class ProjectImage
+{
+    public string Id { get; set; } = Guid.NewGuid().ToString("N")[..8];
+    public string Name { get; set; } = "";
+    /// <summary>"image/jpeg" or "image/png".</summary>
+    public string MimeType { get; set; } = "image/jpeg";
+    public int Width { get; set; }
+    public int Height { get; set; }
+    /// <summary>Base64 encoded file contents.</summary>
+    public string Data { get; set; } = "";
 }
 
 public sealed class PieceTransform

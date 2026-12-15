@@ -27,7 +27,8 @@ public static class ProjectTemplates
         new("head", 57, 55, "Head circumference", "Obwód głowy"),
     ];
 
-    public static Project Blank(bool polish, string audience = "men")
+    /// <param name="localizedNames">Use Polish measurement names ("talia") when <paramref name="polish"/> is set.</param>
+    public static Project Blank(bool polish, string audience = "men", bool localizedNames = true)
     {
         var p = new Project
         {
@@ -37,19 +38,22 @@ public static class ProjectTemplates
                 ? "# Opis projektu\n\nOpisz tutaj swój projekt."
                 : "# Project description\n\nDescribe your project here.",
         };
-        AddStandardMeasurements(p, polish, audience == "women");
+        AddStandardMeasurements(p, polish, audience == "women", localizedNames: localizedNames);
         p.Materials.Add(new Material { Id = "main", Name = polish ? "Tkanina główna" : "Main fabric", Fabric = FabricTypes.Cotton, Color = "#F4F1EA", Gsm = 140 });
         return p;
     }
 
-    public static void AddStandardMeasurements(Project p, bool polish, bool female, IEnumerable<string>? only = null)
+    /// <summary>Adds the standard measurements that are missing (in either language). <paramref name="only"/> uses English names.</summary>
+    public static void AddStandardMeasurements(Project p, bool polish, bool female, IEnumerable<string>? only = null, bool localizedNames = true)
     {
         var set = only?.ToHashSet();
         foreach (var m in Standard)
         {
             if (set != null && !set.Contains(m.Name)) continue;
-            if (p.Measurements.Any(x => x.Name == m.Name)) continue;
-            p.Measurements.Add(new Measurement { Name = m.Name, Value = female ? m.Female : m.Male, Description = polish ? m.Pl : m.En });
+            var pl = NameLocalizer.Translate(m.Name, "pl");
+            if (p.Measurements.Any(x => x.Name == m.Name || x.Name == pl) || p.Variables.Any(x => x.Name == m.Name || x.Name == pl)) continue;
+            var name = polish && localizedNames ? pl : m.Name;
+            p.Measurements.Add(new Measurement { Name = name, Value = female ? m.Female : m.Male, Description = polish ? m.Pl : m.En });
         }
     }
 

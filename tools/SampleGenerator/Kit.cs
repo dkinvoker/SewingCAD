@@ -9,7 +9,7 @@ public static class Kit
     public static Project New(string name, string category, string audience, int difficulty, string summary, string description,
         string mannequin = "male")
     {
-        var p = ProjectTemplates.Blank(polish: true, audience == "kids" ? "men" : audience);
+        var p = ProjectTemplates.Blank(polish: true, audience == "kids" ? "men" : audience, localizedNames: false);
         p.Materials.Clear();
         p.Name = name;
         p.Category = category;
@@ -75,6 +75,53 @@ public static class Kit
         var s = ProjectEditor.AddInstruction(p, title, body, pieces.Select(x => x.Id), seams?.Select(x => x.Id));
         return s;
     }
+
+    // ---------------------------------------------------------------- illustrations
+
+    public static InstructionStep Fig(this InstructionStep step, StepFigure figure, string caption = "")
+    {
+        if (caption.Length > 0) figure.Caption = caption;
+        step.Figures.Add(figure);
+        return step;
+    }
+
+    /// <summary>Drawing of a seam: pieces right sides together with stitching line and pins (or side by side for curved edges).</summary>
+    public static InstructionStep Seam(this InstructionStep step, Project p, Seam seam, string caption) =>
+        step.Fig(FigureFactory.ForSeam(p, seam), caption);
+
+    /// <summary>Drawing of seams of the same two pieces in one figure.</summary>
+    public static InstructionStep Seams(this InstructionStep step, Project p, string caption, params Seam[] seams) =>
+        step.Fig(FigureFactory.ForSeams(p, SewingCAD.Core.Evaluation.ProjectEvaluator.Evaluate(p), seams), caption);
+
+    /// <summary>Pieces laid flat; each given with the side facing up ("right"/"wrong").</summary>
+    public static InstructionStep Flat(this InstructionStep step, string caption, params (PieceBuilder Piece, string Side)[] pieces)
+    {
+        var fig = new StepFigure { Kind = FigureKinds.Diagram, Caption = caption };
+        foreach (var (piece, side) in pieces) fig.Pieces.Add(new FigurePiece { PieceId = piece.Id, Side = side });
+        step.Figures.Add(fig);
+        return step;
+    }
+
+    /// <summary>One piece with stitching lines on the given edges (named by their start point).</summary>
+    public static InstructionStep Stitched(this InstructionStep step, string caption, PieceBuilder piece, string side, string style,
+        params string[] edgesFrom)
+    {
+        var fig = new StepFigure { Kind = FigureKinds.Diagram, Caption = caption };
+        fig.Pieces.Add(new FigurePiece { PieceId = piece.Id, Side = side });
+        foreach (var e in edgesFrom) fig.Stitches.Add(new FigureStitch { PieceId = piece.Id, Edge = piece.EdgeFrom(e), Style = style });
+        step.Figures.Add(fig);
+        return step;
+    }
+
+    public static InstructionStep Section(this InstructionStep step, string type, string caption) =>
+        step.Fig(FigureFactory.Section(type), caption);
+
+    public static InstructionStep Machine(this InstructionStep step, string stitch, double length, double width = 0, string needle = "",
+        string foot = "", string notes = "") =>
+        step.Fig(FigureFactory.Machine(stitch, length, width, needle, foot, notes: notes));
+
+    public static InstructionStep Cutting(this InstructionStep step, string? materialId, string caption) =>
+        step.Fig(FigureFactory.Cutting(materialId), caption);
 
     public static InstructionStep Pose(this InstructionStep step, PieceBuilder piece, double rotY = 0, double rotX = 0, double rotZ = 0,
         double lift = 0, bool flipped = false)

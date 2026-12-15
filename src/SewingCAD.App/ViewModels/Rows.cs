@@ -29,15 +29,8 @@ public sealed partial class MeasurementRow(EditorViewModel editor, Measurement m
         set
         {
             if (value == Model.Name) return;
-            Editor.Apply(p =>
-            {
-                if (!ProjectEditor.IsValidName(value)) throw new EditException($"Invalid name '{value}'");
-                if (p.Measurements.Any(m => m.Name == value) || p.Variables.Any(v => v.Name == value))
-                    throw new EditException($"'{value}' already exists");
-                foreach (var prof in p.Profiles)
-                    if (prof.Values.Remove(Model.Name, out var old)) prof.Values[value] = old;
-                Model.Name = value;
-            });
+            // renaming rewrites every formula that uses the name
+            Editor.Apply(p => Renaming.RenameName(p, Model.Name, value?.Trim() ?? ""));
         }
     }
 
@@ -72,13 +65,8 @@ public sealed partial class VariableRow(EditorViewModel editor, Variable model) 
         set
         {
             if (value == Model.Name) return;
-            Editor.Apply(p =>
-            {
-                if (!ProjectEditor.IsValidName(value)) throw new EditException($"Invalid name '{value}'");
-                if (p.Measurements.Any(m => m.Name == value) || p.Variables.Any(v => v.Name == value))
-                    throw new EditException($"'{value}' already exists");
-                Model.Name = value;
-            });
+            // renaming rewrites every formula that uses the name
+            Editor.Apply(p => Renaming.RenameName(p, Model.Name, value?.Trim() ?? ""));
         }
     }
 
@@ -352,7 +340,7 @@ public sealed partial class SegmentRow(EditorViewModel editor, Piece piece, Segm
         if (string.IsNullOrEmpty(value)) return;
         Editor.Apply(_ =>
         {
-            if (Piece.FindPoint(value) == null) throw new EditException($"No point '{value}'");
+            if (Piece.FindPoint(value) == null) throw new EditException(Core.Localization.CoreText.F("No point '{0}'", value));
             set(Model, value);
         });
     }
@@ -704,7 +692,13 @@ public sealed partial class StepRow(EditorViewModel editor, InstructionStep mode
         set => Editor.Apply(_ => Model.Body = value ?? "", "StepBody:" + GetHashCode(), coalesce: true);
     }
 
-    public string Header => $"{Editor.Project.Instructions.IndexOf(Model) + 1}. {Model.Title}";
+    public string Header => $"{Number}. {Model.Title}";
+    public int Number => Editor.Project.Instructions.IndexOf(Model) + 1;
+
+    /// <summary>Illustrations of the step.</summary>
+    public IReadOnlyList<FigureRow> Figures => Model.Figures.Select(f => new FigureRow(Editor, this, f)).ToList();
+    public bool HasFigures => Model.Figures.Count > 0;
+    public string FiguresSummary => Localization.Loc.Instance.Format("FiguresCount", Model.Figures.Count);
 
     public bool Involves(string pieceId) => Model.Pieces.Contains(pieceId);
 

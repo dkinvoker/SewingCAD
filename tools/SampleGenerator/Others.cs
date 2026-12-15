@@ -1,6 +1,6 @@
 using SewingCAD.Core.Editing;
 using SewingCAD.Core.Model;
-using static SampleGenerator.Blocks;
+using static SewingCAD.Core.Editing.Blocks;
 using static SampleGenerator.Kit;
 
 namespace SampleGenerator;
@@ -52,9 +52,51 @@ public static partial class Samples
         ProjectEditor.AddAccessory(p, AccessoryTypes.Button, wb.Id, "waist + 2", "1.75", size: 1.5, color: "#1C2B26", finish: "horn", name: "Guzik");
         var s1 = Sew(p, front, "WS", back, "WS", "Boki");
         var s2 = Sew(p, wb, "C", front, "W0", "Pasek");
-        Step(p, "Zaszewki", "Zszyj zaszewki na przodzie i tyle, zaprasuj je w stronę środka.", [front, back]);
-        Step(p, "Zamek i boki", "Wszyj kryty zamek w lewy bok, potem zszyj oba boki.", [front, back], [s1]).Pose(front, rotY: -45, lift: 4);
-        Step(p, "Pasek i dół", "Przyszyj pasek, wykonaj dziurkę i guzik. Podłóż dół 3 cm ściegiem krytym.", [wb, front, back], [s2]);
+        Step(p, "Krojenie i dekatyzacja", """
+            1. Wełnę **zdekatyzuj parą**: rozłóż na desce, przyłóż mokrą zaparzaczkę i paruj centymetr po centymetrze,
+               nie dociskając żelazka. Zostaw do wyschnięcia na płasko.
+            2. Złóż wzdłuż prawą stroną do środka, przód i tył przyłóż do złożenia.
+            3. Zaznacz zaszewki fastrygą odznaczającą (*tailor's tacks*) – kreda na wełnie łatwo się ściera.
+            4. Obrzuć boki i dół owerlokiem.
+            """, [front, back, wb])
+            .Cutting("wool", "Układ na wełnie złożonej wzdłuż")
+            .Machine("straight", 2.5, 0, "80/12 universal", "standardowa", "Do zamka krytego – stopka do zamków krytych");
+        Step(p, "Zaszewki", """
+            1. Złóż zaszewkę prawymi stronami, dopasowując linie zaszewki; przypnij szpilkami w poprzek.
+            2. Szyj od talii do czubka, ostatnie 2 cm **dokładnie po złożeniu** – czubek nie może tworzyć „bąbla”.
+            3. Nie cofaj ściegu na czubku: zostaw 10 cm nitek i zawiąż je podwójnym węzłem.
+            4. Zaprasuj zaszewki w stronę środka na poduszce krawieckiej, przez wilgotną zaparzaczkę.
+            """, [front, back])
+            .Flat("Przód i tył z zaszewkami (lewa strona)", (front, "wrong"), (back, "wrong"));
+        Step(p, "Kryty zamek i boki", """
+            1. Zamek kryty wszywa się **przed** zszyciem boku. Rozprasuj ząbki zamka żelazkiem (letnie), żeby się rozwinęły.
+            2. Przyłóż zamek prawą stroną do prawej strony przodu (lewy bok), ząbki na linii szwu, i przyszyj
+               stopką do zamków krytych aż do suwaka.
+            3. Tak samo przyszyj drugą taśmę do tyłu.
+            4. Zamknij zamek, zszyj resztę lewego boku od końca zamka do dołu (zwykłą stopką do zamków).
+            5. Zszyj prawy bok, rozprasuj oba szwy.
+            """, [front, back], [s1])
+            .Seams(p, "Boki – przód na tyle", s1)
+            .Section(SectionTypes.PlainSeamOpen, "Szew rozprasowany")
+            .Pose(front, rotY: -45, lift: 4);
+        Step(p, "Pasek", """
+            1. Na połowę paska naprasuj flizelinę.
+            2. Przyszyj pasek do talii prawymi stronami, z zakładką 3 cm na guzik na końcu przy zamku.
+            3. Złóż pasek wzdłuż prawymi stronami, zszyj krótkie końce, przytnij rogi, wywróć.
+            4. Podwiń wolny brzeg paska, zakryj szew i przyszyj ręcznie ściegiem krytym lub od prawej „w szew”
+               (*stitch in the ditch*).
+            5. Wykonaj dziurkę w zakładce, przyszyj guzik z rogu.
+            """, [wb, front, back], [s2])
+            .Seam(p, s2, "Pasek do talii spódnicy")
+            .Section(SectionTypes.FoldedBand, "Pasek – przekrój");
+        Step(p, "Podłożenie dołu", """
+            1. Przymierz spódnicę i zaznacz długość szpilkami.
+            2. Podwiń dół 3 cm, zaprasuj. Na kloszowym dole naddatek ma nadmiar – zmarszcz go lekko fastrygą i wyparuj.
+            3. Przyszyj ręcznie **ściegiem krytym** (podszywanie) – łapiąc tylko 1–2 nitki wierzchu,
+               albo maszynowo ściegiem krytym z odpowiednią stopką.
+            """, [front, back])
+            .Section(SectionTypes.SingleFoldHem, "Dół podłożony ściegiem krytym")
+            .Machine("blind-hem", 2.5, 2, "80/12", "do ściegu krytego", "Ustaw prowadnik na zagięciu");
         return p;
     }
 
@@ -96,10 +138,50 @@ public static partial class Samples
         var s1 = Sew(p, front, "NS", back, "NS", "Ramiona");
         var s2 = Sew(p, sleeve, "CT", front, "SH", "Rękawy");
         var s3 = Sew(p, front, "AP", back, "AP", "Boki (szew francuski)");
-        Step(p, "Zaszewki", "Zszyj zaszewki piersiowe, zaprasuj w dół na poduszce krawieckiej.", [front]);
-        Step(p, "Ramiona i wiązanie", "Zszyj ramiona szwem francuskim. Przyszyj wiązanie do dekoltu jak lamówkę – końce zostają wolne.", [front, back, tie], [s1]);
-        Step(p, "Rękawy", "Wszyj rękawy, lekko marszcząc główkę między nacięciami.", [front, back, sleeve], [s2]).Pose(sleeve, rotY: 15, lift: 4);
-        Step(p, "Boki i dół", "Zszyj boki szwem francuskim, podłóż dół i rękawy wąskim podwinięciem 2 × 4 mm.", [front, back, sleeve], [s3]);
+        Step(p, "Krojenie jedwabiu", """
+            1. Jedwab jest śliski: rozłóż go na **bibule lub papierze** i przypnij razem z papierem do stołu, tnij przez papier.
+            2. Wiązanie tnij ze skosu (45°) – ładnie się układa i nie strzępi się tak mocno.
+            3. Używaj cienkich szpilek do jedwabiu i wbijaj je tylko w naddatki.
+            4. Nacięcia zaznacz cienką nitką fastrygującą, nie nacinaj – jedwab łatwo rozedrzeć.
+            """, [front, back, sleeve, tie])
+            .Cutting("silk", "Układ na jedwabiu – wiązanie ze skosu")
+            .Machine("straight", 2, 0, "60/8 microtex", "z płytką prostego ściegu", "Nić jedwabna lub cienka poliestrowa; zaczynaj na skrawku");
+        Step(p, "Zaszewki piersiowe", """
+            1. Złóż zaszewkę, dopasuj linie, przypnij.
+            2. Szyj od boku do czubka, ostatnie 1,5 cm po samym złożeniu. Zawiąż nitki zamiast cofać.
+            3. Zaprasuj zaszewkę w dół na poduszce krawieckiej, żelazko na „jedwab”, przez organzę.
+            """, [front])
+            .Flat("Przód z zaszewkami (lewa strona)", (front, "wrong"));
+        Step(p, "Ramiona szwem francuskim", """
+            1. Złóż przód z tyłem **lewymi stronami**, zszyj ramiona 5 mm od brzegu.
+            2. Przytnij do 3 mm, wywróć, zaprasuj na szwie.
+            3. Zszyj drugi raz 6 mm – surowe brzegi zamknięte w środku.
+            """, [front, back], [s1])
+            .Seam(p, s1, "Ramiona – najpierw lewymi stronami")
+            .Section(SectionTypes.FrenchSeam, "Szew francuski");
+        Step(p, "Wiązanie przy dekolcie", """
+            1. Zszyj wiązanie z kawałków ze skosu w jeden pas, złóż wzdłuż prawymi stronami.
+            2. Zszyj **tylko końce** (od końca do znaku dekoltu), przytnij, wywróć, zaprasuj.
+            3. Środkową część wiązania przyszyj do dekoltu jak lamówkę: jedną warstwę do prawej strony dekoltu,
+               drugą podwiń i przyszyj ręcznie od lewej strony ściegiem krytym.
+            """, [front, back, tie])
+            .Section(SectionTypes.Binding, "Wiązanie jako lamówka dekoltu");
+        Step(p, "Rękawy", """
+            1. Między nacięciami główki przeszyj dwa rzędy ściegu marszczącego (4 mm), 5 i 8 mm od brzegu.
+            2. Przypnij rękaw do podkroju, ściągnij nitki dolnej nici, rozkładając luz równomiernie.
+               Na jedwabiu nie może powstać ani jedna zakładka.
+            3. Zszyj od strony rękawa, usuń nitki marszczenia, obrzuć naddatki razem i zaprasuj w stronę rękawa.
+            """, [front, back, sleeve], [s2])
+            .Seams(p, "Rękaw do podkroju – główka lekko zmarszczona", s2)
+            .Pose(sleeve, rotY: 15, lift: 4);
+        Step(p, "Boki i wąskie podwinięcia", """
+            1. Zszyj boki i rękawy jednym **szwem francuskim**.
+            2. Dół i rękawy: przeszyj 6 mm od brzegu, zaprasuj na tym szwie do lewej strony, przytnij blisko szwu,
+               podwiń drugi raz i przestebnuj – podwinięcie 2 × 4 mm (*baby hem*).
+            3. Zaprasuj gotową bluzkę przez organzę.
+            """, [front, back, sleeve], [s3])
+            .Seams(p, "Boki – szew francuski", s3)
+            .Section(SectionTypes.DoubleFoldHem, "Wąskie podwinięcie 2 × 4 mm");
         return p;
     }
 
@@ -134,9 +216,44 @@ public static partial class Samples
         Stroke(p, front, "Łodyga", "#3E6B3A", "stem", 1.2, false, 9, 21.6, 8.5, 25, 9.5, 29);
         var s1 = Sew(p, front, "NS", back, "NS", "Ramiona");
         var s2 = Sew(p, front, "AP", back, "AP", "Boki");
-        Step(p, "Zamek", "Wszyj kryty zamek w szew środkowy tyłu, zszyj resztę szwu poniżej.", [back]).Pose(back, rotY: 180);
-        Step(p, "Ramiona i odszycia", "Zszyj ramiona sukienki i odszyć, przyszyj odszycie do dekoltu i pach, podkrój, wywróć i przestebnuj krytym ściegiem.", [front, back, facing], [s1]);
-        Step(p, "Boki i dół", "Zszyj boki razem z odszyciami. Podłóż dół 4 cm ręcznie ściegiem krytym.", [front, back], [s2]);
+        Step(p, "Krojenie", """
+            1. Len wypierz przed krojeniem – kurczy się do 5%.
+            2. Przód z zagięcia, tył z dwóch części (szew środkowy z zamkiem), odszycia z tego samego lnu.
+            3. Na odszycia naprasuj lekką flizelinę.
+            4. Obrzuć wszystkie brzegi oprócz dekoltu i pach.
+            """, [front, back, facing])
+            .Cutting("linen", "Układ na lnie")
+            .Machine("straight", 2.5, 0, "80/12 universal", "standardowa", "Do zamka krytego – stopka do zamków krytych");
+        Step(p, "Zaszewki", """
+            1. Zszyj zaszewki piersiowe na przodzie i zaszewki talii na tyle (od szerokiego końca do czubka).
+            2. Zaprasuj zaszewki piersiowe w dół, a talii w stronę środka.
+            """, [front, back])
+            .Flat("Przód i tył z zaszewkami", (front, "wrong"), (back, "wrong"));
+        Step(p, "Kryty zamek w tyle", """
+            1. Rozprasuj ząbki zamka krytego letnim żelazkiem.
+            2. Przyszyj taśmy zamka do obu części tyłu stopką do zamków krytych, od góry do znaku.
+            3. Zszyj resztę szwu środkowego tyłu poniżej zamka zwykłą stopką do zamków. Rozprasuj.
+            """, [back])
+            .Flat("Tył – linia zamka w szwie środkowym", (back, "right"))
+            .Pose(back, rotY: 180);
+        Step(p, "Ramiona i odszycia", """
+            1. Zszyj ramiona sukienki prawymi stronami, rozprasuj.
+            2. Zszyj ramiona odszyć, obrzuć zewnętrzny brzeg odszyć.
+            3. Przyłóż odszycie do dekoltu i podkrojów pach prawymi stronami i przyszyj.
+            4. Natnij łuki co 1 cm, przytnij naddatki do 5 mm.
+            5. **Podkrój** odszycie: naddatki do odszycia, przestebnuj odszycie 2 mm od szwu. Dzięki temu odszycie nie wychodzi na wierzch.
+            6. Wywróć odszycie do środka i zaprasuj.
+            """, [front, back, facing], [s1])
+            .Seam(p, s1, "Ramiona prawymi stronami")
+            .Section(SectionTypes.Facing, "Odszycie podkrojone")
+            .Section(SectionTypes.PlainSeamOpen, "Szew ramienia rozprasowany");
+        Step(p, "Boki i dół", """
+            1. Rozłóż odszycia pod pachami i zszyj boki sukienki **razem z odszyciami** jednym ciągłym szwem.
+            2. Rozprasuj, przyszyj odszycie ręcznie kilkoma ściegami do szwu bocznego.
+            3. Podłóż dół 1 + 3 cm i przyszyj ręcznie ściegiem krytym.
+            """, [front, back], [s2])
+            .Seams(p, "Boki razem z odszyciami", s2)
+            .Section(SectionTypes.SingleFoldHem, "Dół podłożony ściegiem krytym");
         return p;
     }
 
@@ -175,9 +292,44 @@ public static partial class Samples
         ProjectEditor.AddAccessory(p, AccessoryTypes.Ribbon, body.Id, "bagW - 9", "0", "bagW - 9", "-28", size: 3, color: "#22356B", finish: "fabric", name: "Uchwyt prawy");
         var s1 = Sew(p, body, "B", body, "D", "Boki", 0);
         var s2 = Sew(p, body, "D2", body, "D2", "Dno", 0);
-        Step(p, "Haft", "Wyhaftuj napis i listek na jednej ściance, zanim zszyjesz torbę.", [body]);
-        Step(p, "Kieszeń i boki", "Przyszyj kieszeń do podszewki. Zszyj boki i dno ścianek, potem zszyj narożniki w poprzek, tworząc dno.", [body, pocket], [s1, s2]);
-        Step(p, "Uchwyty i obłożenie", "Złóż uchwyty, przestebnuj. Podwiń obłożenie 4 cm, wsuwając pod nie końce uchwytów, przestebnuj w kwadrat z krzyżykiem.", [body, handle]).Pose(handle, lift: 6);
+        Step(p, "Krojenie", """
+            1. Canvas i podszewkę wypierz przed krojeniem.
+            2. Wytnij 2 ścianki z canvasu i 2 z podszewki (z tej samej formy), uchwyty i kieszeń.
+            3. Wycięte narożniki dna zostaw – to z nich powstanie głębokość torby.
+            """, [body, handle, pocket])
+            .Cutting("canvas", "Canvas – ścianki i uchwyty")
+            .Cutting("lining", "Podszewka i kieszeń")
+            .Machine("straight", 3, 0, "100/16 jeans", "standardowa", "Gruba nić do stebnowań");
+        Step(p, "Haft", """
+            1. Wyhaftuj napis i listek na jednej ściance **przed zszyciem torby** – w tamborku lub maszyną hafciarską.
+            2. Pod spód podklej flizelinę zrywalną. Najpierw wypełnienie listka, potem łodyżka, na końcu napis.
+            3. Zerwij flizelinę i zaprasuj haft od lewej strony na ręczniku.
+            """, [body]);
+        Step(p, "Kieszeń i boki", """
+            1. Kieszeń wewnętrzną podwiń u góry 2 × 1 cm, resztę brzegów zaprasuj na 1 cm, przyszyj do jednej ścianki podszewki.
+            2. Złóż ścianki canvasu prawymi stronami i zszyj boki oraz dno, **bez narożników**. Rozprasuj.
+            3. Narożniki: rozłóż róg tak, żeby szew boku leżał na szwie dna, i zszyj w poprzek – powstaje płaskie dno.
+            4. Tak samo zszyj podszewkę, zostawiając w dnie **otwór 12 cm** do wywrócenia.
+            """, [body, pocket], [s1, s2])
+            .Seam(p, s1, "Ścianki prawymi stronami – boki")
+            .Seam(p, s2, "Narożnik dna zszyty w poprzek");
+        Step(p, "Uchwyty", """
+            1. Złóż uchwyt wzdłuż na pół i zaprasuj, rozłóż i zagnij oba brzegi do środkowego zgięcia, złóż znów na pół – 4 warstwy.
+            2. Przestebnuj **2 mm od obu krawędzi**.
+            3. Przypnij końce uchwytów do górnej krawędzi canvasu, 9 cm od boków, uchwyty skierowane w dół.
+            """, [handle])
+            .Stitched("Uchwyt – stebnowanie obu krawędzi", handle, "right", StitchStyles.Edgestitch, "B", "D")
+            .Section(SectionTypes.Binding, "Uchwyt złożony na 4")
+            .Pose(handle, lift: 6);
+        Step(p, "Łączenie z podszewką", """
+            1. Włóż torbę z canvasu (prawą stroną na zewnątrz) do podszewki (lewą stroną na zewnątrz) – prawe strony do siebie.
+            2. Zszyj górną krawędź dookoła, łapiąc uchwyty.
+            3. Wywróć przez otwór w podszewce, zaszyj otwór na maszynie przy brzegu.
+            4. Wciśnij podszewkę do środka, zaprasuj górę i przestebnuj 3 mm oraz 3,5 cm od góry.
+            5. Uchwyty dodatkowo przeszyj w kwadrat z krzyżykiem.
+            """, [body, handle])
+            .Section(SectionTypes.Enclosed, "Górna krawędź – canvas i podszewka")
+            .Machine("straight", 3.5, 0, "100/16 jeans", "standardowa", "Szyj powoli przez uchwyty");
         return p;
     }
 
@@ -204,9 +356,31 @@ public static partial class Samples
         ProjectEditor.AddAccessory(p, AccessoryTypes.Fringe, scarf.Id, "0", "scarfL", "scarfW", "scarfL", size: 8, color: "#7C1F2A", finish: "fabric", name: "Frędzle dół");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Fringe, scarf.Id, "scarfW", "0", "0", "0", size: 8, color: "#7C1F2A", finish: "fabric", name: "Frędzle góra");
         Text(p, scarf, "JK", 3, scarf.Piece.Points.Count > 0 ? 136 : 136, 5, "#E8D9A8", "chain", 1.2);
-        Step(p, "Obrębienie", "Podwiń długie brzegi wąsko (2 × 5 mm) i przestebnuj. Krótkie brzegi przeszyj prosto 8 cm od końca.", [scarf]);
-        Step(p, "Frędzle", "Wyciągnij nitki wątku aż do linii przeszycia, tworząc frędzle. Skręć je w pęczki po 8 nitek.", [scarf]);
-        Step(p, "Monogram", "Wyhaftuj monogram ściegiem łańcuszkowym w rogu szalika.", [scarf]);
+        Step(p, "Przygotowanie", """
+            1. Wytnij szalik **dokładnie wzdłuż nitki** – wyciągnij jedną nitkę wątku i tnij wzdłuż powstałej linii.
+               Inaczej frędzle będą nierówne.
+            2. Krata powinna być symetryczna: środek szalika na środku pionowego paska.
+            """, [scarf])
+            .Cutting("wool", "Szalik z pojedynczej warstwy");
+        Step(p, "Obrębienie długich brzegów", """
+            1. Podwiń długie brzegi 5 mm, potem jeszcze 5 mm, zaprasuj parą.
+            2. Przestebnuj 3 mm od brzegu nicią w kolorze dominującym kraty.
+            3. Krótkie brzegi przeszyj **ściegiem prostym 8 cm od końca** – to granica frędzli, szew nie pozwoli
+               tkaninie się dalej pruć.
+            """, [scarf])
+            .Section(SectionTypes.DoubleFoldHem, "Wąskie obrębienie 2 × 5 mm")
+            .Stitched("Długie brzegi i linie frędzli", scarf, "right", StitchStyles.Edgestitch, "B", "D")
+            .Machine("straight", 2.5, 0, "80/12 universal", "standardowa");
+        Step(p, "Frędzle", """
+            1. Od końca szalika wyciągaj nitki wątku jedna po drugiej, aż do linii przeszycia.
+            2. Podziel osnowę na pęczki po 8 nitek, skręć dwa sąsiednie pęczki w tę samą stronę,
+               a potem razem w przeciwną – i zawiąż węzeł.
+            3. Przytnij frędzle na równo, zaparuj.
+            """, [scarf]);
+        Step(p, "Monogram", """
+            Wyhaftuj monogram ściegiem łańcuszkowym w rogu szalika, 10 cm nad frędzlami.
+            Pod spód podłóż rozpuszczalną flizelinę, po haftowaniu wypłucz ją w letniej wodzie.
+            """, [scarf]);
         return p;
     }
 
@@ -256,13 +430,37 @@ public static partial class Samples
         var s2 = Sew(p, band, "A", front, "CN", "Ściągacz");
         var s3 = Sew(p, sleeve, "CT", front, "SH", "Rękawy");
         var s4 = Sew(p, front, "AP", back, "AP", "Boki");
+        Step(p, "Krojenie", """
+            1. Złóż jersey wzdłuż, przód i tył do złożenia, rękawy w parze.
+            2. Ściągacz tnij z rozciągliwością wzdłuż paska.
+            3. Zaznacz położenie haftu na przodzie (rakieta) i na plecach (imię).
+            """, [front, back, sleeve, band])
+            .Cutting("jersey", "Układ na jerseyu")
+            .Machine("overlock", 2.5, 4, "75/11 stretch", "standardowa", "Transport różnicowy 1,3");
         Step(p, "Haft", """
-            Podklej flizelinę zrywalną, wyhaftuj rakietę (najpierw wypełnienia, potem kontury), gwiazdki i imię na plecach.
-            Zerwij flizelinę i zaprasuj haft od lewej strony na ręczniku.
+            1. Podklej pod przód flizelinę zrywalną, na wierzch rozpuszczalną folię.
+            2. Wyhaftuj rakietę: **najpierw wypełnienia**, potem kontury, na końcu gwiazdki.
+            3. Imię na plecach wyhaftuj ściegiem satynowym.
+            4. Zerwij flizelinę i zaprasuj haft od lewej strony na ręczniku – haft nie spłaszczy się.
             """, [front, back]).Pose(back, rotY: 180);
-        Step(p, "Ramiona i ściągacz", "Zszyj ramiona, przyszyj ściągacz do dekoltu lekko naciągając.", [front, back, band], [s1, s2]);
-        Step(p, "Rękawy i boki", "Wszyj rękawy na płasko i zszyj boki.", [front, back, sleeve], [s3, s4]);
-        Step(p, "Dół", "Podłóż dół i rękawy 2 cm podwójną igłą.", [front, back, sleeve]);
+        Step(p, "Ramiona i ściągacz", """
+            1. Zszyj ramiona prawymi stronami owerlokiem.
+            2. Ściągacz zszyj w obwód, złóż na pół wzdłuż, podziel na ćwiartki.
+            3. Przyszyj do dekoltu, **lekko naciągając ściągacz**; naddatki do koszulki, przestebnuj podwójną igłą.
+            """, [front, back, band], [s1, s2])
+            .Seam(p, s1, "Ramiona prawymi stronami")
+            .Section(SectionTypes.FoldedBand, "Ściągacz – przekrój");
+        Step(p, "Rękawy i boki", """
+            1. Wszyj rękawy na płasko, środek główki do szwu ramienia.
+            2. Zszyj boki z rękawami jednym szwem.
+            """, [front, back, sleeve], [s3, s4])
+            .Seams(p, "Rękaw do podkroju", s3)
+            .Seams(p, "Boki", s4);
+        Step(p, "Dół", """
+            Podwiń dół koszulki i rękawy na 2 cm, przeszyj podwójną igłą. Dzieci szybko rosną – możesz podwinąć
+            rękawy podwójnie na 4 cm i później je wydłużyć.
+            """, [front, back, sleeve])
+            .Section(SectionTypes.SingleFoldHem, "Podwinięcie z dwuigłą");
         return p;
     }
 }

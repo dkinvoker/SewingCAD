@@ -1,0 +1,166 @@
+using SewingCAD.Core.Localization;
+using SewingCAD.Core.Model;
+
+namespace SewingCAD.Core.Editing;
+
+/// <summary>A ready-made, parametric pattern block that can be inserted into any project.</summary>
+public sealed record BlockInfo(string Id, string NameEn, string NamePl, string DescriptionEn, string DescriptionPl)
+{
+    public string Name(string language) => language == "pl" ? NamePl : NameEn;
+    public string Description(string language) => language == "pl" ? DescriptionPl : DescriptionEn;
+}
+
+/// <summary>
+/// Library of basic blocks (bodice, sleeve, trousers, skirt, rectangle) drafted from body measurements.
+/// Inserted pieces are fully parametric: their points are formulas of the project's measurements and of
+/// a few block variables (ease, lengths) that are added when missing.
+/// </summary>
+public static class BlockLibrary
+{
+    public static readonly BlockInfo[] All =
+    [
+        new("bodice-front", "Bodice front", "Przód korpusu", "Half front from chest, neck and shoulder; cut on fold.", "Połowa przodu z obwodu klatki, szyi i ramienia; krojona z zagięcia."),
+        new("bodice-back", "Bodice back", "Tył korpusu", "Half back with higher neckline; cut on fold.", "Połowa tyłu z wyższym dekoltem; krojona z zagięcia."),
+        new("shirt-front", "Shirt front with placket", "Przód koszuli z listwą", "Front with button extension, cut as a pair.", "Przód z zakładką na guziki, krojony w parze."),
+        new("sleeve", "Sleeve", "Rękaw", "Set-in sleeve from upper arm and arm length.", "Rękaw wszywany z obwodu ramienia i długości ręki."),
+        new("trouser-front", "Trouser front", "Przód spodni", "Front leg from waist, hip, rise and inseam.", "Przód nogawki z talii, bioder, głębokości siedzenia i długości nogi."),
+        new("trouser-back", "Trouser back", "Tył spodni", "Back leg with deeper crotch.", "Tył nogawki z głębszym krokiem."),
+        new("skirt", "Skirt panel", "Panel spódnicy", "A-line half panel with a dart; cut on fold.", "Połowa panelu spódnicy w literę A z zaszewką; krojona z zagięcia."),
+        new("rectangle", "Rectangle", "Prostokąt", "Band, cuff, pocket or any rectangular piece.", "Pasek, mankiet, kieszeń lub inny prostokątny element."),
+        new("circle", "Circle / round piece", "Koło", "Round piece (bottom of a bag, patch) from a radius.", "Okrągły element (dno torby, łata) z promienia."),
+    ];
+
+    private static readonly (string Name, string Formula, string En, string Pl)[] Variables =
+    [
+        ("ease", "3", "Ease on a quarter of the chest", "Luz na ćwiartkę obwodu"),
+        ("q", "chest/4 + ease", "Quarter chest with ease", "Ćwiartka obwodu z luzem"),
+        ("length", "height*0.42", "Length from the neck point", "Długość od podstawy szyi"),
+        ("neckW", "neck/6 + 1", "Half neck width", "Połowa szerokości dekoltu"),
+        ("armDepth", "chest/8 + 10", "Armhole depth", "Głębokość pachy"),
+        ("sw", "upperArm + 6", "Sleeve width", "Szerokość rękawa"),
+        ("capH", "11", "Sleeve cap height", "Wysokość główki rękawa"),
+        ("sleeveLen", "armLength", "Sleeve length", "Długość rękawa"),
+        ("hemW", "wrist + 10", "Sleeve hem width", "Szerokość dołu rękawa"),
+        ("pantLen", "inseam + rise", "Trouser length", "Długość spodni"),
+        ("kneeHalf", "thigh/4", "Half knee width", "Połowa szerokości kolana"),
+        ("hemHalf", "thigh/5", "Half hem width", "Połowa szerokości dołu"),
+        ("skirtLen", "58", "Skirt length from waist", "Długość spódnicy od talii"),
+        ("flare", "6", "Hem flare per side", "Poszerzenie dołu na bok"),
+        ("dart", "2", "Dart width", "Szerokość zaszewki"),
+    ];
+
+    /// <summary>Inserts the block as a new piece. Names follow the project (Polish names when it uses them).</summary>
+    public static Piece Insert(Project target, string blockId, string? name = null, string? materialId = null)
+    {
+        var info = All.FirstOrDefault(b => b.Id == blockId) ?? throw new EditException(CoreText.F("Unknown block '{0}'", blockId));
+        var polishNames = UsesPolishNames(target);
+        var lang = CoreText.Language;
+        var scratch = new Project();
+        ProjectTemplates.AddStandardMeasurements(scratch, polish: false, female: false, localizedNames: false);
+        foreach (var v in Variables)
+            scratch.Variables.Add(new Variable { Name = v.Name, Formula = v.Formula, Description = lang == "pl" ? v.Pl : v.En });
+        var pieceName = name ?? info.Name(lang);
+        var material = materialId ?? target.Materials.FirstOrDefault()?.Id ?? "";
+        var b = Build(scratch, info.Id, pieceName, null!);
+        if (polishNames) NameLocalizer.Localize(scratch, "pl");
+
+        var piece = b.Piece;
+        piece.MaterialId = material;
+        piece.Id = UniqueId(target, blockId.Replace("-", ""));
+        piece.Name = UniqueName(target, pieceName);
+        // place to the right of the existing pieces
+        piece.LayoutX = target.Pieces.Count == 0 ? 0 : target.Pieces.Max(p => p.LayoutX) + 70;
+        piece.LayoutY = 0;
+
+        // copy what the formulas need and the project lacks
+        var used = string.Join(" ", piece.Points.SelectMany(pt => new[] { pt.X, pt.Y })
+            .Concat(piece.Outline.Select(s => s.SeamAllowance ?? "")).Append(piece.SeamAllowance));
+        var needed = new HashSet<string>();
+        void Need(string formula)
+        {
+            foreach (var id in Identifiers(formula))
+                if (needed.Add(id) && scratch.Variables.FirstOrDefault(v => v.Name == id) is { } v) Need(v.Formula);
+        }
+        Need(used);
+        foreach (var m in scratch.Measurements.Where(m => needed.Contains(m.Name)))
+            if (!Exists(target, m.Name)) target.Measurements.Add(m);
+        foreach (var v in scratch.Variables.Where(v => needed.Contains(v.Name)))
+            if (!Exists(target, v.Name)) target.Variables.Add(v);
+        target.Pieces.Add(piece);
+        return piece;
+    }
+
+    private static PieceBuilder Build(Project p, string id, string name, string material)
+    {
+        switch (id)
+        {
+            case "bodice-front":
+                return Blocks.Bodice(p, "piece", name, material, new Blocks.BodiceOptions { NeckDepth = "neckW + 1.5" }).Allowance("1");
+            case "bodice-back":
+                return Blocks.Bodice(p, "piece", name, material, new Blocks.BodiceOptions { NeckDepth = "2", Back = true }).Allowance("1");
+            case "shirt-front":
+                p.Variables.Add(new Variable { Name = "stand", Formula = "1.8", Description = CoreText.T("Button extension") });
+                return Blocks.Bodice(p, "piece", name, material, new Blocks.BodiceOptions { NeckDepth = "neckW + 1", Extension = "stand" }).Allowance("1");
+            case "sleeve":
+                return Blocks.Sleeve(p, "piece", name, material).Allowance("1").Cut(2, pair: true);
+            case "trouser-front":
+                return Blocks.Trouser(p, "piece", name, material, back: false).Allowance("1").Cut(2, pair: true);
+            case "trouser-back":
+                return Blocks.Trouser(p, "piece", name, material, back: true).Allowance("1").Cut(2, pair: true);
+            case "skirt":
+                return Blocks.Piece(p, "piece", name, material)
+                    .Pt("W0", "0", "0").Pt("WS", "waist/4 + dart + 0.5", "-0.8").Pt("H", "hip/4 + 0.5", "20")
+                    .Pt("HM", "hip/4 + flare", "skirtLen").Pt("C0", "0", "skirtLen + 0.5")
+                    .Pt("h1", "hip/4 + 0.4", "8", true).Pt("hc", "hip/8 + flare/2", "skirtLen + 1", true)
+                    .Outline("W0", "WS", "H", "HM", "C0").Q("WS", "h1").Q("HM", "hc").Fold("C0")
+                    .Label("W0", CoreText.T("waist")).Label("WS", CoreText.T("side")).Label("HM", CoreText.T("hem")).Sa("HM", "3")
+                    .Pt("D1", "waist/8 - dart/2", "0").Pt("D2", "waist/8", "10").Pt("D3", "waist/8 + dart/2", "0")
+                    .Line("D1", "D2").Line("D2", "D3")
+                    .Grain("hip/8", "10", "skirtLen - 8").Place("front").Allowance("1.5");
+            case "rectangle":
+                return Blocks.Rect(p, "piece", name, material, "30", "10").Allowance("1");
+            case "circle":
+            {
+                // four cubic arcs approximate a circle (k = 0.5523 · r)
+                p.Variables.Add(new Variable { Name = "radius", Formula = "10", Description = CoreText.T("Radius") });
+                var b = Blocks.Piece(p, "piece", name, material)
+                    .Pt("N", "0", "-radius").Pt("E", "radius", "0").Pt("S", "0", "radius").Pt("W", "-radius", "0")
+                    .Pt("n1", "radius*0.5523", "-radius", true).Pt("e1", "radius", "-radius*0.5523", true)
+                    .Pt("e2", "radius", "radius*0.5523", true).Pt("s1", "radius*0.5523", "radius", true)
+                    .Pt("s2", "-radius*0.5523", "radius", true).Pt("w1", "-radius", "radius*0.5523", true)
+                    .Pt("w2", "-radius", "-radius*0.5523", true).Pt("n2", "-radius*0.5523", "-radius", true)
+                    .Outline("N", "E", "S", "W")
+                    .C("N", "n1", "e1").C("E", "e2", "s1").C("S", "s2", "w1").C("W", "w2", "n2")
+                    .Grain("0", "-radius*0.6", "radius*0.6").Place("flat").Allowance("1");
+                return b;
+            }
+            default:
+                throw new EditException(CoreText.F("Unknown block '{0}'", id));
+        }
+    }
+
+    /// <summary>True when the project names its standard measurements in Polish.</summary>
+    public static bool UsesPolishNames(Project p) =>
+        p.Measurements.Any(m => NameLocalizer.Translate(m.Name, "en") != m.Name)
+        || (p.Measurements.Count == 0 && CoreText.Language == "pl");
+
+    private static bool Exists(Project p, string name) =>
+        p.Measurements.Any(m => m.Name == name) || p.Variables.Any(v => v.Name == name);
+
+    private static IEnumerable<string> Identifiers(string formula) =>
+        System.Text.RegularExpressions.Regex.Matches(formula, @"[\p{L}_][\p{L}\p{Nd}_]*").Select(m => m.Value);
+
+    private static string UniqueId(Project p, string baseId)
+    {
+        var id = baseId;
+        for (var i = 2; p.Pieces.Any(x => x.Id == id); i++) id = baseId + i;
+        return id;
+    }
+
+    private static string UniqueName(Project p, string baseName)
+    {
+        var n = baseName;
+        for (var i = 2; p.Pieces.Any(x => x.Name == n); i++) n = $"{baseName} {i}";
+        return n;
+    }
+}
