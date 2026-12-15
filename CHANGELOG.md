@@ -3,6 +3,35 @@
 All notable changes to SewingCAD. Versions are `major.minor.build`; the build number is assigned by CI on every push to `main`.
 The newest section is used as the GitHub release notes.
 
+## [0.5] – 2026-12-15
+
+### Added
+- **Pen tool** (P): click to place corners, click and drag to draw smooth curves, click the first point to close the
+  outline. **Draw new piece** creates an empty piece and starts the pen.
+- **Block library** (*New piece from block*): parametric bodice front/back, shirt front with placket, sleeve, trouser
+  front/back, skirt panel, rectangle and circle drafted from the project's measurements.
+- **Edge tools**: add a point on an edge (also by double-click or a pen click), turn a line into a curve and back,
+  toggle fold. Curve handles are always shown and draggable on the selected piece. New points stay parametric.
+- Canvas: Space + drag to pan, V/P shortcuts, a hint for the active tool, and a "first steps" card in empty projects.
+- **Sewing-book illustrations** in instructions: step drawings (right/wrong sides, right sides together, stitching
+  lines with direction, pins, interfacing, fold arrows), 12 seam/hem cross-sections, machine settings cards, cutting
+  plans and imported photos (JPEG/PNG). New instructions editor with a live "book page" preview; the sewing booklet
+  prints the figures with numbered captions.
+- All 20 samples have rewritten, detailed instructions (preparation, machine settings, numbered steps, pressing,
+  tips) with about 230 figures.
+- MCP tools `list_blocks`, `insert_block`, `split_edge`, `curve_edge`, `straighten_edge`, `add_step_figure`,
+  `add_step_image`, `remove_step_figure` (59 tools).
+- Polish identifiers in formulas (`talia`, `szerokośćPleców`); renaming a measurement or variable updates every formula.
+
+### Changed
+- In Polish, measurements and variables get Polish names (`talia`, `biodra`, `luz`…) in new projects, samples and
+  blocks; *Translate names* converts an existing project.
+- Every message is translated: errors, evaluation problems, drop-downs (fabrics, patterns, finishes, stitches,
+  audiences, notion types).
+
+### Fixed
+- Side panels: tabs no longer wrap or get cut off, labels and inputs fit at 1280 px, panels can be resized.
+
 ## [0.4] – 2026-12-14
 
 ### Added

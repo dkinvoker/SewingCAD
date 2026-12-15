@@ -1,3 +1,4 @@
+using SewingCAD.Core.Model;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -173,6 +174,73 @@ public class UiTests
         window.MouseUp(center, MouseButton.Left);
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(before + 1, editor.Project.Pieces[0].Points.Count);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void PenDrawsClosedOutlineWithCurve()
+    {
+        var (window, vm, _) = Open();
+        vm.NewProject();
+        var editor = vm.Editor!;
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(editor.IsEmptyProject);
+        Assert.True(Find<Border>(window, "FirstSteps").IsVisible);
+        editor.DrawNewPieceCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(EditorTool.Pen, editor.Tool);
+        var canvas = Find<PatternCanvas>(window, "Canvas");
+        Point At(double x, double y) => canvas.TranslatePoint(new Point(x, y), window)!.Value;
+        void Tap(Point p)
+        {
+            window.MouseMove(p);
+            window.MouseDown(p, MouseButton.Left);
+            window.MouseUp(p, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+        }
+        Tap(At(200, 150));
+        Tap(At(420, 150));
+        // click and drag = smooth curve
+        var c = At(420, 400);
+        window.MouseMove(c);
+        window.MouseDown(c, MouseButton.Left);
+        window.MouseMove(c + new Point(60, 40));
+        window.MouseUp(c + new Point(60, 40), MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+        Tap(At(200, 400));
+        Tap(At(200, 150)); // back to the first point closes the outline
+        var piece = editor.CurrentPiece!;
+        Assert.Equal(4, piece.Outline.Count);
+        Assert.Equal(piece.Outline[0].From, piece.Outline[^1].To);
+        Assert.Equal(SegmentKind.Cubic, piece.Outline[1].Kind);
+        Assert.Empty(editor.Evaluated.AllErrors);
+        Assert.True(editor.Evaluated.Piece(piece.Id)!.SeamLine.Count > 4);
+        Assert.False(editor.IsEmptyProject);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void BlockAndEdgeTools()
+    {
+        var (window, vm, _) = Open("pl");
+        vm.NewProject();
+        var editor = vm.Editor!;
+        editor.AddBlockCommand.Execute("bodice-front");
+        Dispatcher.UIThread.RunJobs();
+        var piece = editor.CurrentPiece!;
+        Assert.Equal("Przód korpusu", piece.Name);
+        Assert.Empty(editor.Evaluated.AllErrors);
+        var side = piece.Outline.FindIndex(s => s.From == "AP");
+        editor.SelectedEdgeIndex = side;
+        Assert.True(editor.SelectedEdgeIsLine);
+        editor.CurveSelectedEdgeCommand.Execute(null);
+        Assert.True(editor.SelectedEdgeIsCurve);
+        editor.SplitSelectedEdgeCommand.Execute(null);
+        Assert.NotNull(editor.SelectedPointName);
+        Assert.Empty(editor.Evaluated.AllErrors);
+        editor.UndoCommand.Execute(null);
+        editor.UndoCommand.Execute(null);
+        Assert.Equal(SegmentKind.Line, editor.CurrentPiece!.Outline[side].Kind);
         window.Close();
     }
 

@@ -13,6 +13,7 @@ internal static class Program
     /// </summary>
     private static int Main(string[] args)
     {
+        SewingCAD.Core.Localization.CoreText.Language = "pl"; // samples are authored in Polish
         var report = args.Contains("--report");
         var renderIdx = Array.IndexOf(args, "--render");
         var renderDir = renderIdx >= 0 && renderIdx + 1 < args.Length ? args[renderIdx + 1] : null;

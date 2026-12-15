@@ -51,6 +51,17 @@ public class LayoutScreenshots
                 ed.SelectedTabIndex = 3;
                 Shot("description");
                 ed.IsDirty = false;
+                vm.NewProject();
+                var ne = vm.Editor!;
+                Shot("pattern-empty");
+                ne.AddBlockCommand.Execute("bodice-front");
+                ne.AddBlockCommand.Execute("sleeve");
+                ne.SelectedPiece = ne.Pieces.First();
+                ne.SelectedEdgeIndex = ne.CurrentPiece!.Outline.FindIndex(x => x.From == "AP");
+                ne.CurveSelectedEdgeCommand.Execute(null);
+                ne.Tool = SewingCAD.App.ViewModels.EditorTool.Pen;
+                Shot("pattern-blocks");
+                ne.IsDirty = false;
                 window.Close();
             }
         }

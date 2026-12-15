@@ -1,6 +1,6 @@
 using SewingCAD.Core.Editing;
 using SewingCAD.Core.Model;
-using static SampleGenerator.Blocks;
+using static SewingCAD.Core.Editing.Blocks;
 using static SampleGenerator.Kit;
 
 namespace SampleGenerator;

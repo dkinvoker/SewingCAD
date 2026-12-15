@@ -1,9 +1,9 @@
-using SewingCAD.Core.Editing;
+using SewingCAD.Core.Localization;
 using SewingCAD.Core.Model;
 
-namespace SampleGenerator;
+namespace SewingCAD.Core.Editing;
 
-/// <summary>Small fluent helper around <see cref="ProjectEditor"/> used to author sample projects.</summary>
+/// <summary>Small fluent helper around <see cref="ProjectEditor"/> used to author pattern blocks and sample projects.</summary>
 public sealed class PieceBuilder(Project project, Piece piece)
 {
     public Project Project { get; } = project;
@@ -119,6 +119,8 @@ public sealed class PieceBuilder(Project project, Piece piece)
 
 public static class Blocks
 {
+    private static string L(string english) => CoreText.T(english);
+
     public static PieceBuilder Piece(Project p, string id, string name, string material) =>
         new(p, ProjectEditor.AddPiece(p, name, material, id));
 
@@ -172,11 +174,11 @@ public static class Blocks
         }
         b.Outline([.. outline]);
         b.Q("CN", "nc").C("SH", "a1", "a2").Q("HS", "hc");
-        if (o.OpenCentre) b.Label("CH", o.Back ? "środek tyłu" : "środek przodu").Cut(2, pair: true);
+        if (o.OpenCentre) b.Label("CH", o.Back ? L("centre back") : L("centre front")).Cut(2, pair: true);
         else if (o.Extension == null) b.Fold("CH");
-        else b.Label("EH", o.Back ? "" : "krawędź przodu").Cut(2, pair: true);
-        b.Label("CN", "dekolt").Label("NS", "ramię").Label("SH", "pacha").Label("AP", "bok").Label("HS", "dół");
-        b.Sa("HS", "2", "dół");
+        else b.Label("EH", o.Back ? "" : L("front edge")).Cut(2, pair: true);
+        b.Label("CN", L("neckline")).Label("NS", L("shoulder")).Label("SH", L("armhole")).Label("AP", L("side")).Label("HS", L("hem"));
+        b.Sa("HS", "2", L("hem"));
         b.Grain($"{o.Q} * 0.45", "armDepth", $"{o.Length} - 8");
         b.Notch("AP");
         b.Place(o.Back ? "back" : "front");
@@ -199,7 +201,7 @@ public static class Blocks
             .Pt("r2", $"{width}*0.8", $"{capH}*0.8", true)
             .Outline("L", "CT", "R", "WR", "WL")
             .C("L", "l1", "l2").C("CT", "r1", "r2")
-            .Label("L", "główka tył").Label("CT", "główka przód").Label("R", "szew rękawa").Label("WR", "dół").Label("WL", "szew rękawa")
+            .Label("L", L("cap back")).Label("CT", L("cap front")).Label("R", L("underarm seam")).Label("WR", L("hem")).Label("WL", L("underarm seam"))
             .Grain($"{width}/2", $"{capH} + 3", $"{length} - 5")
             .Notch("CT")
             .Place(region)
@@ -233,10 +235,10 @@ public static class Blocks
             .Pt("ki", $"CR.x - {kneeHalf}*1.15", "rise + 8", true)
             .Outline("W0", "WS", "H", "KO", "HO", "HI", "KI", "CX", "C0")
             .Q("WS", "hs").Q("KI", "ki").Q("CX", "cc")
-            .Label("W0", "talia").Label("WS", "bok").Label("H", "bok").Label("KO", "bok")
-            .Label("HO", "dół").Label("HI", "szew wewn.").Label("KI", "szew wewn.").Label("CX", back ? "krok tył" : "krok przód")
-            .Label("C0", back ? "środek tyłu" : "środek przodu")
-            .Sa("HO", "3", "dół")
+            .Label("W0", L("waist")).Label("WS", L("side")).Label("H", L("side")).Label("KO", L("side"))
+            .Label("HO", L("hem")).Label("HI", L("inseam")).Label("KI", L("inseam")).Label("CX", back ? L("back crotch") : L("front crotch"))
+            .Label("C0", back ? L("centre back") : L("centre front"))
+            .Sa("HO", "3", L("hem"))
             .Notch("H", "KI")
             .Grain("CR.x", "rise + 5", $"{length} - 10")
             .Place(back ? "leg-back" : "leg-front", top: 45)

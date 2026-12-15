@@ -26,6 +26,16 @@ Every point coordinate is a formula, e.g. `waist/4 + 2`, `NS.x + shoulder`, `max
 number. An edge can be a line, a Bézier curve (control points) or a **fold**, and can have its own allowance (e.g. 3 cm
 for a hem). Construction (control) points are not printed.
 
+### Quick start: blocks and the pen
+- **New piece from block** inserts a ready parametric piece drafted from your measurements: bodice front/back, shirt
+  front with placket, sleeve, trouser front/back, skirt panel, rectangle, circle. Missing measurements and variables
+  (ease, lengths) are added automatically.
+- **Draw new piece** creates an empty piece and switches to the **pen**: click = corner, *click and drag* = smooth
+  curve, click the first point to close the outline, Enter/Esc ends the line.
+- Selecting an edge shows the **Selected edge** bar: *Add point*, *Make curve* / *Make straight*, *Fold*. Orange squares
+  are **curve handles** – drag them. New points and handles are formulas of existing points, so shapes follow size changes.
+- Space + drag pans, V selects, P picks the pen; a hint at the bottom of the canvas explains the active tool.
+
 ## 3. Measurements, sizes and variables
 
 ![Measurements](images/en-measurements.png)
@@ -69,6 +79,10 @@ the neck base, offset, mirror, "folded" for rib bands and cuffs).
 Write steps in **Markdown** (headings, lists, bold, tables). Tick the pieces used in each step – the step's 3D view shows
 only those. In *Position in this step* every piece can be turned, tilted, pulled away from the body or shown wrong side
 out to illustrate how it is sewn. The **Description** tab holds a longer formatted project description.
+
+Steps can be illustrated like a sewing book: drawings of pieces right sides together with stitching lines and pins,
+12 seam and hem cross-sections, machine settings cards, the cutting plan and your own photos (JPEG/PNG). The right
+column previews the page as it prints in the sewing booklet.
 
 ## 7. Printing
 

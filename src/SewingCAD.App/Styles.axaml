@@ -157,4 +157,15 @@
     <Setter Property="Padding" Value="8,5" />
     <Setter Property="CornerRadius" Value="6" />
   </Style>
+  <Style Selector="Border.canvasHint">
+    <Setter Property="Background" Value="#E6FFFFFF" />
+    <Setter Property="BorderBrush" Value="#DDE1E8" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="Padding" Value="8,4" />
+  </Style>
+  <Style Selector="Border.canvasHint TextBlock">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="#4B5563" />
+  </Style>
 </Styles>

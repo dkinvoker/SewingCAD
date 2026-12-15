@@ -93,11 +93,26 @@
               </TabControl.Resources>
               <TabItem Header="{l:T Pieces}">
                 <DockPanel>
-                  <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="4" Margin="0,0,0,6">
+                  <WrapPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6" ItemSpacing="4" LineSpacing="4">
+                    <Button Classes="small accent" Name="BlockButton" Content="{l:T NewFromBlock}" ToolTip.Tip="{l:T NewFromBlockTip}">
+                      <Button.Flyout>
+                        <MenuFlyout ItemsSource="{Binding Blocks}">
+                          <MenuFlyout.ItemContainerTheme>
+                            <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:BlockItem">
+                              <Setter Property="Header" Value="{Binding Name}" />
+                              <Setter Property="ToolTip.Tip" Value="{Binding Description}" />
+                              <Setter Property="Command" Value="{Binding $parent[UserControl].((vm:EditorViewModel)DataContext).AddBlockCommand}" />
+                              <Setter Property="CommandParameter" Value="{Binding Id}" />
+                            </ControlTheme>
+                          </MenuFlyout.ItemContainerTheme>
+                        </MenuFlyout>
+                      </Button.Flyout>
+                    </Button>
+                    <Button Classes="small" Name="DrawPieceButton" Content="{l:T DrawNewPiece}" Command="{Binding DrawNewPieceCommand}" ToolTip.Tip="{l:T DrawNewPieceTip}" />
                     <Button Classes="small" Name="AddPieceButton" Content="{l:T AddPiece}" Command="{Binding AddPieceCommand}" />
                     <Button Classes="small" Content="{l:T Duplicate}" Command="{Binding DuplicatePieceCommand}" />
                     <Button Classes="small" Content="{l:T Delete}" Command="{Binding RemovePieceCommand}" />
-                  </StackPanel>
+                  </WrapPanel>
                   <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,8,0,0">
                     <TextBlock Classes="h3" Text="{l:T FabricUsage}" />
                     <TextBlock Classes="muted" Text="{Binding FabricUsage}" TextWrapping="Wrap" />
@@ -342,11 +357,12 @@
           <Grid Grid.Column="2" RowDefinitions="Auto,*" Margin="0,6,0,6">
             <Border Classes="card" Padding="4" Margin="0,0,0,4">
               <WrapPanel Orientation="Horizontal">
-                <ToggleButton Classes="tool" Name="ToolSelect" Content="{l:T ToolSelect}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Select}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Select}" />
-                <ToggleButton Classes="tool" Name="ToolPoint" Content="{l:T ToolPoint}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Point}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Point}" />
-                <ToggleButton Classes="tool" Name="ToolLine" Content="{l:T ToolLine}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Line}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Line}" />
-                <ToggleButton Classes="tool" Name="ToolCurve" Content="{l:T ToolCurve}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Curve}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Curve}" />
-                <ToggleButton Classes="tool" Name="ToolEmbroidery" Content="{l:T ToolEmbroidery}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Embroidery}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Embroidery}" />
+                <ToggleButton Classes="tool" Name="ToolSelect" Content="{l:T ToolSelect}" ToolTip.Tip="{l:T ToolSelectTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Select}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Select}" />
+                <ToggleButton Classes="tool" Name="ToolPen" Content="{l:T ToolPen}" ToolTip.Tip="{l:T ToolPenTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Pen}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Pen}" />
+                <ToggleButton Classes="tool" Name="ToolPoint" Content="{l:T ToolPoint}" ToolTip.Tip="{l:T ToolPointTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Point}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Point}" />
+                <ToggleButton Classes="tool" Name="ToolLine" Content="{l:T ToolLine}" ToolTip.Tip="{l:T ToolLineTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Line}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Line}" />
+                <ToggleButton Classes="tool" Name="ToolCurve" Content="{l:T ToolCurve}" ToolTip.Tip="{l:T ToolCurveTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Curve}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Curve}" />
+                <ToggleButton Classes="tool" Name="ToolEmbroidery" Content="{l:T ToolEmbroidery}" ToolTip.Tip="{l:T ToolEmbroideryTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Embroidery}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Embroidery}" />
                 <Separator Width="1" Height="22" Background="{StaticResource BorderBrushSoft}" Margin="6,0" />
                 <Button Classes="toolbar" Content="{l:T Fit}" Click="OnFit" ToolTip.Tip="F" />
                 <Button Classes="toolbar" Content="+" Click="OnZoomIn" />
@@ -356,10 +372,47 @@
                 <CheckBox Content="{l:T ShowAllowance}" IsChecked="{Binding ShowSeamAllowance}" Margin="4,0" />
                 <CheckBox Content="{l:T ShowConstruction}" IsChecked="{Binding ShowConstruction}" Margin="4,0" />
                 <CheckBox Content="{l:T ShowNotions}" IsChecked="{Binding ShowAccessories}" Margin="4,0" />
+                <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasSelectedEdge}" Name="EdgeTools">
+                  <Separator Width="1" Height="22" Background="{StaticResource BorderBrushSoft}" Margin="6,0" />
+                  <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T EdgeTools}" />
+                  <Button Classes="small" Name="SplitEdgeButton" Content="{l:T SplitEdge}" ToolTip.Tip="{l:T SplitEdgeTip}" Command="{Binding SplitSelectedEdgeCommand}" />
+                  <Button Classes="small" Name="CurveEdgeButton" Content="{l:T CurveEdge}" ToolTip.Tip="{l:T CurveEdgeTip}" Command="{Binding CurveSelectedEdgeCommand}" IsVisible="{Binding SelectedEdgeIsLine}" />
+                  <Button Classes="small" Name="StraightenEdgeButton" Content="{l:T StraightenEdge}" Command="{Binding StraightenSelectedEdgeCommand}" IsVisible="{Binding SelectedEdgeIsCurve}" />
+                  <Button Classes="small" Content="{l:T ToggleFold}" ToolTip.Tip="{l:T ToggleFoldTip}" Command="{Binding ToggleFoldSelectedEdgeCommand}" />
+                </StackPanel>
               </WrapPanel>
             </Border>
             <Border Grid.Row="1" Classes="card" Padding="0" ClipToBounds="True">
-              <c:PatternCanvas Name="Canvas" Editor="{Binding}" />
+              <Grid>
+                <c:PatternCanvas Name="Canvas" Editor="{Binding}" />
+                <Border Classes="canvasHint" Name="ToolHintBorder" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8,0,8,34" IsHitTestVisible="False">
+                  <TextBlock Text="{Binding ToolHint}" TextWrapping="Wrap" MaxWidth="560" />
+                </Border>
+                <Border Classes="card" Name="FirstSteps" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="20" MaxWidth="440"
+                        IsVisible="{Binding IsEmptyProject}" BoxShadow="0 4 18 0 #22000000">
+                  <StackPanel Spacing="10">
+                    <TextBlock Classes="h2" Text="{l:T FirstStepsTitle}" />
+                    <TextBlock Text="{l:T FirstStepsText}" TextWrapping="Wrap" />
+                    <WrapPanel ItemSpacing="6" LineSpacing="6">
+                      <Button Classes="accent" Content="{l:T NewFromBlock}">
+                        <Button.Flyout>
+                          <MenuFlyout ItemsSource="{Binding Blocks}">
+                          <MenuFlyout.ItemContainerTheme>
+                            <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="vm:BlockItem">
+                              <Setter Property="Header" Value="{Binding Name}" />
+                              <Setter Property="ToolTip.Tip" Value="{Binding Description}" />
+                              <Setter Property="Command" Value="{Binding $parent[UserControl].((vm:EditorViewModel)DataContext).AddBlockCommand}" />
+                              <Setter Property="CommandParameter" Value="{Binding Id}" />
+                            </ControlTheme>
+                          </MenuFlyout.ItemContainerTheme>
+                        </MenuFlyout>
+                        </Button.Flyout>
+                      </Button>
+                      <Button Content="{l:T DrawNewPiece}" Command="{Binding DrawNewPieceCommand}" />
+                    </WrapPanel>
+                  </StackPanel>
+                </Border>
+              </Grid>
             </Border>
           </Grid>
 

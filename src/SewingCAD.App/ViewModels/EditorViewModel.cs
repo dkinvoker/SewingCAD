@@ -12,7 +12,7 @@ using SewingCAD.Core.Model;
 
 namespace SewingCAD.App.ViewModels;
 
-public enum EditorTool { Select, Point, Line, Curve, Embroidery }
+public enum EditorTool { Select, Pen, Point, Line, Curve, Embroidery }
 
 public enum EditorTab { Pattern, Preview3D, Instructions, Description }
 
@@ -235,7 +235,13 @@ public sealed partial class EditorViewModel : ViewModelBase
         RequestRedraw();
     }
 
-    partial void OnSelectedEdgeIndexChanged(int value) => RequestRedraw();
+    partial void OnSelectedEdgeIndexChanged(int value)
+    {
+        OnPropertyChanged(nameof(HasSelectedEdge));
+        OnPropertyChanged(nameof(SelectedEdgeIsCurve));
+        OnPropertyChanged(nameof(SelectedEdgeIsLine));
+        RequestRedraw();
+    }
     partial void OnShowPointNamesChanged(bool value) => RequestRedraw();
     partial void OnShowSeamAllowanceChanged(bool value) => RequestRedraw();
     partial void OnShowConstructionChanged(bool value) => RequestRedraw();
@@ -414,6 +420,10 @@ public sealed partial class EditorViewModel : ViewModelBase
         Evaluated = ProjectEvaluator.Evaluate(Project);
         RebuildAll();
         OnPropertyChanged(nameof(CurrentEvaluated));
+        OnPropertyChanged(nameof(IsEmptyProject));
+        OnPropertyChanged(nameof(HasSelectedEdge));
+        OnPropertyChanged(nameof(SelectedEdgeIsCurve));
+        OnPropertyChanged(nameof(SelectedEdgeIsLine));
         OnPropertyChanged(nameof(CurrentPiece));
         OnPropertyChanged(nameof(CanUndo));
         OnPropertyChanged(nameof(CanRedo));
@@ -668,7 +678,12 @@ public sealed partial class EditorViewModel : ViewModelBase
     }
 
     /// <summary>Re-evaluates (error messages are localised) and refreshes all rows after a language switch.</summary>
-    public void OnLanguageChanged() => RefreshAll();
+    public void OnLanguageChanged()
+    {
+        RefreshAll();
+        OnPropertyChanged(nameof(Blocks));
+        OnPropertyChanged(nameof(ToolHint));
+    }
 
     [RelayCommand]
     private void AddVariable()

@@ -15,11 +15,22 @@ Na stronie startowej utworzysz **nowy projekt**, otworzysz plik `.swcad` albo je
 ![Edytor wykroju](images/pl-pattern.png)
 
 - **Lewy panel** – zakładki *Elementy, Wymiary, Materiały, Dodatki, Szwy*.
-- **Środek** – kanwa. Kółko myszy: zoom, środkowy lub prawy przycisk (albo Alt + przeciąganie): przesuwanie, *Dopasuj*: cały wykrój.
-  Narzędzia: **Zaznacz** (przeciąganie punktów i elementów), **Punkt**, **Linia**, **Krzywa**, **Haft** (rysowanie
-  ściegu myszą).
+- **Środek** – kanwa. Kółko myszy: zoom, środkowy lub prawy przycisk, Spacja albo Alt + przeciąganie: przesuwanie,
+  *Dopasuj* (F): cały wykrój. Na dole kanwy zawsze widać podpowiedź, co robi wybrane narzędzie.
+  Narzędzia: **Zaznacz** (V – przeciąganie punktów, uchwytów krzywych i elementów; dwuklik na krawędzi dodaje punkt),
+  **Pióro** (P – rysowanie konturu), **Punkt**, **Linia**, **Krzywa**, **Haft** (rysowanie ściegu myszą).
 - **Prawy panel** – właściwości wybranego elementu: materiał, liczba sztuk, krój na złożeniu / para lustrzana, zapas
   na szew, **punkty** i **krawędzie**, umiejscowienie w 3D.
+
+### Najszybszy start: bloki i pióro
+- **Nowy element z bloku** wstawia gotowy, parametryczny element wyliczony z Twoich wymiarów: przód i tył korpusu,
+  przód koszuli z listwą, rękaw, przód i tył spodni, panel spódnicy, prostokąt, koło. Brakujące wymiary i zmienne
+  (luz, długości) dodają się same – zmień je, a element przerysuje się.
+- **Narysuj nowy element** tworzy pusty element i włącza **pióro**: kliknięcie stawia narożnik, *kliknij i przeciągnij*
+  – krawędź wygina się w gładką krzywą, kliknięcie pierwszego punktu zamyka kontur, Enter/Esc kończy linię.
+- Po kliknięciu krawędzi pojawia się pasek **Zaznaczona krawędź**: *Dodaj punkt* (podział w połowie), *Zamień na
+  krzywą* / *Wyprostuj*, *Zagięcie*. Pomarańczowe kwadraty to **uchwyty krzywej** – przeciągnij je, aby zmienić kształt.
+  Nowe punkty i uchwyty są formułami istniejących punktów, więc kształt podąża za zmianą rozmiaru.
 
 ### Formuły
 Każda współrzędna punktu to formuła, np. `waist/4 + 2`, `NS.x + shoulder`, `max(chest, hip)/4`, `back.A.y`
@@ -72,6 +83,15 @@ które biorą w nim udział – podgląd 3D kroku pokazuje tylko je. W sekcji *U
 obrócić, pochylić, odsunąć od ciała albo pokazać lewą stroną, żeby zilustrować sposób zszycia.
 Zakładka **Opis** to dłuższy, sformatowany opis projektu.
 
+**Ilustracje jak w książce do szycia.** Do każdego kroku dodasz rysunki (sekcja *Ilustracje*):
+- *Rysunek kroku* – elementy prawą stroną (kolor) lub lewą (białe, kreskowane), złożone prawymi stronami do siebie,
+  z linią szycia, kierunkiem szycia i szpilkami; każdy element możesz obrócić, odwrócić, oznaczyć flizeliną,
+- *Przekrój* – 12 przekrojów szwów i wykończeń (szew francuski, zakładkowy, podwinięcie podwójne, lamówka…),
+- *Ustawienia maszyny* – ścieg, długość, szerokość, igła, stopka, uwagi,
+- *Układ krojenia* i *Zdjęcie / obrazek* (JPEG, PNG – np. zdjęcie zszywania).
+Prawa kolumna pokazuje krok tak, jak wydrukuje się w broszurze (*Eksport → Broszura szycia*). Wszystkie przykładowe
+projekty mają takie instrukcje.
+
 ## 7. Druk
 
 *Drukuj* tworzy PDF 1:1 i otwiera go w przeglądarce PDF (drukuj w skali **100%**). *Eksport* zapisuje PDF lub SVG.
@@ -92,6 +112,9 @@ agenta pojawiają się w edytorze automatycznie.
 | Ctrl+Z / Ctrl+Y | cofnij / ponów |
 | Ctrl+P | drukuj |
 | F | dopasuj widok kanwy |
+| V / P | narzędzie Zaznacz / Pióro |
+| Spacja + przeciąganie | przesuń widok |
+| Enter / Esc (pióro) | zakończ rysowaną linię |
 | Delete / strzałki (kanwa) | usuń / przesuń zaznaczony punkt |
 | Esc | anuluj rysowanie, wróć do zaznaczania |
 | strzałki, +/− (podgląd 3D) | obrót, pochylenie, zoom |
