@@ -26,6 +26,8 @@ public sealed class SceneMaterial
     /// <summary>Scale of the fabric maps relative to their real size (1 = real size).</summary>
     public float FabricScale { get; set; } = 1;
     public float NormalStrength { get; set; } = 1;
+    /// <summary>How strongly the weave map modulates the colour (0 = flat colour, 1 = as scanned).</summary>
+    public float DetailStrength { get; set; } = 1;
     /// <summary>Roughness when there is no map; otherwise multiplies the map.</summary>
     public float Roughness { get; set; } = 0.85f;
     /// <summary>Fabric sheen (soft retro-reflection at grazing angles), 0..1.</summary>
@@ -51,6 +53,8 @@ public sealed class SceneObject
     /// <summary>Per-vertex tangents (xyz) and handedness (w), from the texture coordinates.</summary>
     public Vector4[]? Tangents { get; set; }
     public bool CastShadow { get; init; } = true;
+    /// <summary>Optional per-vertex ambient occlusion (1 = open), used by the OpenGL view.</summary>
+    public float[]? Ao { get; set; }
     public string Name { get; init; } = "";
 
     public void ComputeTangents()

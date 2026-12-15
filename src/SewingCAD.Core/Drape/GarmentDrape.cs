@@ -1211,7 +1211,7 @@ public sealed class GarmentDrape
                 var p = pocket.Positions[v];
                 // a flap lies on its pocket: one more layer for each pocket piece already under this point
                 var under = placed.Count(b => p.X > b.Min.X - 0.5f && p.X < b.Max.X + 0.5f && p.Y > b.Min.Y - 0.5f && p.Y < b.Max.Y + 0.5f && p.Z > b.Min.Z - 3 && p.Z < b.Max.Z + 3);
-                var lift = 0.5f + 0.4f * under;
+                var lift = 0.8f + 0.5f * under;
                 (DrapedPiece Host, int Tri, Vector3 Bary, float D)? best = null;
                 foreach (var h in hosts)
                 {

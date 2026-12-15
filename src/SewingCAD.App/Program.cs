@@ -28,9 +28,15 @@ internal static class Program
         return 0;
     }
 
-    public static AppBuilder BuildAvaloniaApp() =>
-        AppBuilder.Configure<App>()
+    public static AppBuilder BuildAvaloniaApp()
+    {
+        var builder = AppBuilder.Configure<App>()
             .UsePlatformDetect()
             .WithInterFont()
             .LogToTrace();
+        // developer aid: allow Mesa's software OpenGL (llvmpipe), e.g. to test the 3D view under Xvfb
+        if (Environment.GetEnvironmentVariable("SEWINGCAD_ALLOW_LLVMPIPE") == "1")
+            builder = builder.With(new X11PlatformOptions { GlxRendererBlacklist = [] });
+        return builder;
+    }
 }

@@ -199,6 +199,7 @@ internal static class Strings
         ["ViewBack"] = ("Back", "Tył"),
         ["ResetView"] = ("Reset view", "Resetuj widok"),
         ["SaveImage"] = ("Save image…", "Zapisz obraz…"),
+        ["DrapeProgress"] = ("Sewing and draping the fabric… {0}%", "Szycie i układanie tkaniny… {0}%"),
         ["PreviewHint"] = ("Drag to rotate · wheel to zoom · arrows rotate", "Przeciągnij, aby obrócić · kółko: zoom · strzałki: obrót"),
         ["StepPose"] = ("Position in this step", "Ułożenie w tym kroku"),
         ["RotateY"] = ("Turn", "Obrót"),

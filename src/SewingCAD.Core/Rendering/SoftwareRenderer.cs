@@ -389,9 +389,9 @@ public sealed class SoftwareRenderer
                 var fv = uv.Y / tile;
                 var footprint = cmPerPx / tile * fab.Detail.Width;
                 var d = fab.Detail.Sample(fu, fv, footprint);
-                albedo *= d.X * 2;
+                albedo *= 1 + (d.X * 2 - 1) * mat.DetailStrength;
                 rough = Math.Clamp(d.Y * mat.Roughness / 0.8f, 0.2f, 1);
-                texAo = 0.55f + 0.45f * d.Z;
+                texAo = 1 - (0.45f - 0.45f * d.Z) * mat.DetailStrength;
                 if (so.Tangents is { } tans)
                 {
                     var nm = fab.Normal.Sample(fu, fv, footprint);

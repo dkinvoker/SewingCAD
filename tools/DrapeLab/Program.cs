@@ -103,6 +103,30 @@ if (mode == "batch")
     Save(images, output);
 }
 
+if (mode == "final")
+{
+    // final look through the public renderer: final out [ids] [angle] [width] [height] [zoom]
+    var ids = (args.Length > 2 ? args[2] : "mens-tshirt").Split(',');
+    var angle = args.Length > 3 ? double.Parse(args[3], System.Globalization.CultureInfo.InvariantCulture) : 20;
+    var w = args.Length > 4 ? int.Parse(args[4]) : 420;
+    var h = args.Length > 5 ? int.Parse(args[5]) : 560;
+    var zoom = args.Length > 6 ? double.Parse(args[6], System.Globalization.CultureInfo.InvariantCulture) : 1;
+    var images = new List<RasterImage>();
+    foreach (var id in ids)
+    {
+        var project = SampleLibrary.Load(id);
+        sw.Restart();
+        var drape = GarmentDrape.GetOrSimulate(project);
+        var t1 = sw.ElapsedMilliseconds;
+        sw.Restart();
+        var opts = new GarmentRenderOptions { Width = w, Height = h, Angle = angle, Zoom = zoom };
+        if (Environment.GetEnvironmentVariable("STEP") is { } st) opts.Step = int.Parse(st);
+        images.Add(GarmentRenderer.Render(project, drape, opts));
+        Console.WriteLine($"{id}: drape {t1} ms, render {sw.ElapsedMilliseconds} ms");
+    }
+    Save(images, output);
+}
+
 static RasterImage RenderSimple(SewingCAD.Core.Model.Project project, DrapeResult result, float yaw, int w, int h)
 {
     var scene = new Scene();
