@@ -1,0 +1,1126 @@
+using System.Diagnostics;
+using System.Numerics;
+using SewingCAD.Core.Evaluation;
+using SewingCAD.Core.IO;
+using SewingCAD.Core.Model;
+using SewingCAD.Core.Rendering;
+
+namespace SewingCAD.Core.Drape;
+
+public sealed class DrapeOptions
+{
+    /// <summary>Target edge length of the cloth mesh in cm.</summary>
+    public double Spacing { get; set; } = 1.5;
+    /// <summary>Simulated frames (1/60 s each).</summary>
+    public int Frames { get; set; } = 150;
+    public int Substeps { get; set; } = 10;
+    public CancellationToken Cancel { get; set; }
+    /// <summary>Called from the simulation thread with intermediate shapes (progress 0..1).</summary>
+    public Action<DrapeResult, float>? Progress { get; set; }
+    /// <summary>Minimum time between progress callbacks.</summary>
+    public TimeSpan ProgressInterval { get; set; } = TimeSpan.FromMilliseconds(120);
+}
+
+/// <summary>One simulated piece copy: its mesh and current 3D shape.</summary>
+public sealed class DrapedPiece
+{
+    public required PieceInstance Instance { get; init; }
+    public required PieceMesh Mesh { get; init; }
+    /// <summary>Triangles, oriented so that the front faces away from the body.</summary>
+    public required int[] Indices { get; init; }
+    public required Vector3[] Positions { get; init; }
+    public Vector3[] Normals { get; set; } = [];
+    internal int Offset { get; set; }
+    internal bool Simulated { get; set; } = true;
+    /// <summary>Layer above the body (0 = next to the body; collars, cuffs, waistbands and pockets lie on top).</summary>
+    public int Layer { get; init; }
+
+    public TriMesh ToMesh()
+    {
+        var m = new TriMesh { Positions = (Vector3[])Positions.Clone(), Uvs = Mesh.Uv, Indices = Indices };
+        m.ComputeNormals();
+        return m;
+    }
+}
+
+public sealed class DrapeResult
+{
+    public required Mannequin Mannequin { get; init; }
+    public required List<DrapedPiece> Pieces { get; init; }
+    public double Milliseconds { get; set; }
+    public int Particles { get; set; }
+    public bool Complete { get; set; }
+    /// <summary>Diagnostics: which edges were sewn together.</summary>
+    public List<string> Log { get; } = [];
+}
+
+/// <summary>
+/// Cloth simulation of a whole garment: pieces are meshed, placed around the mannequin, sewn together along their seams
+/// (explicit seams plus edges that meet in the initial placement) and draped under gravity with collisions against the
+/// body. Position based dynamics (XPBD, small steps): stretch resistance, soft compression (so cloth wrinkles instead
+/// of shrinking), bending, seams that close gradually, friction against the body.
+/// </summary>
+public sealed class GarmentDrape
+{
+    private readonly Project _project;
+    private readonly DrapeOptions _o;
+    private EvaluatedProject _ev = null!;
+    private BodyModel _body = null!;
+    private Mannequin _man = null!;
+    private readonly List<DrapedPiece> _pieces = [];
+    private readonly List<string> _log = [];
+    private static string Name(DrapedPiece p) => $"{p.Instance.Piece.Source.Name}{(p.Instance.Side > 0 ? "+" : "-")}";
+
+    // particles
+    private Vector3[] _x = [], _p = [], _v = [];
+    private float[] _w = [];
+    private float[] _thickness = [];
+
+    // constraints
+    private (int I, int J, float L, float Compliance)[] _stretch = [];
+    private (int I, int J, float L, float Compliance)[] _bend = [];
+    private readonly List<Attach> _attach = [];
+
+    private struct Attach
+    {
+        public int A, B0, B1;
+        public float T;
+        public float Initial;
+    }
+
+    private GarmentDrape(Project project, DrapeOptions options)
+    {
+        _project = project;
+        _o = options;
+    }
+
+    public static DrapeResult Simulate(Project project, DrapeOptions? options = null) => new GarmentDrape(project, options ?? new DrapeOptions()).Run();
+
+    // ================================================================== cache
+
+    private static readonly Dictionary<string, DrapeResult> Cache = [];
+
+    /// <summary>Key of everything that changes the drape (geometry, materials, measurements); not colours of notions etc.</summary>
+    public static string CacheKey(Project project, DrapeOptions? options = null)
+    {
+        var clone = ProjectSerializer.Clone(project);
+        clone.Instructions = [];
+        clone.Accessories = [];
+        clone.Embroideries = [];
+        clone.Description = clone.Summary = clone.Name = "";
+        foreach (var m in clone.Materials)
+        {
+            m.Color = "";
+            m.PatternColor = null;
+            m.Pattern = "";
+            m.Name = "";
+            m.Notes = "";
+        }
+        foreach (var p in clone.Pieces) p.LayoutX = p.LayoutY = 0;
+        clone.Preview.Background = "";
+        var json = ProjectSerializer.Serialize(clone);
+        var hash = System.Security.Cryptography.SHA1.HashData(System.Text.Encoding.UTF8.GetBytes(json));
+        var o = options ?? new DrapeOptions();
+        return Convert.ToHexString(hash) + $"|{o.Spacing}|{o.Frames}|{o.Substeps}";
+    }
+
+    /// <summary>Simulates or returns a cached result for the same garment.</summary>
+    public static DrapeResult GetOrSimulate(Project project, DrapeOptions? options = null)
+    {
+        var key = CacheKey(project, options);
+        lock (Cache)
+            if (Cache.TryGetValue(key, out var r)) return r;
+        var result = Simulate(project, options);
+        if (!result.Complete) return result;
+        lock (Cache)
+        {
+            if (Cache.Count > 6) Cache.Clear();
+            Cache[key] = result;
+        }
+        return result;
+    }
+
+    public static DrapeResult? TryGetCached(Project project, DrapeOptions? options = null)
+    {
+        var key = CacheKey(project, options);
+        lock (Cache) return Cache.TryGetValue(key, out var r) ? r : null;
+    }
+
+    public static void Store(Project project, DrapeOptions? options, DrapeResult result)
+    {
+        if (!result.Complete) return;
+        var key = CacheKey(project, options);
+        lock (Cache)
+        {
+            if (Cache.Count > 6) Cache.Clear();
+            Cache[key] = result;
+        }
+    }
+
+    // ================================================================== setup
+
+    private DrapeResult Run()
+    {
+        var sw = Stopwatch.StartNew();
+        _ev = ProjectEvaluator.Evaluate(_project);
+        _body = new BodyModel(_ev.Values, _project.Preview.Mannequin == "female" || _project.Audience == "women");
+        _man = Mannequin.For(_body);
+        var layout = new GarmentLayout(_project, _ev, _body);
+        var instances = layout.BuildInstances();
+
+        var meshes = new Dictionary<string, PieceMesh?>();
+        foreach (var inst in instances)
+        {
+            var key = inst.Piece.Source.Id;
+            if (!meshes.TryGetValue(key, out var mesh))
+                meshes[key] = mesh = PieceMesher.Build(inst.Piece, _o.Spacing, inst.Piece.Source.Placement.Folded);
+            if (mesh == null) continue;
+            var pos = new Vector3[mesh.VertexCount];
+            var nrm = new Vector3[mesh.VertexCount];
+            var ok = new bool[mesh.VertexCount];
+            for (var i = 0; i < pos.Length; i++)
+            {
+                if (inst.Map(mesh.Uv[i].X, mesh.Uv[i].Y) is not { } m) continue;
+                pos[i] = new Vector3((float)m.P.X, (float)m.P.Y, (float)m.P.Z);
+                nrm[i] = new Vector3((float)m.N.X, (float)m.N.Y, (float)m.N.Z);
+                ok[i] = true;
+            }
+            FillMissing(mesh, pos, ok);
+            // orient triangles so that their normals agree with the outward direction of the placement
+            var idx = (int[])mesh.Indices.Clone();
+            double agree = 0;
+            for (var t = 0; t < idx.Length; t += 3)
+            {
+                var fn = Vector3.Cross(pos[idx[t + 1]] - pos[idx[t]], pos[idx[t + 2]] - pos[idx[t]]);
+                agree += Vector3.Dot(fn, nrm[idx[t]] + nrm[idx[t + 1]] + nrm[idx[t + 2]]);
+            }
+            if (agree < 0)
+                for (var t = 0; t < idx.Length; t += 3)
+                    (idx[t + 1], idx[t + 2]) = (idx[t + 2], idx[t + 1]);
+            var layer = inst.Region switch
+            {
+                "pocket" => 2,
+                "collar" or "cuff-left" or "cuff-right" or "waistband" or "hood" => 1,
+                _ => 0,
+            };
+            _pieces.Add(new DrapedPiece { Instance = inst, Mesh = mesh, Indices = idx, Positions = pos, Layer = layer, Simulated = inst.Region != "pocket" });
+        }
+
+        var result = new DrapeResult { Mannequin = _man, Pieces = _pieces };
+        _log.Clear();
+        if (_pieces.Count == 0)
+        {
+            result.Complete = true;
+            return result;
+        }
+
+        BuildParticles();
+        BuildSeams();
+        PlaceSewnOnPieces();
+        for (var i = 0; i < _x.Length; i++)
+        {
+            if (_w[i] == 0) continue;
+            var d = _man.Sample(_x[i], out var nrm);
+            if (d < _thickness[i]) _x[i] += nrm * (_thickness[i] - d);
+            _p[i] = _x[i];
+        }
+        var pockets = BindPockets();
+        result.Particles = _x.Length;
+        result.Log.AddRange(_log);
+
+        Solve(result, pockets);
+        if (!_o.Cancel.IsCancellationRequested)
+        {
+            // close the remaining gaps along seams
+            for (var it = 0; it < 12; it++) SolveSeams(0);
+            WriteBack();
+            UpdatePockets(pockets);
+            foreach (var p in _pieces) p.Normals = ComputeNormals(p);
+            result.Complete = true;
+        }
+        result.Milliseconds = sw.Elapsed.TotalMilliseconds;
+        return result;
+    }
+
+    private static void FillMissing(PieceMesh mesh, Vector3[] pos, bool[] ok)
+    {
+        if (ok.All(o => o)) return;
+        var any = Array.FindIndex(ok, o => o);
+        for (var i = 0; i < pos.Length; i++)
+        {
+            if (ok[i]) continue;
+            var best = any;
+            var bd = float.MaxValue;
+            for (var j = 0; j < pos.Length; j++)
+            {
+                if (!ok[j]) continue;
+                var d = Vector2.DistanceSquared(mesh.Uv[i], mesh.Uv[j]);
+                if (d < bd) { bd = d; best = j; }
+            }
+            if (best >= 0) pos[i] = pos[best];
+        }
+    }
+
+    /// <summary>Fabric behaviour: (bending compliance, areal density g/cm²).</summary>
+    /// <summary>Stretch compliance: knits give, wovens hardly; folded rib bands are stretched onto the opening.</summary>
+    private static float StretchCompliance(PieceInstance inst)
+    {
+        var fabric = inst.Material?.Fabric ?? FabricTypes.Cotton;
+        var knit = fabric is FabricTypes.Jersey or FabricTypes.Knit or FabricTypes.Fleece;
+        if (knit && (inst.Piece.Source.Placement.Folded || inst.Region is "collar" or "cuff-left" or "cuff-right" or "waistband")) return 4e-4f;
+        return knit ? 2e-5f : 0;
+    }
+
+    private static (float Bend, float Density) FabricParameters(Material? m)
+    {
+        var fabric = m?.Fabric ?? FabricTypes.Cotton;
+        var (bend, gsm) = fabric switch
+        {
+            FabricTypes.Silk => (2.5e-2f, 70f),
+            FabricTypes.Satin => (1.5e-2f, 110f),
+            FabricTypes.Jersey => (1.2e-2f, 170f),
+            FabricTypes.Knit => (6e-3f, 260f),
+            FabricTypes.Linen => (4e-3f, 170f),
+            FabricTypes.Cotton => (5e-3f, 140f),
+            FabricTypes.Oxford => (3e-3f, 150f),
+            FabricTypes.Flannel => (4e-3f, 190f),
+            FabricTypes.Fleece => (3.5e-3f, 300f),
+            FabricTypes.Wool => (2e-3f, 300f),
+            FabricTypes.Tweed => (1.2e-3f, 380f),
+            FabricTypes.Corduroy => (1.2e-3f, 330f),
+            FabricTypes.Denim => (8e-4f, 400f),
+            FabricTypes.Canvas => (6e-4f, 380f),
+            FabricTypes.Leather => (4e-4f, 600f),
+            _ => (5e-3f, 160f),
+        };
+        if (m?.Gsm is > 0 and var g) gsm = (float)g;
+        return (bend, gsm / 10000f);
+    }
+
+    private void BuildParticles()
+    {
+        var n = 0;
+        foreach (var p in _pieces)
+        {
+            p.Offset = n;
+            n += p.Mesh.VertexCount;
+        }
+        _x = new Vector3[n];
+        _p = new Vector3[n];
+        _v = new Vector3[n];
+        _w = new float[n];
+        _thickness = new float[n];
+        var mass = new float[n];
+        var stretch = new List<(int, int, float, float)>();
+        var bend = new List<(int, int, float, float)>();
+        foreach (var piece in _pieces)
+        {
+            var o = piece.Offset;
+            var mesh = piece.Mesh;
+            var (bendC, density) = FabricParameters(piece.Instance.Material);
+            var stretchC = StretchCompliance(piece.Instance);
+            for (var i = 0; i < mesh.VertexCount; i++)
+            {
+                _x[o + i] = piece.Positions[i];
+                _thickness[o + i] = 0.35f + piece.Layer * 0.3f;
+            }
+            var idx = piece.Indices;
+            for (var t = 0; t < idx.Length; t += 3)
+            {
+                var a = mesh.Rest[idx[t]];
+                var b = mesh.Rest[idx[t + 1]];
+                var c = mesh.Rest[idx[t + 2]];
+                var area = MathF.Abs((b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X)) / 2;
+                for (var k = 0; k < 3; k++) mass[o + idx[t + k]] += area * density / 3;
+            }
+            // unique edges, and opposite vertex pairs across each interior edge for bending
+            var edgeOwner = new Dictionary<long, int>();
+            for (var t = 0; t < idx.Length; t += 3)
+                for (var k = 0; k < 3; k++)
+                {
+                    var a = idx[t + k];
+                    var b = idx[t + (k + 1) % 3];
+                    var opp = idx[t + (k + 2) % 3];
+                    var key = a < b ? ((long)a << 32) | (uint)b : ((long)b << 32) | (uint)a;
+                    if (edgeOwner.TryGetValue(key, out var other))
+                    {
+                        var r = Vector2.Distance(mesh.Rest[opp], mesh.Rest[other]);
+                        bend.Add((o + opp, o + other, r, bendC));
+                        edgeOwner[key] = -1;
+                    }
+                    else
+                    {
+                        edgeOwner[key] = opp;
+                        stretch.Add((o + a, o + b, Vector2.Distance(mesh.Rest[a], mesh.Rest[b]), stretchC));
+                    }
+                }
+            if (!piece.Simulated)
+                for (var i = 0; i < mesh.VertexCount; i++) mass[o + i] = 0;
+        }
+        for (var i = 0; i < n; i++)
+        {
+            _w[i] = mass[i] > 0 ? 1 / mass[i] : 0;
+            _p[i] = _x[i];
+        }
+        _stretch = stretch.Select(s => (s.Item1, s.Item2, s.Item3, s.Item4)).ToArray();
+        _bend = bend.Select(s => (s.Item1, s.Item2, s.Item3, s.Item4)).ToArray();
+    }
+
+    // ================================================================== seams
+
+    private readonly record struct EdgeRef(DrapedPiece P, int E)
+    {
+        public int Start => P.Offset + P.Mesh.EdgeVertices[E][0];
+        public int End => P.Offset + P.Mesh.EdgeVertices[E][^1];
+        public float Length => P.Mesh.EdgeArc[E][^1];
+        public bool IsFold => P.Instance.Piece.Edges[E].Source.IsFold;
+    }
+
+    private int[] _uf = [];
+
+    private sealed record SeamRecord(List<EdgeRef> A, List<EdgeRef> B, List<int> IdsA, List<float> ArcA, List<int> IdsB, List<float> ArcB, bool Closed)
+    {
+        public bool Rev { get; set; }
+        public float Off { get; set; }
+    }
+
+    private readonly List<SeamRecord> _records = [];
+
+    /// <summary>
+    /// Bands, cuffs, collars and waistbands start as a continuation of the edge they are sewn to (a neckband stands up
+    /// from the neckline, a cuff continues the sleeve), which is much closer to the result than a generic wrap.
+    /// </summary>
+    private void PlaceSewnOnPieces()
+    {
+        var adj = new List<int>[_x.Length];
+        foreach (var p in _pieces)
+            for (var t = 0; t < p.Indices.Length; t += 3)
+                for (var k = 0; k < 3; k++)
+                {
+                    var a = p.Offset + p.Indices[t + k];
+                    var b = p.Offset + p.Indices[t + (k + 1) % 3];
+                    (adj[a] ??= []).Add(b);
+                    (adj[b] ??= []).Add(a);
+                }
+        var placed = new HashSet<DrapedPiece>();
+        foreach (var piece in _pieces.Where(p => p.Simulated && p.Layer == 1 && p.Instance.Region != "hood").OrderBy(p => p.Instance.Region == "collar" ? 1 : 0))
+        {
+            // the longest seam between this piece and pieces below it (or already placed)
+            SeamRecord? best = null;
+            var swap = false;
+            foreach (var r in _records)
+            {
+                foreach (var flip in new[] { false, true })
+                {
+                    var mine = flip ? r.B : r.A;
+                    var other = flip ? r.A : r.B;
+                    if (!mine.All(e => e.P == piece)) continue;
+                    if (!other.All(e => e.P != piece && (e.P.Layer < piece.Layer || placed.Contains(e.P)))) continue;
+                    if (best == null || (flip ? r.ArcB[^1] : r.ArcA[^1]) > (swap ? best.ArcB[^1] : best.ArcA[^1]))
+                    {
+                        best = r;
+                        swap = flip;
+                    }
+                }
+            }
+            if (best == null) continue;
+            var ids = swap ? best.IdsB : best.IdsA;
+            var arc = swap ? best.ArcB : best.ArcA;
+            var oIds = swap ? best.IdsA : best.IdsB;
+            var oArc = swap ? best.ArcA : best.ArcB;
+            var la = Math.Max(1e-3f, arc[^1]);
+            var lb = Math.Max(1e-3f, oArc[^1]);
+            var rest = ids.Select(i => piece.Mesh.Rest[i - piece.Offset]).ToList();
+            for (var v = 0; v < piece.Mesh.VertexCount; v++)
+            {
+                var q = piece.Mesh.Rest[v];
+                // project onto the sewn edge in the flat piece
+                var bestD = float.MaxValue;
+                float bestS = 0;
+                for (var k = 0; k + 1 < rest.Count; k++)
+                {
+                    var ab = rest[k + 1] - rest[k];
+                    var l2 = ab.LengthSquared();
+                    var t = l2 < 1e-10f ? 0 : Math.Clamp(Vector2.Dot(q - rest[k], ab) / l2, 0, 1);
+                    var d = Vector2.Distance(q, rest[k] + ab * t);
+                    if (d < bestD)
+                    {
+                        bestD = d;
+                        bestS = arc[k] + (arc[k + 1] - arc[k]) * t;
+                    }
+                }
+                var u = bestS / la;
+                var ub = swap ? InverseU(u, best.Rev, best.Off, best.Closed) : MapU(u, best.Rev, best.Off, best.Closed);
+                var (b0, b1, tt) = Locate(oIds, oArc, ub * lb);
+                var basePos = Vector3.Lerp(_x[b0], _x[b1], tt);
+                var tangent = _x[b1] - _x[b0];
+                var dir = Outward(b0, adj) * (1 - tt) + Outward(b1, adj) * tt;
+                if (tangent.LengthSquared() > 1e-8f)
+                {
+                    var tn = Vector3.Normalize(tangent);
+                    dir -= tn * Vector3.Dot(dir, tn);
+                }
+                dir = dir.LengthSquared() > 1e-8f ? Vector3.Normalize(dir) : Vector3.UnitY;
+                _x[piece.Offset + v] = basePos + dir * bestD;
+            }
+            placed.Add(piece);
+            _log.Add($"placed {Name(piece)} along its seam");
+        }
+        for (var i = 0; i < _x.Length; i++) _p[i] = _x[i];
+        for (var k = 0; k < _attach.Count; k++)
+        {
+            var at = _attach[k];
+            at.Initial = Vector3.Distance(_x[at.A], Vector3.Lerp(_x[at.B0], _x[at.B1], at.T));
+            _attach[k] = at;
+        }
+    }
+
+    /// <summary>Direction in which the surface continues beyond a boundary vertex.</summary>
+    private Vector3 Outward(int v, List<int>[] adj)
+    {
+        if (adj[v] is not { Count: > 0 } n) return Vector3.Zero;
+        var c = Vector3.Zero;
+        foreach (var j in n) c += _x[j];
+        c /= n.Count;
+        var d = _x[v] - c;
+        return d.LengthSquared() > 1e-10f ? Vector3.Normalize(d) : Vector3.Zero;
+    }
+    private readonly HashSet<EdgeRef> _sewn = [];
+
+    private int Find(int x)
+    {
+        while (_uf[x] != x)
+        {
+            _uf[x] = _uf[_uf[x]];
+            x = _uf[x];
+        }
+        return x;
+    }
+
+    private void Union(int a, int b)
+    {
+        a = Find(a);
+        b = Find(b);
+        if (a != b) _uf[a] = b;
+    }
+
+    private string Name(EdgeRef r) => $"{Name(r.P)}[{r.E}]";
+
+    /// <summary>
+    /// Works out which edges are sewn together: the project's seams (a seam to a piece cut twice or on the fold is
+    /// continued around the whole opening, e.g. a neckband around the front and back neckline), fold edges of halves,
+    /// edges whose both ends meet sewn corners ("zipping"), and finally edges that touch in the initial placement.
+    /// </summary>
+    private void BuildSeams()
+    {
+        _uf = Enumerable.Range(0, _x.Length).ToArray();
+        _sewn.Clear();
+        _records.Clear();
+        var sim = _pieces.Where(p => p.Simulated).ToList();
+        var allEdges = sim.SelectMany(p => Enumerable.Range(0, p.Mesh.EdgeVertices.Length).Select(e => new EdgeRef(p, e))).ToList();
+
+        // 1. halves cut on the fold are joined along the fold
+        foreach (var a in sim.Where(p => p.Instance.Side > 0))
+        {
+            var b = sim.FirstOrDefault(p => p != a && p.Instance.Piece == a.Instance.Piece && p.Instance.Side < 0);
+            if (b == null) continue;
+            for (var e = 0; e < a.Instance.Piece.Edges.Count; e++)
+                if (a.Instance.Piece.Edges[e].Source.IsFold)
+                    SewChains([new EdgeRef(a, e)], [new EdgeRef(b, e)], "fold");
+        }
+
+        // 2. the project's seams: matching copies first, then seams between a single piece and a pair
+        var oneToOne = new List<(List<EdgeRef> A, List<EdgeRef> B, int? Side, string Name)>();
+        var spread = new List<(List<EdgeRef> A, List<EdgeRef> B, int? Side, string Name)>();
+        foreach (var seam in _project.Seams)
+        {
+            var listA = sim.Where(p => p.Instance.Piece.Source.Id == seam.PieceA && seam.EdgeA < p.Mesh.EdgeVertices.Length).ToList();
+            var listB = sim.Where(p => p.Instance.Piece.Source.Id == seam.PieceB && seam.EdgeB < p.Mesh.EdgeVertices.Length).ToList();
+            if (listA.Count == 0 || listB.Count == 0) continue;
+            if (seam.PieceA == seam.PieceB && seam.EdgeA == seam.EdgeB)
+            {
+                // centre seam of a mirrored pair (hood, back)
+                var plus = listA.FirstOrDefault(p => p.Instance.Side > 0);
+                var minus = listA.FirstOrDefault(p => p.Instance.Side < 0);
+                if (plus != null && minus != null) oneToOne.Add(([new EdgeRef(plus, seam.EdgeA)], [new EdgeRef(minus, seam.EdgeB)], null, seam.Name));
+                continue;
+            }
+            if (seam.PieceA == seam.PieceB || listA.Count == listB.Count)
+            {
+                foreach (var a in listA)
+                {
+                    var b = seam.PieceA == seam.PieceB ? a : listB.FirstOrDefault(p => p.Instance.Side == a.Instance.Side) ?? listB[0];
+                    oneToOne.Add(([new EdgeRef(a, seam.EdgeA)], [new EdgeRef(b, seam.EdgeB)], a.Instance.Side, seam.Name));
+                }
+            }
+            else
+                spread.Add((listA.Select(p => new EdgeRef(p, seam.EdgeA)).ToList(), listB.Select(p => new EdgeRef(p, seam.EdgeB)).ToList(), null, seam.Name));
+        }
+        foreach (var (a, b, side, name) in oneToOne)
+        {
+            if (a.Concat(b).Any(_sewn.Contains)) { SewChains(a, b, name); continue; }
+            var (ga, gb) = Grow(a, b, allEdges, side);
+            SewChains(ga, gb, name);
+        }
+        Zip(allEdges);
+        Touch(allEdges, 0);
+        foreach (var (a, b, side, name) in spread)
+        {
+            var (ga, gb) = Grow(a.Where(e => !_sewn.Contains(e)).ToList(), b.Where(e => !_sewn.Contains(e)).ToList(), allEdges, side);
+            if (ga.Count > 0 && gb.Count > 0) SewChains(ga, gb, name);
+        }
+        Zip(allEdges);
+
+        // 3. edges that touch in the initial placement
+        Touch(allEdges, null);
+    }
+
+    /// <summary>Edges that touch in the initial placement are sewn.</summary>
+    private void Touch(List<EdgeRef> allEdges, int? maxLayer)
+    {
+        foreach (var x in allEdges)
+        foreach (var y in allEdges)
+        {
+            if (maxLayer is { } ml && (x.P.Layer > ml || y.P.Layer > ml)) continue;
+            if (x == y || _sewn.Contains(x) || _sewn.Contains(y) || x.IsFold || y.IsFold) continue;
+            if (x.P == y.P)
+            {
+                if (Adjacent(x.P, x.E, y.E)) continue;
+                // two edges of the same piece that are close in the flat pattern too (a folded band) are not a seam
+                var mx = x.P.Mesh.Rest[x.P.Mesh.EdgeVertices[x.E][x.P.Mesh.EdgeVertices[x.E].Length / 2]];
+                var my = y.P.Mesh.Rest[y.P.Mesh.EdgeVertices[y.E][y.P.Mesh.EdgeVertices[y.E].Length / 2]];
+                if (Vector2.Distance(mx, my) < 8) continue;
+            }
+            var cov = Coverage(x.P, x.E, y.P, y.E, 2.2f);
+            if (cov < 0.6f) continue;
+            SewChains([x], [y], $"touch {cov:0.00}");
+        }
+    }
+
+    private static bool Adjacent(DrapedPiece p, int e1, int e2)
+    {
+        var n = p.Mesh.EdgeVertices.Length;
+        return (e1 + 1) % n == e2 || (e2 + 1) % n == e1;
+    }
+
+    /// <summary>Free edges whose ends both meet already sewn corners are sewn to each other (e.g. the back of a sleeve cap
+    /// to the back armhole when only the front was listed).</summary>
+    private void Zip(List<EdgeRef> all)
+    {
+        var changed = true;
+        while (changed)
+        {
+            changed = false;
+            var free = all.Where(e => !_sewn.Contains(e) && !e.IsFold).ToList();
+            foreach (var x in free)
+            {
+                if (_sewn.Contains(x)) continue;
+                EdgeRef? best = null;
+                var bestScore = float.MaxValue;
+                foreach (var y in free)
+                {
+                    if (x == y || _sewn.Contains(y) || x.P == y.P && Adjacent(x.P, x.E, y.E)) continue;
+                    int xs = Find(x.Start), xe = Find(x.End), ys = Find(y.Start), ye = Find(y.End);
+                    var both = xs == ys && xe == ye || xs == ye && xe == ys;
+                    var one = xs == ys || xs == ye || xe == ys || xe == ye;
+                    if (!one) continue;
+                    var ratio = x.Length / Math.Max(1e-3f, y.Length);
+                    if (ratio < 0.7f || ratio > 1.43f) continue;
+                    // the edges must run along each other, not around an opening
+                    var mx = Mid(x);
+                    var my = Mid(y);
+                    var midDist = Vector3.Distance(mx, my);
+                    if (midDist > 0.4f * Math.Max(x.Length, y.Length) + 1) continue;
+                    if (!both)
+                    {
+                        // the loose ends must be close as well
+                        var xl = xs == ys || xs == ye ? x.End : x.Start;
+                        var yl = ys == xs || ys == xe ? y.End : y.Start;
+                        if (Vector3.Distance(_x[xl], _x[yl]) > 5) continue;
+                    }
+                    var score = midDist + (both ? 0 : 3);
+                    if (score < bestScore)
+                    {
+                        bestScore = score;
+                        best = y;
+                    }
+                }
+                if (best is { } b)
+                {
+                    SewChains([x], [b], "zip");
+                    changed = true;
+                }
+            }
+        }
+    }
+
+    private Vector3 Mid(EdgeRef r) => _x[r.P.Offset + r.P.Mesh.EdgeVertices[r.E][r.P.Mesh.EdgeVertices[r.E].Length / 2]];
+
+    /// <summary>Extends both sides of a seam with free edges that continue them at sewn corners while that brings their
+    /// lengths closer together (a neckband sewn to "the front" also goes around the back neckline).</summary>
+    private (List<EdgeRef> A, List<EdgeRef> B) Grow(List<EdgeRef> a, List<EdgeRef> b, List<EdgeRef> all, int? side)
+    {
+        a = a.ToList();
+        b = b.ToList();
+        float Mismatch(float la, float lb) => Math.Abs(la - lb) / Math.Max(1e-3f, Math.Max(la, lb));
+        while (true)
+        {
+            var la = a.Sum(e => e.Length);
+            var lb = b.Sum(e => e.Length);
+            // a closed ring (a band) wants a closed opening, whatever the length difference (ribbing is stretched)
+            float Cost(List<EdgeRef> x, List<EdgeRef> y, float lx, float ly)
+            {
+                var m = Mismatch(lx, ly);
+                // the band side (pieces lying on top) closed into a ring but the opening still open: keep growing
+                var xBand = x.Max(e => e.P.Layer) > y.Max(e => e.P.Layer);
+                var band = xBand ? x : y;
+                var opening = xBand ? y : x;
+                var openingClosed = Chain(opening).Closed;
+                if (Chain(band).Closed && !openingClosed) m += 0.3f;
+                // openings are loops: a band sewn to part of one usually goes all the way round
+                if (openingClosed) m -= 0.1f;
+                return m;
+            }
+            var current = Cost(a, b, la, lb);
+            if (current < 0.05f) break;
+            (EdgeRef E, bool ToA, float M)? best = null;
+            foreach (var toA in new[] { true, false })
+            {
+                var set = toA ? a : b;
+                var corners = set.SelectMany(e => new[] { Find(e.Start), Find(e.End) }).ToHashSet();
+                foreach (var c in all)
+                {
+                    if (_sewn.Contains(c) || c.IsFold || a.Contains(c) || b.Contains(c)) continue;
+                    if (side is { } s && c.P.Instance.Side != s) continue;
+                    if (!corners.Contains(Find(c.Start)) && !corners.Contains(Find(c.End))) continue;
+                    var m = toA ? Cost([.. a, c], b, la + c.Length, lb) : Cost(a, [.. b, c], la, lb + c.Length);
+                    if (best == null || m < best.Value.M) best = (c, toA, m);
+                }
+            }
+            if (best is not { } bst || bst.M > current - 0.04f) break;
+            (bst.ToA ? a : b).Add(bst.E);
+        }
+        return (a, b);
+    }
+
+    /// <summary>Orders edges into a chain through shared corners; returns (vertex ids, arc length) and whether it is closed.</summary>
+    private (List<int> Ids, List<float> Arc, bool Closed) Chain(List<EdgeRef> edges)
+    {
+        var ids = new List<int>();
+        var arc = new List<float>();
+        if (edges.Count == 0) return (ids, arc, false);
+        var left = edges.ToList();
+        // start at an edge whose start corner is not shared by another edge of the set, if any
+        var first = left.FirstOrDefault(e => !left.Any(o => o != e && (Find(o.End) == Find(e.Start) || Find(o.Start) == Find(e.Start))));
+        var reversedFirst = false;
+        if (first == default)
+        {
+            first = left.FirstOrDefault(e => !left.Any(o => o != e && (Find(o.End) == Find(e.End) || Find(o.Start) == Find(e.End))));
+            if (first != default) reversedFirst = true;
+            else first = left[0];
+        }
+        var cur = first;
+        var rev = reversedFirst;
+        float acc = 0;
+        while (true)
+        {
+            left.Remove(cur);
+            var verts = cur.P.Mesh.EdgeVertices[cur.E];
+            var arcs = cur.P.Mesh.EdgeArc[cur.E];
+            var len = arcs[^1];
+            for (var k = 0; k < verts.Length; k++)
+            {
+                var kk = rev ? verts.Length - 1 - k : k;
+                ids.Add(cur.P.Offset + verts[kk]);
+                arc.Add(acc + (rev ? len - arcs[kk] : arcs[kk]));
+            }
+            acc += len;
+            if (left.Count == 0) break;
+            var endCorner = Find(rev ? cur.Start : cur.End);
+            var next = left.FirstOrDefault(e => Find(e.Start) == endCorner || Find(e.End) == endCorner);
+            if (next == default)
+            {
+                // not connected: continue with the nearest edge
+                var endPos = _x[rev ? cur.Start : cur.End];
+                next = left.MinBy(e => Math.Min(Vector3.Distance(_x[e.Start], endPos), Vector3.Distance(_x[e.End], endPos)));
+                rev = Vector3.Distance(_x[next.End], endPos) < Vector3.Distance(_x[next.Start], endPos);
+            }
+            else rev = Find(next.End) == endCorner;
+            cur = next;
+        }
+        var closed = edges.Count > 0 && Find(ids[0]) == Find(ids[^1]);
+        return (ids, arc, closed);
+    }
+
+    private void SewChains(List<EdgeRef> a, List<EdgeRef> b, string name)
+    {
+        if (a.Count == 0 || b.Count == 0) return;
+        _log.Add($"{name}: {string.Join(" + ", a.Select(Name))}  <->  {string.Join(" + ", b.Select(Name))}");
+        foreach (var e in a.Concat(b)) _sewn.Add(e);
+        var (ia, aa, ca) = Chain(a);
+        var (ib, ab, cb) = Chain(b);
+        if (ia.Count < 2 || ib.Count < 2) return;
+        var record = new SeamRecord(a, b, ia, aa, ib, ab, ca && cb);
+        _records.Add(record);
+        var la = Math.Max(1e-3f, aa[^1]);
+        var lb = Math.Max(1e-3f, ab[^1]);
+        var closed = ca && cb;
+        Vector3 PosA(float u) => PointOn(ia, aa, u * la);
+        Vector3 PosB(float u) => PointOn(ib, ab, u * lb);
+        // best orientation (and rotation for closed loops) in the initial placement
+        var best = (Rev: false, Off: 0f, Cost: float.MaxValue);
+        var offsets = closed ? 48 : 1;
+        foreach (var rev in new[] { false, true })
+            for (var o = 0; o < offsets; o++)
+            {
+                var off = o / (float)offsets;
+                float cost = 0;
+                for (var k = 0; k <= 16; k++)
+                {
+                    var u = k / 16f;
+                    cost += Vector3.Distance(PosA(u), PosB(MapU(u, rev, off, closed)));
+                }
+                if (cost < best.Cost) best = (rev, off, cost);
+            }
+        record.Rev = best.Rev;
+        record.Off = best.Off;
+        for (var k = 0; k < ia.Count; k++)
+        {
+            var (b0, b1, t) = Locate(ib, ab, MapU(aa[k] / la, best.Rev, best.Off, closed) * lb);
+            AddAttach(ia[k], b0, b1, t);
+        }
+        for (var k = 0; k < ib.Count; k++)
+        {
+            var (b0, b1, t) = Locate(ia, aa, InverseU(ab[k] / lb, best.Rev, best.Off, closed) * la);
+            AddAttach(ib[k], b0, b1, t);
+        }
+    }
+
+    private static float MapU(float u, bool rev, float off, bool closed)
+    {
+        var v = (rev ? 1 - u : u) + off;
+        return closed ? v - MathF.Floor(v) : Math.Clamp(v, 0, 1);
+    }
+
+    private static float InverseU(float v, bool rev, float off, bool closed)
+    {
+        var u = v - off;
+        if (closed) u -= MathF.Floor(u);
+        u = rev ? 1 - u : u;
+        return Math.Clamp(u, 0, 1);
+    }
+
+    private Vector3 PointOn(List<int> ids, List<float> arc, float s)
+    {
+        var (b0, b1, t) = Locate(ids, arc, s);
+        return Vector3.Lerp(_x[b0], _x[b1], t);
+    }
+
+    private static (int B0, int B1, float T) Locate(List<int> ids, List<float> arc, float s)
+    {
+        var seg = 0;
+        while (seg + 2 < arc.Count && arc[seg + 1] < s) seg++;
+        var len = arc[seg + 1] - arc[seg];
+        var t = len < 1e-6f ? 0 : Math.Clamp((s - arc[seg]) / len, 0, 1);
+        return (ids[seg], ids[seg + 1], t);
+    }
+
+    private Vector3 X(DrapedPiece p, int v) => p.Positions[v];
+
+    /// <summary>Fraction of the vertices of edge ea that lie within tol of edge eb (initial placement).</summary>
+    private float Coverage(DrapedPiece a, int ea, DrapedPiece b, int eb, float tol)
+    {
+        var va = a.Mesh.EdgeVertices[ea];
+        var vb = b.Mesh.EdgeVertices[eb];
+        if (va.Length < 2 || vb.Length < 2) return 0;
+        var hits = 0;
+        var count = 0;
+        for (var k = 0; k < va.Length; k++)
+        {
+            if (va.Length > 3 && (k == 0 || k == va.Length - 1)) continue;
+            count++;
+            if (Closest(b, vb, X(a, va[k])).Dist < tol) hits++;
+        }
+        return count == 0 ? 0 : hits / (float)count;
+    }
+
+    private (int Seg, float T, float Dist) Closest(DrapedPiece b, int[] vb, Vector3 p)
+    {
+        var best = (Seg: 0, T: 0f, Dist: float.MaxValue);
+        for (var s = 0; s + 1 < vb.Length; s++)
+        {
+            var a0 = X(b, vb[s]);
+            var a1 = X(b, vb[s + 1]);
+            var ab = a1 - a0;
+            var l2 = ab.LengthSquared();
+            var t = l2 < 1e-10f ? 0 : Math.Clamp(Vector3.Dot(p - a0, ab) / l2, 0, 1);
+            var d = Vector3.Distance(p, a0 + ab * t);
+            if (d < best.Dist) best = (s, t, d);
+        }
+        return best;
+    }
+
+    private void AddAttach(int a, int b0, int b1, float t)
+    {
+        if (t < 0.02f) Union(a, b0);
+        else if (t > 0.98f) Union(a, b1);
+        if (a == b0 || a == b1) return;
+        var target = Vector3.Lerp(_x[b0], _x[b1], t);
+        _attach.Add(new Attach { A = a, B0 = b0, B1 = b1, T = t, Initial = Vector3.Distance(_x[a], target) });
+    }
+
+    // ================================================================== pockets (sewn flat on top of another piece)
+
+    private sealed record PocketBinding(DrapedPiece Pocket, int Vertex, DrapedPiece Host, int Tri, Vector3 Bary, float Lift);
+
+    private List<PocketBinding> BindPockets()
+    {
+        var result = new List<PocketBinding>();
+        var hosts = _pieces.Where(p => p.Simulated && p.Layer == 0).ToList();
+        foreach (var pocket in _pieces.Where(p => !p.Simulated))
+        {
+            for (var v = 0; v < pocket.Mesh.VertexCount; v++)
+            {
+                var p = pocket.Positions[v];
+                (DrapedPiece Host, int Tri, Vector3 Bary, float D)? best = null;
+                foreach (var h in hosts)
+                {
+                    var idx = h.Indices;
+                    for (var t = 0; t < idx.Length; t += 3)
+                    {
+                        var (q, bary) = ClosestOnTriangle(p, h.Positions[idx[t]], h.Positions[idx[t + 1]], h.Positions[idx[t + 2]]);
+                        var d = Vector3.DistanceSquared(p, q);
+                        if (best == null || d < best.Value.D) best = (h, t, bary, d);
+                    }
+                }
+                if (best is { } b && b.D < 15 * 15)
+                    result.Add(new PocketBinding(pocket, v, b.Host, b.Tri, b.Bary, 0.3f));
+            }
+        }
+        return result;
+    }
+
+    private void UpdatePockets(List<PocketBinding> bindings)
+    {
+        foreach (var b in bindings)
+        {
+            var idx = b.Host.Indices;
+            var p0 = b.Host.Positions[idx[b.Tri]];
+            var p1 = b.Host.Positions[idx[b.Tri + 1]];
+            var p2 = b.Host.Positions[idx[b.Tri + 2]];
+            var n = Vector3.Normalize(Vector3.Cross(p1 - p0, p2 - p0));
+            b.Pocket.Positions[b.Vertex] = p0 * b.Bary.X + p1 * b.Bary.Y + p2 * b.Bary.Z + n * b.Lift;
+        }
+    }
+
+    public static (Vector3 P, Vector3 Bary) ClosestOnTriangle(Vector3 p, Vector3 a, Vector3 b, Vector3 c)
+    {
+        var ab = b - a;
+        var ac = c - a;
+        var ap = p - a;
+        var d1 = Vector3.Dot(ab, ap);
+        var d2 = Vector3.Dot(ac, ap);
+        if (d1 <= 0 && d2 <= 0) return (a, new Vector3(1, 0, 0));
+        var bp = p - b;
+        var d3 = Vector3.Dot(ab, bp);
+        var d4 = Vector3.Dot(ac, bp);
+        if (d3 >= 0 && d4 <= d3) return (b, new Vector3(0, 1, 0));
+        var vc = d1 * d4 - d3 * d2;
+        if (vc <= 0 && d1 >= 0 && d3 <= 0)
+        {
+            var v = d1 / (d1 - d3);
+            return (a + ab * v, new Vector3(1 - v, v, 0));
+        }
+        var cp = p - c;
+        var d5 = Vector3.Dot(ab, cp);
+        var d6 = Vector3.Dot(ac, cp);
+        if (d6 >= 0 && d5 <= d6) return (c, new Vector3(0, 0, 1));
+        var vb = d5 * d2 - d1 * d6;
+        if (vb <= 0 && d2 >= 0 && d6 <= 0)
+        {
+            var w = d2 / (d2 - d6);
+            return (a + ac * w, new Vector3(1 - w, 0, w));
+        }
+        var va = d3 * d6 - d5 * d4;
+        if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0)
+        {
+            var w = (d4 - d3) / (d4 - d3 + (d5 - d6));
+            return (b + (c - b) * w, new Vector3(0, 1 - w, w));
+        }
+        var denom = 1 / (va + vb + vc);
+        var vv = vb * denom;
+        var ww = vc * denom;
+        return (a + ab * vv + ac * ww, new Vector3(1 - vv - ww, vv, ww));
+    }
+
+    // ================================================================== solver
+
+    private void Solve(DrapeResult result, List<PocketBinding> pockets)
+    {
+        var dt = 1f / 60 / _o.Substeps;
+        var gravity = new Vector3(0, -981, 0);
+        var closeFrames = Math.Max(1, (int)(_o.Frames * 0.35));
+        var lastProgress = Stopwatch.StartNew();
+        var n = _x.Length;
+        for (var frame = 0; frame < _o.Frames; frame++)
+        {
+            if (_o.Cancel.IsCancellationRequested) return;
+            // seams close gradually during the first part of the simulation
+            var seamFactor = Math.Max(0, 1 - (frame + 1) / (float)closeFrames);
+            // gravity fades in while the seams are being sewn
+            var g = gravity * Math.Clamp(frame / (float)closeFrames, 0.15f, 1);
+            var damping = frame < closeFrames ? 0.94f : 0.985f;
+            for (var s = 0; s < _o.Substeps; s++)
+            {
+                for (var i = 0; i < n; i++)
+                {
+                    if (_w[i] == 0) continue;
+                    _v[i] = (_v[i] + g * dt) * damping;
+                    _p[i] = _x[i];
+                    _x[i] += _v[i] * dt;
+                }
+                SolveStretch(dt);
+                SolveBend(dt);
+                SolveStretch(dt);
+                SolveSeams(seamFactor);
+                SolveCollisions();
+                var inv = 1 / dt;
+                for (var i = 0; i < n; i++)
+                    if (_w[i] != 0) _v[i] = (_x[i] - _p[i]) * inv;
+            }
+            if (_o.Progress != null && lastProgress.Elapsed >= _o.ProgressInterval)
+            {
+                lastProgress.Restart();
+                WriteBack();
+                UpdatePockets(pockets);
+                foreach (var p in _pieces) p.Normals = ComputeNormals(p);
+                _o.Progress(result, (frame + 1) / (float)_o.Frames);
+            }
+        }
+    }
+
+    private void SolveStretch(float dt)
+    {
+        var idt2 = 1 / (dt * dt);
+        var compressAlpha = 2e-4f * idt2;
+        for (var k = 0; k < _stretch.Length; k++)
+        {
+            var (i, j, rest, stretchC) = _stretch[k];
+            var wi = _w[i];
+            var wj = _w[j];
+            var wsum = wi + wj;
+            if (wsum == 0) continue;
+            var d = _x[j] - _x[i];
+            var len = d.Length();
+            if (len < 1e-7f) continue;
+            var c = len - rest;
+            // fabric resists stretching strongly but buckles easily under compression
+            var alpha = c < 0 ? compressAlpha : stretchC * idt2;
+            var s = c / (wsum + alpha);
+            var corr = d * (s / len);
+            _x[i] += corr * wi;
+            _x[j] -= corr * wj;
+        }
+    }
+
+    private void SolveBend(float dt)
+    {
+        var idt2 = 1 / (dt * dt);
+        for (var k = 0; k < _bend.Length; k++)
+        {
+            var (i, j, rest, compliance) = _bend[k];
+            var wi = _w[i];
+            var wj = _w[j];
+            var wsum = wi + wj;
+            if (wsum == 0) continue;
+            var d = _x[j] - _x[i];
+            var len = d.Length();
+            if (len < 1e-7f) continue;
+            var c = len - rest;
+            if (c > 0) continue; // only resist folding (stretch is handled by the edges)
+            var s = c / (wsum + compliance * idt2);
+            var corr = d * (s / len);
+            _x[i] += corr * wi;
+            _x[j] -= corr * wj;
+        }
+    }
+
+    private void SolveSeams(float seamFactor)
+    {
+        foreach (var at in _attach)
+        {
+            var wa = _w[at.A];
+            var w0 = _w[at.B0] * (1 - at.T);
+            var w1 = _w[at.B1] * at.T;
+            var target = Vector3.Lerp(_x[at.B0], _x[at.B1], at.T);
+            var d = _x[at.A] - target;
+            var len = d.Length();
+            var rest = at.Initial * seamFactor;
+            if (len <= rest || len < 1e-7f) continue;
+            var c = len - rest;
+            var wsum = wa + w0 * (1 - at.T) + w1 * at.T;
+            if (wsum <= 0) continue;
+            var corr = d * (c / len / wsum);
+            _x[at.A] -= corr * wa;
+            _x[at.B0] += corr * w0;
+            _x[at.B1] += corr * w1;
+        }
+    }
+
+    private void SolveCollisions()
+    {
+        const float staticFriction = 0.8f;
+        const float kineticFriction = 0.4f;
+        for (var i = 0; i < _x.Length; i++)
+        {
+            if (_w[i] == 0) continue;
+            var th = _thickness[i];
+            if (_x[i].Y < th)
+            {
+                // the floor
+                _x[i].Y = th;
+                var mv = _x[i] - _p[i];
+                _x[i].X -= mv.X * 0.8f;
+                _x[i].Z -= mv.Z * 0.8f;
+            }
+            var d = _man.Sample(_x[i], out var nrm);
+            if (d >= th) continue;
+            var depth = th - d;
+            _x[i] += nrm * depth;
+            // Coulomb friction: small tangential motion sticks, larger motion is slowed down
+            var move = _x[i] - _p[i];
+            var tangential = move - nrm * Vector3.Dot(move, nrm);
+            var tl = tangential.Length();
+            if (tl < staticFriction * depth) _x[i] -= tangential;
+            else if (tl > 1e-9f) _x[i] -= tangential * Math.Min(1, kineticFriction * depth / tl);
+        }
+    }
+
+    // ================================================================== output
+
+    private void WriteBack()
+    {
+        foreach (var p in _pieces)
+            if (p.Simulated)
+                Array.Copy(_x, p.Offset, p.Positions, 0, p.Mesh.VertexCount);
+    }
+
+    private static Vector3[] ComputeNormals(DrapedPiece p)
+    {
+        var n = new Vector3[p.Positions.Length];
+        var idx = p.Indices;
+        for (var t = 0; t < idx.Length; t += 3)
+        {
+            var fn = Vector3.Cross(p.Positions[idx[t + 1]] - p.Positions[idx[t]], p.Positions[idx[t + 2]] - p.Positions[idx[t]]);
+            n[idx[t]] += fn;
+            n[idx[t + 1]] += fn;
+            n[idx[t + 2]] += fn;
+        }
+        for (var i = 0; i < n.Length; i++)
+        {
+            var l = n[i].Length();
+            n[i] = l > 1e-12f ? n[i] / l : Vector3.UnitZ;
+        }
+        return n;
+    }
+}

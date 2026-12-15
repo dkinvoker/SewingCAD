@@ -10,5 +10,6 @@
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/SampleGenerator/SampleGenerator.csproj" />
+    <Project Path="tools/DrapeLab/DrapeLab.csproj" />
   </Folder>
 </Solution>

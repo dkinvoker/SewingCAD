@@ -6,4 +6,7 @@
   <ItemGroup>
     <EmbeddedResource Include="../../samples/*.swcad" LogicalName="samples.%(Filename)%(Extension)" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="StbImageSharp" Version="2.30.16" />
+  </ItemGroup>
 </Project>
