@@ -323,6 +323,13 @@ public sealed class GarmentDrape
             var mesh = piece.Mesh;
             var (bendC, density) = FabricParameters(piece.Instance.Material);
             var stretchC = StretchCompliance(piece.Instance);
+            Vector2? bandAxis = null;
+            if (stretchC >= 4e-4f)
+            {
+                var w = mesh.Rest.Max(r => r.X) - mesh.Rest.Min(r => r.X);
+                var h = mesh.Rest.Max(r => r.Y) - mesh.Rest.Min(r => r.Y);
+                bandAxis = w >= h ? Vector2.UnitX : Vector2.UnitY;
+            }
             for (var i = 0; i < mesh.VertexCount; i++)
             {
                 _x[o + i] = piece.Positions[i];
@@ -355,7 +362,16 @@ public sealed class GarmentDrape
                     else
                     {
                         edgeOwner[key] = opp;
-                        stretch.Add((o + a, o + b, Vector2.Distance(mesh.Rest[a], mesh.Rest[b]), stretchC));
+                        var c = stretchC;
+                        if (bandAxis is { } ax)
+                        {
+                            // ribbing stretches around the body, not along its height
+                            var dir = mesh.Rest[b] - mesh.Rest[a];
+                            var l2 = dir.LengthSquared();
+                            var cos = l2 > 1e-12f ? Vector2.Dot(dir, ax) / MathF.Sqrt(l2) : 0;
+                            c = stretchC * cos * cos;
+                        }
+                        stretch.Add((o + a, o + b, Vector2.Distance(mesh.Rest[a], mesh.Rest[b]), c));
                     }
                 }
             if (!piece.Simulated)
@@ -413,6 +429,7 @@ public sealed class GarmentDrape
             var n = ComputeNormals(p);
             Array.Copy(n, 0, normals, p.Offset, n.Length);
         }
+        // a hood keeps its place over the head (the mapper already wraps it there)
         var todo = _pieces.Where(p => p.Simulated && p.Layer == 1 && p.Instance.Region != "hood").ToList();
         // place pieces whose partner is already placed first (stand before collar)
         for (var pass = 0; pass < 3; pass++)
@@ -459,6 +476,8 @@ public sealed class GarmentDrape
             var onStand = partnerLayer >= 1;
             var rolls = piece.Instance.Region == "collar" && (onStand || height > 5);
             if (onStand && rolls) piece.Layer = partnerLayer + 1;
+            // a band or cuff that continues the surface (rather than folding over it) collides like the piece it extends
+            else if (!rolls) piece.Layer = partnerLayer;
             var roll = onStand ? 0.9f : 2.6f;
             var rest = ids.Select(i => piece.Mesh.Rest[i - piece.Offset]).ToList();
             for (var v = 0; v < piece.Mesh.VertexCount; v++)
@@ -666,7 +685,8 @@ public sealed class GarmentDrape
             var info = candidates.Select(c =>
             {
                 var (ids, arc, _) = Chain(c);
-                return (Edges: c, S: Find(ids[0]), E: Find(ids[^1]), First: ids[0], Last: ids[^1], Len: arc[^1], Mid: PointOn(ids, arc, arc[^1] / 2));
+                var k = Math.Min(ids.Count - 1, 2);
+                return (Edges: c, S: Find(ids[0]), E: Find(ids[^1]), First: ids[0], Last: ids[^1], FirstNext: ids[k], LastNext: ids[ids.Count - 1 - k], Len: arc[^1], Mid: PointOn(ids, arc, arc[^1] / 2));
             }).ToList();
             foreach (var x in free)
             {
@@ -684,7 +704,20 @@ public sealed class GarmentDrape
                     if (ratio < 0.7f || ratio > 1.43f) continue;
                     // the edges must run along each other, not around an opening
                     var midDist = Vector3.Distance(Mid(x), y.Mid);
-                    if (midDist > 0.4f * Math.Max(x.Length, y.Len) + 1) continue;
+                    if (midDist > (both ? 0.8f : 0.4f) * Math.Max(x.Length, y.Len) + 1) continue;
+                    // at a shared corner the two edges must leave in the same direction (a seam), not apart (the two
+                    // halves of an armhole or a hem meeting at a side seam)
+                    var diverge = false;
+                    foreach (var (xc, xn) in new[] { (x.Start, Second(x, true)), (x.End, Second(x, false)) })
+                    foreach (var (yc, yn) in new[] { (y.First, y.FirstNext), (y.Last, y.LastNext) })
+                    {
+                        if (Find(xc) != Find(yc)) continue;
+                        var d1 = _x[xn] - _x[xc];
+                        var d2 = _x[yn] - _x[yc];
+                        if (d1.LengthSquared() < 1e-8f || d2.LengthSquared() < 1e-8f) continue;
+                        if (Vector3.Dot(Vector3.Normalize(d1), Vector3.Normalize(d2)) < 0.2f) diverge = true;
+                    }
+                    if (diverge) continue;
                     if (!both)
                     {
                         // the loose ends must be close as well
@@ -715,19 +748,26 @@ public sealed class GarmentDrape
         foreach (var piece in _pieces.Where(p => p.Simulated && p.Layer >= 1 && p.Instance.Region != "hood"))
         {
             if (all.Any(e => e.P == piece && _sewn.Contains(e))) continue;
-            (EdgeRef E, EdgeRef F, float D)? best = null;
+            (List<EdgeRef> A, List<EdgeRef> B, float Score)? best = null;
             foreach (var e in all.Where(e => e.P == piece && !e.IsFold))
             foreach (var f in all.Where(f => f.P.Layer == 0 && !_sewn.Contains(f) && !f.IsFold))
             {
-                var vs = e.P.Mesh.EdgeVertices[e.E];
+                // mean distance of the shorter edge to the longer one (a collar spans several neckline edges)
+                var (s1, s2) = e.Length < f.Length ? (e, f) : (f, e);
+                var vs = s1.P.Mesh.EdgeVertices[s1.E];
                 float sum = 0;
-                foreach (var v in vs) sum += Closest(f.P, f.P.Mesh.EdgeVertices[f.E], _x[e.P.Offset + v]).Dist;
+                foreach (var v in vs) sum += Closest(s2.P, s2.P.Mesh.EdgeVertices[s2.E], _x[s1.P.Offset + v]).Dist;
                 var d = sum / vs.Length;
-                if (d < 8 && (best == null || d < best.Value.D)) best = (e, f, d);
+                if (d >= 8) continue;
+                var (ga, gb) = Grow([e], [f], all, null);
+                float la = ga.Sum(x => x.Length), lb = gb.Sum(x => x.Length);
+                // prefer the longest well matched seam: a collar goes on with its neck edge, not a short end
+                var score = 0.5f * d + 20 * MathF.Abs(la - lb) / Math.Max(la, lb) - 0.08f * Math.Min(la, lb) - (Chain(gb).Closed ? 2.5f : 0) + 1.5f * (ga.Count - 1);
+                if (Environment.GetEnvironmentVariable("DRAPEDEBUG") == "1") _log.Add($"    cand {string.Join("+", ga.Select(Name))} <-> {string.Join("+", gb.Select(Name))} d={d:0.0} score={score:0.00} closed={Chain(gb).Closed}");
+                if (best == null || score < best.Value.Score) best = (ga, gb, score);
             }
             if (best is not { } bst) continue;
-            var (ga, gb) = Grow([bst.E], [bst.F], all, null);
-            SewChains(ga, gb, "orphan");
+            SewChains(bst.A, bst.B, "orphan");
         }
     }
 
@@ -771,10 +811,11 @@ public sealed class GarmentDrape
                     if (side is { } s && c.P.Instance.Side != s) continue;
                     if (!corners.Contains(Find(c.Start)) && !corners.Contains(Find(c.End))) continue;
                     var m = toA ? Cost([.. a, c], b, la + c.Length, lb) : Cost(a, [.. b, c], la, lb + c.Length);
-                    m += 0.15f * (1 + TurnCos(set, c));
+                    m += 0.15f * Math.Max(0, 0.5f + TurnCos(set, c));
                     if (best == null || m < best.Value.M) best = (c, toA, m);
                 }
             }
+            if (Environment.GetEnvironmentVariable("DRAPEDEBUG") == "2") _log.Add($"    grow {string.Join("+", a.Select(Name))} <-> {string.Join("+", b.Select(Name))} cost {current:0.00} best {(best is { } bb ? Name(bb.E) + $" {bb.M:0.00}" : "-")}");
             if (best is not { } bst || bst.M > current - 0.04f) break;
             (bst.ToA ? a : b).Add(bst.E);
         }
@@ -1155,11 +1196,22 @@ public sealed class GarmentDrape
     {
         var result = new List<PocketBinding>();
         var hosts = _pieces.Where(p => p.Simulated && p.Layer == 0).ToList();
+        var placed = new List<(Vector3 Min, Vector3 Max)>();
         foreach (var pocket in _pieces.Where(p => !p.Simulated))
         {
+            var bmin = new Vector3(float.MaxValue);
+            var bmax = new Vector3(float.MinValue);
+            foreach (var q in pocket.Positions)
+            {
+                bmin = Vector3.Min(bmin, q);
+                bmax = Vector3.Max(bmax, q);
+            }
             for (var v = 0; v < pocket.Mesh.VertexCount; v++)
             {
                 var p = pocket.Positions[v];
+                // a flap lies on its pocket: one more layer for each pocket piece already under this point
+                var under = placed.Count(b => p.X > b.Min.X - 0.5f && p.X < b.Max.X + 0.5f && p.Y > b.Min.Y - 0.5f && p.Y < b.Max.Y + 0.5f && p.Z > b.Min.Z - 3 && p.Z < b.Max.Z + 3);
+                var lift = 0.5f + 0.4f * under;
                 (DrapedPiece Host, int Tri, Vector3 Bary, float D)? best = null;
                 foreach (var h in hosts)
                 {
@@ -1172,8 +1224,9 @@ public sealed class GarmentDrape
                     }
                 }
                 if (best is { } b && b.D < 15 * 15)
-                    result.Add(new PocketBinding(pocket, v, b.Host, b.Tri, b.Bary, 0.3f));
+                    result.Add(new PocketBinding(pocket, v, b.Host, b.Tri, b.Bary, lift));
             }
+            placed.Add((bmin, bmax));
         }
         return result;
     }

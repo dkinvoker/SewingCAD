@@ -167,7 +167,10 @@ public sealed class BodyModel
     public Vec3 ShoulderJoint(int side) => new(side * (ShoulderHalfWidth - UpperArmRadius * 0.75), ShoulderY - UpperArmRadius - 0.3, -1);
 
     /// <summary>Unit direction of the arm (hanging slightly away from the body).</summary>
-    public Vec3 ArmDirection(int side) => new Vec3(side * Math.Sin(9 * Math.PI / 180), -Math.Cos(9 * Math.PI / 180), 0.05).Normalized;
+    public Vec3 ArmDirection(int side) => new Vec3(side * Math.Sin(ArmAngle * Math.PI / 180), -Math.Cos(ArmAngle * Math.PI / 180), 0.05).Normalized;
+
+    /// <summary>Angle of the arms from vertical (an A pose leaves room for the cloth under the arms).</summary>
+    public const double ArmAngle = 15;
 
     public double ArmRadius(double s)
     {
@@ -181,7 +184,7 @@ public sealed class BodyModel
     {
         var o = ShoulderJoint(side);
         var d = ArmDirection(side);
-        var outward = new Vec3(side * Math.Cos(9 * Math.PI / 180), Math.Sin(9 * Math.PI / 180) * side * side, 0).Normalized;
+        var outward = new Vec3(side * Math.Cos(ArmAngle * Math.PI / 180), Math.Sin(ArmAngle * Math.PI / 180) * side * side, 0).Normalized;
         // make outward perpendicular to d
         outward = (outward - d * Vec3.Dot(outward, d)).Normalized;
         var fwd = Vec3.Cross(outward, d).Normalized * -side;
