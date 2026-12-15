@@ -6,7 +6,8 @@ description: Design parametric clothing patterns with the SewingCAD MCP server â
 # Designing garments with SewingCAD
 
 Use this skill when the user asks to design, draft, grade, modify or document a garment or sewn accessory and the
-`sewingcad` MCP server is available (tools such as `new_project`, `set_points`, `render_preview`).
+`sewingcad` MCP server is available (tools such as `new_project`, `set_points`, `render_preview`, `insert_block`,
+`add_step_figure`).
 
 ## Workflow
 

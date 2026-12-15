@@ -98,29 +98,121 @@ public static partial class BookletExporter
             for (var i = 0; i < project.Instructions.Count; i++)
             {
                 var step = project.Instructions[i];
-                var imgW = 170.0;
-                var imgH = imgW * 1.25;
-                var textX = options.Illustrations ? M + imgW + 16 : M;
                 var lines = MarkdownLines(step.Body);
-                var textH = Writer.MeasureLines(lines, W - M - textX) + 26;
-                var blockH = Math.Max(options.Illustrations ? imgH : 0, textH) + 18;
-                if (w.Y - blockH < M && w.Y < H - M - 60) w.NewPage();
-                var top = w.Y;
-                w.Page.Text(M, top - 14, 13, $"{i + 1}. {step.Title}", "#1F2430");
-                top -= 24;
-                if (options.Illustrations)
+                var figures = step.Figures.Select((f, k) => FigureBlock(ev, f, $"{T("Fig.", "Rys.")} {i + 1}.{k + 1}", options.Language)).OfType<FigBlock>().ToList();
+                var use3D = figures.Count == 0 && options.Illustrations;
+                if (use3D)
                 {
+                    // no drawings: fall back to the 3D view of the step next to the text
+                    var imgW = 170.0;
+                    var imgH = imgW * 1.25;
+                    var textX = M + imgW + 16;
+                    var textH = Writer.MeasureLines(lines, W - M - textX) + 26;
+                    var blockH = Math.Max(imgH, textH) + 18;
+                    if (w.Y - blockH < M && w.Y < H - M - 60) w.NewPage();
+                    var top = w.Y;
+                    w.StepTitle(i + 1, step.Title, top);
+                    top -= 30;
                     var img = GarmentRenderer.Render(project, new GarmentRenderOptions { Width = 340, Height = 425, Angle = 20, Step = i });
                     w.Page.Image(PdfImage.FromRaster(img), M, top - imgH, imgW, imgH);
                     w.Page.StrokeColor("#E5E7EB").LineWidth(0.6).Rect(M, top - imgH, imgW, imgH).Stroke();
+                    w.Y = top;
+                    w.DrawLines(lines, textX, W - M - textX);
+                    w.Y = Math.Min(w.Y, top - imgH) - 18;
+                    continue;
                 }
-                w.Y = top;
-                w.DrawLines(lines, textX, W - M - textX);
-                w.Y = Math.Min(w.Y, top - (options.Illustrations ? imgH : 0)) - 18;
+                // heading + text, then the illustrations in rows (small ones side by side)
+                var firstH = figures.Count > 0 ? Math.Min(figures[0].Height + 30, 260) : 0;
+                var textHeight = Writer.MeasureLines(lines, W - 2 * M) + 34;
+                if (w.Y - Math.Min(textHeight + firstH, H - 2 * M - 40) < M && w.Y < H - M - 60) w.NewPage();
+                w.StepTitle(i + 1, step.Title, w.Y);
+                w.Y -= 30;
+                w.DrawLines(lines, M, W - 2 * M);
+                w.Y -= 6;
+                w.Figures(figures);
+                w.Y -= 14;
             }
         }
         w.Footers(project.Name);
         return doc;
+    }
+
+    /// <summary>A figure ready to be placed on a page (sizes in points).</summary>
+    private sealed record FigBlock(Drawing? Drawing, PdfImage? Image, double Width, double Height, string Label, string Caption);
+
+    private const double PtPerCm = 72 / 2.54;
+
+    private static FigBlock? FigureBlock(EvaluatedProject ev, StepFigure f, string label, string language)
+    {
+        var maxW = W - 2 * M;
+        const double maxH = 330;
+        if (f.Kind == FigureKinds.Image)
+        {
+            var img = ev.Source.FindImage(f.ImageId);
+            var pdf = img == null ? null : PdfImage.FromProjectImage(img);
+            if (pdf == null) return null;
+            var iw = Math.Min(maxW, pdf.Width * 0.6);
+            var ih = iw * pdf.Height / pdf.Width;
+            if (ih > maxH)
+            {
+                ih = maxH;
+                iw = ih * pdf.Width / pdf.Height;
+            }
+            return new FigBlock(null, pdf, iw, ih, label, f.Caption);
+        }
+        var style = new FigureStyle { Language = language, PaperWidthCm = f.Kind == FigureKinds.Section ? 8 : 14, MaxPaperHeightCm = 11 };
+        var d = FigureRenderer.Render(ev, f, style);
+        if (d.Bounds.Width <= 0 || d.Bounds.Height <= 0) return null;
+        var w = d.Bounds.Width * d.PaperScale * PtPerCm;
+        var h = d.Bounds.Height * d.PaperScale * PtPerCm;
+        var k = Math.Min(1, Math.Min(maxW / w, maxH / h));
+        return new FigBlock(d, null, w * k, h * k, label, f.Caption);
+    }
+
+    /// <summary>Draws a vector figure into the box (x, top-down y in PDF points).</summary>
+    private static void DrawFigure(PdfPage page, Drawing d, double x, double top, double w, double h)
+    {
+        var s = Math.Min(w / d.Bounds.Width, h / d.Bounds.Height); // pt per drawing cm
+        var ox = x + (w - d.Bounds.Width * s) / 2;
+        var k = s / (d.PaperScale * PtPerCm); // printed size relative to design size
+        (double, double) P(Vec2 v) => (ox + (v.X - d.Bounds.X) * s, top - (v.Y - d.Bounds.Y) * s);
+        foreach (var item in d.Items)
+        {
+            switch (item)
+            {
+                case PolylinePrimitive pl when pl.Points.Count > 1:
+                {
+                    page.StrokeColor(pl.Color).LineWidth(Math.Max(0.15, pl.WidthMm / 10 * PtPerCm * k))
+                        .Dash(pl.DashMm?.Select(v => v / 10 * PtPerCm * k).ToArray());
+                    var (x0, y0) = P(pl.Points[0]);
+                    page.MoveTo(x0, y0);
+                    for (var i = 1; i < pl.Points.Count; i++)
+                    {
+                        var (px, py) = P(pl.Points[i]);
+                        page.LineTo(px, py);
+                    }
+                    if (pl.Closed) page.ClosePath();
+                    if (pl.Fill != null) page.FillColor(pl.Fill).FillStroke();
+                    else page.Stroke();
+                    break;
+                }
+                case CirclePrimitive c:
+                {
+                    var (cx, cy) = P(c.Center);
+                    page.StrokeColor(c.Color).LineWidth(Math.Max(0.15, c.WidthMm / 10 * PtPerCm * k)).Dash(null).Circle(cx, cy, c.Radius * s);
+                    if (c.Fill != null) page.FillColor(c.Fill).FillStroke();
+                    else page.Stroke();
+                    break;
+                }
+                case TextPrimitive t:
+                {
+                    var (tx, ty) = P(t.At);
+                    page.Text(tx, ty, Math.Max(4, t.Size * s), t.Text, t.Color, t.Anchor, -t.Rotation);
+                    break;
+                }
+            }
+        }
+        page.Dash(null);
     }
 
     public static void Save(EvaluatedProject project, string path, BookletOptions? options = null) =>
@@ -205,7 +297,7 @@ public static partial class BookletExporter
             Y = H - M;
         }
 
-        private void Ensure(double height)
+        public void Ensure(double height)
         {
             if (Y - height < M) NewPage();
         }
@@ -334,6 +426,57 @@ public static partial class BookletExporter
                     Page.Text(x + l.Indent, Y, l.Size, text, l.Color);
                     first = false;
                 }
+            }
+        }
+
+        public void StepTitle(int number, string title, double top)
+        {
+            // numbered badge like in sewing books
+            Page.FillColor("#4F46E5").Circle(M + 10, top - 12, 10).Fill();
+            Page.Text(M + 10, top - 16, 11, number.ToString(CultureInfo.InvariantCulture), "#FFFFFF", TextAnchor.Middle);
+            Page.Text(M + 28, top - 16.5, 14, title, "#1F2430");
+        }
+
+        /// <summary>Places figures in rows; captions under each.</summary>
+        public void Figures(IReadOnlyList<FigBlock> figures)
+        {
+            var maxW = W - 2 * M;
+            var i = 0;
+            while (i < figures.Count)
+            {
+                // take as many as fit in the row
+                var row = new List<FigBlock> { figures[i] };
+                var width = figures[i].Width;
+                while (i + row.Count < figures.Count && width + 16 + figures[i + row.Count].Width <= maxW)
+                {
+                    width += 16 + figures[i + row.Count].Width;
+                    row.Add(figures[i + row.Count]);
+                }
+                var captionLines = row.Select(f => Wrap(f.Label + (string.IsNullOrWhiteSpace(f.Caption) ? "" : "  " + f.Caption), 8.5, Math.Max(f.Width, 140))).ToList();
+                var rowH = row.Max(f => f.Height) + captionLines.Max(c => c.Count) * 11 + 12;
+                Ensure(rowH);
+                var x = M + (maxW - width) / 2;
+                var top = Y - 4;
+                for (var k = 0; k < row.Count; k++)
+                {
+                    var f = row[k];
+                    var ftop = top - (row.Max(r => r.Height) - f.Height) / 2;
+                    if (f.Drawing != null) DrawFigure(Page, f.Drawing, x, ftop, f.Width, f.Height);
+                    else if (f.Image != null)
+                    {
+                        Page.Image(f.Image, x, ftop - f.Height, f.Width, f.Height);
+                        Page.StrokeColor("#E5E7EB").LineWidth(0.5).Rect(x, ftop - f.Height, f.Width, f.Height).Stroke();
+                    }
+                    var cy = top - row.Max(r => r.Height) - 12;
+                    foreach (var line in captionLines[k])
+                    {
+                        Page.Text(x + f.Width / 2, cy, 8.5, line, "#4B5563", TextAnchor.Middle);
+                        cy -= 11;
+                    }
+                    x += f.Width + 16;
+                }
+                Y -= rowH;
+                i += row.Count;
             }
         }
 

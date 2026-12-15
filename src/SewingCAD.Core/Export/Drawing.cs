@@ -7,6 +7,11 @@ public sealed class Drawing
 {
     public List<Primitive> Items { get; } = [];
     public Rect Bounds { get; set; }
+    /// <summary>
+    /// Printed centimetres per drawing centimetre. Line widths and dashes are in printed millimetres, so a viewer
+    /// that scales the drawing to another size scales them by (its scale / PaperScale).
+    /// </summary>
+    public double PaperScale { get; set; } = 1;
 
     public void Line(IReadOnlyList<Vec2> pts, bool closed, string color, double widthMm, double[]? dashMm = null, string? fill = null) =>
         Items.Add(new PolylinePrimitive([.. pts], closed, color, widthMm, dashMm, fill));
@@ -30,8 +35,19 @@ public sealed class Drawing
                     pts.Add(c.Center + new Vec2(c.Radius, c.Radius));
                     break;
                 case TextPrimitive t:
-                    pts.Add(t.At);
+                {
+                    // approximate extent (average glyph ≈ 0.55 em), baseline at At
+                    var w = t.Text.Length * t.Size * 0.55;
+                    var x0 = t.Anchor switch { TextAnchor.Middle => t.At.X - w / 2, TextAnchor.End => t.At.X - w, _ => t.At.X };
+                    if (Math.Abs(t.Rotation) > 0.01)
+                    {
+                        pts.Add(t.At);
+                        break;
+                    }
+                    pts.Add(new Vec2(x0, t.At.Y - t.Size * 0.8));
+                    pts.Add(new Vec2(x0 + w, t.At.Y + t.Size * 0.25));
                     break;
+                }
             }
         }
         return Rect.FromPoints(pts);
@@ -73,6 +89,13 @@ public static class ColorUtil
         var (r2, g2, b2) = Parse(b);
         static int C(double x, double y, double t) => (int)Math.Round((x + (y - x) * t) * 255);
         return $"#{C(r1, r2, t):X2}{C(g1, g2, t):X2}{C(b1, b2, t):X2}";
+    }
+
+    /// <summary>Relative luminance 0..1.</summary>
+    public static double Luminance(string hex)
+    {
+        var (r, g, b) = Parse(hex);
+        return 0.299 * r + 0.587 * g + 0.114 * b;
     }
 
     public static bool IsValid(string? hex)

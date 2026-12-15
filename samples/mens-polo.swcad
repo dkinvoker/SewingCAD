@@ -9,77 +9,77 @@
   "description": "# Koszulka polo\n\nSportowa koszulka z dzianiny **pique**, z ko\u0142nierzem z gotowego \u015Bci\u0105gacza i kr\u00F3tk\u0105 listw\u0105 na trzy guziki.\nNa lewej piersi wyhaftowane jest ma\u0142e logo \u2013 mo\u017Cesz je zmieni\u0107 w zak\u0142adce *Wykr\u00F3j* narz\u0119dziem **Haft**.\n\n## Materia\u0142y\n- dzianina pique 200 g/m\u00B2 \u2013 1,2 m,\n- gotowy ko\u0142nierz dziany lub \u015Bci\u0105gacz 10 \u00D7 50 cm,\n- 3 guziki 11 mm, flizelina do listwy.",
   "measurements": [
     {
-      "name": "height",
+      "name": "wzrost",
       "value": 178,
       "description": "Wzrost"
     },
     {
-      "name": "chest",
+      "name": "klatka",
       "value": 100,
       "description": "Obw\u00F3d klatki piersiowej / biustu"
     },
     {
-      "name": "waist",
+      "name": "talia",
       "value": 86,
       "description": "Obw\u00F3d talii"
     },
     {
-      "name": "hip",
+      "name": "biodra",
       "value": 100,
       "description": "Obw\u00F3d bioder"
     },
     {
-      "name": "neck",
+      "name": "szyja",
       "value": 40,
       "description": "Obw\u00F3d szyi"
     },
     {
-      "name": "shoulder",
+      "name": "rami\u0119",
       "value": 15.5,
       "description": "D\u0142ugo\u015B\u0107 ramienia (od szyi do barku)"
     },
     {
-      "name": "backWidth",
+      "name": "szeroko\u015B\u0107Plec\u00F3w",
       "value": 40,
       "description": "Szeroko\u015B\u0107 plec\u00F3w"
     },
     {
-      "name": "backLength",
+      "name": "d\u0142ugo\u015B\u0107Plec\u00F3w",
       "value": 45,
       "description": "D\u0142ugo\u015B\u0107 plec\u00F3w (od karku do talii)"
     },
     {
-      "name": "armLength",
+      "name": "d\u0142ugo\u015B\u0107R\u0119ki",
       "value": 63,
       "description": "D\u0142ugo\u015B\u0107 r\u0119ki (od barku do nadgarstka)"
     },
     {
-      "name": "upperArm",
+      "name": "obw\u00F3dRamienia",
       "value": 32,
       "description": "Obw\u00F3d ramienia"
     },
     {
-      "name": "wrist",
+      "name": "nadgarstek",
       "value": 18,
       "description": "Obw\u00F3d nadgarstka"
     },
     {
-      "name": "inseam",
+      "name": "d\u0142ugo\u015B\u0107Nogi",
       "value": 81,
       "description": "D\u0142ugo\u015B\u0107 nogawki wewn\u0119trzna"
     },
     {
-      "name": "thigh",
+      "name": "udo",
       "value": 58,
       "description": "Obw\u00F3d uda"
     },
     {
-      "name": "rise",
+      "name": "g\u0142\u0119boko\u015B\u0107Siedzenia",
       "value": 27,
       "description": "G\u0142\u0119boko\u015B\u0107 siedzenia"
     },
     {
-      "name": "head",
+      "name": "g\u0142owa",
       "value": 57,
       "description": "Obw\u00F3d g\u0142owy"
     }
@@ -87,42 +87,42 @@
   "variables": [
     {
       "name": "q",
-      "formula": "chest/4 \u002B 3",
+      "formula": "klatka/4 \u002B 3",
       "description": "\u0106wiartka obwodu z luzem"
     },
     {
-      "name": "length",
-      "formula": "height*0.4",
+      "name": "d\u0142ugo\u015B\u0107",
+      "formula": "wzrost*0.4",
       "description": "D\u0142ugo\u015B\u0107"
     },
     {
-      "name": "neckW",
-      "formula": "neck/6 \u002B 1",
+      "name": "szerDekoltu",
+      "formula": "szyja/6 \u002B 1",
       "description": "Po\u0142owa szer. dekoltu"
     },
     {
-      "name": "armDepth",
-      "formula": "chest/8 \u002B 10",
+      "name": "g\u0142\u0119bPachy",
+      "formula": "klatka/8 \u002B 10",
       "description": "G\u0142\u0119boko\u015B\u0107 pachy"
     },
     {
-      "name": "sw",
-      "formula": "upperArm \u002B 6",
+      "name": "szerR\u0119kawa",
+      "formula": "obw\u00F3dRamienia \u002B 6",
       "description": "Szeroko\u015B\u0107 r\u0119kawa"
     },
     {
-      "name": "capH",
+      "name": "wysG\u0142\u00F3wki",
       "formula": "10",
       "description": "G\u0142\u00F3wka"
     },
     {
-      "name": "sleeveLen",
+      "name": "d\u0142R\u0119kawa",
       "formula": "20",
       "description": "D\u0142ugo\u015B\u0107 r\u0119kawa"
     },
     {
-      "name": "hemW",
-      "formula": "sw - 4",
+      "name": "szerDo\u0142uR\u0119kawa",
+      "formula": "szerR\u0119kawa - 4",
       "description": "D\u00F3\u0142 r\u0119kawa"
     }
   ],
@@ -130,49 +130,49 @@
     {
       "name": "S",
       "values": {
-        "chest": 92,
-        "waist": 78,
-        "hip": 94,
-        "neck": 38,
-        "height": 174,
-        "upperArm": 30,
-        "thigh": 54
+        "klatka": 92,
+        "talia": 78,
+        "biodra": 94,
+        "szyja": 38,
+        "wzrost": 174,
+        "obw\u00F3dRamienia": 30,
+        "udo": 54
       }
     },
     {
       "name": "M",
       "values": {
-        "chest": 100,
-        "waist": 86,
-        "hip": 100,
-        "neck": 40,
-        "height": 178,
-        "upperArm": 32,
-        "thigh": 58
+        "klatka": 100,
+        "talia": 86,
+        "biodra": 100,
+        "szyja": 40,
+        "wzrost": 178,
+        "obw\u00F3dRamienia": 32,
+        "udo": 58
       }
     },
     {
       "name": "L",
       "values": {
-        "chest": 108,
-        "waist": 96,
-        "hip": 106,
-        "neck": 42,
-        "height": 182,
-        "upperArm": 34,
-        "thigh": 62
+        "klatka": 108,
+        "talia": 96,
+        "biodra": 106,
+        "szyja": 42,
+        "wzrost": 182,
+        "obw\u00F3dRamienia": 34,
+        "udo": 62
       }
     },
     {
       "name": "XL",
       "values": {
-        "chest": 116,
-        "waist": 106,
-        "hip": 112,
-        "neck": 44,
-        "height": 184,
-        "upperArm": 36,
-        "thigh": 66
+        "klatka": 116,
+        "talia": 106,
+        "biodra": 112,
+        "szyja": 44,
+        "wzrost": 184,
+        "obw\u00F3dRamienia": 36,
+        "udo": 66
       }
     }
   ],
@@ -193,37 +193,37 @@
         {
           "name": "CN",
           "x": "0",
-          "y": "neckW \u002B 1.5",
+          "y": "szerDekoltu \u002B 1.5",
           "isConstruction": false
         },
         {
           "name": "NS",
-          "x": "neckW",
+          "x": "szerDekoltu",
           "y": "0",
           "isConstruction": false
         },
         {
           "name": "SH",
-          "x": "NS.x \u002B shoulder",
+          "x": "NS.x \u002B rami\u0119",
           "y": "4.5",
           "isConstruction": false
         },
         {
           "name": "AP",
           "x": "q",
-          "y": "armDepth",
+          "y": "g\u0142\u0119bPachy",
           "isConstruction": false
         },
         {
           "name": "HS",
           "x": "q \u002B 0.5",
-          "y": "length",
+          "y": "d\u0142ugo\u015B\u0107",
           "isConstruction": false
         },
         {
           "name": "CH",
           "x": "0",
-          "y": "length \u002B 0",
+          "y": "d\u0142ugo\u015B\u0107 \u002B 0",
           "isConstruction": false
         },
         {
@@ -247,19 +247,19 @@
         {
           "name": "hc",
           "x": "q * 0.55",
-          "y": "length \u002B 0",
+          "y": "d\u0142ugo\u015B\u0107 \u002B 0",
           "isConstruction": true
         },
         {
           "name": "G1",
           "x": "q * 0.45",
-          "y": "armDepth",
+          "y": "g\u0142\u0119bPachy",
           "isConstruction": true
         },
         {
           "name": "G2",
           "x": "q * 0.45",
-          "y": "length - 8",
+          "y": "d\u0142ugo\u015B\u0107 - 8",
           "isConstruction": true
         },
         {
@@ -369,32 +369,32 @@
         },
         {
           "name": "NS",
-          "x": "neckW",
+          "x": "szerDekoltu",
           "y": "0",
           "isConstruction": false
         },
         {
           "name": "SH",
-          "x": "NS.x \u002B shoulder",
+          "x": "NS.x \u002B rami\u0119",
           "y": "4.5",
           "isConstruction": false
         },
         {
           "name": "AP",
           "x": "q",
-          "y": "armDepth",
+          "y": "g\u0142\u0119bPachy",
           "isConstruction": false
         },
         {
           "name": "HS",
           "x": "q \u002B 0.5",
-          "y": "length",
+          "y": "d\u0142ugo\u015B\u0107",
           "isConstruction": false
         },
         {
           "name": "CH",
           "x": "0",
-          "y": "length \u002B 3",
+          "y": "d\u0142ugo\u015B\u0107 \u002B 3",
           "isConstruction": false
         },
         {
@@ -418,19 +418,19 @@
         {
           "name": "hc",
           "x": "q * 0.55",
-          "y": "length \u002B 3",
+          "y": "d\u0142ugo\u015B\u0107 \u002B 3",
           "isConstruction": true
         },
         {
           "name": "G1",
           "x": "q * 0.45",
-          "y": "armDepth",
+          "y": "g\u0142\u0119bPachy",
           "isConstruction": true
         },
         {
           "name": "G2",
           "x": "q * 0.45",
-          "y": "length - 8",
+          "y": "d\u0142ugo\u015B\u0107 - 8",
           "isConstruction": true
         }
       ],
@@ -515,67 +515,67 @@
         {
           "name": "L",
           "x": "0",
-          "y": "capH",
+          "y": "wysG\u0142\u00F3wki",
           "isConstruction": false
         },
         {
           "name": "CT",
-          "x": "sw/2",
+          "x": "szerR\u0119kawa/2",
           "y": "0",
           "isConstruction": false
         },
         {
           "name": "R",
-          "x": "sw",
-          "y": "capH",
+          "x": "szerR\u0119kawa",
+          "y": "wysG\u0142\u00F3wki",
           "isConstruction": false
         },
         {
           "name": "WR",
-          "x": "sw/2 \u002B hemW/2",
-          "y": "sleeveLen",
+          "x": "szerR\u0119kawa/2 \u002B szerDo\u0142uR\u0119kawa/2",
+          "y": "d\u0142R\u0119kawa",
           "isConstruction": false
         },
         {
           "name": "WL",
-          "x": "sw/2 - hemW/2",
-          "y": "sleeveLen",
+          "x": "szerR\u0119kawa/2 - szerDo\u0142uR\u0119kawa/2",
+          "y": "d\u0142R\u0119kawa",
           "isConstruction": false
         },
         {
           "name": "l1",
-          "x": "sw*0.2",
-          "y": "capH*0.8",
+          "x": "szerR\u0119kawa*0.2",
+          "y": "wysG\u0142\u00F3wki*0.8",
           "isConstruction": true
         },
         {
           "name": "l2",
-          "x": "sw*0.3",
+          "x": "szerR\u0119kawa*0.3",
           "y": "0",
           "isConstruction": true
         },
         {
           "name": "r1",
-          "x": "sw*0.7",
+          "x": "szerR\u0119kawa*0.7",
           "y": "0",
           "isConstruction": true
         },
         {
           "name": "r2",
-          "x": "sw*0.8",
-          "y": "capH*0.8",
+          "x": "szerR\u0119kawa*0.8",
+          "y": "wysG\u0142\u00F3wki*0.8",
           "isConstruction": true
         },
         {
           "name": "G1",
-          "x": "sw/2",
-          "y": "capH \u002B 3",
+          "x": "szerR\u0119kawa/2",
+          "y": "wysG\u0142\u00F3wki \u002B 3",
           "isConstruction": true
         },
         {
           "name": "G2",
-          "x": "sw/2",
-          "y": "sleeveLen - 5",
+          "x": "szerR\u0119kawa/2",
+          "y": "d\u0142R\u0119kawa - 5",
           "isConstruction": true
         }
       ],
@@ -658,7 +658,7 @@
         },
         {
           "name": "B",
-          "x": "neck \u002B 2",
+          "x": "szyja \u002B 2",
           "y": "0",
           "isConstruction": false
         },
@@ -1031,8 +1031,51 @@
   ],
   "instructions": [
     {
-      "title": "Listwa",
-      "body": "Naprasuj flizelin\u0119 na listwy. Przyszyj obie listwy wzd\u0142u\u017C linii rozci\u0119cia, natnij prz\u00F3d z \u201Ejask\u00F3\u0142k\u0105\u201D na dole,\nprze\u0142\u00F3\u017C listwy na lew\u0105 stron\u0119 i przestebnuj d\u00F3\u0142 w prostok\u0105t.",
+      "title": "Krojenie i flizelina",
+      "body": "1. Pique ma wyra\u017Any pr\u0105\u017Cek \u2013 u\u0142\u00F3\u017C wszystkie elementy tak, \u017Ceby **nitka prosta bieg\u0142a wzd\u0142u\u017C pr\u0105\u017Cka**.\n2. Prz\u00F3d i ty\u0142 tnij z zagi\u0119cia, r\u0119kawy w parze. Ko\u0142nierz dziany jest gotowym elementem \u2013 przytnij go na d\u0142ugo\u015B\u0107.\n3. Na listwy naprasuj flizelin\u0119 do dzianin (elastyczn\u0105), tak\u017Ce na lini\u0119 rozci\u0119cia przodu (pasek 4 cm).\n4. Zaznacz kred\u0105 lini\u0119 rozci\u0119cia listwy na przodzie \u2013 **jeszcze nie tnij**.",
+      "pieces": [
+        "front",
+        "back",
+        "sleeve",
+        "placket",
+        "collar"
+      ],
+      "seams": [],
+      "poses": {},
+      "figures": [
+        {
+          "kind": "cutting",
+          "caption": "Uk\u0142ad na pique z\u0142o\u017Conym wzd\u0142u\u017C",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "materialId": "pique"
+        },
+        {
+          "kind": "diagram",
+          "caption": "Listwy z flizelin\u0105",
+          "pieces": [
+            {
+              "pieceId": "placket",
+              "side": "wrong",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [],
+          "marks": [],
+          "pins": false
+        }
+      ]
+    },
+    {
+      "title": "Listwa polo",
+      "body": "1. Obie listwy z\u0142\u00F3\u017C wzd\u0142u\u017C na p\u00F3\u0142, lew\u0105 stron\u0105 do \u015Brodka, i zaprasuj. Jeden brzeg podwi\u0144 na 1 cm.\n2. Przy\u0142\u00F3\u017C listwy praw\u0105 stron\u0105 do prawej strony przodu, surowymi brzegami do linii rozci\u0119cia, i przyszyj\n   na 1 cm \u2013 szwy ko\u0144cz\u0105 si\u0119 **dok\u0142adnie na tej samej wysoko\u015Bci**.\n3. Rozetnij prz\u00F3d mi\u0119dzy szwami, a na dole natnij \u201Ejask\u00F3\u0142k\u0119\u201D (litera Y) do samego ko\u0144ca szw\u00F3w.\n4. Prze\u0142\u00F3\u017C listwy na lew\u0105 stron\u0119, zakryj szew podwini\u0119tym brzegiem i przestebnuj 2 mm.\n5. Praw\u0105 listw\u0119 po\u0142\u00F3\u017C na lewej i przeszyj d\u00F3\u0142 listew w prostok\u0105t (z krzy\u017Cykiem dla wzmocnienia).",
       "pieces": [
         "front",
         "placket"
@@ -1050,11 +1093,78 @@
           "rotZ": 0,
           "flipped": false
         }
-      }
+      },
+      "figures": [
+        {
+          "kind": "diagram",
+          "caption": "Listwa przy\u0142o\u017Cona do linii rozci\u0119cia",
+          "pieces": [
+            {
+              "pieceId": "placket",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "front",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "placket",
+              "edge": 0,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "front",
+              "edge": 0,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [],
+          "pins": false
+        },
+        {
+          "kind": "section",
+          "caption": "Listwa z\u0142o\u017Cona, zakrywa szew",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "section": "band-folded"
+        }
+      ]
+    },
+    {
+      "title": "Haft logo",
+      "body": "Logo wyhaftuj **przed zszyciem bok\u00F3w**, na p\u0142asko. Pod pique pod\u0142\u00F3\u017C flizelin\u0119 zrywaln\u0105, na wierzch\nrozpuszczaln\u0105 foli\u0119 \u2013 \u015Bcieg nie zapadnie si\u0119 w pr\u0105\u017Cek. Haftuj \u015Bciegiem satynowym g\u0119sto\u015B\u0107 0,4 mm.",
+      "pieces": [
+        "front"
+      ],
+      "seams": [],
+      "poses": {},
+      "figures": []
     },
     {
       "title": "Ramiona i ko\u0142nierz",
-      "body": "Zszyj ramiona. Przyszyj ko\u0142nierz do dekoltu, wsuwaj\u0105c jego ko\u0144ce mi\u0119dzy listwy. Szew na tyle przykryj tasiemk\u0105.",
+      "body": "1. Zszyj ramiona prawymi stronami owerlokiem, wszywaj\u0105c ta\u015Bm\u0119 stabilizuj\u0105c\u0105.\n2. Przypnij ko\u0142nierz do dekoltu od prawej strony \u2013 \u015Brodek ko\u0142nierza na \u015Brodku ty\u0142u, ko\u0144ce **w po\u0142owie\n   szeroko\u015Bci listew**. Zszyj.\n3. Szew na tyle zakryj tasiemk\u0105 karkow\u0105 (odcinek od ramienia do ramienia) i przestebnuj obie jej kraw\u0119dzie.",
       "pieces": [
         "front",
         "back",
@@ -1074,11 +1184,98 @@
           "rotZ": 0,
           "flipped": false
         }
-      }
+      },
+      "figures": [
+        {
+          "kind": "diagram",
+          "caption": "Ramiona prawymi stronami",
+          "pieces": [
+            {
+              "pieceId": "back",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "front",
+              "side": "wrong",
+              "alignTo": "back:1",
+              "edge": 1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "front",
+              "edge": 1,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [],
+          "pins": true
+        },
+        {
+          "kind": "diagram",
+          "caption": "Ko\u0142nierz dziany do dekoltu",
+          "pieces": [
+            {
+              "pieceId": "collar",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "front",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "collar",
+              "edge": 2,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "front",
+              "edge": 0,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [],
+          "pins": false
+        }
+      ]
     },
     {
-      "title": "R\u0119kawy i boki",
-      "body": "Wszyj r\u0119kawy na p\u0142asko, potem zszyj boki, zostawiaj\u0105c 6 cm rozpork\u00F3w przy dole (ty\u0142 jest d\u0142u\u017Cszy o 3 cm).",
+      "title": "R\u0119kawy i boki z rozporkami",
+      "body": "1. Wszyj r\u0119kawy na p\u0142asko \u2013 \u015Brodek g\u0142\u00F3wki do szwu ramienia.\n2. Zszyj szwy r\u0119kaw\u00F3w i boki jednym szwem, ale **zatrzymaj si\u0119 6 cm nad do\u0142em przodu** (rozporek).\n3. Ty\u0142 jest d\u0142u\u017Cszy o 3 cm \u2013 sprawd\u017A, czy rozporki zaczynaj\u0105 si\u0119 na tej samej wysoko\u015Bci.\n4. Naddatki rozpork\u00F3w podwi\u0144 na 1 cm i przestebnuj w kszta\u0142t litery U. G\u00F3r\u0119 rozporka zabezpiecz ryglem.",
       "pieces": [
         "front",
         "back",
@@ -1088,20 +1285,153 @@
         "seam4",
         "seam5"
       ],
-      "poses": {}
+      "poses": {},
+      "figures": [
+        {
+          "kind": "diagram",
+          "caption": "G\u0142\u00F3wka r\u0119kawa do podkroju",
+          "pieces": [
+            {
+              "pieceId": "sleeve",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "front",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "sleeve",
+              "edge": 1,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "front",
+              "edge": 2,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [],
+          "pins": false
+        },
+        {
+          "kind": "diagram",
+          "caption": "Boki \u2013 szew ko\u0144czy si\u0119 nad rozporkiem",
+          "pieces": [
+            {
+              "pieceId": "back",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "front",
+              "side": "wrong",
+              "alignTo": "back:3",
+              "edge": 3,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "front",
+              "edge": 3,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [],
+          "pins": true
+        },
+        {
+          "kind": "machine",
+          "caption": "",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "machine": {
+            "stitch": "bartack",
+            "length": 0.4,
+            "width": 3,
+            "needle": "80/12 stretch",
+            "foot": "standardowa",
+            "thread": "",
+            "notes": "Rygiel na ko\u0144cu rozporka"
+          }
+        }
+      ]
     },
     {
-      "title": "Wyko\u0144czenie",
-      "body": "Pod\u0142\u00F3\u017C d\u00F3\u0142 i r\u0119kawy, wykonaj trzy dziurki na lewej listwie, przyszyj guziki.\nLogo wyhaftuj \u015Bciegiem satynowym przed zszyciem bok\u00F3w \u2013 \u0142atwiej na p\u0142asko.",
+      "title": "Pod\u0142o\u017Cenie, dziurki i guziki",
+      "body": "1. Podwi\u0144 d\u00F3\u0142 przodu i ty\u0142u na 2,5 cm, r\u0119kawy na 2 cm. Przeszyj podw\u00F3jn\u0105 ig\u0142\u0105.\n2. Na lewej (g\u00F3rnej) listwie wykonaj **trzy pionowe dziurki** co 5 cm, pierwsz\u0105 1,5 cm pod ko\u0142nierzem.\n3. Przyszyj guziki na spodniej listwie.",
       "pieces": [
         "front",
         "back",
         "sleeve"
       ],
       "seams": [],
-      "poses": {}
+      "poses": {},
+      "figures": [
+        {
+          "kind": "section",
+          "caption": "Podwini\u0119cie z dwuig\u0142\u0105",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "section": "hem-single"
+        },
+        {
+          "kind": "machine",
+          "caption": "",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "machine": {
+            "stitch": "twin-needle",
+            "length": 3,
+            "width": 0,
+            "needle": "podw\u00F3jna stretch 4,0/75",
+            "foot": "standardowa",
+            "thread": "",
+            "notes": ""
+          }
+        }
+      ]
     }
   ],
+  "images": [],
   "threadColor": "#1F2F4F",
   "preview": {
     "mannequin": "male",

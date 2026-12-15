@@ -1,3 +1,4 @@
+using SewingCAD.Core.Localization;
 using SewingCAD.Core.Expressions;
 using SewingCAD.Core.Geometry;
 using SewingCAD.Core.Model;
@@ -79,7 +80,7 @@ public static class ProjectEvaluator
             }
             catch (ExpressionException ex)
             {
-                result.Errors.Add(new EvaluationError($"Variable {variable.Name}", ex.Message));
+                result.Errors.Add(new EvaluationError(CoreText.F("Variable {0}", variable.Name), ex.Message));
             }
         }
 
@@ -111,14 +112,14 @@ public static class ProjectEvaluator
         }
         catch (ExpressionException ex)
         {
-            ev.Errors.Add(new EvaluationError($"{piece.Name} seam allowance", ex.Message));
+            ev.Errors.Add(new EvaluationError(CoreText.F("{0} seam allowance", piece.Name), ex.Message));
             defaultSa = 1;
         }
 
         for (var i = 0; i < piece.Outline.Count; i++)
         {
             var seg = piece.Outline[i];
-            var flat = Flatten(seg, ev, $"{piece.Name} edge {i + 1}");
+            var flat = Flatten(seg, ev, CoreText.F("{0} edge {1}", piece.Name, i + 1));
             if (flat == null) continue;
             var sa = defaultSa;
             if (seg.IsFold) sa = 0;
@@ -130,7 +131,7 @@ public static class ProjectEvaluator
                 }
                 catch (ExpressionException ex)
                 {
-                    ev.Errors.Add(new EvaluationError($"{piece.Name} edge {i + 1} seam allowance", ex.Message));
+                    ev.Errors.Add(new EvaluationError(CoreText.F("{0} edge {1} seam allowance", piece.Name, i + 1), ex.Message));
                 }
             }
             ev.Edges.Add(new EvaluatedSegment { Source = seg, Points = flat, SeamAllowance = Math.Max(0, sa) });
@@ -138,7 +139,7 @@ public static class ProjectEvaluator
 
         for (var i = 0; i < piece.InternalLines.Count; i++)
         {
-            var flat = Flatten(piece.InternalLines[i], ev, $"{piece.Name} line {i + 1}");
+            var flat = Flatten(piece.InternalLines[i], ev, CoreText.F("{0} line {1}", piece.Name, i + 1));
             if (flat != null) ev.InternalLines.Add(new EvaluatedSegment { Source = piece.InternalLines[i], Points = flat });
         }
 
@@ -149,8 +150,8 @@ public static class ProjectEvaluator
             var b = piece.Outline[(i + 1) % piece.Outline.Count];
             if (a.To != b.From)
             {
-                ev.Errors.Add(new EvaluationError($"{piece.Name} outline",
-                    $"Edge {i + 1} ends at '{a.To}' but the next edge starts at '{b.From}' (outline must be a closed loop)"));
+                ev.Errors.Add(new EvaluationError(CoreText.F("{0} outline", piece.Name),
+                    CoreText.F("Edge {0} ends at '{1}' but the next edge starts at '{2}' (outline must be a closed loop)", i + 1, a.To, b.From)));
                 break;
             }
         }
@@ -188,7 +189,7 @@ public static class ProjectEvaluator
         Vec2 Get(string? name)
         {
             if (name != null && ev.Points.TryGetValue(name, out var v)) return v;
-            throw new ExpressionException($"Unknown point '{name}'");
+            throw new ExpressionException(CoreText.F("Unknown point '{0}'", name));
         }
 
         try
@@ -267,11 +268,11 @@ public static class ProjectEvaluator
         {
             if (_cache.TryGetValue(key, out var v)) return v;
             if (!_inProgress.Add(key))
-                throw new ExpressionException($"Circular reference involving '{key[(key.IndexOf(':') + 1)..]}'");
+                throw new ExpressionException(CoreText.F("Circular reference involving '{0}'", key[(key.IndexOf(':') + 1)..]));
             try
             {
                 v = compute();
-                if (double.IsNaN(v) || double.IsInfinity(v)) throw new ExpressionException("Result is not a finite number");
+                if (double.IsNaN(v) || double.IsInfinity(v)) throw new ExpressionException(CoreText.T("Result is not a finite number"));
                 _cache[key] = v;
                 return v;
             }
