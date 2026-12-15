@@ -260,8 +260,15 @@ public sealed class Mannequin
 
     // ------------------------------------------------------------------ mesh
 
-    /// <summary>The visible mannequin surface (built once, lazily).</summary>
-    public TriMesh Mesh => _mesh ??= BuildMesh();
+    /// <summary>The visible mannequin surface (built once, lazily). It is drawn slightly inside the collision surface
+    /// so that the body never shows through tight cloth between simulation vertices.</summary>
+    public TriMesh Mesh => _mesh ??= Inset(BuildMesh(), 0.4f);
+
+    private static TriMesh Inset(TriMesh m, float d)
+    {
+        for (var i = 0; i < m.Positions.Length; i++) m.Positions[i] -= m.Normals[i] * d;
+        return m;
+    }
 
     private float At(int x, int y, int z) => _sdf[(y * _nz + z) * _nx + x];
 

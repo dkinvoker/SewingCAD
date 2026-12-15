@@ -1071,7 +1071,7 @@
         "top": 0,
         "offset": 0,
         "mirror": false,
-        "hidden": true,
+        "hidden": false,
         "folded": false
       }
     },
