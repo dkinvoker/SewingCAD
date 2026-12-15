@@ -131,6 +131,7 @@ public sealed class OverlayCanvas
         var x1 = Math.Min(Width - 1, (int)MathF.Ceiling(px.Max(p => p.X)));
         var y0 = Math.Max(0, (int)MathF.Floor(px.Min(p => p.Y)));
         var y1 = Math.Min(Height - 1, (int)MathF.Ceiling(px.Max(p => p.Y)));
+        if (x1 < x0 || y1 < y0 || px.Any(p => !float.IsFinite(p.X) || !float.IsFinite(p.Y))) return;
         // 4x4 supersampled coverage along scanlines
         const int ss = 4;
         var cover = new float[x1 - x0 + 2];

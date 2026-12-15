@@ -152,7 +152,7 @@ public static class GarmentScene
 
         if (o.ShowAccessories && primary)
             foreach (var acc in project.Accessories.Where(a => a.PieceId == src.Id))
-                PaintAccessory(canvas, project, acc, baseColor, dp.Instance.Region.StartsWith("leg", StringComparison.Ordinal) || dp.Instance.Region == "waistband");
+                PaintAccessory(canvas, project, acc, baseColor, project.Pieces.Any(q => q.Placement.Region.StartsWith("leg", StringComparison.Ordinal)));
         return canvas;
     }
 

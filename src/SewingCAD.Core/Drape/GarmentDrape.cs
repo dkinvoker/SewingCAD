@@ -75,6 +75,8 @@ public sealed class GarmentDrape
     private Vector3[] _x = [], _p = [], _v = [];
     private float[] _w = [];
     private float[] _thickness = [];
+    /// <summary>Lowest height a particle may sink to (elastic waists, apron straps), NaN = free.</summary>
+    private float[] _holdY = [];
 
     // constraints
     private (int I, int J, float L, float Compliance)[] _stretch = [];
@@ -167,8 +169,10 @@ public sealed class GarmentDrape
         _ev = ProjectEvaluator.Evaluate(_project);
         _body = new BodyModel(_ev.Values, _project.Preview.Mannequin == "female" || _project.Audience == "women");
         _man = Mannequin.For(_body);
+        _phase.Add(("mannequin", sw.Elapsed.TotalMilliseconds));
         var layout = new GarmentLayout(_project, _ev, _body);
         var instances = layout.BuildInstances();
+        _phase.Add(("layout", sw.Elapsed.TotalMilliseconds));
 
         var meshes = new Dictionary<string, PieceMesh?>();
         foreach (var inst in instances)
@@ -217,9 +221,12 @@ public sealed class GarmentDrape
         }
 
         BuildParticles();
+        _phase.Add(("particles", sw.Elapsed.TotalMilliseconds));
         HoldOverlaps();
         BuildSeams();
+        _phase.Add(("seams", sw.Elapsed.TotalMilliseconds));
         PlaceSewnOnPieces();
+        _phase.Add(("place", sw.Elapsed.TotalMilliseconds));
         BuildCollisionFlags();
         for (var i = 0; i < _x.Length; i++)
         {
@@ -228,10 +235,13 @@ public sealed class GarmentDrape
             if (d < _thickness[i]) _x[i] += nrm * (_thickness[i] - d);
             _p[i] = _x[i];
         }
+        HoldTops();
         var pockets = BindPockets();
+        _phase.Add(("pockets", sw.Elapsed.TotalMilliseconds));
         result.Particles = _x.Length;
         result.Log.AddRange(_log);
 
+        var setupMs = sw.Elapsed.TotalMilliseconds;
         Solve(result, pockets);
         if (!_o.Cancel.IsCancellationRequested)
         {
@@ -241,6 +251,9 @@ public sealed class GarmentDrape
             UpdatePockets(pockets);
             foreach (var p in _pieces) p.Normals = ComputeNormals(p);
             result.Complete = true;
+            double Ms(long t) => t * 1000.0 / Stopwatch.Frequency;
+            result.Log.Add("phases: " + string.Join(", ", _phase.Select(ph => $"{ph.Item1} {ph.Item2:0}")));
+            result.Log.Add($"time: setup {setupMs:0} ms, contacts {Ms(_tContacts):0} ms, cloth {Ms(_tCloth):0} ms, seams+contacts {Ms(_tSeams):0} ms, body {Ms(_tBody):0} ms");
         }
         result.Milliseconds = sw.Elapsed.TotalMilliseconds;
         return result;
@@ -1094,12 +1107,20 @@ public sealed class GarmentDrape
     }
 
     /// <summary>Finds particle–triangle pairs of different pieces that are close (once per frame).</summary>
+    private readonly Dictionary<long, List<int>> _grid = [];
+    private Contact[] _contactSlots = [];
+    private int[] _contactCount = [];
+
+    private static long CellKey(int x, int y, int z) => ((long)(x & 0x1FFFFF) << 42) | ((long)(y & 0x1FFFFF) << 21) | (uint)(z & 0x1FFFFF);
+
+    /// <summary>Finds cloth particles close to triangles of other pieces (spatial hash of triangles, parallel queries).</summary>
     private void FindContacts()
     {
-        _contacts.Clear();
         const float cell = 2.5f;
         const float radius = 1.6f;
-        var grid = new Dictionary<(int, int, int), List<(int Piece, int Tri)>>();
+        const int maxPer = 6;
+        foreach (var l in _grid.Values) l.Clear();
+        if (_grid.Count > 200_000) _grid.Clear();
         for (var k = 0; k < _pieces.Count; k++)
         {
             var p = _pieces[k];
@@ -1112,25 +1133,35 @@ public sealed class GarmentDrape
                 var c = _x[p.Offset + idx[t + 2]];
                 var min = Vector3.Min(a, Vector3.Min(b, c)) - new Vector3(radius);
                 var max = Vector3.Max(a, Vector3.Max(b, c)) + new Vector3(radius);
+                var code = k * 1_000_000 + t;
                 for (var x = (int)MathF.Floor(min.X / cell); x <= (int)MathF.Floor(max.X / cell); x++)
                 for (var y = (int)MathF.Floor(min.Y / cell); y <= (int)MathF.Floor(max.Y / cell); y++)
                 for (var z = (int)MathF.Floor(min.Z / cell); z <= (int)MathF.Floor(max.Z / cell); z++)
                 {
-                    if (!grid.TryGetValue((x, y, z), out var list)) grid[(x, y, z)] = list = [];
-                    list.Add((k, t));
+                    var key = CellKey(x, y, z);
+                    if (!_grid.TryGetValue(key, out var list)) _grid[key] = list = [];
+                    list.Add(code);
                 }
             }
         }
-        for (var i = 0; i < _x.Length; i++)
+        if (_contactSlots.Length != _x.Length * maxPer)
         {
-            if (_w[i] == 0) continue;
-            var key = ((int)MathF.Floor(_x[i].X / cell), (int)MathF.Floor(_x[i].Y / cell), (int)MathF.Floor(_x[i].Z / cell));
-            if (!grid.TryGetValue(key, out var list)) continue;
+            _contactSlots = new Contact[_x.Length * maxPer];
+            _contactCount = new int[_x.Length];
+        }
+        Parallel.For(0, _x.Length, new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount }, i =>
+        {
+            _contactCount[i] = 0;
+            if (_w[i] == 0) return;
+            var key = CellKey((int)MathF.Floor(_x[i].X / cell), (int)MathF.Floor(_x[i].Y / cell), (int)MathF.Floor(_x[i].Z / cell));
+            if (!_grid.TryGetValue(key, out var list) || list.Count == 0) return;
             var own = _particlePiece[i];
             var ownLayer = _pieces[own].Layer;
             var found = 0;
-            foreach (var (k, t) in list)
+            foreach (var code in list)
             {
+                var k = code / 1_000_000;
+                var t = code % 1_000_000;
                 if (k == own) continue;
                 var p = _pieces[k];
                 int ia = p.Offset + p.Indices[t], ib = p.Offset + p.Indices[t + 1], ic = p.Offset + p.Indices[t + 2];
@@ -1142,10 +1173,14 @@ public sealed class GarmentDrape
                 if (n.LengthSquared() < 1e-12f) continue;
                 // layered pieces keep their order; pieces of the same layer keep the side they are on now
                 float sign = ownLayer > p.Layer ? 1 : ownLayer < p.Layer ? -1 : Vector3.Dot(d, n) >= 0 ? 1 : -1;
-                _contacts.Add(new Contact { P = i, Piece = k, Tri = t, Sign = sign });
-                if (++found >= 6) break;
+                _contactSlots[i * maxPer + found] = new Contact { P = i, Piece = k, Tri = t, Sign = sign };
+                if (++found >= maxPer) break;
             }
-        }
+            _contactCount[i] = found;
+        });
+        _contacts.Clear();
+        for (var i = 0; i < _x.Length; i++)
+            for (var j = 0; j < _contactCount[i]; j++) _contacts.Add(_contactSlots[i * maxPer + j]);
     }
 
     private void SolveContacts()
@@ -1286,6 +1321,9 @@ public sealed class GarmentDrape
 
     // ================================================================== solver
 
+    private long _tContacts, _tCloth, _tSeams, _tBody;
+    private readonly List<(string, double)> _phase = [];
+
     private void Solve(DrapeResult result, List<PocketBinding> pockets)
     {
         var dt = 1f / 60 / _o.Substeps;
@@ -1301,7 +1339,10 @@ public sealed class GarmentDrape
             // gravity fades in while the seams are being sewn
             var g = gravity * Math.Clamp(frame / (float)closeFrames, 0.15f, 1);
             var damping = frame < closeFrames ? 0.94f : 0.985f;
-            FindContacts();
+            var t0 = Stopwatch.GetTimestamp();
+            // contacts change slowly: search every other frame (closest points are updated every substep)
+            if (frame % 2 == 0) FindContacts();
+            _tContacts += Stopwatch.GetTimestamp() - t0;
             for (var s = 0; s < _o.Substeps; s++)
             {
                 for (var i = 0; i < n; i++)
@@ -1311,12 +1352,17 @@ public sealed class GarmentDrape
                     _p[i] = _x[i];
                     _x[i] += _v[i] * dt;
                 }
+                var ta = Stopwatch.GetTimestamp();
                 SolveStretch(dt);
                 SolveBend(dt);
                 SolveStretch(dt);
+                var tb = Stopwatch.GetTimestamp();
                 SolveSeams(seamFactor);
                 SolveContacts();
+                var tc = Stopwatch.GetTimestamp();
                 SolveCollisions();
+                var td = Stopwatch.GetTimestamp();
+                _tCloth += tb - ta; _tSeams += tc - tb; _tBody += td - tc;
                 var inv = 1 / dt;
                 for (var i = 0; i < n; i++)
                     if (_w[i] != 0) _v[i] = (_x[i] - _p[i]) * inv;
@@ -1400,14 +1446,55 @@ public sealed class GarmentDrape
         }
     }
 
+    /// <summary>
+    /// Garments that hang from the waist (trousers, shorts, skirts) are held there by elastic, a belt or a fitted band;
+    /// pieces worn only in front (aprons, scarves) by their straps and ties. Their top edge must not slide down.
+    /// </summary>
+    private void HoldTops()
+    {
+        _holdY = new float[_x.Length];
+        Array.Fill(_holdY, float.NaN);
+        var sim = _pieces.Where(p => p.Simulated).ToList();
+        if (sim.Count == 0) return;
+        var top = sim.Max(p => p.Positions.Max(q => q.Y));
+        var lower = top < _body.WaistY + 8;
+        var frontOnly = !_pieces.Any(p => p.Instance.Region is "back" or "leg-back" or "sleeve-left" or "sleeve-right" or "hood");
+        if (!lower && !frontOnly) return;
+        foreach (var p in sim)
+        {
+            var pieceTop = lower ? top : p.Positions.Max(q => q.Y);
+            for (var i = 0; i < p.Positions.Length; i++)
+            {
+                var q = _x[p.Offset + i];
+                if (p.Positions[i].Y > pieceTop - 2.5f) _holdY[p.Offset + i] = q.Y - 1;
+                // apron ties: the sides at the waist are tied behind the body
+                if (frontOnly && !lower && p.Instance.Region == "front" && MathF.Abs(q.Y - (float)_body.WaistY) < 1.5f && MathF.Abs(q.X) > 12)
+                    _w[p.Offset + i] = 0;
+            }
+        }
+        _log.Add(lower ? "held at the waist" : "held at the top");
+    }
+
     private void SolveCollisions()
     {
         const float staticFriction = 0.8f;
         const float kineticFriction = 0.4f;
-        for (var i = 0; i < _x.Length; i++)
+        // particles collide with the body independently: split the work across cores
+        var chunks = Math.Max(1, Math.Min(Environment.ProcessorCount * 2, _x.Length / 512));
+        Parallel.For(0, chunks, chunk =>
         {
-            if (_w[i] == 0) continue;
+            var end = (int)((long)_x.Length * (chunk + 1) / chunks);
+            for (var i = (int)((long)_x.Length * chunk / chunks); i < end; i++)
+                CollideWithBody(i, staticFriction, kineticFriction);
+        });
+    }
+
+    private void CollideWithBody(int i, float staticFriction, float kineticFriction)
+    {
+        {
+            if (_w[i] == 0) return;
             var th = _thickness[i];
+            if (_x[i].Y < _holdY[i]) _x[i].Y = _holdY[i];
             if (_x[i].Y < th)
             {
                 // the floor
@@ -1417,7 +1504,7 @@ public sealed class GarmentDrape
                 _x[i].Z -= mv.Z * 0.8f;
             }
             var d = _man.Sample(_x[i], out var nrm);
-            if (d >= th) continue;
+            if (d >= th) return;
             var depth = th - d;
             _x[i] += nrm * depth;
             // Coulomb friction: small tangential motion sticks, larger motion is slowed down

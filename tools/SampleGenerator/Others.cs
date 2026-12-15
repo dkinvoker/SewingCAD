@@ -200,7 +200,7 @@ public static partial class Samples
         p.ThreadColor = "#7C1F2A";
         Vars(p, ("scarfW", "28", "Szerokość"), ("scarfL", "150", "Długość bez frędzli"));
         var scarf = Rect(p, "scarf", "Szalik", "wool", "scarfW", "scarfL").Allowance("0.5").Sa("A", "0").Sa("C", "0")
-            .Place("front", top: 2);
+            .Place("neck");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Fringe, scarf.Id, "0", "scarfL", "scarfW", "scarfL", size: 8, color: "#7C1F2A", finish: "fabric", name: "Frędzle dół");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Fringe, scarf.Id, "scarfW", "0", "0", "0", size: 8, color: "#7C1F2A", finish: "fabric", name: "Frędzle góra");
         Text(p, scarf, "JK", 3, scarf.Piece.Points.Count > 0 ? 136 : 136, 5, "#E8D9A8", "chain", 1.2);

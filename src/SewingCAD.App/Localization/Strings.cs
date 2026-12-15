@@ -180,6 +180,7 @@ internal static class Strings
         ["Reg_leg-front"] = ("Leg front", "Nogawka przód"),
         ["Reg_leg-back"] = ("Leg back", "Nogawka tył"),
         ["Reg_pocket"] = ("Pocket / patch", "Kieszeń / nakładka"),
+        ["Reg_neck"] = ("Around the neck (scarf)", "Wokół szyi (szalik)"),
         ["Reg_flat"] = ("Not shown in 3D", "Nie pokazuj w 3D"),
         ["Man_male"] = ("Male", "Męski"),
         ["Man_female"] = ("Female", "Damski"),

@@ -187,8 +187,8 @@
         "G2"
       ],
       "placement": {
-        "region": "front",
-        "top": 2,
+        "region": "neck",
+        "top": 0,
         "offset": 0,
         "mirror": false,
         "hidden": false,

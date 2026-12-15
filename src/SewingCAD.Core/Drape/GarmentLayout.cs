@@ -39,7 +39,7 @@ public sealed class GarmentLayout
     }
 
     public static readonly string[] Regions =
-        ["front", "back", "sleeve-left", "sleeve-right", "collar", "cuff-left", "cuff-right", "waistband", "hood", "leg-front", "leg-back", "pocket", "flat"];
+        ["front", "back", "sleeve-left", "sleeve-right", "collar", "cuff-left", "cuff-right", "waistband", "hood", "leg-front", "leg-back", "pocket", "neck", "flat"];
 
     public static bool IsHalf(Piece p) => p.CutOnFold || p.MirroredPair;
 
@@ -218,6 +218,38 @@ public sealed class GarmentLayout
                     if (isBack) ang = 180 - ang;
                     ang *= side;
                     return TorsoWrap(by, ang, s, 0.35);
+                };
+            }
+            case "neck":
+            {
+                // a scarf: around the back of the neck, both ends hanging down the front
+                var along = b.Height >= b.Width;
+                var len = along ? b.Height : b.Width;
+                var wid = along ? b.Width : b.Height;
+                var yn = _body.NeckBaseY - 1.5;
+                var r = _body.NeckRadius + 2.5;
+                const double a0 = 65 * Math.PI / 180;
+                var arcLen = r * (2 * Math.PI - 2 * a0);
+                var hang = Math.Max(0, (len - arcLen) / 2);
+                const double hx = 10;
+                return (x, y) =>
+                {
+                    var sPos = len - (along ? y - b.Y : x - b.X);
+                    var w = (along ? x - (b.X + b.Width / 2) : y - (b.Y + b.Height / 2)) / Math.Max(1, wid);
+                    if (sPos < hang || sPos > hang + arcLen)
+                    {
+                        var left = sPos < hang;
+                        var down = left ? hang - sPos : sPos - hang - arcLen;
+                        var yy = yn - down;
+                        var xs = (hx + w * wid * 0.3) * (left ? 1 : -1);
+                        var ang = _body.ArcToAngle(Math.Min(yy, _body.ShoulderY), xs, 1);
+                        return TorsoWrap(yy, ang, 1, 1.2);
+                    }
+                    var t = (sPos - hang) / arcLen;
+                    var th = a0 + t * (2 * Math.PI - 2 * a0);
+                    var rr = r + (w + 0.5) * wid * 0.25;
+                    var p = new Vec3(rr * Math.Sin(th), yn + w * wid * 0.25, rr * Math.Cos(th) - 1);
+                    return (p, new Vec3(Math.Sin(th), 0.3, Math.Cos(th)).Normalized);
                 };
             }
             case "pocket":
