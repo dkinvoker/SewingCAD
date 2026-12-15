@@ -49,6 +49,12 @@ internal static class Program
                     var b = Len(s.PieceB, s.EdgeB);
                     Console.WriteLine($"   seam {s.Name,-32} {a,7:0.0} / {b,7:0.0}  diff {a - b,6:0.0}");
                 }
+            var bookletDir = Environment.GetEnvironmentVariable("SEWINGCAD_BOOKLETS");
+            if (!string.IsNullOrEmpty(bookletDir))
+            {
+                Directory.CreateDirectory(bookletDir);
+                SewingCAD.Core.Export.BookletExporter.Save(ev, Path.Combine(bookletDir, id + ".pdf"));
+            }
             if (figDir != null)
             {
                 Directory.CreateDirectory(figDir);

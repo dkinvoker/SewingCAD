@@ -65,31 +65,78 @@ public static partial class Samples
         var s6 = Sew(p, sleeve, "R", sleeve, "WL", "Szew rękawa");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Label, back.Id, "1", "4", size: 3, color: "#FFFFFF", finish: "fabric", name: "Metka", text: "M");
 
-        Step(p, "Krojenie", """
-            Złóż dzianinę wzdłuż, prawą stroną do środka. Przód i tył przykładaj **krawędzią środka do złożenia**.
-            Rękawy wytnij w parze (2 sztuki, lustrzane), ściągacz w poprzek kolumienek dzianiny.
-            """, [front, back, sleeve, band]);
+        Step(p, "Przygotowanie i krojenie", """
+            1. **Zdekatyzuj dzianinę**: wypierz ją i wysusz tak, jak będziesz prać gotową koszulkę – bawełna kurczy się nawet o 5%.
+            2. Złóż dzianinę wzdłuż, **prawą stroną do środka**, tak żeby brzegi fabryczne leżały równo jeden na drugim.
+               Kolumienki (oczka) muszą biec prosto, równolegle do złożenia.
+            3. Przód i tył przyłóż **krawędzią środka do złożenia**, rękawy ułóż obok – nitka prosta wzdłuż kolumienek.
+            4. Ściągacz wytnij tak, żeby **największa rozciągliwość szła wzdłuż** paska.
+            5. Zaznacz nacięcia: środek główki rękawa, środek przodu i tyłu na dekolcie (małe nacięcie 3 mm w naddatku).
+
+            > Tnij nożem krążkowym na macie – nożyczki ciągną dzianinę i krawędzie wychodzą faliste.
+            """, [front, back, sleeve, band])
+            .Cutting("jersey", "Układ na dzianinie złożonej wzdłuż");
+        Step(p, "Ustawienie maszyny", """
+            Do dzianiny potrzebujesz ściegu, który się rozciąga razem z materiałem:
+
+            - **owerlok 4-nitkowy** – idealny do wszystkich szwów konstrukcyjnych (różnicowy transport 1,3–1,5),
+            - albo **ścieg elastyczny** („błyskawica”) na zwykłej maszynie, długość 2,5 mm, i zygzak do obrzucenia,
+            - **igła stretch 75/11 lub 80/12** – ma zaokrąglony czubek, który nie przecina oczek.
+
+            Zrób próbę na skrawku złożonym podwójnie: szew po rozciągnięciu nie może pękać ani falować.
+            """, [front])
+            .Machine("overlock", 2.5, 4, "80/12 stretch", "standardowa", "Transport różnicowy 1,3; nacisk stopki lekko zmniejszony")
+            .Machine("stretch", 2.5, 0, "80/12 stretch", "standardowa", "Alternatywa bez owerloka");
         Step(p, "Zszyj ramiona", """
-            Złóż przód z tyłem prawymi stronami do siebie i zszyj ramiona owerlokiem.
-            Wszyj w szew taśmę stabilizującą (np. tasiemkę 6 mm), żeby ramiona się nie wyciągały.
-            """, [front, back], [s1]);
-        Step(p, "Wszyj ściągacz", """
-            1. Zszyj krótkie boki ściągacza w obwód i złóż go na pół wzdłuż.
-            2. Podziel ściągacz i dekolt na ćwiartki i zaznacz szpilkami.
-            3. Przyszyj ściągacz do dekoltu, **lekko go naciągając** – dekolt nie może być naciągany.
-            4. Przestebnuj szew od strony tyłu podwójną igłą.
-            """, [band, front, back], [s2]);
+            1. Połóż tył prawą stroną do góry, przód na nim **prawą stroną w dół** – ramiona do ramion.
+            2. Spnij szpilkami w poprzek szwu, główkami na zewnątrz.
+            3. Na szew przyłóż **taśmę stabilizującą** (tasiemkę 6 mm lub pasek flizeliny tasiemkowej) od strony tyłu.
+            4. Zszyj owerlokiem na szerokość naddatku 1 cm, wszywając taśmę.
+            5. Zaprasuj naddatki **w stronę tyłu**.
+            """, [front, back], [s1])
+            .Seam(p, s1, "Ramiona – prawymi stronami do siebie, taśma w szwie")
+            .Section(SectionTypes.OverlockedSeam, "Szew owerlokowy, naddatki do tyłu");
+        Step(p, "Wszyj ściągacz w dekolt", """
+            1. Zszyj krótkie boki ściągacza w obwód (szew 0,7 cm), rozprasuj naddatki.
+            2. Złóż ściągacz wzdłuż na pół, **prawą stroną na zewnątrz**, i zaprasuj na parze bez naciągania.
+            3. Podziel na ćwiartki ściągacz i dekolt, zaznacz szpilkami. Szew ściągacza ustaw na lewym ramieniu.
+            4. Przypnij ściągacz do **prawej strony** dekoltu, surowe brzegi razem, dopasowując ćwiartki.
+            5. Szyj od strony ściągacza, **naciągając tylko ściągacz** – dekolt leży swobodnie.
+            6. Naddatki zaprasuj w stronę koszulki i przestebnuj **podwójną igłą** 6 mm od szwu.
+
+            > Jeśli ściągacz po wszyciu odstaje – był za długi. Skróć go o 1–2 cm (zmień zmienną w wykroju).
+            """, [band, front, back], [s2])
+            .Seam(p, s2, "Ściągacz złożony na pół, wszyty w dekolt prawą stroną")
+            .Section(SectionTypes.FoldedBand, "Ściągacz złożony – przekrój");
         Step(p, "Wszyj rękawy na płasko", """
-            Dopasuj środek główki (nacięcie) do szwu ramienia. Wszyj rękawy, zanim zszyjesz boki – na płasko jest dużo łatwiej.
-            """, [sleeve, front, back], [s3, s4]).Pose(sleeve, rotY: 20, lift: 6);
+            1. Rozłóż korpus prawą stroną do góry. Rękaw połóż **prawą stroną w dół**.
+            2. Nacięcie na środku główki przypnij do szwu ramienia, potem końce główki do końców podkroju pachy.
+            3. Rozłóż luz równomiernie między szpilkami – główka T-shirtu ma mały luz i nie wymaga marszczenia.
+            4. Zszyj owerlokiem od strony rękawa. Naddatki zaprasuj w stronę rękawa.
+
+            Wszywanie *na płasko* (przed zszyciem boków) jest dużo łatwiejsze niż wszywanie w okrągło.
+            """, [sleeve, front, back], [s3, s4])
+            .Seams(p, "Główka rękawa do podkroju – nacięcie przy szwie ramienia", s3)
+            .Pose(sleeve, rotY: 20, lift: 6);
         Step(p, "Zszyj boki i rękawy", """
-            Jednym ciągłym szwem zszyj szew rękawa i bok koszulki – od dołu rękawa do dołu koszulki.
-            Uważaj, żeby szwy pod pachą się spotkały.
-            """, [front, back, sleeve], [s5, s6]);
+            1. Złóż koszulkę prawą stroną do środka, wyrównaj dół rękawa i dół korpusu.
+            2. **Szwy pod pachą muszą się spotkać** – przypnij je najpierw, naddatki skieruj w przeciwne strony.
+            3. Zszyj jednym ciągłym szwem: od dołu rękawa, przez pachę, do dołu koszulki.
+            4. Zabezpiecz końce łańcuszka owerloka – przewlecz je igłą z dużym uchem pod szew.
+            """, [front, back, sleeve], [s5, s6])
+            .Seams(p, "Boki – przód na tyle prawymi stronami", s5)
+            .Seams(p, "Szew rękawa", s6);
         Step(p, "Podłóż dół i rękawy", """
-            Podwiń 2,5 cm dołu koszulki i 2,5 cm dołu rękawów. Przeszyj **podwójną igłą** albo ściegiem coverlock.
-            Na koniec przyszyj metkę na środku tyłu i delikatnie zaprasuj przez tkaninę.
-            """, [front, back, sleeve]);
+            1. Podwiń dół koszulki na **2,5 cm** do lewej strony i zaprasuj. Przypnij co 8 cm.
+            2. Aby podwinięcie nie falowało, możesz podkleić je pasem taśmy klejowej do dzianin (*stretch tape*).
+            3. Przeszyj od prawej strony **podwójną igłą** 4 mm, ścieg prosty 3 mm, 2 cm od dołu.
+            4. Tak samo podłóż rękawy.
+            5. Wyciągnij nitki na lewą stronę i zawiąż. Przyszyj metkę na środku tyłu.
+            6. Zaprasuj całość przez tkaninę zaparzaczkę – żelazko na „bawełna”, bez przesuwania po dzianinie.
+            """, [front, back, sleeve])
+            .Machine("twin-needle", 3, 0, "podwójna stretch 4,0/75", "standardowa", "Napięcie górnej nici lekko zmniejszone")
+            .Section(SectionTypes.SingleFoldHem, "Podwinięcie pojedyncze z dwuigłą")
+            .Stitched("Linia stebnowania dołu", front, "right", StitchStyles.TwinNeedle, "HS");
         return p;
     }
 
@@ -200,34 +247,105 @@ public static partial class Samples
         var sNeck = Sew(p, stand, "C", front, "CN", "Stójka do dekoltu", 1, w);
         _ = cs;
 
-        Step(p, "Przygotowanie", """
-            Wytnij wszystkie elementy. Na kołnierz, stójkę i mankiety (części wierzchnie) naprasuj flizelinę.
-            Zaznacz nacięcia: środek główki rękawa, zakładki na dole rękawa, środek tyłu.
-            """, [front, back, yoke, sleeve, cuff, collar, stand, pocket]);
-        Step(p, "Listwy i kieszeń", """
-            Podwiń listwę przodu dwa razy po 1,75 cm i przestebnuj. Kieszeń: podwiń obłożenie, zaprasuj
-            pozostałe brzegi i przyszyj na lewym przodzie **2 mm od krawędzi**, wzmacniając rogi trójkątem.
-            """, [front, pocket]).Pose(pocket, lift: 3);
+        Step(p, "Przygotowanie i krojenie", """
+            1. Wypierz i wyprasuj oxford – bawełna koszulowa kurczy się 2–3%.
+            2. Złóż tkaninę wzdłuż prawą stroną do środka. Tył i karczek przyłóż **do złożenia**, przody i rękawy
+               wytnij w parze. Kołnierz, stójkę i mankiety tnij z pojedynczej warstwy.
+            3. Na **wierzchnie** części kołnierza, stójki i mankietów naprasuj flizelinę: żelazko na „wełna”, bez pary,
+               docisk 10–12 s w każdym miejscu, nie przesuwaj żelazka.
+            4. Zaznacz nacięcia: środek główki rękawa, zakładki na dole rękawa, środek tyłu, linię złamania listwy.
+            """, [front, back, yoke, sleeve, cuff, collar, stand, pocket])
+            .Cutting("oxford", "Układ elementów na tkaninie złożonej wzdłuż")
+            .Flat("Elementy z flizeliną (kropki)", (collar, "wrong"), (stand, "wrong"), (cuff, "wrong"));
+        Step(p, "Ustawienie maszyny", """
+            Koszula szyta jest ściegiem prostym o **krótszej długości** niż zwykle – szwy są równiejsze i mocniejsze.
+            Do stebnowań przy brzegu (2 mm) użyj stopki z prowadnikiem albo stopki do stębnowania krawędzi.
+
+            > Wymień igłę przed rozpoczęciem – tępa igła robi „zaciągnięcia” na gęstej bawełnie.
+            """, [front])
+            .Machine("straight", 2.2, 0, "70/10 lub 80/12 microtex", "standardowa", "Szwy konstrukcyjne")
+            .Machine("straight", 2.8, 0, "80/12", "do stębnowania krawędzi", "Stebnowania 2 mm i 6 mm od brzegu");
+        Step(p, "Listwy przodów", """
+            1. Na lewym przodzie zaprasuj naddatek listwy do lewej strony 1,75 cm, a potem jeszcze raz 1,75 cm.
+            2. Przestebnuj listwę **2 mm od obu brzegów** od prawej strony.
+            3. Na prawym przodzie (strona guzików) podwiń listwę tak samo, ale stebnuj tylko wewnętrzny brzeg.
+            """, [front])
+            .Stitched("Stebnowanie listwy 2 mm od brzegu", front, "right", StitchStyles.Edgestitch, "EH")
+            .Section(SectionTypes.DoubleFoldHem, "Listwa podwinięta dwukrotnie");
+        Step(p, "Kieszeń", """
+            1. Obłożenie kieszeni podwiń 1 cm, potem 2,5 cm do lewej strony i przestebnuj.
+            2. Pozostałe brzegi zaprasuj na 1 cm do lewej strony – pomoże szablon z kartonu.
+            3. Przypnij kieszeń na lewym przodzie wg oznaczeń i przyszyj **2 mm od brzegu**.
+            4. Górne rogi wzmocnij małym trójkątem (5 × 10 mm) – tu kieszeń najczęściej się wyrywa.
+            """, [front, pocket])
+            .Stitched("Przyszycie kieszeni 2 mm od brzegu", pocket, "right", StitchStyles.Edgestitch, "B", "C", "D")
+            .Pose(pocket, lift: 3);
         Step(p, "Karczek metodą „burrito”", """
-            Przyszyj tył między dwa karczki (wierzch i podszewkę). Następnie zwiń przody do środka, przypnij
-            ramiona między warstwy karczka, zszyj i wywróć przez szyję. Wszystkie szwy są ukryte.
-            """, [yoke, back, front], [sYoke, sShoulder]).Pose(yoke, rotX: -10, lift: 4);
-        Step(p, "Kołnierz i stójka", """
-            1. Zszyj dwie części kołnierza po trzech bokach, przytnij naddatki, wywróć i przestebnuj 6 mm od brzegu.
-            2. Włóż kołnierz między dwie części stójki i zszyj.
-            3. Przyszyj stójkę do dekoltu, podwiń drugą stronę i przestebnuj od prawej strony.
-            """, [collar, stand, front, yoke], [sCollar, sNeck]).Pose(collar, rotX: 30, lift: 8).Pose(stand, lift: 4);
-        Step(p, "Rękawy", """
-            Wszyj rękawy szwem zakładkowym (*flat-felled*): główka do pachy, przestebnuj od prawej strony.
-            Wykończ rozporek na dole rękawa i ułóż dwie zakładki zgodnie z nacięciami.
-            """, [sleeve, front, back], [sCap1, sCap2]).Pose(sleeve, rotY: 15, lift: 5);
-        Step(p, "Boki", """
-            Zszyj boki koszuli i rękawy jednym szwem francuskim albo zakładkowym – od mankietu do dołu koszuli.
-            """, [front, back, sleeve], [sSide]);
-        Step(p, "Mankiety i dół", """
-            Przyszyj mankiety jak stójkę: prawa strona do lewej strony rękawa, podwiń, przestebnuj.
-            Podłóż dół koszuli wąskim podwinięciem (2 × 6 mm). Wykonaj dziurki na lewej listwie i przyszyj guziki.
-            """, [cuff, sleeve, front, back], [sCuff]);
+            1. Połóż wierzchni karczek prawą stroną do góry, na nim tył prawą stroną w dół, a na tym spodni karczek
+               prawą stroną w dół. Zszyj szew karczka – tył jest teraz „przekładany” między dwiema warstwami.
+            2. Odwiń karczki do góry i zaprasuj. Przestebnuj 2 mm od szwu przez obie warstwy karczka.
+            3. Przypnij ramiona przodów do **wierzchniego** karczka prawymi stronami.
+            4. Zwiń przody i tył w rulon, wciągnij spodni karczek na wierzch i przypnij ramiona między warstwami
+               (jak naleśnik – „burrito”). Zszyj ramiona przez trzy warstwy.
+            5. Wywróć całość przez otwór szyi. Wszystkie szwy karczka są teraz ukryte.
+            """, [yoke, back, front], [sYoke, sShoulder])
+            .Seam(p, sYoke, "Tył między dwiema warstwami karczka")
+            .Seam(p, sShoulder, "Ramiona przodu do karczka")
+            .Section(SectionTypes.Enclosed, "Szew ukryty między warstwami karczka")
+            .Pose(yoke, rotX: -10, lift: 4);
+        Step(p, "Kołnierz", """
+            1. Złóż dwie części kołnierza prawymi stronami do siebie (wierzchnia z flizeliną na górze).
+            2. Zszyj trzy boki – zostaw otwartą dolną krawędź. Na rogach zrób **jeden ukośny ścieg**, róg będzie ostrzejszy.
+            3. Przytnij naddatki do 3 mm, rogi ukośnie. Wywróć, wypchnij rogi tępym szpikulcem.
+            4. Zaprasuj tak, żeby szew był lekko schowany pod spód. Przestebnuj 6 mm od brzegu.
+            """, [collar])
+            .Stitched("Kołnierz – stebnowanie 6 mm od brzegu", collar, "right", StitchStyles.Topstitch, "D", "A", "B")
+            .Section(SectionTypes.Enclosed, "Kołnierz wywrócony i przestebnowany");
+        Step(p, "Stójka i wszycie w dekolt", """
+            1. Włóż kołnierz między dwie części stójki (prawe strony stójki do kołnierza) i zszyj górny brzeg stójki.
+            2. Wywróć stójkę, zaprasuj.
+            3. Przyszyj **spodnią** stójkę do dekoltu: prawa strona stójki do lewej strony koszuli, środki dopasowane.
+            4. Wierzchnią stójkę podwiń na 1 cm, przypnij tak, żeby zakryła szew, i przestebnuj 2 mm od brzegu
+               dookoła całej stójki.
+            """, [collar, stand, front, yoke], [sCollar, sNeck])
+            .Seam(p, sCollar, "Kołnierz między warstwami stójki")
+            .Seam(p, sNeck, "Stójka do dekoltu – środki dopasowane")
+            .Pose(collar, rotX: 30, lift: 8).Pose(stand, lift: 4);
+        Step(p, "Rękawy szwem zakładkowym", """
+            1. Rękaw przypnij do podkroju **lewymi stronami** do siebie – szew zakładkowy wychodzi na prawą stronę.
+            2. Zszyj na 1,5 cm. Przytnij naddatek rękawa do 5 mm.
+            3. Szerszy naddatek korpusu zawiń wokół węższego i zaprasuj w stronę korpusu.
+            4. Przestebnuj 2 mm od zawiniętego brzegu. Od prawej strony widać dwa równoległe szwy.
+            5. Wykończ rozporek na dole rękawa (listewką lub wąskim podwinięciem) i ułóż zakładki wg nacięć.
+            """, [sleeve, front, back], [sCap1, sCap2])
+            .Seams(p, "Rękaw do podkroju pachy", sCap1)
+            .Section(SectionTypes.FlatFelledSeam, "Szew zakładkowy (flat-felled)")
+            .Pose(sleeve, rotY: 15, lift: 5);
+        Step(p, "Boki szwem francuskim", """
+            1. Złóż koszulę **lewymi stronami** do siebie. Zszyj bok i rękaw jednym szwem 5 mm od brzegu.
+            2. Przytnij naddatki do 3 mm, wywróć na lewą stronę i zaprasuj dokładnie na szwie.
+            3. Zszyj drugi raz 6 mm od brzegu – surowe brzegi są zamknięte w środku.
+            4. Zaprasuj szew w stronę tyłu.
+            """, [front, back, sleeve], [sSide])
+            .Seams(p, "Boki – szyte najpierw lewymi stronami", sSide)
+            .Section(SectionTypes.FrenchSeam, "Szew francuski");
+        Step(p, "Mankiety", """
+            1. Mankiet z flizeliną złóż wzdłuż linii złamania prawymi stronami do siebie i zszyj krótkie boki.
+            2. Przytnij rogi, wywróć, zaprasuj. Wolny brzeg wierzchniej części podwiń na 1 cm.
+            3. Spodnią część mankietu przyszyj do **lewej** strony dołu rękawa.
+            4. Wierzchnią część przełóż na prawą stronę, zakryj szew i przestebnuj dookoła 2 mm od brzegu.
+            """, [cuff, sleeve], [sCuff])
+            .Seam(p, sCuff, "Mankiet do dołu rękawa")
+            .Section(SectionTypes.FoldedBand, "Mankiet złożony, zakrywa szew");
+        Step(p, "Dół, dziurki i guziki", """
+            1. Podłóż dół koszuli wąskim podwinięciem **2 × 6 mm**; na zaokrągleniach zaprasuj ostrożnie parą.
+            2. Na lewej listwie zaznacz dziurki co 9–10 cm (pierwsza w stójce, pozioma). Wykonaj dziurki programem
+               maszyny, rozetnij przecinakiem od końców do środka.
+            3. Przyszyj guziki na prawej listwie w miejscach odpowiadających dziurkom.
+            4. Zaprasuj gotową koszulę: najpierw kołnierz i mankiety, potem rękawy, na końcu korpus.
+            """, [cuff, sleeve, front, back])
+            .Section(SectionTypes.DoubleFoldHem, "Wąskie podwinięcie dołu 2 × 6 mm")
+            .Machine("buttonhole", 0.4, 4, "80/12", "do dziurek", "Długość dziurki = średnica guzika + 2 mm");
         return p;
     }
 
@@ -278,20 +396,54 @@ public static partial class Samples
         var s4 = Sew(p, sleeve, "CT", front, "SH", "Główka – przód");
         var s5 = Sew(p, front, "AP", back, "AP", "Boki z rozporkami", 1);
 
-        Step(p, "Listwa", """
-            Naprasuj flizelinę na listwy. Przyszyj obie listwy wzdłuż linii rozcięcia, natnij przód z „jaskółką” na dole,
-            przełóż listwy na lewą stronę i przestebnuj dół w prostokąt.
-            """, [front, placket], [s1]).Pose(placket, lift: 4);
+        Step(p, "Krojenie i flizelina", """
+            1. Pique ma wyraźny prążek – ułóż wszystkie elementy tak, żeby **nitka prosta biegła wzdłuż prążka**.
+            2. Przód i tył tnij z zagięcia, rękawy w parze. Kołnierz dziany jest gotowym elementem – przytnij go na długość.
+            3. Na listwy naprasuj flizelinę do dzianin (elastyczną), także na linię rozcięcia przodu (pasek 4 cm).
+            4. Zaznacz kredą linię rozcięcia listwy na przodzie – **jeszcze nie tnij**.
+            """, [front, back, sleeve, placket, collar])
+            .Cutting("pique", "Układ na pique złożonym wzdłuż")
+            .Flat("Listwy z flizeliną", (placket, "wrong"));
+        Step(p, "Listwa polo", """
+            1. Obie listwy złóż wzdłuż na pół, lewą stroną do środka, i zaprasuj. Jeden brzeg podwiń na 1 cm.
+            2. Przyłóż listwy prawą stroną do prawej strony przodu, surowymi brzegami do linii rozcięcia, i przyszyj
+               na 1 cm – szwy kończą się **dokładnie na tej samej wysokości**.
+            3. Rozetnij przód między szwami, a na dole natnij „jaskółkę” (litera Y) do samego końca szwów.
+            4. Przełóż listwy na lewą stronę, zakryj szew podwiniętym brzegiem i przestebnuj 2 mm.
+            5. Prawą listwę połóż na lewej i przeszyj dół listew w prostokąt (z krzyżykiem dla wzmocnienia).
+            """, [front, placket], [s1])
+            .Seam(p, s1, "Listwa przyłożona do linii rozcięcia")
+            .Section(SectionTypes.FoldedBand, "Listwa złożona, zakrywa szew")
+            .Pose(placket, lift: 4);
+        Step(p, "Haft logo", """
+            Logo wyhaftuj **przed zszyciem boków**, na płasko. Pod pique podłóż flizelinę zrywalną, na wierzch
+            rozpuszczalną folię – ścieg nie zapadnie się w prążek. Haftuj ściegiem satynowym gęstość 0,4 mm.
+            """, [front]);
         Step(p, "Ramiona i kołnierz", """
-            Zszyj ramiona. Przyszyj kołnierz do dekoltu, wsuwając jego końce między listwy. Szew na tyle przykryj tasiemką.
-            """, [front, back, collar], [s2, s3]).Pose(collar, rotX: 25, lift: 6);
-        Step(p, "Rękawy i boki", """
-            Wszyj rękawy na płasko, potem zszyj boki, zostawiając 6 cm rozporków przy dole (tył jest dłuższy o 3 cm).
-            """, [front, back, sleeve], [s4, s5]);
-        Step(p, "Wykończenie", """
-            Podłóż dół i rękawy, wykonaj trzy dziurki na lewej listwie, przyszyj guziki.
-            Logo wyhaftuj ściegiem satynowym przed zszyciem boków – łatwiej na płasko.
-            """, [front, back, sleeve]);
+            1. Zszyj ramiona prawymi stronami owerlokiem, wszywając taśmę stabilizującą.
+            2. Przypnij kołnierz do dekoltu od prawej strony – środek kołnierza na środku tyłu, końce **w połowie
+               szerokości listew**. Zszyj.
+            3. Szew na tyle zakryj tasiemką karkową (odcinek od ramienia do ramienia) i przestebnuj obie jej krawędzie.
+            """, [front, back, collar], [s2, s3])
+            .Seam(p, s2, "Ramiona prawymi stronami")
+            .Seam(p, s3, "Kołnierz dziany do dekoltu")
+            .Pose(collar, rotX: 25, lift: 6);
+        Step(p, "Rękawy i boki z rozporkami", """
+            1. Wszyj rękawy na płasko – środek główki do szwu ramienia.
+            2. Zszyj szwy rękawów i boki jednym szwem, ale **zatrzymaj się 6 cm nad dołem przodu** (rozporek).
+            3. Tył jest dłuższy o 3 cm – sprawdź, czy rozporki zaczynają się na tej samej wysokości.
+            4. Naddatki rozporków podwiń na 1 cm i przestebnuj w kształt litery U. Górę rozporka zabezpiecz ryglem.
+            """, [front, back, sleeve], [s4, s5])
+            .Seams(p, "Główka rękawa do podkroju", s4)
+            .Seams(p, "Boki – szew kończy się nad rozporkiem", s5)
+            .Machine("bartack", 0.4, 3, "80/12 stretch", "standardowa", "Rygiel na końcu rozporka");
+        Step(p, "Podłożenie, dziurki i guziki", """
+            1. Podwiń dół przodu i tyłu na 2,5 cm, rękawy na 2 cm. Przeszyj podwójną igłą.
+            2. Na lewej (górnej) listwie wykonaj **trzy pionowe dziurki** co 5 cm, pierwszą 1,5 cm pod kołnierzem.
+            3. Przyszyj guziki na spodniej listwie.
+            """, [front, back, sleeve])
+            .Section(SectionTypes.SingleFoldHem, "Podwinięcie z dwuigłą")
+            .Machine("twin-needle", 3, 0, "podwójna stretch 4,0/75", "standardowa");
         return p;
     }
 
@@ -365,23 +517,65 @@ public static partial class Samples
 
         // place the hem band at the bottom of the body: after the bodice length
         band.Place("waistband", top: 66);
+        Step(p, "Krojenie", """
+            1. Dresówka pętelkowa ma prawą stronę gładką, lewą – pętelki lub meszek. Kroimy zawsze **lewą stroną do góry**.
+            2. Przód, tył i kieszeń tnij z zagięcia, rękawy i kaptur w parze.
+            3. Ściągacz (rib) tnij tak, by **rozciągliwość biegła wzdłuż** mankietów i pasa.
+            4. Zaznacz nacięcia: środek główki, środek przodu i tyłu, położenie kieszeni (kredą od prawej strony).
+            """, [front, back, sleeve, hood, pocket, cuff, band])
+            .Cutting("fleece", "Układ na dresówce złożonej wzdłuż")
+            .Cutting("rib", "Ściągacz – mankiety i pas");
+        Step(p, "Ustawienie maszyny", """
+            Dresówka jest gruba – zwiększ długość ściegu i użyj mocniejszej igły. Szwy konstrukcyjne owerlokiem,
+            stebnowania podwójną igłą lub coverlockiem.
+            """, [front])
+            .Machine("overlock", 3, 4.5, "90/14 stretch", "standardowa", "Transport różnicowy 1,5 – brzegi nie falują")
+            .Machine("coverstitch", 3.5, 5, "90/14 stretch", "coverlock", "Stebnowania kieszeni i kaptura");
         Step(p, "Kieszeń kangurka", """
-            Podwiń skośne wejścia kieszeni (2 cm) i przestebnuj. Zaprasuj górę i boki, przypnij na przodzie
-            zgodnie z oznaczeniem i przyszyj od góry, dół zostaw otwarty – wejdzie w szew ściągacza.
-            """, [pocket, front]).Pose(pocket, lift: 5);
-        Step(p, "Haft", """
-            Wyhaftuj napis i linię gór, zanim zszyjesz bluzę. Pod haft podłóż flizelinę zrywalną.
+            1. Skośne wejścia kieszeni podwiń na 2 cm do lewej strony i przestebnuj podwójną igłą 1,5 cm od brzegu.
+            2. Górę i boki zaprasuj na 1 cm do lewej strony.
+            3. Przypnij kieszeń na przodzie wg oznaczenia – środek kieszeni na środku przodu.
+            4. Przyszyj górę i boki **2 mm od brzegu**, dół zostaw otwarty – wejdzie w szew ściągacza.
+            5. Końce wejść zabezpiecz ryglem lub kilkoma ściegami wstecz.
+            """, [pocket, front])
+            .Stitched("Wejścia kieszeni i przyszycie do przodu", pocket, "right", StitchStyles.Edgestitch, "A", "C", "E")
+            .Pose(pocket, lift: 5);
+        Step(p, "Haft na przodzie", """
+            1. Wyhaftuj napis i linię gór **na płasko, przed zszyciem bluzy**.
+            2. Pod haft podłóż flizelinę zrywalną, napnij przód w tamborku bez rozciągania pętelek.
+            3. Po haftowaniu oderwij flizelinę i zaprasuj haft od lewej strony przez ręcznik.
             """, [front]);
         Step(p, "Kaptur", """
-            Zszyj obie części kaptura szwem środkowym i przestebnuj. Wykonaj przelotki, podwiń tunel 2 × 2 cm
-            i przeciągnij sznurek. Przyszyj kaptur do dekoltu, środkami do siebie.
-            """, [hood, front, back], [hc, hn]).Pose(hood, rotY: -30, lift: 10);
+            1. Złóż obie części kaptura prawymi stronami do siebie i zszyj szew środkowy.
+            2. Rozprasuj naddatki, przestebnuj po obu stronach szwu podwójną igłą.
+            3. Wybij **przelotki** na przodzie kaptura (2 cm od brzegu, 3 cm nad dekoltem) – podklej je od lewej flizeliną.
+            4. Podwiń brzeg przodu kaptura 1 cm, potem 3 cm (tunel) i przestebnuj.
+            5. Przypnij kaptur do dekoltu prawymi stronami – szew środkowy kaptura na środku tyłu,
+               krawędzie przodu kaptura zachodzą na siebie 1 cm na środku przodu. Zszyj owerlokiem.
+            6. Przeciągnij sznurek przez tunel agrafką.
+            """, [hood, front, back], [hc, hn])
+            .Seams(p, "Dwie części kaptura – szew środkowy", hc)
+            .Seam(p, hn, "Kaptur do dekoltu")
+            .Section(SectionTypes.DoubleFoldHem, "Tunel na sznurek")
+            .Pose(hood, rotY: -30, lift: 10);
         Step(p, "Ramiona, rękawy, boki", """
-            Zszyj ramiona, wszyj rękawy na płasko, a potem zszyj boki z rękawami jednym szwem.
-            """, [front, back, sleeve], [sh, sl, sd]);
-        Step(p, "Ściągacze", """
-            Zszyj mankiety i ściągacz dołu w obwód, złóż na pół i wszyj, naciągając ściągacz do długości otworu.
-            """, [cuff, band, sleeve, front, back], [cf, bd]);
+            1. Zszyj ramiona prawymi stronami (owerlok), zaprasuj naddatki do tyłu.
+            2. Wszyj rękawy na płasko – środek główki do szwu ramienia.
+            3. Zszyj boki z rękawami jednym ciągłym szwem od mankietu do dołu – szwy pod pachą muszą się spotkać.
+            """, [front, back, sleeve], [sh, sl, sd])
+            .Seam(p, sh, "Ramiona prawymi stronami")
+            .Seams(p, "Rękaw do podkroju", sl)
+            .Seams(p, "Boki – przód na tyle", sd);
+        Step(p, "Ściągacze – mankiety i pas", """
+            1. Zszyj mankiety i ściągacz dołu w obwód (krótkie boki prawymi stronami), rozprasuj naddatki.
+            2. Złóż wzdłuż na pół lewymi stronami do siebie – surowe brzegi razem.
+            3. Podziel ściągacz i otwór (rękaw, dół bluzy) na ćwiartki, zaznacz szpilkami.
+            4. Przypnij ściągacz do **prawej strony** bluzy, szew ściągacza przy szwie bocznym.
+            5. Szyj owerlokiem od strony ściągacza, **naciągając go** do długości otworu.
+               Pamiętaj, żeby złapać dół kieszeni kangurka.
+            """, [cuff, band, sleeve, front, back], [cf, bd])
+            .Seam(p, bd, "Ściągacz dołu złożony na pół, do dołu bluzy")
+            .Section(SectionTypes.FoldedBand, "Ściągacz – przekrój");
         return p;
     }
 
@@ -438,19 +632,57 @@ public static partial class Samples
         var s4 = Sew(p, band, "A", front, "HS", "Ściągacz dołu");
         var s5 = Sew(p, collar, "A", front, "CN", "Kołnierz");
 
-        Step(p, "Kieszonka i naszywka", """
-            Na lewym rękawie wszyj kieszonkę na zamek (wpuszczaną) i przyprasuj naszywkę. Robi się to na płasko, przed zszyciem rękawa.
+        Step(p, "Krojenie", """
+            1. Satyna jest śliska – tnij na pojedynczej warstwie lub na tkaninie podklejonej papierem.
+               Używaj ciężarków zamiast szpilek (szpilki zostawiają ślady).
+            2. Podszewkę tnij z tych samych form co przód i tył kurtki, ściągacze w poprzek z pasiastej dzianiny –
+               **paski poziomo**.
+            3. Zaznacz nacięcia kredą krawiecką lub mydłem – na satynie nie używaj długopisu.
+            """, [front, back, sleeve, cuff, band, collar, lining])
+            .Cutting("satin", "Układ na satynie")
+            .Cutting("lining", "Podszewka");
+        Step(p, "Ustawienie maszyny", """
+            Satyna marszczy się przy zbyt długim ściegu i napiętej nici. Do szycia ściągaczy użyj owerloka
+            albo wąskiego zygzaka, żeby szew mógł się rozciągnąć.
+            """, [front])
+            .Machine("straight", 2.5, 0, "70/10 microtex", "standardowa", "Nacisk stopki zmniejszony; nić poliestrowa")
+            .Machine("zigzag", 2, 1.5, "80/12 stretch", "standardowa", "Szwy ze ściągaczem");
+        Step(p, "Kieszonka na rękawie i naszywka", """
+            1. Na lewym rękawie zaznacz prostokąt kieszonki 14 × 1 cm, od lewej strony podklej flizeliną.
+            2. Przyłóż zamek 12 cm i podszewkę kieszonki, przeszyj prostokąt, rozetnij środek z jaskółkami na końcach.
+            3. Przełóż podszewkę na lewą stronę, przestebnuj ramkę zamka 2 mm od brzegu, zszyj worek kieszonki.
+            4. Naszywkę przyprasuj i obszyj ściegiem prostym 1 mm od brzegu.
+            Robi się to **na płasko, przed zszyciem rękawa**.
             """, [sleeve]).Pose(sleeve, rotY: 90, lift: 4);
-        Step(p, "Korpus", """
-            Zszyj ramiona, wszyj rękawy i przestebnuj szwy pojedynczym ściegiem 6 mm. Zszyj boki i rękawy.
-            """, [front, back, sleeve], [s1, s2, s3]);
-        Step(p, "Ściągacze", """
-            Złóż ściągacze na pół wzdłuż. Przyszyj ściągacz dołu i kołnierz, naciągając je równomiernie, potem mankiety.
-            """, [band, collar, cuff, front, back, sleeve], [s4, s5]).Pose(collar, rotX: 20, lift: 6);
+        Step(p, "Korpus kurtki", """
+            1. Zszyj ramiona przodów z tyłem prawymi stronami, rozprasuj naddatki.
+            2. Wszyj rękawy (główka do podkroju, środek główki do szwu ramienia).
+            3. Przestebnuj szwy rękawów **6 mm** od szwu na korpusie, naddatki do korpusu.
+            4. Zszyj boki z rękawami jednym szwem.
+            """, [front, back, sleeve], [s1, s2, s3])
+            .Seam(p, s1, "Ramiona prawymi stronami")
+            .Seams(p, "Rękaw do podkroju", s2)
+            .Section(SectionTypes.TopstitchedSeam, "Szew przestebnowany 6 mm");
+        Step(p, "Ściągacze i kołnierz", """
+            1. Złóż ściągacze na pół wzdłuż (lewymi stronami do siebie) i sfastryguj surowe brzegi.
+            2. Przyszyj kołnierz do dekoltu i ściągacz do dołu, **naciągając je równomiernie** – końce kończą się
+               1,5 cm przed krawędzią przodu (miejsce na zamek).
+            3. Mankiety zszyj w obwód, złóż na pół i wszyj w rękawy.
+            """, [band, collar, cuff, front, back, sleeve], [s4, s5])
+            .Seam(p, s4, "Ściągacz dołu złożony na pół")
+            .Section(SectionTypes.FoldedBand, "Ściągacz – przekrój")
+            .Pose(collar, rotX: 20, lift: 6);
         Step(p, "Zamek i podszewka", """
-            Wszyj zamek rozdzielczy między przód a podszewkę. Zszyj podszewkę analogicznie do kurtki,
-            połącz z kurtką wzdłuż kołnierza i ściągacza, wywróć przez otwór w rękawie podszewki i zaszyj go.
-            """, [front, lining], []).Pose(front, rotY: -25, lift: 4);
+            1. Przypnij zamek rozdzielczy do krawędzi przodów, prawą stroną zamka do prawej strony kurtki, ząbki do środka.
+               Przyszyj stopką do zamków.
+            2. Zszyj podszewkę jak kurtkę (ramiona, rękawy, boki), w jednym rękawie zostaw **otwór 15 cm**.
+            3. Połóż podszewkę na kurtce prawymi stronami do siebie i zszyj wzdłuż zamka, kołnierza i ściągacza dołu.
+            4. Wywróć całą kurtkę przez otwór w rękawie podszewki, połącz mankiety z podszewką rękawów.
+            5. Zaszyj otwór ściegiem krytym, zaprasuj przez tkaninę.
+            """, [front, lining], [])
+            .Flat("Przód kurtki i podszewka – prawymi stronami do siebie", (front, "right"), (lining, "wrong"))
+            .Section(SectionTypes.Enclosed, "Krawędź z zamkiem – kurtka i podszewka")
+            .Pose(front, rotY: -25, lift: 4);
         return p;
     }
 
@@ -494,15 +726,50 @@ public static partial class Samples
         var s2 = Sew(p, yoke, "NS", front, "NS", "Ramiona", 1);
         var s3 = Sew(p, sleeve, "CT", front, "SH", "Rękawy", 2);
         var s4 = Sew(p, front, "AP", back, "AP", "Boki", 2);
+        Step(p, "Krojenie z dopasowaniem kraty", """
+            1. Flanelę w kratę tnij **w jednej warstwie** – tylko wtedy masz pewność, że krata zgadza się na obu przodach.
+            2. Wybierz dominujący pasek kraty i ustaw go na tej samej wysokości na przodach, tyle i rękawach
+               (najlepiej na linii pach).
+            3. Karczek i kieszenie możesz wyciąć **ze skosu** – to klasyczny akcent flaneli i nie trzeba dopasowywać kraty.
+            4. Środek przodu (linia guzików) ustaw dokładnie na środku pionowego paska.
+            """, [front, back, yoke, sleeve, cuff, collar, pocket, flap])
+            .Cutting("flannel", "Układ elementów – dominujący pasek kraty na linii pach");
         Step(p, "Kieszenie z patkami", """
-            Podwiń górę kieszeni, przyszyj ją na przodzie z dopasowaniem kraty. Patki zszyj prawymi stronami,
-            wywróć, przestebnuj, wykonaj dziurkę i przyszyj 1,5 cm nad kieszenią.
-            """, [front, pocket, flap]).Pose(flap, rotX: -35, lift: 4);
-        Step(p, "Karczek i ramiona", "Zszyj karczek metodą „burrito” jak w klasycznej koszuli.", [yoke, back, front], [s1, s2]);
-        Step(p, "Rękawy i boki", "Wszyj rękawy i zszyj boki szwem zakładkowym z podwójnym stebnowaniem.", [front, back, sleeve], [s3, s4]);
+            1. Górę kieszeni podwiń 1 cm + 2,5 cm i przestebnuj. Pozostałe brzegi (z czubkiem) zaprasuj na 1 cm.
+            2. Przypnij kieszeń na przodzie tak, żeby **krata kieszeni zgadzała się z kratą przodu**. Przyszyj 2 mm od brzegu.
+            3. Patki zszyj prawymi stronami (spód + wierzch) wzdłuż boków i czubka, przytnij, wywróć, przestebnuj 6 mm.
+            4. Wykonaj dziurkę w patce, przyszyj patkę **1,5 cm nad kieszenią** do góry nogami, przytnij naddatek,
+               odwiń w dół i przestebnuj 6 mm – surowy brzeg schowa się pod spodem.
+            """, [front, pocket, flap])
+            .Stitched("Kieszeń przyszyta 2 mm od brzegu", pocket, "right", StitchStyles.Edgestitch, "B", "C", "M", "D")
+            .Stitched("Patka – stebnowanie 6 mm", flap, "right", StitchStyles.Topstitch, "B", "C", "M", "D")
+            .Pose(flap, rotX: -35, lift: 4);
+        Step(p, "Karczek i ramiona", """
+            Zszyj karczek metodą „burrito”, dokładnie jak w klasycznej koszuli:
+            1. Tył między dwiema warstwami karczka – zszyj, odwiń, przestebnuj 2 mm.
+            2. Przody przypnij do wierzchniego karczka, zwiń całość w rulon i zamknij w spodnim karczku.
+            3. Zszyj ramiona przez trzy warstwy i wywróć przez szyję.
+            """, [yoke, back, front], [s1, s2])
+            .Seam(p, s1, "Tył między warstwami karczka")
+            .Section(SectionTypes.Enclosed, "Szew zamknięty w karczku");
+        Step(p, "Rękawy i boki", """
+            1. Wszyj rękawy szwem zakładkowym – lewymi stronami do siebie, naddatek rękawa przycięty, szerszy zawinięty.
+            2. Przestebnuj **podwójnie**: 2 mm i 6 mm od szwu – to wygląda „roboczo” i wzmacnia gruby materiał.
+            3. Zszyj boki z rękawami tak samo, szwem zakładkowym, od mankietu do dołu.
+            """, [front, back, sleeve], [s3, s4])
+            .Seams(p, "Rękaw do podkroju", s3)
+            .Section(SectionTypes.FlatFelledSeam, "Szew zakładkowy z podwójnym stebnowaniem");
         Step(p, "Kołnierz, mankiety, dół", """
-            Przyszyj kołnierz (tu bez stójki – kołnierz typu *camp*), mankiety i podłóż dół. Wykonaj dziurki i przyszyj guziki.
-            """, [collar, cuff, front, back, sleeve]).Pose(collar, rotX: 20, lift: 5);
+            1. Kołnierz typu *camp* (bez stójki): zszyj obie części po trzech bokach, wywróć, przestebnuj 6 mm.
+            2. Przyszyj kołnierz do dekoltu między przodem a jego odszyciem, wywróć odszycie do środka.
+            3. Mankiety jak w koszuli: złóż, zszyj boki, wywróć, przyszyj spodnią część do lewej strony rękawa,
+               wierzchnią zakryj szew i przestebnuj.
+            4. Podłóż dół wąskim podwinięciem 2 × 7 mm.
+            5. Wykonaj dziurki na lewym przodzie (pionowe) i przyszyj guziki z rogu.
+            """, [collar, cuff, front, back, sleeve])
+            .Stitched("Kołnierz – stebnowanie 6 mm", collar, "right", StitchStyles.Topstitch, "D", "A", "B")
+            .Section(SectionTypes.DoubleFoldHem, "Wąskie podwinięcie dołu")
+            .Pose(collar, rotX: 20, lift: 5);
         return p;
     }
 
@@ -545,19 +812,52 @@ public static partial class Samples
 
         var s1 = Sew(p, front, "NS", back, "NS", "Ramiona");
         var s2 = Sew(p, front, "AP", back, "AP", "Boki");
+        Step(p, "Krojenie i usztywnienie", """
+            1. Tweed w jodełkę ma kierunek – wszystkie elementy przodu tnij **w jednym kierunku** (góra wykroju do góry).
+            2. Tył i podszewkę tnij z satyny, paski regulacji także z satyny.
+            3. Na całe przody naprasuj flizelinę tkaną średniej grubości: żelazko „wełna”, para, docisk 15 s, przez
+               mokrą zaparzaczkę. Zostaw do ostygnięcia na płasko.
+            4. Wzdłuż krawędzi przodu i dekoltu naprasuj taśmę stabilizującą 1 cm (zapobiega wyciąganiu skosu).
+            """, [front, back, welt, strap])
+            .Cutting("tweed", "Przody i listewki z tweedu")
+            .Cutting("satin", "Tył i paski z satyny")
+            .Flat("Przód z flizeliną", (front, "wrong"));
         Step(p, "Kieszenie z listewką", """
-            Naprasuj flizelinę na przody. Wykonaj kieszenie wpuszczane z listewką wzdłuż oznaczonych linii.
-            """, [front, welt]).Pose(welt, lift: 4);
+            1. Listewkę złóż wzdłuż na pół prawymi stronami, zszyj krótkie boki, wywróć, zaprasuj.
+            2. Przyłóż listewkę do linii kieszeni na prawej stronie przodu (brzegi surowe w górę) i przyszyj.
+            3. Nad nią przyłóż worek kieszeni i przyszyj równoległą linię **1 cm wyżej, 5 mm krótszą z obu stron**.
+            4. Rozetnij między szwami z jaskółkami w rogach, przełóż worki na lewą stronę.
+            5. Postaw listewkę do góry i przyszyj jej boki do przodu ściegiem krytym lub przestebnuj 1 mm.
+            6. Zszyj worki kieszeni dookoła.
+            """, [front, welt])
+            .Flat("Listewka na linii kieszeni", (front, "right"), (welt, "right"))
+            .Pose(welt, lift: 4);
         Step(p, "Przód z podszewką", """
-            Zszyj przód z podszewką wzdłuż dekoltu, krawędzi przodu, szpica i pachy. Przytnij naddatki, wywróć, zaprasuj.
-            """, [front]).Pose(front, rotY: -20, lift: 5, flipped: true);
-        Step(p, "Tył z paskiem", """
-            Przyszyj paski regulacji z klamrą na tyle. Zszyj tył z podszewką tyłu, pozostawiając otwarte ramiona i boki.
-            """, [back, strap]).Pose(back, rotY: 180);
-        Step(p, "Łączenie", """
-            Wsuń przody w tył między warstwy i zszyj ramiona oraz boki metodą „burrito”, wywróć przez otwór w boku.
-            Wykonaj dziurki i przyszyj guziki.
-            """, [front, back], [s1, s2]);
+            1. Połóż przód tweedowy na podszewce przodu prawymi stronami do siebie.
+            2. Zszyj wzdłuż **dekoltu, krawędzi przodu, szpica dołu i podkroju pachy** – boki i ramiona zostaw otwarte.
+            3. Przytnij naddatki do 5 mm, natnij łuki co 1 cm, rogi skośnie.
+            4. Wywróć przez ramię, wypchnij szpic i zaprasuj tak, żeby podszewka cofnęła się 1–2 mm do środka.
+            """, [front])
+            .Section(SectionTypes.Enclosed, "Krawędź przodu – tweed i podszewka")
+            .Pose(front, rotY: -20, lift: 5, flipped: true);
+        Step(p, "Tył z paskiem regulacji", """
+            1. Paski regulacji złóż na pół wzdłuż, zszyj, wywróć, zaprasuj szwem na środku spodu.
+            2. Przyszyj paski do tyłu w talii (1–2 cm od boków), na jeden pasek nawlecz klamrę.
+            3. Połóż tył na podszewce tyłu prawymi stronami, zszyj dekolt, pachy i dół. Ramiona i boki zostaw otwarte.
+            4. Wywróć przez bok i zaprasuj.
+            """, [back, strap])
+            .Stitched("Tył – dekolt, pachy i dół zszyte z podszewką", back, "right", StitchStyles.Seam, "CN", "SH", "HS")
+            .Pose(back, rotY: 180);
+        Step(p, "Łączenie i guziki", """
+            1. Wsuń przody do wnętrza tyłu (między tył a podszewkę tyłu) i dopasuj ramiona – zszyj je przez 4 warstwy.
+            2. Tak samo zszyj boki, zostawiając w jednym boku podszewki **otwór 10 cm**.
+            3. Wywróć kamizelkę przez otwór, zaszyj go ręcznie ściegiem krytym.
+            4. Wykonaj 5 dziurek na lewym przodzie (pozioma dziurka „oczko”), przyszyj guziki na nóżce z nici.
+            5. Zaprasuj przez wilgotną zaparzaczkę, przody na rękawnicy krawieckiej.
+            """, [front, back], [s1, s2])
+            .Seam(p, s1, "Ramiona przodu i tyłu")
+            .Seam(p, s2, "Boki")
+            .Machine("buttonhole", 0.4, 4.5, "90/14", "do dziurek", "Dziurka z oczkiem, nić gruba");
         return p;
     }
 
@@ -589,11 +889,35 @@ public static partial class Samples
         var bind = Rect(p, "binding", "Lamówka", "jersey", "neck*1.6", "4").Cut(3).Allowance("0");
         var s1 = Sew(p, front, "NS", back, "NS", "Ramiona");
         var s2 = Sew(p, front, "AP", back, "AP", "Boki");
-        Step(p, "Ramiona", "Zszyj ramiona owerlokiem.", [front, back], [s1]);
-        Step(p, "Lamówki", """
-            Złóż lamówkę na pół, przyszyj do dekoltu i pach lekko naciągając, przełóż na lewą stronę i przestebnuj podwójną igłą.
-            """, [front, back, bind]);
-        Step(p, "Boki i dół", "Zszyj boki i podłóż dół 2 cm.", [front, back], [s2]);
+        Step(p, "Krojenie", """
+            1. Złóż jersey wzdłuż prawą stroną do środka, przód i tył przyłóż do złożenia.
+            2. Lamówki tnij w poprzek kolumienek (największa rozciągliwość wzdłuż lamówki), szerokość 4 cm.
+            3. Zaznacz środek przodu i tyłu na dekolcie.
+            """, [front, back, bind])
+            .Cutting("jersey", "Układ na jerseyu złożonym wzdłuż");
+        Step(p, "Ramiona", """
+            1. Złóż przód z tyłem prawymi stronami, ramiona do ramion.
+            2. Zszyj owerlokiem, wszywając cienką tasiemkę stabilizującą – wąskie ramiączka łatwo się wyciągają.
+            3. Naddatki zaprasuj do tyłu.
+            """, [front, back], [s1])
+            .Seam(p, s1, "Ramiona prawymi stronami")
+            .Machine("overlock", 2.5, 4, "75/11 stretch", "standardowa", "Transport różnicowy 1,3");
+        Step(p, "Lamówki dekoltu i pach", """
+            1. Złóż lamówkę wzdłuż na pół lewą stroną do środka i zaprasuj.
+            2. Przyłóż do dekoltu od prawej strony, surowe brzegi razem, i przyszyj owerlokiem na 6 mm,
+               **lekko naciągając lamówkę** (ok. 10%) – na zaokrągleniach odrobinę mocniej.
+            3. Zaprasuj lamówkę do góry, naddatki do środka i przestebnuj podwójną igłą 3 mm od szwu.
+            4. Tak samo wykończ podkroje pach (przed zszyciem boków – na płasko).
+            """, [front, back, bind])
+            .Section(SectionTypes.Binding, "Lamówka – przekrój")
+            .Machine("twin-needle", 3, 0, "podwójna stretch 2,5/75", "standardowa");
+        Step(p, "Boki i dół", """
+            1. Zszyj boki jednym szwem od pachy do dołu – końce lamówek pach muszą się spotkać.
+            2. Podwiń dół na 2 cm i przeszyj podwójną igłą.
+            3. Zaprasuj przez zaparzaczkę.
+            """, [front, back], [s2])
+            .Seams(p, "Boki prawymi stronami", s2)
+            .Section(SectionTypes.SingleFoldHem, "Podwinięcie dołu");
         return p;
     }
 }

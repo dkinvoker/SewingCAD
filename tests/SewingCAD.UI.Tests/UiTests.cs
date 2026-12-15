@@ -239,8 +239,11 @@ public class UiTests
     public void BlankProjectHasStandardMeasurements()
     {
         var p = ProjectTemplates.Blank(polish: true);
-        Assert.Contains(p.Measurements, m => m.Name == "waist");
+        Assert.Contains(p.Measurements, m => m.Name == "talia");
+        Assert.DoesNotContain(p.Measurements, m => m.Name == "waist");
         Assert.Equal("Nowy projekt", p.Name);
+        var en = ProjectTemplates.Blank(polish: false);
+        Assert.Contains(en.Measurements, m => m.Name == "waist");
     }
 
     [AvaloniaFact]

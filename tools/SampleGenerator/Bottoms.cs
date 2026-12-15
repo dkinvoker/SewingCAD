@@ -61,14 +61,79 @@ public static partial class Samples
         var s2 = Sew(p, front, "HI", back, "HI", "Szew wewnętrzny", 0, t);
         var s3 = Sew(p, front, "CX", back, "CX", "Krok", 2, t);
         var s4 = Sew(p, wb, "C", front, "W0", "Pasek", 1, t);
-        Step(p, "Zaszewki i kieszenie tylne", "Zszyj zaszewki tyłu, wykonaj kieszenie wpuszczane z dwiema wypustkami.", [back]).Pose(back, rotY: 180);
+        Step(p, "Krojenie i oznaczenia", """
+            1. Diagonal ma skośny prążek – wszystkie nogawki tnij **w jednym kierunku** (góra wykroju w tę samą stronę),
+               inaczej nogawki będą się różnić odcieniem.
+            2. Złóż tkaninę wzdłuż, prawą stroną do środka. Linia kantu (nitka prosta) równolegle do brzegu.
+            3. Pasek tnij wzdłuż brzegu, worki kieszeni z cienkiej bawełny.
+            4. Zaznacz zaszewki tyłu, wejścia kieszeni, koniec rozporka i nacięcia kolan.
+            5. Obrzuć owerlokiem wszystkie brzegi nogawek przed szyciem – diagonal mocno się strzępi.
+            """, [front, back, wb, bag, loop])
+            .Cutting("twill", "Układ nogawek na diagonalu")
+            .Cutting("pocketing", "Worki kieszeni");
+        Step(p, "Ustawienie maszyny", """
+            Chinosy szyje się mocną nicią i trochę dłuższym ściegiem. Do stebnowań ozdobnych użyj nici
+            o grubości 40 (*topstitch*) w kolorze kontrastowym, a w szpulce zwykłej nici.
+            """, [front])
+            .Machine("straight", 2.5, 0, "90/14 jeans", "standardowa", "Szwy konstrukcyjne")
+            .Machine("straight", 3.5, 0, "100/16 topstitch", "do stębnowania", "Stebnowania 6 mm, nić 40");
+        Step(p, "Zaszewki i kieszenie tylne", """
+            1. Zszyj zaszewki tyłu od szerokiego końca do czubka, ostatnie 1 cm szyj **dokładnie po krawędzi** złożenia.
+               Nie cofaj ściegu na czubku – zawiąż nitki.
+            2. Zaprasuj zaszewki w stronę środka tyłu na rękawnicy krawieckiej.
+            3. Wykonaj kieszenie wpuszczane z dwiema wypustkami: wypustki 1 cm, worek z podszewki, guzik i dziurka
+               na środku górnej wypustki.
+            """, [back])
+            .Flat("Tył nogawki – zaszewka i linia kieszeni", (back, "wrong"))
+            .Pose(back, rotY: 180);
         Step(p, "Kieszenie skośne", """
-            Przyszyj worek kieszeni do skośnego wejścia, podkrój, przestebnuj 6 mm, dołóż drugą część worka z obłożeniem.
-            """, [front, bag]).Pose(bag, lift: 5);
-        Step(p, "Rozporek", "Wszyj zamek w rozporek z listewką – przestebnowanie zgodnie z linią rozporka.", [front]);
-        Step(p, "Boki i nogawki", "Zszyj boki, zaprasuj na rozprasowanie, potem szwy wewnętrzne nogawek.", [front, back], [s1, s2]);
-        Step(p, "Krok", "Wsuń jedną nogawkę w drugą i zszyj krok od rozporka do tyłu pasa, podwójnie w kroku.", [front, back], [s3]);
-        Step(p, "Pasek i szlufki", "Przyszyj szlufki, pasek, wykonaj dziurkę, przyszyj guzik i podłóż nogawki 3 cm.", [wb, front, back, loop], [s4]).Pose(wb, lift: 4);
+            1. Przyłóż worek kieszeni do skośnego wejścia przodu prawymi stronami i przyszyj.
+            2. Przytnij naddatek do 5 mm, podkrój (przeszyj worek przy szwie, naddatki do worka), żeby worek nie wychodził na wierzch.
+            3. Wywróć worek na lewą stronę, zaprasuj wejście i przestebnuj **6 mm** od brzegu.
+            4. Dołóż drugą część worka z obłożeniem (kawałek diagonalu), dopasuj nacięcia i zszyj worek dookoła.
+            5. Fastryguj górę i bok kieszeni do przodu w naddatku.
+            """, [front, bag])
+            .Flat("Worek kieszeni na wejściu kieszeni", (front, "right"), (bag, "wrong"))
+            .Section(SectionTypes.Facing, "Wejście kieszeni podkrojone i przestebnowane")
+            .Pose(bag, lift: 5);
+        Step(p, "Rozporek na zamek", """
+            1. Zszyj szew środkowy przodów od dołu kroku do znaku końca rozporka.
+            2. Do lewego przodu przyłóż zamek (ząbki przy linii środka) i przyszyj stopką do zamków.
+            3. Listewkę rozporka (obłożenie) przyszyj do prawego przodu, podkrój i wywróć.
+            4. Prawy przód nałóż na zamek 3 mm za środek, przyszyj drugą taśmę zamka do obłożenia.
+            5. Od prawej strony przestebnuj **charakterystyczny łuk** rozporka 3,5 cm od środka, na dole wykonaj rygiel.
+            """, [front])
+            .Stitched("Linia stebnowania rozporka", front, "right", StitchStyles.Topstitch, "C0")
+            .Machine("bartack", 0.4, 3, "90/14 jeans", "standardowa", "Rygiel u dołu rozporka");
+        Step(p, "Boki i szwy wewnętrzne", """
+            1. Przyłóż przód do tyłu prawymi stronami, dopasuj nacięcia (biodro, kolano). Zszyj szew boczny.
+            2. Rozprasuj naddatki na rękawnicy.
+            3. Zszyj szwy wewnętrzne nogawek od kroku do dołu – **szew tyłu jest nieco krótszy**, lekko naciągnij tył
+               w okolicy kolana, żeby nogawka dobrze się układała.
+            4. Rozprasuj, zaprasuj kanty: przód nogawki składamy na linii nitki prostej.
+            """, [front, back], [s1, s2])
+            .Seams(p, "Szew boczny – przód na tyle", s1)
+            .Seams(p, "Szew wewnętrzny", s2)
+            .Section(SectionTypes.PlainSeamOpen, "Szew rozprasowany, brzegi obrzucone");
+        Step(p, "Krok", """
+            1. Wywróć jedną nogawkę na prawą stronę i wsuń ją w drugą (wywróconą na lewo) – prawe strony do siebie.
+            2. Dopasuj szwy wewnętrzne w kroku, przypnij.
+            3. Zszyj krok od końca rozporka przez krok do tyłu pasa. **W kroku przeszyj drugi raz** 2 mm obok – tu szew
+               najbardziej pracuje.
+            4. Przytnij naddatek w kroku do 7 mm i obrzuć razem.
+            """, [front, back], [s3])
+            .Seams(p, "Krok – nogawka w nogawce", s3);
+        Step(p, "Pasek, szlufki i podłożenie", """
+            1. Ze szlufkowego pasa zrób rurkę 1 cm, przestebnuj obie krawędzie, potnij na 6 szlufek po 8 cm.
+            2. Fastryguj szlufki do góry spodni: przy szwach bocznych, po 2 z przodu i 2 z tyłu.
+            3. Pasek z flizeliną przyszyj prawą stroną do lewej strony spodni (szlufki w szwie), złóż na pół,
+               zakryj szew od prawej strony i przestebnuj 2 mm.
+            4. Szlufki odegnij do góry, podwiń końce i przyszyj ryglem do paska.
+            5. Wykonaj dziurkę na pasku, przyszyj guzik. Podłóż nogawki 1 + 3 cm ściegiem krytym.
+            """, [wb, front, back, loop], [s4])
+            .Seam(p, s4, "Pasek do góry spodni")
+            .Section(SectionTypes.FoldedBand, "Pasek złożony, zakrywa szew")
+            .Pose(wb, lift: 4);
         return p;
     }
 
@@ -125,19 +190,71 @@ public static partial class Samples
         var s3 = Sew(p, front, "CX", back, "CX", "Krok", 2, t);
         var s4 = Sew(p, front, "WS", back, "WS", "Boki", 0, t);
         var s5 = Sew(p, wb, "C", front, "W0", "Pasek", 1, t);
+        Step(p, "Krojenie", """
+            1. Denim **zdekatyzuj** dwukrotnie (pranie 40°C) – surowy denim kurczy się nawet 8%.
+            2. Złóż wzdłuż prawą stroną do środka. Nogawki tnij w jednym kierunku, nitka prosta równolegle do brzegu.
+            3. Karczek, kieszenie i pasek z denimu, worki kieszeni z mocnej bawełny.
+            4. Zaznacz kredą wzór ozdobnego stebnowania na kieszeniach tylnych i położenie kieszeni na tyle.
+            """, [front, back, yoke, bpocket, coin, wb])
+            .Cutting("denim", "Układ na denimie złożonym wzdłuż");
+        Step(p, "Maszyna i nici", """
+            Jeansy to gruby materiał i wiele warstw. Klasyczny wygląd daje **gruba nić miodowa (30–40)** w stebnowaniach,
+            zwykła nić w szpulce. Przed grubymi przejściami (szwy zakładkowe w kroku) podłóż pod tył stopki
+            wyrównywacz lub złożony kawałek denimu. Szyj powoli, ręcznie pokrętłem przez najgrubsze miejsca.
+            """, [front])
+            .Machine("straight", 2.5, 0, "100/16 jeans", "standardowa", "Szwy konstrukcyjne")
+            .Machine("straight", 3.5, 0, "100/16 topstitch", "jeans", "Nić 30–40 miodowa; napięcie górnej nici ↑")
+            .Machine("bartack", 0.4, 3.5, "100/16 jeans", "standardowa", "Rygle na kieszeniach i rozporku");
         Step(p, "Kieszenie przednie", """
-            Przyszyj kieszonkę na monety do worka, wszyj worki w wejścia kieszeni, przestebnuj podwójnie.
-            """, [front, coin]).Pose(coin, lift: 4);
+            1. Kieszonkę na monety podwiń u góry 2 × 1 cm i przestebnuj, boki zaprasuj na 1 cm.
+            2. Przyszyj kieszonkę do obłożenia kieszeni (przód worka) dwoma ściegami 2 mm i 6 mm.
+            3. Worek przyszyj do wejścia kieszeni przodu, podkrój, wywróć i przestebnuj **podwójnie** (2 mm i 8 mm).
+            4. Dołóż drugą część worka z obłożeniem, zszyj worek dookoła szwem francuskim.
+            5. Wbij nity w rogach wejścia kieszeni.
+            """, [front, coin])
+            .Flat("Kieszonka na monety na obłożeniu", (front, "right"), (coin, "right"))
+            .Section(SectionTypes.TopstitchedSeam, "Wejście kieszeni – podwójne stebnowanie")
+            .Pose(coin, lift: 4);
         Step(p, "Tył: karczek i kieszenie", """
-            Przestebnuj ozdobny wzór na kieszeniach (przed przyszyciem!). Przyszyj karczek szwem zakładkowym,
-            zszyj szew środkowy tyłu, przyszyj kieszenie i wzmocnij rogi ryglem.
-            """, [back, yoke, bpocket]).Pose(back, rotY: 180).Pose(yoke, rotY: 180).Pose(bpocket, rotY: 180, lift: 3);
-        Step(p, "Szew wewnętrzny i krok", "Zszyj szwy wewnętrzne szwem zakładkowym, następnie krok z rozporkiem.", [front, back], [s2, s3]);
-        Step(p, "Boki", "Zszyj boki, obrzuć i przestebnuj pojedynczo do wysokości kieszeni.", [front, back], [s4]);
+            1. Przestebnuj ozdobny wzór na kieszeniach tylnych **przed ich przyszyciem** – po kredowej linii.
+            2. Podwiń górę kieszeni 1 + 1,5 cm i przestebnuj, resztę brzegów zaprasuj na 1 cm (czubek – idealnie symetryczny).
+            3. Przyszyj karczek do tyłu **szwem zakładkowym**, naddatki w dół, przestebnuj podwójnie.
+            4. Zszyj szew środkowy tyłu szwem zakładkowym (przez karczki).
+            5. Przypnij kieszenie wg oznaczeń, przyszyj podwójnym ściegiem i wzmocnij górne rogi ryglem.
+            """, [back, yoke, bpocket])
+            .Stitched("Kieszeń tylna – podwójne przeszycie", bpocket, "right", StitchStyles.Topstitch, "B", "C", "M", "D")
+            .Section(SectionTypes.FlatFelledSeam, "Karczek – szew zakładkowy")
+            .Pose(back, rotY: 180).Pose(yoke, rotY: 180).Pose(bpocket, rotY: 180, lift: 3);
+        Step(p, "Rozporek z zamkiem", """
+            1. Wszyj zamek między lewym przodem a listewką, jak w chinosach.
+            2. Od prawej strony przestebnuj **łuk rozporka podwójnie** nicią ozdobną.
+            3. Na dole łuku wykonaj rygiel, który przechodzi przez wszystkie warstwy.
+            """, [front])
+            .Stitched("Łuk rozporka", front, "right", StitchStyles.Topstitch, "C0");
+        Step(p, "Szew wewnętrzny i krok", """
+            1. Zszyj szwy wewnętrzne nogawek szwem zakładkowym – naddatek tyłu zawija naddatek przodu.
+            2. Przestebnuj podwójnie od prawej strony. Przy wąskiej nogawce pomaga **wolne ramię** maszyny.
+            3. Zszyj krok od rozporka do szwu wewnętrznego (też zakładkowo); w miejscu spotkania szwów szyj ręcznie pokrętłem.
+            """, [front, back], [s2, s3])
+            .Seams(p, "Szew wewnętrzny nogawki", s2)
+            .Seams(p, "Krok", s3)
+            .Section(SectionTypes.FlatFelledSeam, "Szew zakładkowy z podwójnym stebnowaniem");
+        Step(p, "Boki", """
+            1. Zszyj boki prawymi stronami, przymierz spodnie – to ostatni moment na zwężenie.
+            2. Obrzuć naddatki razem owerlokiem i zaprasuj do tyłu.
+            3. Przestebnuj pojedynczo 6 mm od szwu, **tylko od paska do dołu kieszeni** – reszta zostaje płaska.
+            """, [front, back], [s4])
+            .Seams(p, "Boki prawymi stronami", s4)
+            .Section(SectionTypes.OverlockedSeam, "Szew boczny obrzucony");
         Step(p, "Pasek, nity, guzik", """
-            Przyszyj pasek, szlufki (5 szt.), wbij nity w rogi kieszeni, guzik jeansowy i naszywkę.
-            Podłóż nogawki 2 × 1,5 cm.
-            """, [wb, front, back], [s5]);
+            1. Pasek przyszyj prawą stroną do lewej strony spodni, złóż, zakryj szew od prawej i przestebnuj dookoła.
+            2. Szlufki (5 szt.) przyszyj ryglem u dołu i u góry paska.
+            3. Wybij dziurkę z oczkiem i zamocuj guzik jeansowy (młotkiem przez podkładkę).
+            4. Wbij nity, przyszyj naszywkę skórzaną na tyle paska.
+            5. Podłóż nogawki **2 × 1,5 cm** i przestebnuj nicią ozdobną.
+            """, [wb, front, back], [s5])
+            .Seam(p, s5, "Pasek do spodni")
+            .Section(SectionTypes.DoubleFoldHem, "Podłożenie nogawki 2 × 1,5 cm");
         return p;
     }
 
@@ -168,12 +285,40 @@ public static partial class Samples
         var s1 = Sew(p, front, "WS", back, "WS", "Boki z kieszeniami");
         var s2 = Sew(p, front, "HI", back, "HI", "Szew wewnętrzny");
         var s3 = Sew(p, front, "CX", back, "CX", "Krok");
-        Step(p, "Kieszenie", "Przyszyj worki kieszeni do boków przodu i tyłu, przestebnuj, zszyj boki omijając wejście.", [front, back, pocket], [s1]).Pose(pocket, rotY: 90, lift: 6);
-        Step(p, "Nogawki i krok", "Zszyj szwy wewnętrzne, wsuń nogawkę w nogawkę i zszyj krok.", [front, back], [s2, s3]);
-        Step(p, "Tunel i dół", """
-            Wykonaj dwie dziurki na sznurek na przodzie, podwiń tunel 4 cm, przestebnuj zostawiając otwór, wciągnij gumę i sznurek.
-            Podłóż nogawki 3 cm.
-            """, [front, back]);
+        Step(p, "Krojenie i obrzucanie", """
+            1. Len zdekatyzuj (pranie 40°C) – kurczy się do 5% i po praniu jest przyjemnie miękki.
+            2. Złóż wzdłuż, tnij przód, tył i 4 worki kieszeni (dwie pary).
+            3. Len mocno się strzępi: **obrzuć wszystkie brzegi** owerlokiem lub zygzakiem od razu po wykrojeniu.
+            """, [front, back, pocket])
+            .Cutting("linen", "Układ na lnie złożonym wzdłuż")
+            .Machine("straight", 2.5, 0, "80/12 universal", "standardowa", "Len: żelazko gorące z parą");
+        Step(p, "Kieszenie w szwie bocznym", """
+            1. Worek przyłóż do boku przodu prawymi stronami (między nacięciami) i przyszyj na 1 cm.
+            2. Drugi worek tak samo przyszyj do boku tyłu.
+            3. Odwiń worki na zewnątrz, naddatki do worka i przestebnuj worek 2 mm od szwu – nie będzie wychodził na wierzch.
+            4. Przyłóż przód do tyłu prawymi stronami i zszyj bok **od paska do górnego nacięcia**, dalej dookoła worka,
+               i od dolnego nacięcia do dołu nogawki.
+            5. Zaprasuj worek w stronę przodu.
+            """, [front, back, pocket], [s1])
+            .Flat("Worek przyszyty do boku przodu", (front, "right"), (pocket, "wrong"))
+            .Seams(p, "Boki z workami – szew omija wejście", s1)
+            .Pose(pocket, rotY: 90, lift: 6);
+        Step(p, "Nogawki i krok", """
+            1. Zszyj szwy wewnętrzne obu nogawek prawymi stronami, zaprasuj.
+            2. Wywróć jedną nogawkę na prawą stronę i wsuń w drugą.
+            3. Zszyj krok jednym szwem od przodu do tyłu, w kroku przeszyj podwójnie.
+            """, [front, back], [s2, s3])
+            .Seams(p, "Szew wewnętrzny", s2)
+            .Seams(p, "Krok – nogawka w nogawce", s3);
+        Step(p, "Tunel na gumę i dół", """
+            1. Na przodzie wykonaj **dwie dziurki** na sznurek 2 cm od środka, 2,5 cm poniżej linii złamania tunelu
+               (od lewej strony podklej kawałek flizeliny).
+            2. Podwiń górę 1 cm, potem 3,5 cm i przestebnuj dolny brzeg tunelu, zostawiając 5 cm otworu na tyle.
+            3. Wciągnij gumę 3 cm agrafką, zszyj jej końce zakładką, zaszyj otwór. Przeciągnij sznurek przez dziurki.
+            4. Podwiń nogawki 1 + 2 cm i przestebnuj.
+            """, [front, back])
+            .Section(SectionTypes.DoubleFoldHem, "Tunel z gumą")
+            .Stitched("Tunel – stebnowanie", front, "right", StitchStyles.Topstitch, "W0");
         return p;
     }
 
@@ -207,9 +352,35 @@ public static partial class Samples
         var s2 = Sew(p, front, "HI", back, "HI", "Szew wewnętrzny");
         var s3 = Sew(p, front, "CX", back, "CX", "Krok");
         var s4 = Sew(p, wb, "C", front, "W0", "Pasek");
-        Step(p, "Nogawki", "Zszyj boki (z kieszeniami w szwie) i szwy wewnętrzne.", [front, back], [s1, s2]);
-        Step(p, "Krok", "Zszyj krok jednym szwem od przodu do tyłu.", [front, back], [s3]);
-        Step(p, "Pasek i ściągacze", "Przyszyj pasek, wciągnij gumę i sznurek. Przyszyj ściągacze do nogawek naciągając je.", [wb, cuff, front, back], [s4]);
+        Step(p, "Krojenie", """
+            1. Dresówkę złóż wzdłuż prawą stroną do środka, nogawki ułóż wzdłuż kolumienek.
+            2. Pasek tnij **w poprzek** (rozciągliwość wzdłuż paska), ściągacze nogawek z ribu.
+            3. Zaznacz wejścia kieszeni w szwie bocznym.
+            """, [front, back, wb, cuff])
+            .Cutting("fleece", "Układ na dresówce")
+            .Machine("overlock", 3, 4.5, "90/14 stretch", "standardowa", "Transport różnicowy 1,5");
+        Step(p, "Nogawki z kieszeniami", """
+            1. Przyszyj worki kieszeni do boku przodu i tyłu (jak w szortach), przestebnuj worki.
+            2. Zszyj boki owerlokiem, omijając wejścia kieszeni.
+            3. Zszyj szwy wewnętrzne nogawek od kroku do dołu.
+            """, [front, back], [s1, s2])
+            .Seams(p, "Boki – omijając wejście kieszeni", s1)
+            .Seams(p, "Szew wewnętrzny", s2);
+        Step(p, "Krok", """
+            1. Wsuń nogawkę w nogawkę prawymi stronami do siebie.
+            2. Zszyj krok jednym szwem od przodu do tyłu – szwy wewnętrzne muszą się spotkać.
+            3. Owerlok w kroku przeszyj drugi raz ściegiem prostym 2 mm obok, dla wzmocnienia.
+            """, [front, back], [s3])
+            .Seams(p, "Krok", s3);
+        Step(p, "Pasek ze sznurkiem i ściągacze", """
+            1. Na przodzie paska wykonaj dwie dziurki na sznurek (podklej flizeliną), zszyj pasek w obwód.
+            2. Złóż pasek na pół wzdłuż, przypnij do góry spodni prawą stroną (szew paska na środku tyłu).
+            3. Przyszyj, zostawiając 5 cm otworu; wciągnij gumę 3 cm, zszyj jej końce i zamknij otwór.
+            4. Przeciągnij sznurek przez dziurki.
+            5. Ściągacze nogawek zszyj w obwód, złóż na pół i przyszyj, **naciągając** do obwodu nogawki.
+            """, [wb, cuff, front, back], [s4])
+            .Seam(p, s4, "Pasek złożony na pół do góry spodni")
+            .Section(SectionTypes.FoldedBand, "Pasek z gumą – przekrój");
         return p;
     }
 
@@ -237,9 +408,35 @@ public static partial class Samples
         var s1 = Sew(p, front, "WS", back, "WS", "Boki");
         var s2 = Sew(p, front, "HI", back, "HI", "Szew wewnętrzny");
         var s3 = Sew(p, front, "CX", back, "CX", "Krok");
-        Step(p, "Nogawki", "Zszyj boki i szwy wewnętrzne każdej nogawki.", [front, back], [s1, s2]);
-        Step(p, "Krok", "Wsuń nogawkę w nogawkę (prawymi stronami do siebie) i zszyj krok.", [front, back], [s3]);
-        Step(p, "Tunel i podwinięcie", "Podwiń tunel 1 + 3 cm, przestebnuj zostawiając 5 cm, wciągnij gumę. Podwiń nogawki.", [front, back]);
+        Step(p, "Krojenie w paski", """
+            1. Złóż tkaninę wzdłuż tak, żeby **paski na obu warstwach leżały dokładnie na sobie** – przypnij co 10 cm.
+            2. Przyłóż nogawki nitką prostą wzdłuż pasków. Paski przodu i tyłu powinny spotkać się w szwie bocznym
+               na tej samej wysokości (zgraj dół nogawek z tym samym paskiem).
+            3. Obrzuć brzegi zygzakiem lub owerlokiem.
+            """, [front, back])
+            .Cutting("cotton", "Układ nogawek – dół na tym samym pasku")
+            .Machine("straight", 2.5, 0, "80/12 universal", "standardowa");
+        Step(p, "Nogawki", """
+            1. Przyłóż przód do tyłu prawymi stronami, dopasuj paski (szpilki na każdym pasku).
+            2. Zszyj bok i szew wewnętrzny każdej nogawki, naddatki zaprasuj na tył.
+            3. Jeśli nie masz owerloka, użyj **szwu francuskiego** – piżama będzie często prana.
+            """, [front, back], [s1, s2])
+            .Seams(p, "Boki – paski dopasowane", s1)
+            .Section(SectionTypes.FrenchSeam, "Szew francuski – czyste wnętrze");
+        Step(p, "Krok", """
+            1. Wywróć jedną nogawkę na prawą stronę i wsuń w drugą – prawe strony do siebie.
+            2. Zszyj krok od przodu do tyłu, dopasowując szwy wewnętrzne.
+            3. W kroku przeszyj drugi raz dla wzmocnienia.
+            """, [front, back], [s3])
+            .Seams(p, "Krok", s3);
+        Step(p, "Tunel i podwinięcie", """
+            1. Podwiń górę 1 cm, potem 3 cm (tunel), zaprasuj.
+            2. Przestebnuj dolny brzeg tunelu, zostawiając 5 cm otworu na tyle.
+            3. Wciągnij gumę 2,5 cm agrafką, nałóż końce na siebie 2 cm i zszyj zygzakiem, zamknij otwór.
+            4. Podwiń nogawki 1 + 3 cm i przestebnuj.
+            """, [front, back])
+            .Section(SectionTypes.DoubleFoldHem, "Tunel z gumą")
+            .Stitched("Stebnowanie tunelu", front, "right", StitchStyles.Topstitch, "W0");
         return p;
     }
 
@@ -287,11 +484,36 @@ public static partial class Samples
         ProjectEditor.AddAccessory(p, AccessoryTypes.Rivet, apron.Id, "-bibW/2 + 2", "2", "bibW/2 - 2", "2", count: 2, size: 1, color: "#B87333", finish: "metal", name: "Nity pasków");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Rivet, pocket.Id, "1", "1", "B.x - 1", "1", count: 4, size: 0.9, color: "#B87333", finish: "metal", name: "Nity kieszeni");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Patch, chest.Id, "6.5", "8", size: 5, color: "#2B2B2B", finish: "leather", name: "Naszywka", text: "SC");
-        Step(p, "Obrębienie", "Podwiń wszystkie brzegi fartucha podwójnie i przestebnuj podwójnym ściegiem jasną nicią.", [apron]);
+        Step(p, "Krojenie i maszyna", """
+            1. Canvas woskowany **nie lubi szpilek** – zostawiają trwałe dziurki. Używaj klipsów krawieckich.
+            2. Tnij w pojedynczej warstwie nożem krążkowym, nitka prosta pionowo.
+            3. Nie prasuj gorącym żelazkiem – wosk się topi. Zagięcia zaginaj kostką krawiecką lub młotkiem gumowym.
+            """, [apron, pocket, chest])
+            .Cutting("canvas", "Układ na canvasie")
+            .Machine("straight", 3.5, 0, "110/18 jeans", "teflonowa lub rolkowa", "Nić 30 jasna; stopka nie klei się do wosku");
+        Step(p, "Obrębienie fartucha", """
+            1. Podwiń wszystkie brzegi fartucha 1 cm, potem jeszcze raz 1 cm (obłożenie góry i dół – po 1,5 cm).
+            2. Na łukach pod pachami nacinaj tylko pierwszą warstwę – druga ładnie się ułoży.
+            3. Przestebnuj **podwójnym ściegiem** (2 mm i 8 mm od brzegu) jasną nicią.
+            """, [apron])
+            .Stitched("Obrębienie dookoła – podwójne stebnowanie", apron, "right", StitchStyles.Topstitch, "TL", "TR", "SR", "BR", "BL", "SL")
+            .Section(SectionTypes.DoubleFoldHem, "Brzeg podwinięty dwukrotnie");
         Step(p, "Kieszenie", """
-            Podwiń górę kieszeni 3 cm, zaprasuj boki, przyszyj kieszeń i wykonaj przeszycia przegródek. Rogi wzmocnij nitami.
-            """, [apron, pocket, chest]).Pose(pocket, lift: 4).Pose(chest, lift: 4);
-        Step(p, "Paski", "Przynituj skórzane paski do śliniaka i do boków (paski wiązane w talii).", [apron]);
+            1. Górę kieszeni podwiń 1,5 + 3 cm i przestebnuj. Pozostałe brzegi zagnij na 1,5 cm.
+            2. Przypnij klipsami kieszeń na fartuchu (wg oznaczeń) i przyszyj 2 mm od brzegu, potem drugi raz 8 mm.
+            3. Przeszyj pionowe przegródki wzdłuż linii na kieszeni – od dołu do góry, zakończ ryglem.
+            4. Kieszonkę na piersi przyszyj tak samo, naszywkę przynituj lub przyszyj przed przyszyciem kieszonki.
+            5. Górne rogi kieszeni wzmocnij nitami.
+            """, [apron, pocket, chest])
+            .Flat("Kieszenie na fartuchu", (apron, "right"), (pocket, "right"), (chest, "right"))
+            .Stitched("Kieszeń – przyszycie i przegródki", pocket, "right", StitchStyles.Topstitch, "B", "C", "D")
+            .Pose(pocket, lift: 4).Pose(chest, lift: 4);
+        Step(p, "Paski skórzane", """
+            1. Końce pasków na szyję przyłóż od lewej strony śliniaka, 2 cm od rogów.
+            2. Przebij otwory dziurkaczem i zamocuj nity (2 na każdy pasek).
+            3. Paski w talii przynituj do boków fartucha na wysokości łuku. Końce pasków ścięte ukośnie,
+               krawędzie skóry możesz wygładzić woskiem.
+            """, [apron]);
         return p;
     }
 }
