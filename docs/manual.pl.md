@@ -51,15 +51,20 @@ z bieżących wartości.
 
 ![Podgląd 3D](images/pl-3d.png)
 
-Ubranie na manekinie (męskim lub damskim) zbudowanym z bieżących wymiarów. Przeciągnij, aby obrócić; kółko myszy –
-zoom; przyciski *Przód / Bok / Tył*. Widać tekstury tkanin, nici na szwach, przeszycia, dodatki i haft.
+Ubranie na manekinie (męskim lub damskim) zbudowanym z bieżących wymiarów. Program zszywa elementy wzdłuż szwów
+i układa tkaninę na manekinie symulacją fizyczną – po zmianie wykroju zobaczysz przez kilka sekund, jak tkanina
+„opada” (napis *Szycie i układanie tkaniny…*). Przeciągnij, aby obrócić; kółko myszy – zoom; przyciski
+*Przód / Bok / Tył*. Widać zdjęciowe tekstury tkanin, nici na szwach, przeszycia, dodatki i haft – są „przyszyte” do
+elementu, więc przy obracaniu zostają na swoim miejscu. Szwy, których projekt nie wymienia (np. tył główki rękawa),
+program dopasowuje sam.
 *Zapisz obraz…* zapisuje PNG w wysokiej rozdzielczości.
 
 ![Haft w 3D](images/pl-embroidery-3d.png)
 
 **Haft** rysujesz narzędziem *Haft* na kanwie (kolor, rodzaj ściegu i szerokość ustawiasz na pasku narzędzi) albo
 dodajesz napisy przez agenta AI. Gdzie element trafia na ciele, określa *Umiejscowienie w 3D* w panelu elementu
-(część ciała, wysokość od podstawy szyi, przesunięcie, lustro, „składany” dla ściągaczy i mankietów).
+(część ciała, wysokość od podstawy szyi, przesunięcie, lustro, „składany” dla ściągaczy i mankietów). Część ciała
+*Wokół szyi* układa szalik na karku z końcami z przodu.
 
 ![Jeansy – widok z tyłu](images/pl-jeans-3d.png)
 

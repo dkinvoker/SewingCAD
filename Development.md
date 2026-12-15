@@ -11,8 +11,11 @@ src/
     Editing/       ProjectEditor (validated edit operations shared by UI and MCP), templates, FormulaMath
     Export/        PatternRenderer → Drawing → SvgExporter / PdfWriter / PrintExporter (tiled 1:1),
                    CuttingLayout + BillOfMaterials, BookletExporter (illustrated A4 booklet)
-    Rendering/     software 3D: BodyModel (mannequin from measurements), GarmentRenderer (wraps pieces on the body),
-                   FabricTextures (procedural, with LOD), StrokeFont (embroidery lettering), RasterImage (+PNG)
+    Drape/         cloth simulation: Mannequin (SDF body + mesh), PieceMesher (Delaunay), GarmentLayout (initial
+                   placement by region), GarmentDrape (seam inference, XPBD solver, collisions, cache)
+    Rendering/     BodyModel (proportions from measurements), Scene + GarmentScene (materials, decals, accessories),
+                   SoftwareRenderer (PBR rasteriser), GarmentRenderer (public API), FabricLibrary (CC0 fabric maps in
+                   Assets/Fabrics), OverlayCanvas (decals), StrokeFont, RasterImage (+PNG)
     IO/            ProjectSerializer (System.Text.Json source generation), AppSettings, SampleLibrary (embedded samples)
   SewingCAD.Mcp    – MCP server (stdio) exposing the editor operations as tools; `SewingCAD.exe --mcp [file]`
   SewingCAD.App    – Avalonia desktop app (MVVM, CommunityToolkit.Mvvm), Velopack updates, file association
@@ -28,12 +31,32 @@ undo/redo, re-evaluates and refreshes the views. The MCP server uses the same `P
 file after each change; the editor watches the open file and reloads it, so an agent and a person can work together.
 
 ### 3D preview
-There is no GPU dependency: `GarmentRenderer` builds a mannequin from the active measurements and maps each piece's
-2D coordinates onto the body by region (torso wrap by arc length from the centre line, sleeves as cones around the
-arm, trouser legs blending from the torso into leg tubes, collars, cuffs, waistbands, hoods, pockets). Pieces are
-rasterised with a z-buffer, procedural fabric textures (thread-level weaves, twill, knit, prints) and lighting, then
-seams, topstitching, notions and embroidery are drawn on top. Instruction steps show only their pieces, each with an
-optional pose (rotation, pull-away, wrong side).
+1. **Mannequin** – `Mannequin` builds a signed distance field from `BodyModel` (lofted torso, glutes, chest, round-cone
+   limbs blended with smooth unions), samples it on a 0.8 cm grid (trilinear value + gradient for collisions) and
+   meshes it with surface nets. It is cached per set of measurements.
+2. **Pieces** – `PieceMesher` triangulates each piece (boundary samples per edge, triangular lattice inside,
+   Bowyer–Watson, smoothing) at ~1.5 cm. `GarmentLayout` wraps the piece coordinates on the body by region as the
+   starting shape (torso by arc length, sleeves around the arm, trouser legs, collars, cuffs, hood, scarf).
+3. **Sewing** – `GarmentDrape.BuildSeams` sews fold edges, the project's seams (one-to-one or spread over mirrored
+   copies, grown along continuing edges), then infers missing seams: `Zip` (free edges whose corners already meet),
+   orphan bands/collars/cuffs (best matching free opening) and `Touch` (edges lying on each other). Bands, cuffs and
+   collars are then re-placed as a continuation of the edge they are sewn to; collars roll over.
+4. **Simulation** – XPBD with 10 substeps per frame, 150 frames: edge stretch (woven: inextensible, knits/ribbing
+   compliant and anisotropic), compression-only bending, seams closing during the first third while gravity fades in,
+   cloth–cloth contacts by layer (spatial hash), SDF body collisions with Coulomb friction, floor, waist hold for lower
+   garments. Pockets are bound to their host surface. Results are cached by a hash of the geometry-relevant project
+   data (`GarmentDrape.GetOrSimulate`); `DrapeOptions.Progress` streams intermediate shapes.
+5. **Scene** – `GarmentScene` turns the drape into a `Scene`: fabric materials (`FabricLibrary`: CC0 scans → detail
+   (albedo ratio, roughness, AO) + normal map, procedural prints), a decal texture per piece painted in piece
+   coordinates by `OverlayCanvas` (seams, topstitching, embroidery, labels, zippers…) and accessory meshes.
+6. **Rendering** – `SoftwareRenderer` (visibility buffer, shadow map, SSAO, 2×2 supersampling) for PDF/MCP/tests and as
+   a fallback; `GlSceneRenderer` in the app (OpenGL 3.3 / ES 3.0, same shading in GLSL, PCF shadows, baked AO, MSAA).
+   Instruction steps show only their pieces from the finished drape, with their poses applied.
+
+Working on it: `dotnet run -c Release --project tools/DrapeLab -- final out.png mens-shirt,mens-jeans 20` renders
+samples with timings (`drape` mode prints the seam log, `batch` a row of samples). The OpenGL view can be tested
+without a GPU under Xvfb: `SEWINGCAD_ALLOW_LLVMPIPE=1 xvfb-run SewingCAD --preview-window mens-shirt`
+(`SEWINGCAD_GL_STATS=1` spins the view and prints frame times).
 
 ## File format
 
@@ -68,16 +91,16 @@ Status: ✅ done · 🔜 planned · 💭 maybe later
 
 | | Idea | Notes |
 |---|---|---|
+| ✅ | **Cloth simulation & GPU preview** | XPBD drape with automatic seams, OpenGL view, CC0 photo textures (v0.6) |
 | ✅ | **Sewing booklet PDF** | cover with 3D renders, shopping list, cutting plan, description, every step with its 3D view (v0.4) |
 | ✅ | **Cutting layout & bill of materials** | shelf layout of every piece copy on the fabric width → realistic length to buy; notions and thread list (v0.4) |
 | ✅ | **Live reload for agents** | the editor follows changes an MCP agent writes to the open file (v0.2) |
 | ✅ | **Folded bands** | rib bands, cuffs and waistbands folded lengthwise are shown at half height (v0.3) |
 | 🔜 | **Nested size print** | print all profiles (S–XL) on top of each other in different colours/dashes, the classic multi-size sheet |
 | 🔜 | **Dart and slash-and-spread tools** | rotate a dart, add fullness by cutting and spreading a piece; tools that write formulas, not numbers |
+| 🔜 | **Faster drape** | parallel constraint solving (graph colouring), mesh caching, GPU simulation |
 | 🔜 | **Seam walking** | walk two edges against each other to check notches and lengths visually |
 | 🔜 | **Measurement import** | CSV / JSON import of measurement sets, a "how to measure" picture guide |
-| 💭 | **Photo textures** | optional download of CC0 fabric photos (e.g. ambientCG) next to the procedural textures |
 | 💭 | **Industry export** | DXF-AAMA / ASTM export for cutting tables and plotters |
-| 💭 | **Cloth simulation** | a real mass-spring drape instead of wrapping pieces on the body |
 | 💭 | **macOS / Linux builds** | Core and UI are cross-platform already; needs packaging, file association and signing per OS |
 | 💭 | **Plugin API** | scripted pattern blocks (C# scripts) and custom notions |

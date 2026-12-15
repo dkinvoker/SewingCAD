@@ -3,6 +3,38 @@
 All notable changes to SewingCAD. Versions are `major.minor.build`; the build number is assigned by CI on every push to `main`.
 The newest section is used as the GitHub release notes.
 
+## [0.6] – 2026-12-15
+
+### Added
+- **New 3D preview with cloth simulation.** The pieces are meshed, placed around the mannequin, sewn together along
+  their seams and draped by a physical cloth simulation (XPBD: stretch, bending, gravity, friction, collisions with the
+  body and between layers). Seams that the project does not list (the back of a sleeve cap, the lower side seam,
+  collars and cuffs without a seam) are found automatically. Trousers, shorts and skirts stay at the waist, aprons are
+  tied, scarves go around the neck, collars roll over their stand, rib bands contract.
+- **OpenGL view** in the editor: instant rotation and zoom, soft shadows, 4x antialiasing; the drape runs in the
+  background and is shown live while the fabric settles; results are cached, so colour changes and new angles are
+  immediate. Without OpenGL (or with `SEWINGCAD_SOFTWARE_3D=1`) the same scene is drawn by the software renderer.
+- **Photographed fabric textures** for all 15 fabric types (CC0 scans from Poly Haven and ambientCG, see
+  `src/SewingCAD.Core/Assets/Fabrics/README.md`): weave detail, roughness and normal maps, tinted with the material
+  colour; stripes, gingham, flannel plaid, dots and herringbone are woven into the colour.
+- New mannequin: smooth anatomical body (shoulders, chest, glutes, knees, hands and feet) built from the measurements,
+  in a relaxed A pose.
+- Physically based shading for fabrics: wrapped diffuse, GGX highlights, cloth sheen, ACES tone mapping, shadows and
+  ambient occlusion – the same model in the OpenGL view, the PDF booklet and MCP renders.
+- Stitches, topstitching, embroidery, labels, patches, zippers, ribbons, lace and fringe are painted into the fabric of
+  each piece, so they stay fixed to the piece and bend with it when the view turns; buttons, snaps, rivets and buckles
+  are small 3D objects. Trouser flies and invisible zips are shown hidden.
+- Body region **neck** (scarf around the neck).
+- `tools/DrapeLab`: renders samples with timings for working on the simulation and renderer.
+
+### Changed
+- Pockets, flaps and patches lie on top of the piece they are sewn to, in order.
+- The shirt collar stand is visible again.
+
+### Performance
+- A garment drapes in about 1–4 s on a 4-core CPU (in the background); rotating the OpenGL view costs a few
+  milliseconds per frame on a GPU.
+
 ## [0.4] – 2026-12-14
 
 ### Added
