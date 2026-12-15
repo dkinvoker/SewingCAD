@@ -187,6 +187,20 @@ public sealed partial class FigurePieceRow(FigureRow figure, FigurePiece model)
         }
     }
 
+    public static readonly string[] Rotations = ["0°", "90°", "180°", "270°"];
+
+    /// <summary>Rotation as one of <see cref="Rotations"/> (other angles are shown rounded to the nearest quarter turn).</summary>
+    public string RotationText
+    {
+        get => Rotations[(int)Math.Round(Model.Rotation / 90) % 4];
+        set
+        {
+            if (value == null) return;
+            var deg = double.Parse(value.TrimEnd('°'), System.Globalization.CultureInfo.InvariantCulture);
+            if (Math.Abs(deg - Model.Rotation) > 1e-9) Rotation = deg;
+        }
+    }
+
     public double Rotation
     {
         get => Model.Rotation;

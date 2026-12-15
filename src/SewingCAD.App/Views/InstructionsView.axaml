@@ -104,14 +104,14 @@
                       <ItemsControl ItemsSource="{Binding Pieces}">
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="vm:FigurePieceRow">
-                            <Grid ColumnDefinitions="*,*,70,Auto,Auto" ColumnSpacing="4" Margin="0,1">
+                            <Grid ColumnDefinitions="*,*,76,Auto,Auto" ColumnSpacing="4" Margin="0,1">
                               <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding $parent[ItemsControl].((vm:FigureRow)DataContext).AllPieces}" SelectedItem="{Binding Piece}">
                                 <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:PieceRow"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
                               </ComboBox>
                               <ComboBox Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:FigurePieceRow.Sides}" SelectedItem="{Binding Side}">
                                 <ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=Side_}" /></DataTemplate></ComboBox.ItemTemplate>
                               </ComboBox>
-                              <NumericUpDown Grid.Column="2" Classes="small" Increment="90" FormatString="0°" Value="{Binding Rotation}" ToolTip.Tip="{l:T RotationDeg}" />
+                              <ComboBox Grid.Column="2" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:FigurePieceRow.Rotations}" SelectedItem="{Binding RotationText}" ToolTip.Tip="{l:T RotationDeg}" />
                               <CheckBox Grid.Column="3" MinWidth="0" Content="{l:T InterfacingShort}" IsChecked="{Binding Interfacing}" ToolTip.Tip="{l:T Interfacing}" />
                               <Button Grid.Column="4" Classes="toolbar" Padding="3" Content="✕" Command="{Binding RemoveCommand}" />
                             </Grid>
