@@ -4,9 +4,10 @@
   "author": "SewingCAD",
   "category": "Akcesoria",
   "audience": "unisex",
+  "kind": "object",
   "difficulty": 1,
   "summary": "Mocna torba z p\u0142\u00F3tna z dnem, d\u0142ugimi uchwytami, kieszeni\u0105 wewn\u0119trzn\u0105 i wyhaftowanym napisem.",
-  "description": "# Torba na zakupy\n\nTorba z grubego **p\u0142\u00F3tna canvas** z p\u0142askim dnem i d\u0142ugimi uchwytami na rami\u0119.\nNa przedniej \u015Bciance wyhaftowany napis *\u201EZakupy\u201D* i listek.\n\n## Materia\u0142y\n- canvas 340 g/m\u00B2 \u2013 0,6 m, ta\u015Bma no\u015Bna 3 cm \u2013 1,4 m (albo uchwyty z tkaniny).\n\n\u003E W podgl\u0105dzie 3D torba jest pokazana przy\u0142o\u017Cona do manekina.",
+  "description": "# Torba na zakupy\n\nTorba z grubego **p\u0142\u00F3tna canvas** z p\u0142askim dnem i d\u0142ugimi uchwytami na rami\u0119.\nNa przedniej \u015Bciance wyhaftowany napis *\u201EZakupy\u201D* i listek.\n\n## Materia\u0142y\n- canvas 340 g/m\u00B2 \u2013 0,6 m, ta\u015Bma no\u015Bna 3 cm \u2013 1,4 m (albo uchwyty z tkaniny).\n\n\u003E Torba to przedmiot, nie ubranie: w podgl\u0105dzie 3D stoi zszyta na pod\u0142odze, z wype\u0142nionym dnem i uchwytami.",
   "measurements": [
     {
       "name": "wzrost",
@@ -135,6 +136,12 @@
           "isConstruction": false
         },
         {
+          "name": "Cn",
+          "x": "szerTorby - g\u0142\u0119boko\u015B\u0107/2",
+          "y": "wysTorby - g\u0142\u0119boko\u015B\u0107/2",
+          "isConstruction": false
+        },
+        {
           "name": "C2",
           "x": "szerTorby - g\u0142\u0119boko\u015B\u0107/2",
           "y": "wysTorby",
@@ -144,6 +151,12 @@
           "name": "D2",
           "x": "g\u0142\u0119boko\u015B\u0107/2",
           "y": "wysTorby",
+          "isConstruction": false
+        },
+        {
+          "name": "Dn",
+          "x": "g\u0142\u0119boko\u015B\u0107/2",
+          "y": "wysTorby - g\u0142\u0119boko\u015B\u0107/2",
           "isConstruction": false
         },
         {
@@ -184,6 +197,13 @@
         {
           "kind": "Line",
           "from": "C",
+          "to": "Cn",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "Cn",
           "to": "C2",
           "isFold": false,
           "label": ""
@@ -198,6 +218,13 @@
         {
           "kind": "Line",
           "from": "D2",
+          "to": "Dn",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "Dn",
           "to": "D",
           "isFold": false,
           "label": ""
@@ -217,9 +244,9 @@
         "G2"
       ],
       "placement": {
-        "region": "pocket",
-        "top": 30,
-        "offset": -19,
+        "region": "front",
+        "top": 0,
+        "offset": 0,
         "mirror": false,
         "hidden": false,
         "folded": false
@@ -311,9 +338,9 @@
         "G2"
       ],
       "placement": {
-        "region": "flat",
+        "region": "strap",
         "top": 0,
-        "offset": 0,
+        "offset": 10,
         "mirror": false,
         "hidden": false,
         "folded": false
@@ -437,38 +464,7 @@
       "notes": ""
     }
   ],
-  "accessories": [
-    {
-      "id": "acc1",
-      "type": "ribbon",
-      "name": "Uchwyt lewy",
-      "pieceId": "body",
-      "x": "9",
-      "y": "0",
-      "x2": "9",
-      "y2": "-28",
-      "size": 3,
-      "color": "#22356B",
-      "finish": "fabric",
-      "count": 1,
-      "text": ""
-    },
-    {
-      "id": "acc2",
-      "type": "ribbon",
-      "name": "Uchwyt prawy",
-      "pieceId": "body",
-      "x": "szerTorby - 9",
-      "y": "0",
-      "x2": "szerTorby - 9",
-      "y2": "-28",
-      "size": 3,
-      "color": "#22356B",
-      "finish": "fabric",
-      "count": 1,
-      "text": ""
-    }
-  ],
+  "accessories": [],
   "embroideries": [
     {
       "id": "emb1",
@@ -480,13 +476,13 @@
           "color": "#22356B",
           "width": 2.5,
           "points": [
-            7,
+            9,
             14,
-            9.667,
+            11.667,
             14,
-            7,
+            9,
             18,
-            9.667,
+            11.667,
             18
           ],
           "closed": false
@@ -496,11 +492,11 @@
           "color": "#22356B",
           "width": 2.5,
           "points": [
-            10.467,
+            12.467,
             18,
-            11.8,
+            13.8,
             14,
-            13.133,
+            15.133,
             18
           ],
           "closed": false
@@ -510,9 +506,9 @@
           "color": "#22356B",
           "width": 2.5,
           "points": [
-            10.933,
+            12.933,
             16.667,
-            12.667,
+            14.667,
             16.667
           ],
           "closed": false
@@ -522,9 +518,9 @@
           "color": "#22356B",
           "width": 2.5,
           "points": [
-            13.933,
+            15.933,
             14,
-            13.933,
+            15.933,
             18
           ],
           "closed": false
@@ -534,9 +530,9 @@
           "color": "#22356B",
           "width": 2.5,
           "points": [
-            16.6,
+            18.6,
             14,
-            13.933,
+            15.933,
             16.333
           ],
           "closed": false
@@ -546,9 +542,9 @@
           "color": "#22356B",
           "width": 2.5,
           "points": [
-            14.8,
+            16.8,
             15.733,
-            16.6,
+            18.6,
             18
           ],
           "closed": false
@@ -558,17 +554,17 @@
           "color": "#22356B",
           "width": 2.5,
           "points": [
-            17.4,
-            14,
-            17.4,
-            17.333,
-            18.067,
-            18,
             19.4,
-            18,
-            20.067,
+            14,
+            19.4,
             17.333,
             20.067,
+            18,
+            21.4,
+            18,
+            22.067,
+            17.333,
+            22.067,
             14
           ],
           "closed": false
@@ -578,19 +574,19 @@
           "color": "#22356B",
           "width": 2.5,
           "points": [
-            20.867,
+            22.867,
             18,
-            20.867,
-            14,
             22.867,
             14,
-            23.533,
+            24.867,
+            14,
+            25.533,
             14.667,
-            23.533,
+            25.533,
             15.333,
-            22.867,
+            24.867,
             16,
-            20.867,
+            22.867,
             16
           ],
           "closed": false
@@ -600,11 +596,11 @@
           "color": "#22356B",
           "width": 2.5,
           "points": [
-            24.333,
+            26.333,
             14,
-            25.667,
+            27.667,
             16,
-            27,
+            29,
             14
           ],
           "closed": false
@@ -614,9 +610,9 @@
           "color": "#22356B",
           "width": 2.5,
           "points": [
-            25.667,
+            27.667,
             16,
-            25.667,
+            27.667,
             18
           ],
           "closed": false
@@ -669,11 +665,11 @@
   "seams": [
     {
       "id": "seam1",
-      "name": "Boki",
+      "name": "Bok prawy",
       "pieceA": "body",
       "edgeA": 1,
       "pieceB": "body",
-      "edgeB": 5,
+      "edgeB": 1,
       "threadColor": "",
       "topstitchRows": 0,
       "topstitchDistance": 0.6,
@@ -681,11 +677,47 @@
     },
     {
       "id": "seam2",
+      "name": "Bok lewy",
+      "pieceA": "body",
+      "edgeA": 7,
+      "pieceB": "body",
+      "edgeB": 7,
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam3",
       "name": "Dno",
       "pieceA": "body",
       "edgeA": 4,
       "pieceB": "body",
       "edgeB": 4,
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam4",
+      "name": "Naro\u017Cnik prawy",
+      "pieceA": "body",
+      "edgeA": 2,
+      "pieceB": "body",
+      "edgeB": 3,
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam5",
+      "name": "Naro\u017Cnik lewy",
+      "pieceA": "body",
+      "edgeA": 5,
+      "pieceB": "body",
+      "edgeB": 6,
       "threadColor": "",
       "topstitchRows": 0,
       "topstitchDistance": 0.6,
@@ -760,7 +792,10 @@
       ],
       "seams": [
         "seam1",
-        "seam2"
+        "seam2",
+        "seam3",
+        "seam4",
+        "seam5"
       ],
       "poses": {},
       "figures": [
@@ -790,7 +825,7 @@
             },
             {
               "pieceId": "body",
-              "edge": 5,
+              "edge": 1,
               "offset": -1,
               "style": "seam",
               "from": 0,
@@ -801,9 +836,9 @@
             {
               "type": "arrow",
               "pieceId": "body",
-              "x": 30.4,
+              "x": 38,
               "y": 18.5,
-              "x2": 7.599999999999998,
+              "x2": 38,
               "y2": 18.5,
               "text": ""
             }
@@ -828,7 +863,7 @@
           "stitches": [
             {
               "pieceId": "body",
-              "edge": 4,
+              "edge": 2,
               "offset": -1,
               "style": "seam",
               "from": 0,
@@ -836,7 +871,7 @@
             },
             {
               "pieceId": "body",
-              "edge": 4,
+              "edge": 3,
               "offset": -1,
               "style": "seam",
               "from": 0,
@@ -847,10 +882,10 @@
             {
               "type": "arrow",
               "pieceId": "body",
-              "x": 2.5,
-              "y": 39.5,
-              "x2": 2.5,
-              "y2": 39.5,
+              "x": 35,
+              "y": 37.5,
+              "x2": 33.5,
+              "y2": 39,
               "text": ""
             }
           ],

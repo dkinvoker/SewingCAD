@@ -324,6 +324,11 @@ internal static class Strings
         ["Reg_pocket"] = ("Pocket / patch", "Kieszeń / nakładka"),
         ["Reg_neck"] = ("Around the neck (scarf)", "Wokół szyi (szalik)"),
         ["Reg_flat"] = ("Not shown in 3D", "Nie pokazuj w 3D"),
+        ["Reg_strap"] = ("Handle / strap (objects)", "Uchwyt / pasek (przedmioty)"),
+        ["ProjectKindLabel"] = ("What you are sewing", "Co szyjesz"),
+        ["PKind_garment"] = ("Garment – shown on the mannequin", "Ubranie – na manekinie"),
+        ["PKind_object"] = ("Object – bag, pillow, pouch, toy…", "Przedmiot – torba, poduszka, kosmetyczka…"),
+        ["ProjectKindHelp"] = ("An object is sewn up in 3D from the seams listed in the project (a piece cut twice gives a front and a back), filled out and shown standing on its own, without the mannequin. Handles: set the piece's 3D region to Handle.", "Przedmiot jest zszywany w 3D ze szwów z listy (element krojony 2× to przód i tył), wypełniany i pokazany samodzielnie, bez manekina. Uchwyty: ustaw elementowi region 3D „Uchwyt”."),
         ["Man_male"] = ("Male", "Męski"),
         ["Man_female"] = ("Female", "Damski"),
 

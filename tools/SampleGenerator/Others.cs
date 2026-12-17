@@ -272,26 +272,31 @@ public static partial class Samples
             ## Materiały
             - canvas 340 g/m² – 0,6 m, taśma nośna 3 cm – 1,4 m (albo uchwyty z tkaniny).
 
-            > W podglądzie 3D torba jest pokazana przyłożona do manekina.
+            > Torba to przedmiot, nie ubranie: w podglądzie 3D stoi zszyta na podłodze, z wypełnionym dnem i uchwytami.
             """, mannequin: "female");
+        p.Kind = ProjectKinds.Object;
         Mat(p, "canvas", "Canvas ecru", FabricTypes.Canvas, "#E8DFC9", 340);
         Mat(p, "lining", "Bawełna w kropki", FabricTypes.Cotton, "#22356B", 120, "dots", "#F2F2F2");
         p.ThreadColor = "#3C3C3C";
         Vars(p, ("bagW", "38", "Szerokość"), ("bagH", "42", "Wysokość"), ("depth", "10", "Głębokość dna"));
         var body = Piece(p, "body", "Ścianka torby", "canvas")
-            .Pt("A", "0", "0").Pt("B", "bagW", "0").Pt("C", "bagW", "bagH - depth/2").Pt("C2", "bagW - depth/2", "bagH")
-            .Pt("D2", "depth/2", "bagH").Pt("D", "0", "bagH - depth/2")
-            .Outline("A", "B", "C", "C2", "D2", "D").Sa("A", "4", "obłożenie").Grain("bagW/2", "5", "bagH - 8").Cut(2).Allowance("1")
-            .Place("pocket", top: 30, offset: -19);
-        var handle = Rect(p, "handle", "Uchwyt", "canvas", "8", "65").Cut(2).Allowance("1").Note("Złóż na 4 i przestebnuj z obu stron.");
+            .Pt("A", "0", "0").Pt("B", "bagW", "0").Pt("C", "bagW", "bagH - depth/2").Pt("Cn", "bagW - depth/2", "bagH - depth/2")
+            .Pt("C2", "bagW - depth/2", "bagH").Pt("D2", "depth/2", "bagH").Pt("Dn", "depth/2", "bagH - depth/2").Pt("D", "0", "bagH - depth/2")
+            .Outline("A", "B", "C", "Cn", "C2", "D2", "Dn", "D").Sa("A", "4", "obłożenie").Grain("bagW/2", "5", "bagH - 8").Cut(2).Allowance("1")
+            .Place("front");
+        var handle = Rect(p, "handle", "Uchwyt", "canvas", "8", "65").Cut(2).Allowance("1").Note("Złóż na 4 i przestebnuj z obu stron.")
+            .Place("strap", offset: 10);
         var pocket = Rect(p, "pocket", "Kieszeń wewnętrzna", "lining", "18", "16").Allowance("1");
-        Text(p, body, "ZAKUPY", 7, 14, 4, "#22356B", "satin", 2.5);
+        Text(p, body, "ZAKUPY", 9, 14, 4, "#22356B", "satin", 2.5);
         Stroke(p, body, "Listek", "#3E7B3A", "fill", 1.5, true, 26, 24, 29, 21, 31, 24, 29, 28);
         Stroke(p, body, "Ogonek", "#3E7B3A", "stem", 1, false, 26, 24, 23, 26);
-        ProjectEditor.AddAccessory(p, AccessoryTypes.Ribbon, body.Id, "9", "0", "9", "-28", size: 3, color: "#22356B", finish: "fabric", name: "Uchwyt lewy");
-        ProjectEditor.AddAccessory(p, AccessoryTypes.Ribbon, body.Id, "bagW - 9", "0", "bagW - 9", "-28", size: 3, color: "#22356B", finish: "fabric", name: "Uchwyt prawy");
-        var s1 = Sew(p, body, "B", body, "D", "Boki", 0);
-        var s2 = Sew(p, body, "D2", body, "D2", "Dno", 0);
+        // front and back copy: right side, left side and bottom; the cut-out corners are boxed (each corner's two edges
+        // are sewn to each other) – that is what gives the bag its flat bottom
+        var s1 = Sew(p, body, "B", body, "B", "Bok prawy", 0);
+        var s1b = Sew(p, body, "D", body, "D", "Bok lewy", 0);
+        var s2 = Sew(p, body, "C2", body, "C2", "Dno", 0);
+        var s3 = Sew(p, body, "C", body, "Cn", "Narożnik prawy", 0);
+        var s3b = Sew(p, body, "D2", body, "Dn", "Narożnik lewy", 0);
         Step(p, "Krojenie", """
             1. Canvas i podszewkę wypierz przed krojeniem.
             2. Wytnij 2 ścianki z canvasu i 2 z podszewki (z tej samej formy), uchwyty i kieszeń.
@@ -310,9 +315,9 @@ public static partial class Samples
             2. Złóż ścianki canvasu prawymi stronami i zszyj boki oraz dno, **bez narożników**. Rozprasuj.
             3. Narożniki: rozłóż róg tak, żeby szew boku leżał na szwie dna, i zszyj w poprzek – powstaje płaskie dno.
             4. Tak samo zszyj podszewkę, zostawiając w dnie **otwór 12 cm** do wywrócenia.
-            """, [body, pocket], [s1, s2])
+            """, [body, pocket], [s1, s1b, s2, s3, s3b])
             .Seam(p, s1, "Ścianki prawymi stronami – boki")
-            .Seam(p, s2, "Narożnik dna zszyty w poprzek");
+            .Seam(p, s3, "Narożnik dna zszyty w poprzek");
         Step(p, "Uchwyty", """
             1. Złóż uchwyt wzdłuż na pół i zaprasuj, rozłóż i zagnij oba brzegi do środkowego zgięcia, złóż znów na pół – 4 warstwy.
             2. Przestebnuj **2 mm od obu krawędzi**.

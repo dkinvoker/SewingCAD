@@ -16,6 +16,13 @@ public sealed class Project
     public string Category { get; set; } = "";
     /// <summary>"men", "women", "unisex", "kids".</summary>
     public string Audience { get; set; } = "unisex";
+    /// <summary>
+    /// What is being sewn: <see cref="ProjectKinds.Garment"/> (worn, shown on the mannequin) or
+    /// <see cref="ProjectKinds.Object"/> (a bag, pouch, pillow, toy, blanket…: sewn up and shown standing on its own).
+    /// </summary>
+    public string Kind { get; set; } = ProjectKinds.Garment;
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool IsObject => Kind == ProjectKinds.Object;
     /// <summary>1 (easy) .. 5 (expert).</summary>
     public int Difficulty { get; set; } = 1;
     /// <summary>Short summary shown on the start page (plain text).</summary>
@@ -79,4 +86,11 @@ public sealed class PreviewSettings
     public string Mannequin { get; set; } = "male";
     /// <summary>Background colour of the 3D view.</summary>
     public string Background { get; set; } = "#ECEFF3";
+}
+
+public static class ProjectKinds
+{
+    public const string Garment = "garment";
+    public const string Object = "object";
+    public static readonly string[] All = [Garment, Object];
 }

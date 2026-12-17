@@ -55,6 +55,11 @@ public class LayoutScreenshots
                 ed.SelectedTabIndex = 3;
                 Shot("description");
                 ed.IsDirty = false;
+                vm.OpenSample("tote-bag");
+                vm.Editor!.SelectedTabIndex = 1;
+                Shot("object-preview");
+                vm.Editor.SelectedTabIndex = 3;
+                Shot("object-description");
                 vm.NewProject();
                 var ne = vm.Editor!;
                 Shot("pattern-empty");

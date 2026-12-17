@@ -3,6 +3,19 @@
 All notable changes to SewingCAD. Versions are `major.minor.build`; the build number is assigned by CI on every push to `main`.
 The newest section is used as the GitHub release notes.
 
+## [0.12] – 2026-12-17
+
+### Added
+- **Objects, not only garments.** On the *Description* tab choose *What you are sewing: Garment / Object*. An object
+  (bag, pillow, pouch, toy, blanket…) is shown in 3D on its own, without the mannequin: a piece cut twice becomes the
+  front and the back, exactly the listed seams are sewn (openings stay open), the shape is filled out and set down on
+  the floor; pieces sewn to nothing lie flat. New 3D region **Handle**: a strap piece rises in an arch over the top
+  edge. MCP `set_project_info` has a `kind` parameter.
+- The tote bag sample is now an object: boxed corners for a flat bottom, two handles, standing on the floor.
+
+### Fixed
+- Check boxes, radio buttons and sliders use the app's indigo accent instead of the system's blue.
+
 ## [0.11] – 2026-12-17
 
 ### Added

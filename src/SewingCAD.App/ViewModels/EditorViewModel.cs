@@ -287,6 +287,20 @@ public sealed partial class EditorViewModel : ViewModelBase
         set => Apply(p => p.Category = value, nameof(ProjectCategory));
     }
 
+    public static IReadOnlyList<string> ProjectKindList { get; } = Core.Model.ProjectKinds.All;
+
+    public string ProjectKind
+    {
+        get => Project.Kind;
+        set
+        {
+            Apply(p => p.Kind = value, nameof(ProjectKind));
+            OnPropertyChanged(nameof(IsObjectProject));
+        }
+    }
+
+    public bool IsObjectProject => Project.IsObject;
+
     public string ProjectAudience
     {
         get => Project.Audience;
@@ -457,6 +471,8 @@ public sealed partial class EditorViewModel : ViewModelBase
             Sync(Variables, Project.Variables, v => new VariableRow(this, v), r => r.Model);
             SyncStrings(ProfileNames, Project.Profiles.Select(p => p.Name).ToList());
             OnPropertyChanged(nameof(CanNestSizes));
+            OnPropertyChanged(nameof(ProjectKind));
+            OnPropertyChanged(nameof(IsObjectProject));
             Sync(Pieces, Project.Pieces, p => new PieceRow(this, p), r => r.Model);
             Sync(Materials, Project.Materials, m => new MaterialRow(this, m), r => r.Model);
             Sync(Accessories, Project.Accessories, a => new AccessoryRow(this, a), r => r.Model);

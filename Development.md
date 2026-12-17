@@ -46,6 +46,11 @@ file after each change; the editor watches the open file and reloads it, so an a
    cloth–cloth contacts by layer (spatial hash), SDF body collisions with Coulomb friction, floor, waist hold for lower
    garments. Pockets are bound to their host surface. Results are cached by a hash of the geometry-relevant project
    data (`GarmentDrape.GetOrSimulate`); `DrapeOptions.Progress` streams intermediate shapes.
+   **Objects** (`Project.Kind = "object"`: bags, pillows, toys) skip the mannequin: `ObjectLayout` stacks the front
+   and back copy of each piece (loose pieces lie flat), only the project's seams are sewn (no zip/touch inference, so
+   openings stay open), gravity is off, every substep pushes the cloth along its normals (inflation, mean push
+   removed) and the rigid linear/angular momentum is taken out, so the shape fills out in place; it is then set down
+   on the floor. `ObjectStraps` builds handle loops (region `strap`) from the final top edge.
 5. **Scene** – `GarmentScene` turns the drape into a `Scene`: fabric materials (`FabricLibrary`: CC0 scans → detail
    (albedo ratio, roughness, AO) + normal map, procedural prints), a decal texture per piece painted in piece
    coordinates by `OverlayCanvas` (seams, topstitching, embroidery, labels, zippers…) and accessory meshes.

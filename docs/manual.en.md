@@ -78,6 +78,16 @@ the back of the neck with both ends in front.
 
 ![Jeans from the back](images/en-jeans-3d.png)
 
+### Objects: bags, pillows, pouches
+
+For something that is not worn, set **What you are sewing → Object** on the *Description* tab. The 3D preview then
+shows it on its own, without the mannequin: a piece cut twice becomes the front and the back, **exactly the seams in
+the list** are sewn (the top of a bag stays open), the shape is filled out like a bag with paper inside or a pillow
+with its insert, and it is set down on the floor. A seam between the same edge joins front to back; a seam between two
+edges of one piece closes it (e.g. the boxed corners of a bag). Give handles the 3D region **Handle** and an *Offset*
+(distance of the ends from the middle, cm) – they rise in an arch over the top edge. A piece sewn to nothing (a
+blanket, a placemat) lies flat.
+
 ## 6. Sewing instructions
 
 ![Instructions](images/en-instructions.png)
