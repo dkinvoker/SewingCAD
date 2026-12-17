@@ -40,6 +40,8 @@ public class LayoutScreenshots
                 ed.SelectedPiece = ed.Pieces.First();
                 for (var i = 0; i < 5; i++) { ed.SideTabIndex = i; Shot($"side{i}"); }
                 ed.SideTabIndex = 0;
+                ed.SelectedTabIndex = 1;
+                Shot("preview");
                 ed.SelectedTabIndex = 2;
                 Shot("instructions");
                 ed.SelectedStep = ed.Steps[2];

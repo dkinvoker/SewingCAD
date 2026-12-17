@@ -9,6 +9,10 @@ The newest section is used as the GitHub release notes.
 - **Crash recovery.** While a project has unsaved changes, SewingCAD keeps a copy of it every minute. If the app is
   closed by a crash, power cut or killed process, the start page shows *Unsaved work found* with Restore / Discard.
 
+### Changed
+- In the dark theme the 3D preview stands in a dark studio (unless the project chose its own backdrop colour); saved
+  images and the booklet keep the light studio.
+
 ### Fixed
 - Home, New project, Open project and dropping a file on the window no longer throw away unsaved changes: they ask
   *Save changes?* first (Save / Don't save / Cancel), like closing the window already did.

@@ -103,7 +103,7 @@ public sealed class GarmentView : Panel
         _gl = new GlLayer(this) { IsHitTestVisible = false };
         _status = new TextBlock
         {
-            Margin = new Thickness(12, 10), FontSize = 13, Foreground = new SolidColorBrush(Color.Parse("#555B66")),
+            Margin = new Thickness(12, 10), FontSize = 13,
             HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, IsHitTestVisible = false,
             IsVisible = false,
         };
@@ -111,6 +111,12 @@ public sealed class GarmentView : Panel
         if (!Synchronous && !ForceSoftware) Children.Add(_gl);
         else _glFailed = true;
         Children.Add(_status);
+        _status.Foreground = StatusBrush;
+        ActualThemeVariantChanged += (_, _) =>
+        {
+            _status.Foreground = StatusBrush;
+            RequestScene();
+        };
     }
 
     private bool UseSoftware => Synchronous || _glFailed || ForceSoftware;
@@ -175,7 +181,19 @@ public sealed class GarmentView : Panel
         ShowAccessories = ShowAccessories && !light,
         ShowEmbroidery = ShowEmbroidery && !light,
         Step = Step,
+        Background = ThemeBackground,
     };
+
+    private const string DefaultBackground = "#ECEFF3";
+    private const string DarkStudio = "#3A3F48";
+    private bool IsDark => ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark;
+
+    /// <summary>In the dark theme the default light studio becomes a dark one; a colour chosen in the project is kept.</summary>
+    private string? ThemeBackground =>
+        IsDark && (string.IsNullOrEmpty(Project?.Preview.Background) || string.Equals(Project.Preview.Background, DefaultBackground, StringComparison.OrdinalIgnoreCase))
+            ? DarkStudio : null;
+
+    private IBrush StatusBrush => new SolidColorBrush(Color.Parse(IsDark && ThemeBackground != null ? "#C7CBD3" : "#555B66"));
 
     /// <summary>Rebuilds the preview after a change of the project (re-drapes only when the geometry changed).</summary>
     public void RequestScene()
@@ -266,7 +284,7 @@ public sealed class GarmentView : Panel
         _scene = scene;
         _drape = drape;
         _error = null;
-        _status.Foreground = new SolidColorBrush(Color.Parse("#555B66"));
+        _status.Foreground = StatusBrush;
         _status.IsVisible = progress < 1;
         if (progress < 1) _status.Text = string.Format(Loc.T("DrapeProgress"), (int)(progress * 100));
         UpdateCamera();
@@ -360,7 +378,7 @@ public sealed class GarmentView : Panel
 
     private void UpdateBackground()
     {
-        var bg = Project?.Preview.Background is { } hex && Color.TryParse(hex, out var c) ? c : Color.Parse("#ECEFF3");
+        var bg = (ThemeBackground ?? Project?.Preview.Background) is { } hex && Color.TryParse(hex, out var c) ? c : Color.Parse(DefaultBackground);
         Background = new SolidColorBrush(bg);
     }
 

@@ -27,7 +27,8 @@
 - **Measurements and sizes** – a standard set of body measurements (PL/EN descriptions), your own variables and any
   number of *profiles* (people or sizes S–XL / 36–42) to switch between.
 - **Print for a person's measurements** – 1:1 tiled PDF (A4, A3, Letter) with a cover page, assembly map and a 5 cm test
-  square, or a single plotter page; SVG export.
+  square, or a single plotter page; SVG export. All sizes can be printed **nested** on one sheet, each in its own
+  colour and line style.
 - **3D preview on a mannequin** built from the measurements: the pieces are sewn together and draped by a **cloth
   simulation**, shown in an OpenGL view with soft shadows; photographed fabric textures (cotton, denim, linen, wool,
   tweed, silk, jersey, fleece, leather, corduroy, canvas, oxford, flannel, satin, knit, with stripes, checks, dots or
@@ -37,8 +38,10 @@
   fill, lettering).
 - **Illustrated sewing instructions** – Markdown steps; each step shows only its pieces in 3D, and every piece can be
   turned, tilted, pulled away or shown wrong side out to illustrate how it is sewn.
-- **Materials** per piece with colour, print and weight (g/m²), and an estimate of fabric usage.
-- **Polish and English** user interface, a clean, light design and undo/redo everywhere.
+- **Materials** per piece with colour, print and weight (g/m²), and the fabric length to buy from a **cutting layout
+  nested by the real piece outlines**.
+- **Polish and English** user interface, **light and dark theme** (or follow the system), undo/redo everywhere and
+  **crash recovery** of unsaved work.
 - **MCP server** – every feature is available to AI agents (Claude, etc.) through 59 tools; the open editor reloads
   the file live while an agent edits it.
 - **20 sample projects** of varying difficulty (14 menswear): shirts, jeans, chinos, hoodie, bomber, waistcoat, …
@@ -101,7 +104,8 @@ road map are in [Development.md](Development.md).
 ### Po polsku
 
 **SewingCAD** to program do projektowania parametrycznych wykrojów odzieży: wykroje z formuł zależnych od wymiarów,
-rozmiary i profile osób, wydruk 1:1 na A4/A3, podgląd 3D z symulacją tkaniny na manekinie, zdjęciowymi teksturami tkanin, nićmi, dodatkami i haftem,
+rozmiary i profile osób, wydruk 1:1 na A4/A3 (także wszystkie rozmiary zagnieżdżone na jednym arkuszu), plan krojenia
+liczący zużycie tkaniny, jasny i ciemny motyw, odzyskiwanie niezapisanej pracy, podgląd 3D z symulacją tkaniny na manekinie, zdjęciowymi teksturami tkanin, nićmi, dodatkami i haftem,
 instrukcje szycia krok po kroku z ilustracją 3D, interfejs po polsku i angielsku oraz serwer MCP dla agentów AI.
 Pobierz instalator z zakładki [Releases](../../releases/latest) i przeczytaj [instrukcję](docs/manual.pl.md).
 
