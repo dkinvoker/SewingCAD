@@ -547,7 +547,7 @@
         "offset": 0,
         "mirror": false,
         "hidden": false,
-        "folded": false
+        "folded": true
       }
     }
   ],

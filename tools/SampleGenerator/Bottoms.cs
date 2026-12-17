@@ -59,7 +59,8 @@ public static partial class Samples
         var t = "#A89468";
         var s1 = Sew(p, front, "WS", back, "WS", "Szew boczny", 0, t);
         var s2 = Sew(p, front, "HI", back, "HI", "Szew wewnętrzny", 0, t);
-        var s3 = Sew(p, front, "CX", back, "CX", "Krok", 2, t);
+        var s3 = Sew(p, front, "CX", front, "CX", "Krok przodu", 2, t);
+        var s3b = Sew(p, back, "CX", back, "CX", "Krok tyłu", 2, t);
         var s4 = Sew(p, wb, "C", front, "W0", "Pasek", 1, t);
         Step(p, "Krojenie i oznaczenia", """
             1. Diagonal ma skośny prążek – wszystkie nogawki tnij **w jednym kierunku** (góra wykroju w tę samą stronę),
@@ -121,8 +122,8 @@ public static partial class Samples
             3. Zszyj krok od końca rozporka przez krok do tyłu pasa. **W kroku przeszyj drugi raz** 2 mm obok – tu szew
                najbardziej pracuje.
             4. Przytnij naddatek w kroku do 7 mm i obrzuć razem.
-            """, [front, back], [s3])
-            .Seams(p, "Krok – nogawka w nogawce", s3);
+            """, [front, back], [s3, s3b])
+            .Seams(p, "Krok – nogawka w nogawce", s3, s3b);
         Step(p, "Pasek, szlufki i podłożenie", """
             1. Ze szlufkowego pasa zrób rurkę 1 cm, przestebnuj obie krawędzie, potnij na 6 szlufek po 8 cm.
             2. Fastryguj szlufki do góry spodni: przy szwach bocznych, po 2 z przodu i 2 z tyłu.
@@ -187,7 +188,8 @@ public static partial class Samples
         ProjectEditor.AddAccessory(p, AccessoryTypes.Patch, wb.Id, "wbW/2 + 5", "2", size: 6, color: "#8B5A2B", finish: "leather", name: "Naszywka skórzana", text: "SC");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Zipper, front.Id, "1.5", "1", "1.5", "rise - 9", size: 0.6, color: "#9A9A9A", finish: "metal", name: "Zamek");
         var s2 = Sew(p, front, "HI", back, "HI", "Szew wewnętrzny", 2, t);
-        var s3 = Sew(p, front, "CX", back, "CX", "Krok", 2, t);
+        var s3 = Sew(p, front, "CX", front, "CX", "Krok przodu", 2, t);
+        var s3b = Sew(p, back, "CX", back, "CX", "Krok tyłu", 2, t);
         var s4 = Sew(p, front, "WS", back, "WS", "Boki", 0, t);
         var s5 = Sew(p, wb, "C", front, "W0", "Pasek", 1, t);
         Step(p, "Krojenie", """
@@ -235,9 +237,9 @@ public static partial class Samples
             1. Zszyj szwy wewnętrzne nogawek szwem zakładkowym – naddatek tyłu zawija naddatek przodu.
             2. Przestebnuj podwójnie od prawej strony. Przy wąskiej nogawce pomaga **wolne ramię** maszyny.
             3. Zszyj krok od rozporka do szwu wewnętrznego (też zakładkowo); w miejscu spotkania szwów szyj ręcznie pokrętłem.
-            """, [front, back], [s2, s3])
+            """, [front, back], [s2, s3, s3b])
             .Seams(p, "Szew wewnętrzny nogawki", s2)
-            .Seams(p, "Krok", s3)
+            .Seams(p, "Krok", s3, s3b)
             .Section(SectionTypes.FlatFelledSeam, "Szew zakładkowy z podwójnym stebnowaniem");
         Step(p, "Boki", """
             1. Zszyj boki prawymi stronami, przymierz spodnie – to ostatni moment na zwężenie.
@@ -284,7 +286,8 @@ public static partial class Samples
         ProjectEditor.AddAccessory(p, AccessoryTypes.Drawstring, front.Id, "1", "1", "6", "12", size: 0.6, color: "#F0EBDD", finish: "fabric", name: "Sznurek");
         var s1 = Sew(p, front, "WS", back, "WS", "Boki z kieszeniami");
         var s2 = Sew(p, front, "HI", back, "HI", "Szew wewnętrzny");
-        var s3 = Sew(p, front, "CX", back, "CX", "Krok");
+        var s3 = Sew(p, front, "CX", front, "CX", "Krok przodu");
+        var s3b = Sew(p, back, "CX", back, "CX", "Krok tyłu");
         Step(p, "Krojenie i obrzucanie", """
             1. Len zdekatyzuj (pranie 40°C) – kurczy się do 5% i po praniu jest przyjemnie miękki.
             2. Złóż wzdłuż, tnij przód, tył i 4 worki kieszeni (dwie pary).
@@ -307,9 +310,9 @@ public static partial class Samples
             1. Zszyj szwy wewnętrzne obu nogawek prawymi stronami, zaprasuj.
             2. Wywróć jedną nogawkę na prawą stronę i wsuń w drugą.
             3. Zszyj krok jednym szwem od przodu do tyłu, w kroku przeszyj podwójnie.
-            """, [front, back], [s2, s3])
+            """, [front, back], [s2, s3, s3b])
             .Seams(p, "Szew wewnętrzny", s2)
-            .Seams(p, "Krok – nogawka w nogawce", s3);
+            .Seams(p, "Krok – nogawka w nogawce", s3, s3b);
         Step(p, "Tunel na gumę i dół", """
             1. Na przodzie wykonaj **dwie dziurki** na sznurek 2 cm od środka, 2,5 cm poniżej linii złamania tunelu
                (od lewej strony podklej kawałek flizeliny).
@@ -350,7 +353,8 @@ public static partial class Samples
         ProjectEditor.AddAccessory(p, AccessoryTypes.Drawstring, wb.Id, "waist*0.95/2 - 2", "2", "waist*0.95/2 - 5", "16", size: 0.7, color: "#E6E6E6", finish: "fabric", name: "Sznurek");
         var s1 = Sew(p, front, "WS", back, "WS", "Boki");
         var s2 = Sew(p, front, "HI", back, "HI", "Szew wewnętrzny");
-        var s3 = Sew(p, front, "CX", back, "CX", "Krok");
+        var s3 = Sew(p, front, "CX", front, "CX", "Krok przodu");
+        var s3b = Sew(p, back, "CX", back, "CX", "Krok tyłu");
         var s4 = Sew(p, wb, "C", front, "W0", "Pasek");
         Step(p, "Krojenie", """
             1. Dresówkę złóż wzdłuż prawą stroną do środka, nogawki ułóż wzdłuż kolumienek.
@@ -370,8 +374,8 @@ public static partial class Samples
             1. Wsuń nogawkę w nogawkę prawymi stronami do siebie.
             2. Zszyj krok jednym szwem od przodu do tyłu – szwy wewnętrzne muszą się spotkać.
             3. Owerlok w kroku przeszyj drugi raz ściegiem prostym 2 mm obok, dla wzmocnienia.
-            """, [front, back], [s3])
-            .Seams(p, "Krok", s3);
+            """, [front, back], [s3, s3b])
+            .Seams(p, "Krok", s3, s3b);
         Step(p, "Pasek ze sznurkiem i ściągacze", """
             1. Na przodzie paska wykonaj dwie dziurki na sznurek (podklej flizeliną), zszyj pasek w obwód.
             2. Złóż pasek na pół wzdłuż, przypnij do góry spodni prawą stroną (szew paska na środku tyłu).
@@ -407,7 +411,8 @@ public static partial class Samples
         ProjectEditor.AddAccessory(p, AccessoryTypes.Label, back.Id, "4", "2", size: 3, color: "#FFFFFF", finish: "fabric", name: "Metka", text: "ZZZ");
         var s1 = Sew(p, front, "WS", back, "WS", "Boki");
         var s2 = Sew(p, front, "HI", back, "HI", "Szew wewnętrzny");
-        var s3 = Sew(p, front, "CX", back, "CX", "Krok");
+        var s3 = Sew(p, front, "CX", front, "CX", "Krok przodu");
+        var s3b = Sew(p, back, "CX", back, "CX", "Krok tyłu");
         Step(p, "Krojenie w paski", """
             1. Złóż tkaninę wzdłuż tak, żeby **paski na obu warstwach leżały dokładnie na sobie** – przypnij co 10 cm.
             2. Przyłóż nogawki nitką prostą wzdłuż pasków. Paski przodu i tyłu powinny spotkać się w szwie bocznym
@@ -427,8 +432,8 @@ public static partial class Samples
             1. Wywróć jedną nogawkę na prawą stronę i wsuń w drugą – prawe strony do siebie.
             2. Zszyj krok od przodu do tyłu, dopasowując szwy wewnętrzne.
             3. W kroku przeszyj drugi raz dla wzmocnienia.
-            """, [front, back], [s3])
-            .Seams(p, "Krok", s3);
+            """, [front, back], [s3, s3b])
+            .Seams(p, "Krok", s3, s3b);
         Step(p, "Tunel i podwinięcie", """
             1. Podwiń górę 1 cm, potem 3 cm (tunel), zaprasuj.
             2. Przestebnuj dolny brzeg tunelu, zostawiając 5 cm otworu na tyle.

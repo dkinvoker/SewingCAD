@@ -3,6 +3,18 @@
 All notable changes to SewingCAD. Versions are `major.minor.build`; the build number is assigned by CI on every push to `main`.
 The newest section is used as the GitHub release notes.
 
+## [0.13] – 2026-12-17
+
+### Fixed
+- **The 3D mannequin is built from the project's measurements again.** Projects with Polish measurement names
+  (wzrost, klatka, talia…), which includes every sample since 0.5, were always shown on the default adult body;
+  the children's T-shirt now sits on a 128 cm child, and size changes reshape the mannequin.
+- **Rib bands and waistbands marked as folded** are shown at half height again (hoodie hem band, trouser and skirt
+  waistbands, bomber band). Placing a piece on the body no longer clears its *folded* and *hidden* flags.
+- **Trouser crotch in 3D:** the crotch is closed and the legs no longer twist. The trouser samples sew the crotch
+  as two seams (front centre and back centre), and the 3D preview continues the inseam from the knee point all the
+  way to the crotch point instead of joining the two front legs together.
+
 ## [0.12] – 2026-12-17
 
 ### Added

@@ -39,8 +39,21 @@ public sealed class BodyModel
 
     private readonly List<(double Y, double A, double B, double Z)> _torso = [];
 
+    /// <summary>The values with Polish measurement names also available under their English names.</summary>
+    private static IReadOnlyDictionary<string, double> Canonical(IReadOnlyDictionary<string, double> m)
+    {
+        var d = new Dictionary<string, double>(StringComparer.Ordinal);
+        foreach (var (en, pl) in SewingCAD.Core.Editing.NameLocalizer.Pairs)
+            if (!m.ContainsKey(en) && m.TryGetValue(pl, out var v)) d[en] = v;
+        if (d.Count == 0) return m;
+        foreach (var kv in m) d.TryAdd(kv.Key, kv.Value);
+        return d;
+    }
+
     public BodyModel(IReadOnlyDictionary<string, double> m, bool female)
     {
+        // measurements may be named in Polish (talia, biodra) when the project was made in the Polish UI
+        m = Canonical(m);
         double M(string n, double male, double fem) => m.TryGetValue(n, out var v) && v > 0 ? v : female ? fem : male;
         Female = female;
         Key = (female ? "f" : "m") + string.Join(";", new[] { "height", "chest", "waist", "hip", "neck", "shoulder", "backLength", "armLength", "upperArm", "wrist", "thigh", "rise", "head", "inseam" }

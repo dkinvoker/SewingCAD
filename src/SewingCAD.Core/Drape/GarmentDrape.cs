@@ -739,6 +739,9 @@ public sealed class GarmentDrape
                     foreach (var (yc, yn) in new[] { (y.First, y.FirstNext), (y.Last, y.LastNext) })
                     {
                         if (Find(xc) != Find(yc)) continue;
+                        // a seam continued through a smooth point of x (the knee of an inseam) may end at corners that are
+                        // joined only through other seams and still lie apart: their directions say nothing
+                        if (Vector3.DistanceSquared(_x[xc], _x[yc]) > 9 && CornerCos(x, xc != x.Start) >= 0.75f) continue;
                         var d1 = _x[xn] - _x[xc];
                         var d2 = _x[yn] - _x[yc];
                         if (d1.LengthSquared() < 1e-8f || d2.LengthSquared() < 1e-8f) continue;
@@ -747,10 +750,15 @@ public sealed class GarmentDrape
                     if (diverge) continue;
                     if (!both)
                     {
-                        // the loose ends must be close as well
-                        var xl = xs == y.S || xs == y.E ? x.End : x.Start;
+                        // a seam continues past a smooth outline point (the knee point of an inseam) but ends at a sharp
+                        // corner (the crotch point): never hinge a guess on a sharp corner of x alone
+                        var atStart = xs == y.S || xs == y.E;
+                        var smooth = CornerCos(x, atStart) >= 0.75f;
+                        if (!smooth) continue;
+                        // the loose ends must be close as well (a continued seam may still be spread apart by the layout)
+                        var xl = atStart ? x.End : x.Start;
                         var yl = y.S == xs || y.S == xe ? y.Last : y.First;
-                        if (Vector3.Distance(_x[xl], _x[yl]) > 5) continue;
+                        if (Vector3.Distance(_x[xl], _x[yl]) > Math.Max(5, 0.4f * Math.Max(x.Length, y.Len))) continue;
                     }
                     var score = midDist + (both ? 0 : 3) + (y.Edges.Count - 1) * 2;
                     if (score < bestScore)
@@ -864,6 +872,27 @@ public sealed class GarmentDrape
                     return Vector3.Dot(Vector3.Normalize(d1), Vector3.Normalize(d2));
                 }
         return 0;
+    }
+
+    /// <summary>Cosine of the turn of the piece outline (rest shape) at the start or end corner of an edge: 1 = straight on.</summary>
+    private static float CornerCos(EdgeRef e, bool atStart)
+    {
+        var ev = e.P.Mesh.EdgeVertices;
+        var n = ev.Length;
+        var rest = e.P.Mesh.Rest;
+        var cur = ev[e.E];
+        var other = ev[atStart ? (e.E - 1 + n) % n : (e.E + 1) % n];
+        if (cur.Length < 2 || other.Length < 2) return 1;
+        // both directions pointing away from the corner
+        var k1 = Math.Min(cur.Length - 1, 2);
+        var k2 = Math.Min(other.Length - 1, 2);
+        var c = rest[atStart ? cur[0] : cur[^1]];
+        var a = rest[atStart ? cur[k1] : cur[cur.Length - 1 - k1]];
+        var b = rest[atStart ? other[other.Length - 1 - k2] : other[k2]];
+        var d1 = a - c;
+        var d2 = b - c;
+        if (d1.LengthSquared() < 1e-8f || d2.LengthSquared() < 1e-8f) return 1;
+        return -Vector2.Dot(Vector2.Normalize(d1), Vector2.Normalize(d2));
     }
 
     private static int Second(EdgeRef e, bool fromStart)

@@ -630,7 +630,7 @@
         "offset": 0,
         "mirror": false,
         "hidden": false,
-        "folded": false
+        "folded": true
       }
     },
     {
@@ -795,8 +795,20 @@
     },
     {
       "id": "seam3",
-      "name": "Krok",
+      "name": "Krok przodu",
       "pieceA": "front",
+      "edgeA": 7,
+      "pieceB": "front",
+      "edgeB": 7,
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam4",
+      "name": "Krok ty\u0142u",
+      "pieceA": "back",
       "edgeA": 7,
       "pieceB": "back",
       "edgeB": 7,
@@ -806,7 +818,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "seam4",
+      "id": "seam5",
       "name": "Pasek",
       "pieceA": "waistband",
       "edgeA": 2,
@@ -960,7 +972,8 @@
         "back"
       ],
       "seams": [
-        "seam3"
+        "seam3",
+        "seam4"
       ],
       "poses": {},
       "figures": [
@@ -970,17 +983,7 @@
           "pieces": [
             {
               "pieceId": "front",
-              "side": "right",
-              "edge": -1,
-              "rotation": 0,
-              "mirror": false,
-              "interfacing": false,
-              "dx": 0,
-              "dy": 0
-            },
-            {
-              "pieceId": "back",
-              "side": "right",
+              "side": "wrong",
               "edge": -1,
               "rotation": 0,
               "mirror": false,
@@ -999,7 +1002,23 @@
               "to": 1
             },
             {
-              "pieceId": "back",
+              "pieceId": "front",
+              "edge": 7,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "front",
+              "edge": 7,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "front",
               "edge": 7,
               "offset": -1,
               "style": "seam",
@@ -1007,7 +1026,26 @@
               "to": 1
             }
           ],
-          "marks": [],
+          "marks": [
+            {
+              "type": "arrow",
+              "pieceId": "front",
+              "x": -3.375,
+              "y": 24,
+              "x2": -3.375,
+              "y2": 24,
+              "text": ""
+            },
+            {
+              "type": "arrow",
+              "pieceId": "front",
+              "x": -3.375,
+              "y": 24,
+              "x2": -3.375,
+              "y2": 24,
+              "text": ""
+            }
+          ],
           "pins": false
         }
       ]
@@ -1022,7 +1060,7 @@
         "back"
       ],
       "seams": [
-        "seam4"
+        "seam5"
       ],
       "poses": {},
       "figures": [
