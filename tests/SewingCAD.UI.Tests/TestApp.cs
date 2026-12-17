@@ -25,6 +25,14 @@ public sealed class FakeDialogs : IDialogs
     public Task<string?> OpenProjectAsync() => Task.FromResult(NextOpen);
     public Task<string?> SaveFileAsync(string title, string suggestedName, string extension, string filterName) => Task.FromResult(NextSave);
     public Task<string?> OpenImageAsync() => Task.FromResult<string?>(null);
+    /// <summary>Answer to "save changes?": true save, false don't save (default), null cancel.</summary>
+    public bool? NextAskSave { get; set; } = false;
+    public int AskSaveCount { get; private set; }
+    public Task<bool?> AskSaveChangesAsync(string documentName)
+    {
+        AskSaveCount++;
+        return Task.FromResult(NextAskSave);
+    }
 }
 
 public static class Screenshots

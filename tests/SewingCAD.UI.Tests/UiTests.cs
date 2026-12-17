@@ -190,6 +190,62 @@ public class UiTests
     }
 
     [AvaloniaFact]
+    public async Task LeavingUnsavedProjectAsksFirst()
+    {
+        var (window, vm, dialogs) = Open();
+        await vm.NewProject();
+        var editor = vm.Editor!;
+        editor.AddPieceCommand.Execute(null);
+        Assert.True(editor.IsDirty);
+
+        dialogs.NextAskSave = null; // cancel: stay in the editor
+        await vm.GoHome();
+        Assert.Same(editor, vm.Content);
+        await vm.NewProject();
+        Assert.Same(editor, vm.Content);
+        Assert.Equal(2, dialogs.AskSaveCount);
+
+        dialogs.NextAskSave = false; // don't save: leave
+        await vm.GoHome();
+        Assert.IsType<StartViewModel>(vm.Content);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task UnsavedWorkIsRecoveredAfterACrash()
+    {
+        var settings = Screenshots.TempSettings();
+        var crashed = new MainViewModel(new FakeDialogs(), settings) { Language = "en" };
+        await crashed.NewProject();
+        crashed.Editor!.ProjectName = "Lost waistcoat";
+        crashed.Editor.AddPieceCommand.Execute(null);
+        crashed.WriteRecovery();
+        // the process dies here: nothing is closed or saved
+
+        var window = new MainWindow();
+        var vm = new MainViewModel(new FakeDialogs(), settings) { Language = "en" };
+        window.DataContext = vm;
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        var item = Assert.Single(vm.Start.Recovered);
+        Assert.Equal("Lost waistcoat", item.Name);
+        Assert.True(Find<Border>(window, "RecoveredPanel").IsVisible);
+
+        item.RestoreCommand.Execute(null);
+        var editor = Assert.IsType<EditorViewModel>(vm.Content);
+        Assert.Equal("Lost waistcoat", editor.Project.Name);
+        Assert.True(editor.IsDirty);
+        Assert.Single(editor.Pieces);
+
+        // saving removes the recovery copy
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".swcad");
+        Assert.True(editor.SaveTo(path));
+        Assert.Empty(vm.Recovery.List());
+        File.Delete(path);
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public void CanvasPointToolAddsPoint()
     {
         var (window, vm, _) = Open();

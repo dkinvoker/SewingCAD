@@ -11,6 +11,8 @@ public interface IDialogs
     Task<string?> OpenProjectAsync();
     Task<string?> SaveFileAsync(string title, string suggestedName, string extension, string filterName);
     Task<string?> OpenImageAsync();
+    /// <summary>"Save changes to …?": true = save, false = don't save, null = cancel.</summary>
+    Task<bool?> AskSaveChangesAsync(string documentName);
 }
 
 public sealed class AvaloniaDialogs : IDialogs
@@ -40,6 +42,17 @@ public sealed class AvaloniaDialogs : IDialogs
             FileTypeChoices = [new FilePickerFileType(filterName) { Patterns = ["*" + extension] }],
         });
         return file?.TryGetLocalPath();
+    }
+
+    public async Task<bool?> AskSaveChangesAsync(string documentName)
+    {
+        if (Top is not Window window) return false;
+        return await Views.ConfirmDialog.AskSaveAsync(window, documentName) switch
+        {
+            Views.ConfirmResult.Save => true,
+            Views.ConfirmResult.Discard => false,
+            _ => null,
+        };
     }
 
     public async Task<string?> OpenImageAsync()

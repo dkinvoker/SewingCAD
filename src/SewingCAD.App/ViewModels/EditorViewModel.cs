@@ -65,7 +65,14 @@ public sealed partial class EditorViewModel : ViewModelBase
 
     public string DisplayName => (FilePath != null ? Path.GetFileNameWithoutExtension(FilePath) : Project.Name) + (IsDirty ? " •" : "");
 
-    partial void OnIsDirtyChanged(bool value) => Main.RaiseTitle();
+    /// <summary>Name of this editor's crash-recovery copy.</summary>
+    public string RecoveryId { get; } = Guid.NewGuid().ToString("N");
+
+    partial void OnIsDirtyChanged(bool value)
+    {
+        Main.RaiseTitle();
+        if (!value) Main.Recovery.Delete(RecoveryId);
+    }
     partial void OnFilePathChanged(string? value)
     {
         Main.RaiseTitle();
@@ -1068,5 +1075,5 @@ public sealed partial class EditorViewModel : ViewModelBase
         string.Join("\n\n", Project.Instructions.Select((s, i) => $"## {i + 1}. {s.Title}\n\n{s.Body}"));
 
     [RelayCommand]
-    private void GoHome() => Main.GoHome();
+    private Task GoHome() => Main.GoHome();
 }

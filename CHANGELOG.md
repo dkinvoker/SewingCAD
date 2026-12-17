@@ -3,6 +3,16 @@
 All notable changes to SewingCAD. Versions are `major.minor.build`; the build number is assigned by CI on every push to `main`.
 The newest section is used as the GitHub release notes.
 
+## [0.11] – 2026-12-17
+
+### Added
+- **Crash recovery.** While a project has unsaved changes, SewingCAD keeps a copy of it every minute. If the app is
+  closed by a crash, power cut or killed process, the start page shows *Unsaved work found* with Restore / Discard.
+
+### Fixed
+- Home, New project, Open project and dropping a file on the window no longer throw away unsaved changes: they ask
+  *Save changes?* first (Save / Don't save / Cancel), like closing the window already did.
+
 ## [0.10] – 2026-12-17
 
 ### Added

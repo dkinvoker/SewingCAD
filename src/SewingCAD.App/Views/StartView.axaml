@@ -21,6 +21,30 @@
         </StackPanel>
         <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" TextWrapping="Wrap" />
 
+        <Border Classes="hint" Name="RecoveredPanel" IsVisible="{Binding HasRecovered}">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h3" Margin="0" Text="{l:T RecoveredProjects}" />
+            <TextBlock Classes="muted" Text="{l:T RecoveredHelp}" TextWrapping="Wrap" />
+            <ItemsControl ItemsSource="{Binding Recovered}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:StartViewModel+RecoveredItem">
+                  <Grid ColumnDefinitions="*,Auto,Auto">
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                      <TextBlock Classes="muted" Text="{Binding Details}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="primary" Margin="8,0,0,0" Padding="12,6" Content="{l:T Restore}" Command="{Binding RestoreCommand}" />
+                    <Button Grid.Column="2" Classes="secondary" Margin="6,0,0,0" Padding="12,6" Content="{l:T Discard}" Command="{Binding DiscardCommand}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
         <TextBlock Classes="h2" Text="{l:T RecentProjects}" />
         <TextBlock Classes="muted" Text="{l:T NoRecent}" IsVisible="{Binding !HasRecent}" />
         <ItemsControl Name="RecentList" ItemsSource="{Binding Recent}">
