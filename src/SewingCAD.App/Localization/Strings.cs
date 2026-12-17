@@ -55,6 +55,8 @@ internal static class Strings
         ["Working"] = ("Working…", "Pracuję…"),
         ["ExportedTo"] = ("Exported: {0}", "Wyeksportowano: {0}"),
         ["PrintSettings"] = ("Print settings", "Ustawienia wydruku"),
+        ["NestSizes"] = ("All sizes nested on one pattern", "Wszystkie rozmiary na jednym wykroju"),
+        ["NestSizesHelp"] = ("Each size in its own colour and line, like a magazine pattern sheet. Needs at least two measurement profiles.", "Każdy rozmiar inną linią i kolorem, jak arkusz z wykrojami w gazecie. Wymaga co najmniej dwóch zestawów wymiarów."),
         ["Landscape"] = ("Landscape", "Poziomo"),
         ["MeasurementsFor"] = ("Measurements:", "Wymiary:"),
         ["DefaultMeasurements"] = ("Default", "Domyślne"),

@@ -652,9 +652,10 @@ public sealed class SewingTools(McpSession session)
     }
 
     [McpServerTool(Name = "export_pdf")]
-    [Description("Exports the pattern as a printable 1:1 PDF (tiled on A4/A3/Letter sheets with an assembly map and a 5 cm test square, or one large Plotter page). Uses the active profile unless `profile` is given.")]
+    [Description("Exports the pattern as a printable 1:1 PDF (tiled on A4/A3/Letter sheets with an assembly map and a 5 cm test square, or one large Plotter page). Uses the active profile unless `profile` is given; with `nested` every measurement profile (size) is drawn on one nested pattern, each in its own colour and line style.")]
     public string ExportPdf(string path, [Description("A4, A3, Letter or Plotter")] string paper = "A4", bool landscape = false,
-        string? profile = null, [Description("pl or en")] string language = "en")
+        string? profile = null, [Description("pl or en")] string language = "en",
+        [Description("Print all sizes (measurement profiles) nested on one pattern")] bool nested = false)
     {
         var p = session.Require();
         var clone = ProjectSerializer.Clone(p);
@@ -663,7 +664,9 @@ public sealed class SewingTools(McpSession session)
         var doc = PrintExporter.Export(ev, new PrintOptions
         {
             Paper = Enum.TryParse<PaperSize>(paper, true, out var ps) ? ps : PaperSize.A4,
-            Landscape = landscape, Language = language, ProfileName = string.IsNullOrEmpty(clone.ActiveProfile) ? null : clone.ActiveProfile,
+            Landscape = landscape, Language = language,
+            ProfileName = nested ? string.Join(", ", clone.Profiles.Select(x => x.Name)) : string.IsNullOrEmpty(clone.ActiveProfile) ? null : clone.ActiveProfile,
+            NestedSizes = nested ? (clone.Profiles.Count >= 2 ? NestedSizes.Evaluate(clone) : throw new EditException("Nested printing needs at least two measurement profiles.")) : null,
         });
         doc.Save(path);
         return Ok(new { ok = true, path, pages = doc.Pages.Count });

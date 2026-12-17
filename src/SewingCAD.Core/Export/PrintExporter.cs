@@ -17,6 +17,8 @@ public sealed class PrintOptions
     public string? ProfileName { get; set; }
     /// <summary>Language for labels on the printout: "pl" or "en".</summary>
     public string Language { get; set; } = "en";
+    /// <summary>When set, all these sizes are printed nested on one pattern instead of the evaluated project alone.</summary>
+    public IReadOnlyList<SizeVariant>? NestedSizes { get; set; }
 }
 
 public sealed record TileInfo(int Row, int Column, Rect Area);
@@ -54,7 +56,9 @@ public static class PrintExporter
     public static PdfDocument Export(EvaluatedProject project, PrintOptions? options = null)
     {
         options ??= new PrintOptions();
-        var drawing = PatternRenderer.Render(project, options.Render);
+        var drawing = options.NestedSizes is { Count: > 0 } sizes
+            ? SewingCAD.Core.Export.NestedSizes.Render(sizes, options.Render)
+            : PatternRenderer.Render(project, options.Render);
         var content = drawing.Bounds.Inflate(1);
         var doc = new PdfDocument { Title = project.Source.Name };
         var pl = options.Language == "pl";
@@ -213,7 +217,7 @@ public static class PrintExporter
             page.StrokeColor("#9AA3AE").LineWidth(0.5).Rect(x, yy, tileW * PtPerCm * scale, tileH * PtPerCm * scale).Stroke();
             page.Text(x + 3, yy + tileH * PtPerCm * scale - 10, 8, $"{(char)('A' + t.Row % 26)}{t.Column + 1}", "#9AA3AE");
         }
-        foreach (var item in drawing.Items.OfType<PolylinePrimitive>().Where(i => i.Closed && i.Color == PatternRenderer.CutColor))
+        foreach (var item in drawing.Items.OfType<PolylinePrimitive>().Where(i => i.Closed && (i.Color == PatternRenderer.CutColor || SewingCAD.Core.Export.NestedSizes.IsSizeColor(i.Color))))
         {
             page.StrokeColor("#1F2937").LineWidth(0.6);
             for (var i = 0; i < item.Points.Count; i++)

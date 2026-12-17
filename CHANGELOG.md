@@ -3,6 +3,15 @@
 All notable changes to SewingCAD. Versions are `major.minor.build`; the build number is assigned by CI on every push to `main`.
 The newest section is used as the GitHub release notes.
 
+## [0.9] – 2026-12-17
+
+### Added
+- **Nested sizes print.** In the print settings (⚙) tick *All sizes nested on one pattern*: every measurement profile
+  (e.g. S, M, L, XL) is drawn on the same pattern sheet, each size in its own colour and line style (readable in
+  black and white too), with a legend, the size name at the hem of each outline and per-size notches – like the
+  pattern sheets in sewing magazines. Works for PDF printing, the PDF export and SVG; MCP `export_pdf` has a new
+  `nested` parameter.
+
 ## [0.8] – 2026-12-17
 
 ### Changed

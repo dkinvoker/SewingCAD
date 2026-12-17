@@ -38,10 +38,14 @@
           <Button Classes="toolbar" Content="⚙">
             <Button.Flyout>
               <Flyout>
-                <StackPanel Spacing="8" Width="240">
+                <StackPanel Spacing="8" Width="260">
                   <TextBlock Classes="h3" Text="{l:T PrintSettings}" />
                   <ComboBox ItemsSource="{x:Static vm:EditorViewModel.PaperSizes}" SelectedItem="{Binding Paper}" HorizontalAlignment="Stretch" />
                   <CheckBox Content="{l:T Landscape}" IsChecked="{Binding Landscape}" />
+                  <CheckBox Name="NestSizesCheck" IsChecked="{Binding NestSizes}" IsEnabled="{Binding CanNestSizes}">
+                    <TextBlock Text="{l:T NestSizes}" TextWrapping="Wrap" />
+                  </CheckBox>
+                  <TextBlock Classes="muted" Text="{l:T NestSizesHelp}" TextWrapping="Wrap" />
                   <TextBlock Classes="h3" Text="{l:T LanguageLabel}" />
                   <StackPanel Orientation="Horizontal" Spacing="6">
                     <Button Classes="secondary" Content="Polski" Command="{Binding Main.SetLanguageCommand}" CommandParameter="pl" />

@@ -199,6 +199,27 @@ public class EditorAndIoTests
     }
 
     [Fact]
+    public void NestedSizesDrawEverySizeAndGrowOutwards()
+    {
+        var project = SampleLibrary.Load("mens-shirt");
+        var sizes = NestedSizes.Evaluate(project);
+        Assert.Equal(project.Profiles.Count, sizes.Count);
+        var drawing = NestedSizes.Render(sizes);
+        // one closed cut line per size and piece
+        var pieces = sizes[0].Project.Pieces.Count(p => p.CutLine.Count >= 3);
+        for (var i = 0; i < sizes.Count; i++)
+        {
+            var color = NestedSizes.StyleOf(i).Color;
+            Assert.Equal(pieces, drawing.Items.OfType<PolylinePrimitive>().Count(x => x.Closed && x.Color == color));
+        }
+        // bigger sizes have bigger pieces
+        var front = sizes.Select(s => s.Project.Pieces[0].Area).ToList();
+        Assert.Equal(front.OrderBy(a => a), front);
+        var pdf = PrintExporter.Export(sizes[0].Project, new PrintOptions { NestedSizes = sizes });
+        Assert.True(pdf.Pages.Count > 2);
+    }
+
+    [Fact]
     public void NappedFabricIsNotTurned()
     {
         var project = SampleLibrary.Load("mens-chinos");

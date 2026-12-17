@@ -441,6 +441,7 @@ public sealed partial class EditorViewModel : ViewModelBase
             Sync(Measurements, Project.Measurements, m => new MeasurementRow(this, m), r => r.Model);
             Sync(Variables, Project.Variables, v => new VariableRow(this, v), r => r.Model);
             SyncStrings(ProfileNames, Project.Profiles.Select(p => p.Name).ToList());
+            OnPropertyChanged(nameof(CanNestSizes));
             Sync(Pieces, Project.Pieces, p => new PieceRow(this, p), r => r.Model);
             Sync(Materials, Project.Materials, m => new MaterialRow(this, m), r => r.Model);
             Sync(Accessories, Project.Accessories, a => new AccessoryRow(this, a), r => r.Model);
@@ -570,6 +571,9 @@ public sealed partial class EditorViewModel : ViewModelBase
 
     [ObservableProperty] private PaperSize _paper = PaperSize.A4;
     [ObservableProperty] private bool _landscape;
+    /// <summary>Print and SVG export with every size (measurement profile) nested on one pattern.</summary>
+    [ObservableProperty] private bool _nestSizes;
+    public bool CanNestSizes => Project.Profiles.Count >= 2;
     public static IReadOnlyList<PaperSize> PaperSizes { get; } = Enum.GetValues<PaperSize>();
 
     private PrintOptions BuildPrintOptions() => new()
@@ -577,7 +581,9 @@ public sealed partial class EditorViewModel : ViewModelBase
         Paper = Paper,
         Landscape = Landscape,
         Language = Loc.Instance.Language,
-        ProfileName = string.IsNullOrEmpty(Project.ActiveProfile) ? L["DefaultMeasurements"] : Project.ActiveProfile,
+        ProfileName = NestSizes && CanNestSizes ? string.Join(", ", Project.Profiles.Select(p => p.Name))
+            : string.IsNullOrEmpty(Project.ActiveProfile) ? L["DefaultMeasurements"] : Project.ActiveProfile,
+        NestedSizes = NestSizes && CanNestSizes ? NestedSizes.Evaluate(Project) : null,
         Render = new RenderOptions(),
     };
 
@@ -600,7 +606,8 @@ public sealed partial class EditorViewModel : ViewModelBase
     {
         var path = await Main.Dialogs.SaveFileAsync(L["ExportSvg"], SafeFileName(Project.Name) + ".svg", ".svg", "SVG");
         if (path == null) return;
-        SvgExporter.Save(PatternRenderer.Render(Evaluated, new RenderOptions { Title = Project.Name }), path);
+        var render = new RenderOptions { Title = Project.Name };
+        SvgExporter.Save(NestSizes && CanNestSizes ? NestedSizes.Render(NestedSizes.Evaluate(Project), render) : PatternRenderer.Render(Evaluated, render), path);
         Status = Loc.Instance.Format("ExportedTo", path);
     }
 
