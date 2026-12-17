@@ -69,7 +69,8 @@ i układa tkaninę na manekinie symulacją fizyczną – po zmianie wykroju zoba
 „opada” (napis *Szycie i układanie tkaniny…*). Przeciągnij, aby obrócić; kółko myszy – zoom; przyciski
 *Przód / Bok / Tył*. Widać zdjęciowe tekstury tkanin, nici na szwach, przeszycia, dodatki i haft – są „przyszyte” do
 elementu, więc przy obracaniu zostają na swoim miejscu. Szwy, których projekt nie wymienia (np. tył główki rękawa),
-program dopasowuje sam.
+program dopasowuje sam. Gdy ubranie ma kaptur, opcja *Kaptur opuszczony* pokazuje go złożonego na plecach zamiast
+na głowie.
 *Zapisz obraz…* zapisuje PNG w wysokiej rozdzielczości.
 
 ![Haft w 3D](images/pl-embroidery-3d.png)

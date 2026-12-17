@@ -214,6 +214,7 @@ public sealed class SewingTools(McpSession session)
         [Description("Markdown description / sewing notes")] string? description = null,
         [Description("Default thread colour #RRGGBB")] string? threadColor = null,
         [Description("male or female mannequin for 3D")] string? mannequin = null,
+        [Description("3D: show the hood folded down on the back (true) or up over the head (false)")] bool? hoodDown = null,
         [Description("garment (worn, shown on the mannequin) or object (bag, pouch, pillow, toy, blanket: sewn up from exactly the listed seams, filled out and shown standing on its own)")] string? kind = null) =>
         Mutate(p =>
         {
@@ -229,6 +230,7 @@ public sealed class SewingTools(McpSession session)
                 p.ThreadColor = ColorUtil.Normalize(threadColor);
             }
             if (mannequin != null) p.Preview.Mannequin = mannequin;
+            if (hoodDown != null) p.Preview.HoodDown = hoodDown.Value;
             if (kind != null)
             {
                 if (!ProjectKinds.All.Contains(kind)) throw new EditException("kind must be garment or object");

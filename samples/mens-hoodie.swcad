@@ -1880,6 +1880,7 @@
   "threadColor": "#55595F",
   "preview": {
     "mannequin": "male",
-    "background": "#ECEFF3"
+    "background": "#ECEFF3",
+    "hoodDown": false
   }
 }

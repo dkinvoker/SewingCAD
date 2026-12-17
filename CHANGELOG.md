@@ -3,6 +3,17 @@
 All notable changes to SewingCAD. Versions are `major.minor.build`; the build number is assigned by CI on every push to `main`.
 The newest section is used as the GitHub release notes.
 
+## [0.14] – 2026-12-17
+
+### Added
+- **Hood down.** For a garment with a hood the 3D panel has *Hood down*: the hood is shown folded on the back instead
+  of up over the head (saved with the project; MCP `set_project_info hoodDown`).
+
+### Changed
+- **Turn-down collars fall over.** A collar taller than its stand (polo, shirt) keeps the roll it is pressed into instead
+  of springing back up like a mandarin collar.
+- The flannel overshirt sample sews its collar to the neckline explicitly.
+
 ## [0.13] – 2026-12-17
 
 ### Fixed

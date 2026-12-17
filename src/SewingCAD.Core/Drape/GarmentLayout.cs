@@ -399,6 +399,24 @@ public sealed class GarmentLayout
                     return (Vec3.Lerp(u.P, l.P, k) + n * (0.6 * Math.Sin(Math.PI * k)), n);
                 };
             }
+            case "hood" when _project.Preview.HoodDown:
+            {
+                // folded down: the neckline stays round the neck, the rest lies on the upper back, its top edge lowest
+                var hoodH = b.Height;
+                return (x, y) =>
+                {
+                    var t = (x - b.X) / Math.Max(1, b.Width);
+                    var v = (y - b.Y) / Math.Max(1, b.Height);
+                    var neckAng = t * 180;
+                    var backAng = 110 + t * 70;
+                    var k = 1 - v; // 0 at the neckline, 1 at the top of the hood
+                    var ang = (neckAng + (backAng - neckAng) * Math.Min(1, k * 3)) * side;
+                    var depth = 2 + k * hoodH * 0.75;
+                    var (p, n) = _body.TorsoPoint(_body.NeckBaseY - depth, ang, 1.0, 0.6);
+                    var lift = 2.0 + 2.5 * Math.Sin(Math.PI * Math.Min(1, k * 1.2));
+                    return (p + n * lift, n);
+                };
+            }
             case "hood":
             {
                 return (x, y) =>

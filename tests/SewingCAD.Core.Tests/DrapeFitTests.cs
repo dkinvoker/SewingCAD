@@ -45,4 +45,22 @@ public class DrapeFitTests
         Assert.Contains(drape.Log, l => l.Contains("Przód nogawki+[6]") && l.Contains("Tył nogawki+[6]"));
         Assert.DoesNotContain(drape.Log, l => l.Contains("Przód nogawki+[6]") && l.Contains("Przód nogawki-[6]"));
     }
+
+    [Fact]
+    public void HoodCanBeShownDown()
+    {
+        var p = SampleLibrary.Load("mens-hoodie");
+        double HoodTop(bool down)
+        {
+            p.Preview.HoodDown = down;
+            var d = GarmentDrape.Simulate(p, new DrapeOptions { Frames = 20 });
+            return d.Pieces.Where(x => x.Instance.Region == "hood").SelectMany(x => x.Positions).Max(q => q.Y);
+        }
+        var up = HoodTop(false);
+        var down = HoodTop(true);
+        var body = new BodyModel(ProjectEvaluator.Evaluate(p).Values, false);
+        Assert.True(up > body.NeckBaseY + 15, $"hood up top {up}");
+        Assert.True(down < body.NeckBaseY + 8, $"hood down top {down}");
+        Assert.NotEqual(GarmentDrape.CacheKey(p), GarmentDrape.CacheKey(SampleLibrary.Load("mens-hoodie")));
+    }
 }

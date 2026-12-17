@@ -86,6 +86,8 @@ public sealed class GarmentDrape
     // constraints
     private (int I, int J, float L, float Compliance)[] _stretch = [];
     private (int I, int J, float L, float Compliance)[] _bend = [];
+    /// <summary>Bending pairs of pressed (rolled) collars: their rest length is taken from the placed, folded shape.</summary>
+    private readonly List<int> _pressedBends = [];
     private readonly List<Attach> _attach = [];
 
     private struct Attach
@@ -231,6 +233,11 @@ public sealed class GarmentDrape
         BuildSeams();
         _phase.Add(("seams", sw.Elapsed.TotalMilliseconds));
         if (!_object) PlaceSewnOnPieces();
+        foreach (var k in _pressedBends)
+        {
+            var (i, j, l, c) = _bend[k];
+            _bend[k] = (i, j, Math.Min(l, Vector3.Distance(_x[i], _x[j])), c);
+        }
         _phase.Add(("place", sw.Elapsed.TotalMilliseconds));
         BuildCollisionFlags();
         for (var i = 0; i < _x.Length && !_object; i++)
@@ -364,6 +371,10 @@ public sealed class GarmentDrape
                 var area = MathF.Abs((b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X)) / 2;
                 for (var k = 0; k < 3; k++) mass[o + idx[t + k]] += area * density / 3;
             }
+            // a shirt / polo collar is pressed along its roll line: it keeps the folded shape the layout gave it
+            // instead of springing back flat (and standing up like a mandarin collar)
+            var pressed = piece.Instance.Region == "collar" && !piece.Instance.Piece.Source.Placement.Folded
+                          && mesh.Rest.Max(r => r.Y) - mesh.Rest.Min(r => r.Y) > 5;
             // unique edges, and opposite vertex pairs across each interior edge for bending
             var edgeOwner = new Dictionary<long, int>();
             for (var t = 0; t < idx.Length; t += 3)
@@ -376,7 +387,8 @@ public sealed class GarmentDrape
                     if (edgeOwner.TryGetValue(key, out var other))
                     {
                         var r = Vector2.Distance(mesh.Rest[opp], mesh.Rest[other]);
-                        bend.Add((o + opp, o + other, r, bendC));
+                        if (pressed) _pressedBends.Add(bend.Count);
+                        bend.Add((o + opp, o + other, r, pressed ? bendC * 0.001f : bendC));
                         edgeOwner[key] = -1;
                     }
                     else
