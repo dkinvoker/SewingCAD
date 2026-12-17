@@ -392,9 +392,9 @@ public static partial class BookletExporter
                         Page.ClosePath();
                         Page.FillColor("#FFFFFF").StrokeColor("#374151").LineWidth(0.6).FillStroke();
                     }
-                    var c = piece.Box;
+                    var c = piece.LabelPoint;
                     var label = piece.Piece.Source.Name + (piece.Mirrored ? (pl ? " (lustro)" : " (mirror)") : "");
-                    Page.Text(M + (c.X + c.Width / 2) * scale, top - (c.Y + c.Height / 2 - startCm) * scale, 7, label, "#111827", TextAnchor.Middle);
+                    Page.Text(M + c.X * scale, top - (c.Y - startCm) * scale, 7, label, "#111827", TextAnchor.Middle);
                 }
                 Page.Restore();
                 Page.StrokeColor("#6B7280").LineWidth(0.8).Rect(M, top - spanCm * scale, layout.FabricWidth * scale, spanCm * scale).Stroke();

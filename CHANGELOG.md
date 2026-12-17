@@ -3,6 +3,15 @@
 All notable changes to SewingCAD. Versions are `major.minor.build`; the build number is assigned by CI on every push to `main`.
 The newest section is used as the GitHub release notes.
 
+## [0.8] – 2026-12-17
+
+### Changed
+- **Cutting layout nests the pieces by their real outlines** instead of stacking their bounding boxes in rows. Trouser
+  legs interlock, small pieces fill the gaps between big ones, pieces may be turned by 180° (the grain stays the same;
+  not for corduroy and fleece, whose pile runs one way). The fabric estimate is much closer to what you really buy:
+  jeans 2.4 m → 1.5 m, chinos 2.3 m → 1.3 m, pyjama trousers 2.4 m → 1.7 m, shirt 1.9 m → 1.7 m. The estimate in
+  the editor also says how much of the fabric is used; the booklet and the cutting-plan figure show the new layout.
+
 ## [0.7] – 2026-12-17
 
 ### Added

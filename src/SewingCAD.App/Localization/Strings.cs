@@ -75,6 +75,7 @@ internal static class Strings
         ["Delete"] = ("Delete", "Usuń"),
         ["Add"] = ("+ Add", "+ Dodaj"),
         ["FabricUsage"] = ("Fabric needed (estimate)", "Zużycie tkaniny (szacunkowo)"),
+        ["FabricEfficiency"] = ("{0}% of it used", "wykorzystane w {0}%"),
         ["Measurements"] = ("Measurements", "Wymiary"),
         ["MeasurementsHelp"] = ("Body measurements in cm. Use their names in formulas, e.g. waist/4 + 2. Renaming updates every formula.", "Wymiary ciała w cm. Używaj ich nazw w formułach, np. talia/4 + 2. Zmiana nazwy poprawia wszystkie formuły."),
         ["AddStandard"] = ("+ Standard set", "+ Zestaw standardowy"),

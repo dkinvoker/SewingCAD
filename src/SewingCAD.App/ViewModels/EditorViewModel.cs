@@ -635,10 +635,11 @@ public sealed partial class EditorViewModel : ViewModelBase
         get
         {
             var parts = new List<string>();
-            // length from a quick cutting layout of all piece copies on the fabric width
+            // length from the nested cutting layout of all piece copies on the fabric width
             var areas = Evaluated.FabricAreaByMaterial();
             foreach (var layout in CuttingLayout.Compute(Evaluated))
-                parts.Add($"{layout.Material.Name}: {areas.GetValueOrDefault(layout.Material.Id) / 10000:0.00} m² → {layout.BuyLength / 100:0.0#} m × {layout.FabricWidth:0} cm");
+                parts.Add($"{layout.Material.Name}: {areas.GetValueOrDefault(layout.Material.Id) / 10000:0.00} m² → {layout.BuyLength / 100:0.0#} m × {layout.FabricWidth:0} cm" +
+                          $" ({Loc.Instance.Format("FabricEfficiency", Math.Round(layout.Efficiency * 100))})");
             return string.Join("\n", parts);
         }
     }

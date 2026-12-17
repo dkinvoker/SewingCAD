@@ -173,14 +173,38 @@ public class EditorAndIoTests
         Assert.Equal(expected, oxford.Pieces.Count);
         Assert.All(oxford.Pieces, p => Assert.True(p.Box.Right <= oxford.FabricWidth + 0.01));
         Assert.InRange(oxford.BuyLength, 100, 300);
-        // no two boxes overlap
-        for (var i = 0; i < oxford.Pieces.Count; i++)
-            for (var j = i + 1; j < oxford.Pieces.Count; j++)
-            {
-                var a = oxford.Pieces[i].Box;
-                var b = oxford.Pieces[j].Box;
-                Assert.False(a.X < b.Right - 0.01 && b.X < a.Right - 0.01 && a.Y < b.Bottom - 0.01 && b.Y < a.Bottom - 0.01);
-            }
+        Assert.All(oxford.Pieces, p => Assert.True(p.Box.X >= CuttingLayout.Selvedge - 0.01));
+        // pieces are nested by their outlines: no outline reaches into another one
+        var outlines = oxford.Pieces.Select(p => p.Outlines()).ToList();
+        for (var i = 0; i < outlines.Count; i++)
+            for (var j = i + 1; j < outlines.Count; j++)
+                foreach (var a in outlines[i])
+                    foreach (var b in outlines[j])
+                    {
+                        Assert.DoesNotContain(a, pt => SewingCAD.Core.Geometry.Polygon.Contains(b, pt));
+                        Assert.DoesNotContain(b, pt => SewingCAD.Core.Geometry.Polygon.Contains(a, pt));
+                    }
+    }
+
+    [Fact]
+    public void NestedLayoutNeedsLessFabricThanBoundingBoxes()
+    {
+        // trouser legs interlock: four legs of the jeans fit side by side instead of in two rows
+        var ev = ProjectEvaluator.Evaluate(SampleLibrary.Load("mens-jeans"));
+        var denim = CuttingLayout.Compute(ev)[0];
+        var boxArea = denim.Pieces.Sum(p => p.Box.Width * p.Box.Height);
+        Assert.True(denim.BuyLength <= 170, $"jeans need {denim.BuyLength} cm");
+        Assert.True(denim.Efficiency > 0.55, $"efficiency {denim.Efficiency:P0}");
+        Assert.True(boxArea > denim.Efficiency * denim.FabricWidth * denim.Length);
+    }
+
+    [Fact]
+    public void NappedFabricIsNotTurned()
+    {
+        var project = SampleLibrary.Load("mens-chinos");
+        project.Materials[0].Fabric = FabricTypes.Corduroy;
+        var layout = CuttingLayout.Compute(ProjectEvaluator.Evaluate(project))[0];
+        Assert.DoesNotContain(layout.Pieces, p => p.Rotated);
     }
 
     [Fact]

@@ -4,8 +4,12 @@ using SewingCAD.Core.Model;
 
 namespace SewingCAD.Core.Export;
 
-/// <summary>One piece copy placed on the fabric (cm, origin at the top-left corner of the fabric).</summary>
-public sealed record PlacedPiece(EvaluatedPiece Piece, int Copy, Vec2 Offset, bool Mirrored, bool Unfolded, Rect Box)
+/// <summary>
+/// One piece copy placed on the fabric (cm, origin at the top-left corner of the fabric). <see cref="Box"/> is the
+/// bounding box of the placed outline; <see cref="Rotated"/> turns the piece by 180° inside that box (the grain stays
+/// parallel to the selvedge).
+/// </summary>
+public sealed record PlacedPiece(EvaluatedPiece Piece, int Copy, Vec2 Offset, bool Mirrored, bool Unfolded, Rect Box, bool Rotated = false)
 {
     /// <summary>Cut outline(s) in fabric coordinates (two mirrored halves for pieces cut on the fold).</summary>
     public List<List<Vec2>> Outlines()
@@ -13,10 +17,26 @@ public sealed record PlacedPiece(EvaluatedPiece Piece, int Copy, Vec2 Offset, bo
         var src = Piece.CutLine;
         var b = Rect.FromPoints(src);
         var shift = Unfolded ? b.Width : 0;
-        var main = src.Select(p => new Vec2(Offset.X + shift + (Mirrored ? b.Right - p.X : p.X - b.X), Offset.Y + p.Y - b.Y)).ToList();
+        var main = src.Select(p => new Vec2(shift + (Mirrored ? b.Right - p.X : p.X - b.X), p.Y - b.Y)).ToList();
         var result = new List<List<Vec2>> { main };
-        if (Unfolded) result.Add(src.Select(p => new Vec2(Offset.X + (b.Right - p.X), Offset.Y + p.Y - b.Y)).ToList());
-        return result;
+        if (Unfolded) result.Add(src.Select(p => new Vec2(b.Right - p.X, p.Y - b.Y)).ToList());
+        var w = Unfolded ? b.Width * 2 : b.Width;
+        return result.Select(o => o.Select(p => Rotated
+            ? new Vec2(Offset.X + w - p.X, Offset.Y + b.Height - p.Y)
+            : new Vec2(Offset.X + p.X, Offset.Y + p.Y)).ToList()).ToList();
+    }
+
+    /// <summary>Middle of the piece (for its label): the centre of the box, moved inside the outline when needed.</summary>
+    public Vec2 LabelPoint
+    {
+        get
+        {
+            var c = new Vec2(Box.X + Box.Width / 2, Box.Y + Box.Height / 2);
+            var outlines = Outlines();
+            if (outlines.Any(o => Polygon.Contains(o, c))) return c;
+            var sum = outlines[0].Aggregate(new Vec2(0, 0), (a, p) => a + p);
+            return sum / outlines[0].Count;
+        }
     }
 }
 
@@ -24,16 +44,23 @@ public sealed record MaterialLayout(Material Material, double FabricWidth, doubl
 {
     /// <summary>Fabric length to buy, rounded up to 10 cm.</summary>
     public double BuyLength => Math.Ceiling(Length / 10) * 10;
+
+    /// <summary>Share of the used fabric (width × length) covered by pieces, 0–1.</summary>
+    public double Efficiency =>
+        Length <= 0 ? 0 : Pieces.Sum(p => p.Outlines().Sum(o => Math.Abs(Polygon.Area(o)))) / (FabricWidth * Length);
 }
 
 /// <summary>
-/// Greedy shelf layout of all cut pieces (every copy) on the fabric width – a quick "marker" used to estimate how much
-/// fabric to buy and printed as a cutting plan.
+/// Cutting layout ("marker") of all cut pieces (every copy) on the fabric width, used to estimate how much fabric to
+/// buy and printed as a cutting plan. The pieces are nested by their real outlines, not their bounding boxes: each
+/// outline is rasterised on a 0.5 cm grid (grown by half the gap on every side) and placed at the lowest free spot,
+/// trying it as drawn and turned by 180° (not for napped fabrics, whose pile must run one way).
 /// </summary>
 public static class CuttingLayout
 {
     public const double Gap = 1.0;
     public const double Selvedge = 1.5;
+    private const double Cell = 0.5;
 
     public static List<MaterialLayout> Compute(EvaluatedProject project)
     {
@@ -43,39 +70,199 @@ public static class CuttingLayout
             var pieces = project.Pieces.Where(p => p.Source.MaterialId == material.Id && p.CutLine.Count >= 3).ToList();
             if (pieces.Count == 0) continue;
             var width = material.Width > 20 ? material.Width : 150;
-            var usable = width - 2 * Selvedge;
-            var items = new List<(EvaluatedPiece Piece, int Copy, bool Mirror, bool Unfold, double W, double H)>();
+            var allowRotation = material.Fabric is not (FabricTypes.Corduroy or FabricTypes.Fleece);
+            var items = new List<(EvaluatedPiece Piece, int Copy, bool Mirror, bool Unfold, double Area)>();
             foreach (var p in pieces)
             {
                 var b = Rect.FromPoints(p.CutLine);
-                var unfold = p.Source.CutOnFold;
-                var w = unfold ? b.Width * 2 : b.Width;
                 var copies = Math.Max(1, p.Source.CutCount);
                 for (var c = 0; c < copies; c++)
-                    items.Add((p, c, p.Source.MirroredPair && c % 2 == 1, unfold, w, b.Height));
+                    items.Add((p, c, p.Source.MirroredPair && c % 2 == 1, p.Source.CutOnFold, b.Width * b.Height * (p.Source.CutOnFold ? 2 : 1)));
             }
-            // tallest first, then widest
-            items.Sort((a, b) => b.H != a.H ? b.H.CompareTo(a.H) : b.W.CompareTo(a.W));
-            var placed = new List<PlacedPiece>();
-            double x = Selvedge, y = Gap, shelfH = 0, length = 0;
-            foreach (var it in items)
+            // several greedy orders (biggest, tallest, widest first); the shortest marker wins
+            var columns = (int)Math.Floor((width - 2 * Selvedge + Gap) / Cell);
+            var masks = new Dictionary<(int, bool), (PlacedPiece Probe, Mask Mask)>();
+            (PlacedPiece Probe, Mask Mask) MaskFor(int index, bool rotated)
             {
-                var w = Math.Min(it.W, usable);
-                if (x > Selvedge && x + w > width - Selvedge)
+                if (!masks.TryGetValue((index, rotated), out var m))
                 {
-                    x = Selvedge;
-                    y += shelfH + Gap;
-                    shelfH = 0;
+                    var it = items[index];
+                    var probe = new PlacedPiece(it.Piece, it.Copy, new Vec2(0, 0), it.Mirror, it.Unfold, default, rotated);
+                    masks[(index, rotated)] = m = (probe, Mask.Of(probe.Outlines(), Gap / 2));
                 }
-                var box = new Rect(x, y, it.W, it.H);
-                placed.Add(new PlacedPiece(it.Piece, it.Copy, new Vec2(x, y), it.Mirror, it.Unfold, box));
-                x += it.W + Gap;
-                shelfH = Math.Max(shelfH, it.H);
-                length = Math.Max(length, y + it.H + Gap);
+                return m;
             }
+            var orders = new List<int[]>
+            {
+                Enumerable.Range(0, items.Count).OrderByDescending(i => items[i].Area).ToArray(),
+                Enumerable.Range(0, items.Count).OrderByDescending(i => MaskFor(i, false).Mask.Height).ThenByDescending(i => items[i].Area).ToArray(),
+                Enumerable.Range(0, items.Count).OrderByDescending(i => MaskFor(i, false).Mask.Width).ThenByDescending(i => items[i].Area).ToArray(),
+            };
+            List<PlacedPiece>? placed = null;
+            double length = double.MaxValue;
+            foreach (var order in orders)
+            {
+                var (p, l) = Pack(order, columns, allowRotation, MaskFor);
+                if (l < length - 1e-6) (placed, length) = (p, l);
+            }
+            placed = placed!.OrderBy(p => p.Box.Y).ThenBy(p => p.Box.X).ToList();
             result.Add(new MaterialLayout(material, width, length, placed));
         }
         return result;
+    }
+
+    private static (List<PlacedPiece> Placed, double Length) Pack(int[] order, int columns, bool allowRotation,
+        Func<int, bool, (PlacedPiece Probe, Mask Mask)> maskFor)
+    {
+        var fabric = new FabricGrid(columns);
+        var placed = new List<PlacedPiece>();
+        double length = 0;
+        foreach (var index in order)
+        {
+            (PlacedPiece Piece, int X, int Y, Mask Mask)? best = null;
+            foreach (var rotated in allowRotation ? new[] { false, true } : [false])
+            {
+                var (probe, mask) = maskFor(index, rotated);
+                var (x, y) = fabric.Find(mask);
+                // lowest bottom edge wins, then the leftmost spot
+                if (best is { } b0 && (y + mask.Height > b0.Y + b0.Mask.Height || (y + mask.Height == b0.Y + b0.Mask.Height && x >= b0.X))) continue;
+                var offset = new Vec2(Selvedge - Gap / 2 + x * Cell - mask.OriginX, Gap / 2 + y * Cell - mask.OriginY);
+                var bounds = Rect.FromPoints(probe.Outlines().SelectMany(o => o));
+                best = (probe with { Offset = offset, Box = new Rect(offset.X + bounds.X, offset.Y + bounds.Y, bounds.Width, bounds.Height) }, x, y, mask);
+            }
+            var (pp, bx, by, bm) = best!.Value;
+            fabric.Add(bm, bx, by);
+            placed.Add(pp);
+            length = Math.Max(length, pp.Box.Bottom + Gap);
+        }
+        return (placed, length);
+    }
+
+    /// <summary>Raster of one outline: per grid row the occupied cells as a bit set.</summary>
+    private sealed class Mask
+    {
+        public required ulong[][] Rows;
+        public int Width;
+        public int Height => Rows.Length;
+        /// <summary>Position (cm, in outline coordinates) of the mask's top-left cell corner.</summary>
+        public double OriginX, OriginY;
+
+        public static Mask Of(List<List<Vec2>> outlines, double grow)
+        {
+            var b = Rect.FromPoints(outlines.SelectMany(o => o));
+            var ox = b.X - grow;
+            var oy = b.Y - grow;
+            var w = (int)Math.Ceiling((b.Width + 2 * grow) / Cell) + 1;
+            var h = (int)Math.Ceiling((b.Height + 2 * grow) / Cell) + 1;
+            var words = (w + 63) / 64;
+            var rows = new ulong[h][];
+            for (var r = 0; r < h; r++)
+            {
+                rows[r] = new ulong[words];
+                // a cell is taken when the outline (grown by `grow`) touches it anywhere in the band of this row
+                var y0 = oy + r * Cell;
+                var y1 = y0 + Cell;
+                double lo = double.MaxValue, hi = double.MinValue;
+                foreach (var o in outlines)
+                {
+                    for (var k = 0; k < o.Count; k++)
+                    {
+                        var a = o[k];
+                        var c = o[(k + 1) % o.Count];
+                        // part of the edge inside the band [y0 - grow, y1 + grow]
+                        var ya = y0 - grow;
+                        var yb = y1 + grow;
+                        if (Math.Max(a.Y, c.Y) < ya || Math.Min(a.Y, c.Y) > yb) continue;
+                        double xa, xc;
+                        if (Math.Abs(c.Y - a.Y) < 1e-9) { xa = a.X; xc = c.X; }
+                        else
+                        {
+                            var t0 = Math.Clamp((ya - a.Y) / (c.Y - a.Y), 0, 1);
+                            var t1 = Math.Clamp((yb - a.Y) / (c.Y - a.Y), 0, 1);
+                            xa = a.X + (c.X - a.X) * t0;
+                            xc = a.X + (c.X - a.X) * t1;
+                        }
+                        lo = Math.Min(lo, Math.Min(xa, xc));
+                        hi = Math.Max(hi, Math.Max(xa, xc));
+                    }
+                }
+                if (lo > hi) continue;
+                // fill between the outermost edge crossings of the band (pieces are drawn as one solid shape)
+                var c0 = Math.Max(0, (int)Math.Floor((lo - grow - ox) / Cell));
+                var c1 = Math.Min(w - 1, (int)Math.Floor((hi + grow - ox) / Cell));
+                for (var cc = c0; cc <= c1; cc++) rows[r][cc >> 6] |= 1UL << (cc & 63);
+            }
+            return new Mask { Rows = rows, Width = w, OriginX = ox, OriginY = oy };
+        }
+    }
+
+    /// <summary>The fabric as rows of occupied cells, growing in length as pieces are added.</summary>
+    private sealed class FabricGrid(int columns)
+    {
+        private readonly List<ulong[]> _rows = [];
+        private readonly int _words = (columns + 63) / 64 + 8; // slack for pieces wider than the fabric
+
+        private ulong[] Row(int y)
+        {
+            while (_rows.Count <= y) _rows.Add(new ulong[_words]);
+            return _rows[y];
+        }
+
+        public (int X, int Y) Find(Mask m)
+        {
+            var maxX = Math.Max(0, columns - m.Width);
+            for (var y = 0; ; y++)
+            {
+                if (y >= _rows.Count) return (0, y); // empty fabric below everything placed so far
+                for (var x = 0; x <= maxX; x++)
+                    if (Fits(m, x, y)) return (x, y);
+            }
+        }
+
+        private bool Fits(Mask m, int x, int y)
+        {
+            for (var r = 0; r < m.Height; r++)
+            {
+                var fy = y + r;
+                if (fy >= _rows.Count) return true;
+                var row = _rows[fy];
+                var mr = m.Rows[r];
+                if (Overlaps(row, mr, x)) return false;
+            }
+            return true;
+        }
+
+        private static bool Overlaps(ulong[] row, ulong[] mask, int shift)
+        {
+            var ws = shift >> 6;
+            var bs = shift & 63;
+            for (var i = 0; i < mask.Length; i++)
+            {
+                var v = mask[i];
+                if (v == 0) continue;
+                if ((row[ws + i] & (v << bs)) != 0) return true;
+                if (bs != 0 && (row[ws + i + 1] & (v >> (64 - bs))) != 0) return true;
+            }
+            return false;
+        }
+
+        public void Add(Mask m, int x, int y)
+        {
+            var ws = x >> 6;
+            var bs = x & 63;
+            for (var r = 0; r < m.Height; r++)
+            {
+                var row = Row(y + r);
+                var mr = m.Rows[r];
+                for (var i = 0; i < mr.Length; i++)
+                {
+                    var v = mr[i];
+                    if (v == 0) continue;
+                    row[ws + i] |= v << bs;
+                    if (bs != 0) row[ws + i + 1] |= v >> (64 - bs);
+                }
+            }
+        }
     }
 }
 
