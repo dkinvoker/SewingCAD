@@ -3,6 +3,57 @@
 All notable changes to SewingCAD. Versions are `major.minor.build`; the build number is assigned by CI on every push to `main`.
 The newest section is used as the GitHub release notes.
 
+## [0.11] – 2026-12-17
+
+### Added
+- **Crash recovery.** While a project has unsaved changes, SewingCAD keeps a copy of it every minute. If the app is
+  closed by a crash, power cut or killed process, the start page shows *Unsaved work found* with Restore / Discard.
+
+### Changed
+- In the dark theme the 3D preview stands in a dark studio (unless the project chose its own backdrop colour); saved
+  images and the booklet keep the light studio.
+
+### Fixed
+- Home, New project, Open project and dropping a file on the window no longer throw away unsaved changes: they ask
+  *Save changes?* first (Save / Don't save / Cancel), like closing the window already did.
+
+## [0.10] – 2026-12-17
+
+### Added
+- The pattern canvas shows the pointer position in the coordinates of the selected piece (the same numbers you type
+  into point formulas) in its bottom-right corner.
+- Shortcuts: Ctrl+N new project, Ctrl+O open, Ctrl+Shift+Z redo, Ctrl+1…Ctrl+4 switch between the Pattern, 3D preview,
+  Instructions and Description tabs.
+
+### Changed
+- The language choice is shown as a selected option (like the theme), so you can see which one is active.
+
+## [0.9] – 2026-12-17
+
+### Added
+- **Nested sizes print.** In the print settings (⚙) tick *All sizes nested on one pattern*: every measurement profile
+  (e.g. S, M, L, XL) is drawn on the same pattern sheet, each size in its own colour and line style (readable in
+  black and white too), with a legend, the size name at the hem of each outline and per-size notches – like the
+  pattern sheets in sewing magazines. Works for PDF printing, the PDF export and SVG; MCP `export_pdf` has a new
+  `nested` parameter.
+
+## [0.8] – 2026-12-17
+
+### Changed
+- **Cutting layout nests the pieces by their real outlines** instead of stacking their bounding boxes in rows. Trouser
+  legs interlock, small pieces fill the gaps between big ones, pieces may be turned by 180° (the grain stays the same;
+  not for corduroy and fleece, whose pile runs one way). The fabric estimate is much closer to what you really buy:
+  jeans 2.4 m → 1.5 m, chinos 2.3 m → 1.3 m, pyjama trousers 2.4 m → 1.7 m, shirt 1.9 m → 1.7 m. The estimate in
+  the editor also says how much of the fabric is used; the booklet and the cutting-plan figure show the new layout.
+
+## [0.7] – 2026-12-17
+
+### Added
+- **Dark theme.** Settings (start screen and the ⚙ menu in the editor) have a new *Appearance* choice: System (follows
+  Windows), Light or Dark; the ◐ button in the editor toolbar flips between light and dark. The choice is remembered.
+  The drafting canvas, hints, descriptions and tables have their own dark colours; the instruction page keeps white
+  paper, like the printed booklet.
+
 ## [0.6] – 2026-12-15
 
 ### Added

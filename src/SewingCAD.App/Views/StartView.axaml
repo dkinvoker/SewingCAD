@@ -21,6 +21,30 @@
         </StackPanel>
         <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" TextWrapping="Wrap" />
 
+        <Border Classes="hint" Name="RecoveredPanel" IsVisible="{Binding HasRecovered}">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h3" Margin="0" Text="{l:T RecoveredProjects}" />
+            <TextBlock Classes="muted" Text="{l:T RecoveredHelp}" TextWrapping="Wrap" />
+            <ItemsControl ItemsSource="{Binding Recovered}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:StartViewModel+RecoveredItem">
+                  <Grid ColumnDefinitions="*,Auto,Auto">
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                      <TextBlock Classes="muted" Text="{Binding Details}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="primary" Margin="8,0,0,0" Padding="12,6" Content="{l:T Restore}" Command="{Binding RestoreCommand}" />
+                    <Button Grid.Column="2" Classes="secondary" Margin="6,0,0,0" Padding="12,6" Content="{l:T Discard}" Command="{Binding DiscardCommand}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
         <TextBlock Classes="h2" Text="{l:T RecentProjects}" />
         <TextBlock Classes="muted" Text="{l:T NoRecent}" IsVisible="{Binding !HasRecent}" />
         <ItemsControl Name="RecentList" ItemsSource="{Binding Recent}">
@@ -33,7 +57,7 @@
                 <Grid ColumnDefinitions="*,Auto,Auto">
                   <Button Classes="link" Command="{Binding OpenCommand}" IsEnabled="{Binding Exists}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
                     <StackPanel>
-                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" Foreground="{StaticResource TextStrongBrush}" />
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextStrongBrush}" />
                       <TextBlock Classes="muted" Text="{Binding Path}" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                   </Button>
@@ -58,7 +82,7 @@
                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
                       <TextBlock Classes="muted" Text="{Binding Category}" />
-                      <TextBlock Classes="muted" Text="{Binding Stars}" Foreground="{StaticResource AccentBrush}" />
+                      <TextBlock Classes="muted" Text="{Binding Stars}" Foreground="{DynamicResource AccentTextBrush}" />
                     </StackPanel>
                     <TextBlock Classes="muted" Text="{Binding Summary}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
                   </StackPanel>
@@ -74,9 +98,15 @@
       <StackPanel Margin="24,40" Spacing="14">
         <TextBlock Classes="h2" Text="{l:T Settings}" />
         <TextBlock Classes="h3" Text="{l:T LanguageLabel}" />
-        <StackPanel Orientation="Horizontal" Spacing="8">
-          <Button Name="LangPl" Classes="secondary" Content="Polski" Command="{Binding Main.SetLanguageCommand}" CommandParameter="pl" />
-          <Button Name="LangEn" Classes="secondary" Content="English" Command="{Binding Main.SetLanguageCommand}" CommandParameter="en" />
+        <StackPanel Orientation="Horizontal" Spacing="14">
+          <RadioButton Name="LangPl" GroupName="Language" Content="Polski" IsChecked="{Binding Main.IsPolish}" />
+          <RadioButton Name="LangEn" GroupName="Language" Content="English" IsChecked="{Binding Main.IsEnglish}" />
+        </StackPanel>
+<TextBlock Classes="h3" Text="{l:T ThemeLabel}" />
+        <StackPanel Orientation="Horizontal" Spacing="14">
+          <RadioButton GroupName="Theme" Name="ThemeSystem" Content="{l:T ThemeSystem}" IsChecked="{Binding Main.IsThemeSystem}" />
+          <RadioButton GroupName="Theme" Name="ThemeLight" Content="{l:T ThemeLight}" IsChecked="{Binding Main.IsThemeLight}" />
+          <RadioButton GroupName="Theme" Name="ThemeDark" Content="{l:T ThemeDark}" IsChecked="{Binding Main.IsThemeDark}" />
         </StackPanel>
         <TextBlock Classes="h3" Text="{l:T Updates}" />
         <TextBlock Classes="muted" Text="{Binding Version}" />

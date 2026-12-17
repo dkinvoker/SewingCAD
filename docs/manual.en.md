@@ -7,8 +7,10 @@
 ![Start page](images/en-start.png)
 
 Create a **new project**, open a `.swcad` file or one of the **20 sample projects** (dots show the difficulty).
-On the right: language (English/Polish), updates, `.swcad` file association (for the portable version) and the
-**MCP** configuration for AI agents.
+On the right: language (English/Polish), **appearance** (system, light or dark – the ◐ button in the editor flips
+it too), updates, `.swcad` file association (for the portable version) and the **MCP** configuration for AI agents.
+If SewingCAD was closed before a project was saved (crash, power cut), *Unsaved work found* appears at the top – a
+copy is kept every minute – with *Restore* and *Discard*.
 
 ## 2. Pattern
 
@@ -93,6 +95,8 @@ column previews the page as it prints in the sewing booklet.
 *Print* creates a 1:1 PDF and opens it in your PDF viewer (print at **100 %** scale). *Export* saves PDF or SVG.
 The PDF has a cover page with the measurements, a piece list, a sheet assembly map and a **5 cm test square** – measure
 it after printing. Sheets have alignment marks; A4, A3, Letter and a single plotter sheet are available.
+In the print settings (⚙), *All sizes nested on one pattern* prints every measurement profile (e.g. S–XL) at once,
+each in its own colour and line style – like a magazine pattern sheet.
 
 ## 8. AI agents (MCP)
 
@@ -105,8 +109,10 @@ changes automatically.
 | Shortcut | Action |
 |---|---|
 | Ctrl+S / Ctrl+Shift+S | save / save as |
-| Ctrl+Z / Ctrl+Y | undo / redo |
+| Ctrl+Z / Ctrl+Y (Ctrl+Shift+Z) | undo / redo |
 | Ctrl+P | print |
+| Ctrl+N / Ctrl+O | new / open project |
+| Ctrl+1 … Ctrl+4 | Pattern, 3D preview, Instructions, Description tab |
 | F | fit the canvas |
 | Delete / arrows (canvas) | delete / nudge the selected point |
 | Esc | cancel drawing, back to Select |

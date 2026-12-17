@@ -93,10 +93,10 @@ Status: ✅ done · 🔜 planned · 💭 maybe later
 |---|---|---|
 | ✅ | **Cloth simulation & GPU preview** | XPBD drape with automatic seams, OpenGL view, CC0 photo textures (v0.6) |
 | ✅ | **Sewing booklet PDF** | cover with 3D renders, shopping list, cutting plan, description, every step with its 3D view (v0.4) |
-| ✅ | **Cutting layout & bill of materials** | shelf layout of every piece copy on the fabric width → realistic length to buy; notions and thread list (v0.4) |
+| ✅ | **Cutting layout & bill of materials** | nested layout of every piece copy by its real outline (0.5 cm raster, 180° turns except napped fabrics, best of several orders) → realistic length to buy; notions and thread list (v0.4, nesting v0.8) |
 | ✅ | **Live reload for agents** | the editor follows changes an MCP agent writes to the open file (v0.2) |
 | ✅ | **Folded bands** | rib bands, cuffs and waistbands folded lengthwise are shown at half height (v0.3) |
-| 🔜 | **Nested size print** | print all profiles (S–XL) on top of each other in different colours/dashes, the classic multi-size sheet |
+| ✅ | **Nested size print** | all profiles (S–XL) on top of each other in different colours/dashes, the classic multi-size sheet: ⚙ → *All sizes nested on one pattern*, MCP `export_pdf nested=true` (`Core/Export/NestedSizes.cs`, v0.9) |
 | 🔜 | **Dart and slash-and-spread tools** | rotate a dart, add fullness by cutting and spreading a piece; tools that write formulas, not numbers |
 | 🔜 | **Faster drape** | parallel constraint solving (graph colouring), mesh caching, GPU simulation |
 | 🔜 | **Seam walking** | walk two edges against each other to check notches and lengths visually |

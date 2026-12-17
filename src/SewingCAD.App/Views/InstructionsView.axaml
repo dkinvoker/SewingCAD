@@ -200,7 +200,7 @@
     <!-- ================= page preview (as in a sewing book) ================= -->
     <Border Grid.Column="4" Classes="card" Padding="0">
       <DockPanel>
-        <Border DockPanel.Dock="Top" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="0,0,0,1" Padding="10,8">
+        <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="0,0,0,1" Padding="10,8">
           <StackPanel Orientation="Horizontal" Spacing="6">
             <Button Classes="secondary" Padding="10,4" Content="◀" Command="{Binding PreviousStepCommand}" />
             <TextBlock VerticalAlignment="Center" Text="{Binding StepPosition}" />
@@ -208,11 +208,13 @@
             <ToggleButton Classes="tool" Name="Show3DToggle" Margin="10,0,0,0" Content="{l:T Step3D}" IsChecked="{Binding ShowStep3D}" />
           </StackPanel>
         </Border>
-        <Border DockPanel.Dock="Bottom" Height="300" IsVisible="{Binding ShowStep3D}" BorderBrush="{StaticResource BorderBrushSoft}" BorderThickness="0,1,0,0">
+        <Border DockPanel.Dock="Bottom" Height="300" IsVisible="{Binding ShowStep3D}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="0,1,0,0">
           <c:GarmentView Name="StepGarment" Project="{Binding Project}" Revision="{Binding Revision}" Step="{Binding SelectedStepIndex}"
                          Angle="{Binding StepAngle, Mode=TwoWay}" Zoom="{Binding StepZoom, Mode=TwoWay}" />
         </Border>
-        <ScrollViewer Background="#F3F4F6">
+        <ScrollViewer Background="{DynamicResource PageBackdropBrush}">
+          <!-- the step page is printed paper: it stays light in the dark theme -->
+          <ThemeVariantScope RequestedThemeVariant="Light">
           <Border Background="White" Margin="14" Padding="22,18" CornerRadius="4" BoxShadow="0 1 4 0 #22000000">
             <StackPanel Spacing="10">
               <TextBlock Classes="h2" FontSize="20" Text="{Binding SelectedStep.Header}" TextWrapping="Wrap" />
@@ -233,6 +235,7 @@
               </ItemsControl>
             </StackPanel>
           </Border>
+          </ThemeVariantScope>
         </ScrollViewer>
       </DockPanel>
     </Border>

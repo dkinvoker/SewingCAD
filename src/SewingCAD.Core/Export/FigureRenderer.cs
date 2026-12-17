@@ -793,7 +793,7 @@ public static class FigureRenderer
             var color = RightSideFill(layout.Material.Color);
             foreach (var outline in placedPiece.Outlines())
                 d.Line(outline.Select(F).ToList(), true, Ink, 0.25, null, color);
-            var c = F(placedPiece.Box.Center);
+            var c = F(placedPiece.LabelPoint);
             d.Text(c, placedPiece.Piece.Source.Name, P(0.26), Ink, TextAnchor.Middle);
         }
         d.Text(new Vec2(0, -P(0.25)), T(style, "selvedge", "brzeg tkaniny"), P(0.26), Muted);

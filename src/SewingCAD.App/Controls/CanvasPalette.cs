@@ -1,0 +1,74 @@
+using Avalonia.Media;
+
+namespace SewingCAD.App.Controls;
+
+/// <summary>Colours of the drafting canvas for the light and the dark theme.</summary>
+public sealed class CanvasPalette
+{
+    public required IBrush Background { get; init; }
+    public required IPen MinorGrid { get; init; }
+    public required IPen MajorGrid { get; init; }
+    public required IPen CutPen { get; init; }
+    public required IPen SelectedCutPen { get; init; }
+    public required IPen SeamPen { get; init; }
+    public required IPen InternalPen { get; init; }
+    public required IPen ControlPen { get; init; }
+    public required IPen EdgeHighlightPen { get; init; }
+    public required IPen HoverEdgePen { get; init; }
+    public required IPen PenPreview { get; init; }
+    public required IPen ErrorPen { get; init; }
+    public required IPen FoldPen { get; init; }
+    public required IPen GrainPen { get; init; }
+    public required IPen ScaleBarPen { get; init; }
+    public required IPen CloseHintPen { get; init; }
+    public required IPen AccessoryOutline { get; init; }
+    public required IPen PointOutline { get; init; }
+    public required IBrush Ink { get; init; }
+    public required IBrush InkMuted { get; init; }
+    public required IBrush Accent { get; init; }
+    public required IBrush PatternPoint { get; init; }
+    public required IBrush ConstructionPoint { get; init; }
+    public required IBrush PointLabel { get; init; }
+    public required IBrush Halo { get; init; }
+
+    private static SolidColorBrush B(string hex, double opacity = 1) => new(Color.Parse(hex), opacity);
+
+    public static readonly CanvasPalette Light = Create(dark: false);
+    public static readonly CanvasPalette Dark = Create(dark: true);
+
+    private static CanvasPalette Create(bool dark)
+    {
+        var ink = dark ? "#E5E7EB" : "#000000";
+        var muted = dark ? "#9CA3AF" : "#696969";
+        var accent = dark ? "#818CF8" : "#4F46E5";
+        var orange = dark ? "#F0A35E" : "#E67E22";
+        return new CanvasPalette
+        {
+            Background = B(dark ? "#1B1E24" : "#FBFBFD"),
+            MinorGrid = new Pen(B(dark ? "#252931" : "#EEF0F4"), 1),
+            MajorGrid = new Pen(B(dark ? "#323844" : "#DDE1E8"), 1),
+            CutPen = new Pen(B(ink), 1.4),
+            SelectedCutPen = new Pen(B(accent), 2.4),
+            SeamPen = new Pen(B(dark ? "#8B93A1" : "#6B7280"), 1, new DashStyle([5, 3], 0)),
+            InternalPen = new Pen(B(dark ? "#60A5FA" : "#1E5AA8"), 1.2),
+            ControlPen = new Pen(B(orange), 1, new DashStyle([3, 3], 0)),
+            EdgeHighlightPen = new Pen(B("#F59E0B"), 4),
+            HoverEdgePen = new Pen(B(accent, 0.35), 6),
+            PenPreview = new Pen(B(accent), 1.5, new DashStyle([4, 3], 0)),
+            ErrorPen = new Pen(B(dark ? "#F87171" : "#DC2626"), 1.5, new DashStyle([4, 2], 0)),
+            FoldPen = new Pen(B(ink), 2, new DashStyle([10, 3, 2, 3], 0)),
+            GrainPen = new Pen(B(ink), 1.2),
+            ScaleBarPen = new Pen(B(dark ? "#C7CBD3" : "#374151"), 1.5),
+            CloseHintPen = new Pen(B(dark ? "#4ADE80" : "#16A34A"), 2),
+            AccessoryOutline = new Pen(B(dark ? "#C7CBD3" : "#374151"), 1),
+            PointOutline = new Pen(B(dark ? "#1B1E24" : "#FFFFFF"), 1),
+            Ink = B(ink),
+            InkMuted = B(muted),
+            Accent = B(accent),
+            PatternPoint = B(dark ? "#F87171" : "#C0392B"),
+            ConstructionPoint = B(orange),
+            PointLabel = B(dark ? "#FCA5A5" : "#8B0000"),
+            Halo = B(dark ? "#1B1E24" : "#FFFFFF"),
+        };
+    }
+}

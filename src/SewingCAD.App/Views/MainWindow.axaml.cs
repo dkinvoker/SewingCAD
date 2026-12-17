@@ -18,10 +18,10 @@ public partial class MainWindow : Window
 
     private MainViewModel? Vm => DataContext as MainViewModel;
 
-    private void OnDrop(object? sender, DragEventArgs e)
+    private async void OnDrop(object? sender, DragEventArgs e)
     {
         var file = e.DataTransfer.TryGetFiles()?.Select(f => f.TryGetLocalPath()).FirstOrDefault(p => p != null && p.EndsWith(".swcad", StringComparison.OrdinalIgnoreCase));
-        if (file != null) Vm?.OpenFile(file);
+        if (file != null && Vm is { } vm && await vm.ConfirmLeaveEditorAsync()) vm.OpenFile(file);
     }
 
     protected override async void OnClosing(WindowClosingEventArgs e)
@@ -32,6 +32,7 @@ public partial class MainWindow : Window
         var result = await ConfirmDialog.AskSaveAsync(this, editor.DisplayName);
         if (result == ConfirmResult.Cancel) return;
         if (result == ConfirmResult.Save && !await editor.Save()) return;
+        Vm?.DiscardRecovery();
         _confirmedClose = true;
         Close();
     }

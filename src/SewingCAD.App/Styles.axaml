@@ -1,64 +1,106 @@
 <Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <Styles.Resources>
-    <Color x:Key="AccentColor">#4F46E5</Color>
-    <SolidColorBrush x:Key="AccentBrush" Color="#4F46E5" />
-    <SolidColorBrush x:Key="AccentSoftBrush" Color="#EEF0FF" />
-    <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
-    <SolidColorBrush x:Key="BackgroundBrush" Color="#F5F6FA" />
-    <SolidColorBrush x:Key="BorderBrushSoft" Color="#E3E6EE" />
-    <SolidColorBrush x:Key="TextMutedBrush" Color="#6B7280" />
-    <SolidColorBrush x:Key="TextStrongBrush" Color="#111827" />
-    <SolidColorBrush x:Key="ErrorBrush" Color="#DC2626" />
-    <Color x:Key="SystemAccentColor">#4F46E5</Color>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <Color x:Key="AccentColor">#4F46E5</Color>
+          <Color x:Key="SystemAccentColor">#4F46E5</Color>
+          <SolidColorBrush x:Key="AccentBrush" Color="#4F46E5" />
+          <SolidColorBrush x:Key="AccentHoverBrush" Color="#4338CA" />
+          <SolidColorBrush x:Key="AccentTextBrush" Color="#4F46E5" />
+          <SolidColorBrush x:Key="AccentSoftBrush" Color="#EEF0FF" />
+          <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="BackgroundBrush" Color="#F5F6FA" />
+          <SolidColorBrush x:Key="BorderBrushSoft" Color="#E3E6EE" />
+          <SolidColorBrush x:Key="TextMutedBrush" Color="#6B7280" />
+          <SolidColorBrush x:Key="TextStrongBrush" Color="#111827" />
+          <SolidColorBrush x:Key="ErrorBrush" Color="#DC2626" />
+          <SolidColorBrush x:Key="HintBackgroundBrush" Color="#FFF7E6" />
+          <SolidColorBrush x:Key="HintBorderBrush" Color="#F5C46B" />
+          <SolidColorBrush x:Key="CanvasHintBackgroundBrush" Color="#E6FFFFFF" />
+          <SolidColorBrush x:Key="CanvasHintBorderBrush" Color="#DDE1E8" />
+          <SolidColorBrush x:Key="CanvasHintTextBrush" Color="#4B5563" />
+          <SolidColorBrush x:Key="SwatchBorderBrush" Color="#9CA3AF" />
+          <SolidColorBrush x:Key="PageBackdropBrush" Color="#F3F4F6" />
+          <SolidColorBrush x:Key="CodeBackgroundBrush" Color="#F3F4F6" />
+          <SolidColorBrush x:Key="QuoteBackgroundBrush" Color="#F5F5FF" />
+          <SolidColorBrush x:Key="RuleBrush" Color="#D3D3D3" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <Color x:Key="AccentColor">#6366F1</Color>
+          <Color x:Key="SystemAccentColor">#6366F1</Color>
+          <SolidColorBrush x:Key="AccentBrush" Color="#5B5FE9" />
+          <SolidColorBrush x:Key="AccentHoverBrush" Color="#6E72F2" />
+          <SolidColorBrush x:Key="AccentTextBrush" Color="#A5B4FC" />
+          <SolidColorBrush x:Key="AccentSoftBrush" Color="#2B2E4A" />
+          <SolidColorBrush x:Key="SurfaceBrush" Color="#22252C" />
+          <SolidColorBrush x:Key="BackgroundBrush" Color="#16181D" />
+          <SolidColorBrush x:Key="BorderBrushSoft" Color="#343842" />
+          <SolidColorBrush x:Key="TextMutedBrush" Color="#9CA3AF" />
+          <SolidColorBrush x:Key="TextStrongBrush" Color="#F3F4F6" />
+          <SolidColorBrush x:Key="ErrorBrush" Color="#F87171" />
+          <SolidColorBrush x:Key="HintBackgroundBrush" Color="#3A2F1A" />
+          <SolidColorBrush x:Key="HintBorderBrush" Color="#8A6A2B" />
+          <SolidColorBrush x:Key="CanvasHintBackgroundBrush" Color="#E622252C" />
+          <SolidColorBrush x:Key="CanvasHintBorderBrush" Color="#3A3F4A" />
+          <SolidColorBrush x:Key="CanvasHintTextBrush" Color="#C7CBD3" />
+          <SolidColorBrush x:Key="SwatchBorderBrush" Color="#6B7280" />
+          <SolidColorBrush x:Key="PageBackdropBrush" Color="#101216" />
+          <SolidColorBrush x:Key="CodeBackgroundBrush" Color="#2A2E36" />
+          <SolidColorBrush x:Key="QuoteBackgroundBrush" Color="#262A40" />
+          <SolidColorBrush x:Key="RuleBrush" Color="#3A3F4A" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+    </ResourceDictionary>
   </Styles.Resources>
 
   <Style Selector="Window">
-    <Setter Property="Background" Value="{StaticResource BackgroundBrush}" />
+    <Setter Property="Background" Value="{DynamicResource BackgroundBrush}" />
   </Style>
 
   <Style Selector="TextBlock.h1">
     <Setter Property="FontSize" Value="30" />
     <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="Foreground" Value="{StaticResource TextStrongBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextStrongBrush}" />
   </Style>
   <Style Selector="TextBlock.h2">
     <Setter Property="FontSize" Value="18" />
     <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="Foreground" Value="{StaticResource TextStrongBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextStrongBrush}" />
   </Style>
   <Style Selector="TextBlock.h3">
     <Setter Property="FontSize" Value="13" />
     <Setter Property="FontWeight" Value="SemiBold" />
-    <Setter Property="Foreground" Value="{StaticResource TextStrongBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextStrongBrush}" />
     <Setter Property="Margin" Value="0,10,0,4" />
   </Style>
   <Style Selector="TextBlock.muted">
-    <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
     <Setter Property="FontSize" Value="12" />
   </Style>
   <Style Selector="TextBlock.error">
-    <Setter Property="Foreground" Value="{StaticResource ErrorBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
     <Setter Property="FontSize" Value="12" />
   </Style>
 
   <Style Selector="Border.card">
-    <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSoft}" />
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSoft}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="10" />
     <Setter Property="Padding" Value="14" />
   </Style>
   <Style Selector="Border.hint">
-    <Setter Property="Background" Value="#FFF7E6" />
-    <Setter Property="BorderBrush" Value="#F5C46B" />
+    <Setter Property="Background" Value="{DynamicResource HintBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource HintBorderBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="8" />
     <Setter Property="Padding" Value="10,8" />
   </Style>
   <Style Selector="Border.panel">
-    <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
-    <Setter Property="BorderBrush" Value="{StaticResource BorderBrushSoft}" />
+    <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushSoft}" />
   </Style>
 
   <Style Selector="Button.toolbar">
@@ -68,7 +110,7 @@
     <Setter Property="FontSize" Value="13" />
   </Style>
   <Style Selector="Button.toolbar:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
+    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
   </Style>
   <Style Selector="ToggleButton.tool">
     <Setter Property="Background" Value="Transparent" />
@@ -77,18 +119,18 @@
     <Setter Property="FontSize" Value="13" />
   </Style>
   <Style Selector="ToggleButton.tool:checked /template/ ContentPresenter">
-    <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
     <Setter Property="Foreground" Value="White" />
   </Style>
   <Style Selector="Button.primary">
-    <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
     <Setter Property="Foreground" Value="White" />
     <Setter Property="Padding" Value="16,9" />
     <Setter Property="CornerRadius" Value="8" />
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
   <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
-    <Setter Property="Background" Value="#4338CA" />
+    <Setter Property="Background" Value="{DynamicResource AccentHoverBrush}" />
     <Setter Property="Foreground" Value="White" />
   </Style>
   <Style Selector="Button.secondary">
@@ -97,7 +139,7 @@
   </Style>
   <Style Selector="Button.link">
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="Foreground" Value="{StaticResource AccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
     <Setter Property="Padding" Value="4,2" />
   </Style>
   <Style Selector="Button.small, TextBox.small, ComboBox.small">
@@ -126,7 +168,7 @@
     <Setter Property="MinWidth" Value="6" />
   </Style>
   <Style Selector="GridSplitter.pane:pointerover">
-    <Setter Property="Background" Value="{StaticResource BorderBrushSoft}" />
+    <Setter Property="Background" Value="{DynamicResource BorderBrushSoft}" />
   </Style>
   <Style Selector="TextBox.formula">
     <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, DejaVu Sans Mono, monospace" />
@@ -158,14 +200,14 @@
     <Setter Property="CornerRadius" Value="6" />
   </Style>
   <Style Selector="Border.canvasHint">
-    <Setter Property="Background" Value="#E6FFFFFF" />
-    <Setter Property="BorderBrush" Value="#DDE1E8" />
+    <Setter Property="Background" Value="{DynamicResource CanvasHintBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CanvasHintBorderBrush}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="6" />
     <Setter Property="Padding" Value="8,4" />
   </Style>
   <Style Selector="Border.canvasHint TextBlock">
     <Setter Property="FontSize" Value="12" />
-    <Setter Property="Foreground" Value="#4B5563" />
+    <Setter Property="Foreground" Value="{DynamicResource CanvasHintTextBrush}" />
   </Style>
 </Styles>

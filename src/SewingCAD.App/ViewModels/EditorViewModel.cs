@@ -44,6 +44,14 @@ public sealed partial class EditorViewModel : ViewModelBase
     [ObservableProperty] private string _status = "";
     [ObservableProperty] private EditorTool _tool = EditorTool.Select;
     [ObservableProperty] private int _selectedTabIndex;
+    /// <summary>Pointer position on the canvas in the coordinates of the selected piece (as used in point formulas).</summary>
+    [ObservableProperty] private string _cursorPosition = "";
+
+    [RelayCommand]
+    private void SelectTab(string index)
+    {
+        if (int.TryParse(index, out var i)) SelectedTabIndex = i;
+    }
     [ObservableProperty] private int _sideTabIndex;
     [ObservableProperty] private string? _selectedPointName;
     [ObservableProperty] private int _selectedEdgeIndex = -1;
@@ -57,7 +65,14 @@ public sealed partial class EditorViewModel : ViewModelBase
 
     public string DisplayName => (FilePath != null ? Path.GetFileNameWithoutExtension(FilePath) : Project.Name) + (IsDirty ? " •" : "");
 
-    partial void OnIsDirtyChanged(bool value) => Main.RaiseTitle();
+    /// <summary>Name of this editor's crash-recovery copy.</summary>
+    public string RecoveryId { get; } = Guid.NewGuid().ToString("N");
+
+    partial void OnIsDirtyChanged(bool value)
+    {
+        Main.RaiseTitle();
+        if (!value) Main.Recovery.Delete(RecoveryId);
+    }
     partial void OnFilePathChanged(string? value)
     {
         Main.RaiseTitle();
@@ -441,6 +456,7 @@ public sealed partial class EditorViewModel : ViewModelBase
             Sync(Measurements, Project.Measurements, m => new MeasurementRow(this, m), r => r.Model);
             Sync(Variables, Project.Variables, v => new VariableRow(this, v), r => r.Model);
             SyncStrings(ProfileNames, Project.Profiles.Select(p => p.Name).ToList());
+            OnPropertyChanged(nameof(CanNestSizes));
             Sync(Pieces, Project.Pieces, p => new PieceRow(this, p), r => r.Model);
             Sync(Materials, Project.Materials, m => new MaterialRow(this, m), r => r.Model);
             Sync(Accessories, Project.Accessories, a => new AccessoryRow(this, a), r => r.Model);
@@ -570,6 +586,9 @@ public sealed partial class EditorViewModel : ViewModelBase
 
     [ObservableProperty] private PaperSize _paper = PaperSize.A4;
     [ObservableProperty] private bool _landscape;
+    /// <summary>Print and SVG export with every size (measurement profile) nested on one pattern.</summary>
+    [ObservableProperty] private bool _nestSizes;
+    public bool CanNestSizes => Project.Profiles.Count >= 2;
     public static IReadOnlyList<PaperSize> PaperSizes { get; } = Enum.GetValues<PaperSize>();
 
     private PrintOptions BuildPrintOptions() => new()
@@ -577,7 +596,9 @@ public sealed partial class EditorViewModel : ViewModelBase
         Paper = Paper,
         Landscape = Landscape,
         Language = Loc.Instance.Language,
-        ProfileName = string.IsNullOrEmpty(Project.ActiveProfile) ? L["DefaultMeasurements"] : Project.ActiveProfile,
+        ProfileName = NestSizes && CanNestSizes ? string.Join(", ", Project.Profiles.Select(p => p.Name))
+            : string.IsNullOrEmpty(Project.ActiveProfile) ? L["DefaultMeasurements"] : Project.ActiveProfile,
+        NestedSizes = NestSizes && CanNestSizes ? NestedSizes.Evaluate(Project) : null,
         Render = new RenderOptions(),
     };
 
@@ -600,7 +621,8 @@ public sealed partial class EditorViewModel : ViewModelBase
     {
         var path = await Main.Dialogs.SaveFileAsync(L["ExportSvg"], SafeFileName(Project.Name) + ".svg", ".svg", "SVG");
         if (path == null) return;
-        SvgExporter.Save(PatternRenderer.Render(Evaluated, new RenderOptions { Title = Project.Name }), path);
+        var render = new RenderOptions { Title = Project.Name };
+        SvgExporter.Save(NestSizes && CanNestSizes ? NestedSizes.Render(NestedSizes.Evaluate(Project), render) : PatternRenderer.Render(Evaluated, render), path);
         Status = Loc.Instance.Format("ExportedTo", path);
     }
 
@@ -635,10 +657,11 @@ public sealed partial class EditorViewModel : ViewModelBase
         get
         {
             var parts = new List<string>();
-            // length from a quick cutting layout of all piece copies on the fabric width
+            // length from the nested cutting layout of all piece copies on the fabric width
             var areas = Evaluated.FabricAreaByMaterial();
             foreach (var layout in CuttingLayout.Compute(Evaluated))
-                parts.Add($"{layout.Material.Name}: {areas.GetValueOrDefault(layout.Material.Id) / 10000:0.00} m² → {layout.BuyLength / 100:0.0#} m × {layout.FabricWidth:0} cm");
+                parts.Add($"{layout.Material.Name}: {areas.GetValueOrDefault(layout.Material.Id) / 10000:0.00} m² → {layout.BuyLength / 100:0.0#} m × {layout.FabricWidth:0} cm" +
+                          $" ({Loc.Instance.Format("FabricEfficiency", Math.Round(layout.Efficiency * 100))})");
             return string.Join("\n", parts);
         }
     }
@@ -1052,5 +1075,5 @@ public sealed partial class EditorViewModel : ViewModelBase
         string.Join("\n\n", Project.Instructions.Select((s, i) => $"## {i + 1}. {s.Title}\n\n{s.Body}"));
 
     [RelayCommand]
-    private void GoHome() => Main.GoHome();
+    private Task GoHome() => Main.GoHome();
 }

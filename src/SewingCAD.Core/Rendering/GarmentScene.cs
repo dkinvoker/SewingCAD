@@ -16,6 +16,8 @@ public sealed class GarmentSceneOptions
     public int? Step { get; set; }
     /// <summary>Decal resolution (texels per cm).</summary>
     public float OverlayPxPerCm { get; set; } = 14;
+    /// <summary>Backdrop colour to use instead of the project's (e.g. a dark studio in the app's dark theme).</summary>
+    public string? Background { get; set; }
 }
 
 /// <summary>
@@ -31,7 +33,7 @@ public static class GarmentScene
     {
         var o = options ?? new GarmentSceneOptions();
         var scene = new Scene();
-        var bg = ColorSpace.HexToLinear(string.IsNullOrEmpty(project.Preview.Background) ? "#E6E6E6" : project.Preview.Background);
+        var bg = ColorSpace.HexToLinear(o.Background ?? (string.IsNullOrEmpty(project.Preview.Background) ? "#E6E6E6" : project.Preview.Background));
         scene.BackgroundTop = bg * 1.05f;
         scene.BackgroundBottom = bg * 0.82f;
         if (o.ShowMannequin)

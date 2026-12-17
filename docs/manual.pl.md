@@ -7,8 +7,10 @@
 ![Strona startowa](images/pl-start.png)
 
 Na stronie startowej utworzysz **nowy projekt**, otworzysz plik `.swcad` albo jeden z **20 przykładowych projektów**
-(kropki oznaczają trudność). Po prawej: język (polski/angielski), aktualizacje, skojarzenie plików `.swcad`
-(w wersji przenośnej) i konfiguracja **MCP** dla agentów AI.
+(kropki oznaczają trudność). Po prawej: język (polski/angielski), **wygląd** (systemowy, jasny lub ciemny – w edytorze
+przełącza go też przycisk ◐), aktualizacje, skojarzenie plików `.swcad` (w wersji przenośnej) i konfiguracja **MCP**
+dla agentów AI. Jeśli program zamknął się przed zapisaniem projektu (awaria, brak prądu), na górze strony pojawi się
+*Odnaleziona niezapisana praca* – kopia robiona co minutę – z przyciskami *Przywróć* i *Odrzuć*.
 
 ## 2. Wykrój
 
@@ -102,6 +104,8 @@ projekty mają takie instrukcje.
 *Drukuj* tworzy PDF 1:1 i otwiera go w przeglądarce PDF (drukuj w skali **100%**). *Eksport* zapisuje PDF lub SVG.
 PDF ma stronę tytułową z wymiarami, listę elementów, mapę sklejania kartek i **kwadrat kontrolny 5 cm** – zmierz go
 po wydruku. Arkusze mają znaczniki do sklejania; dostępne formaty A4, A3, Letter i jeden arkusz ploterowy.
+W ustawieniach wydruku (⚙) opcja *Wszystkie rozmiary na jednym wykroju* drukuje wszystkie zestawy wymiarów (np. S–XL)
+naraz, każdy inną linią i kolorem – jak arkusz z wykrojami w gazecie.
 
 ## 8. Agent AI (MCP)
 
@@ -114,8 +118,10 @@ agenta pojawiają się w edytorze automatycznie.
 | Skrót | Działanie |
 |---|---|
 | Ctrl+S / Ctrl+Shift+S | zapisz / zapisz jako |
-| Ctrl+Z / Ctrl+Y | cofnij / ponów |
+| Ctrl+Z / Ctrl+Y (Ctrl+Shift+Z) | cofnij / ponów |
 | Ctrl+P | drukuj |
+| Ctrl+N / Ctrl+O | nowy / otwórz projekt |
+| Ctrl+1 … Ctrl+4 | karta Wykrój, Podgląd 3D, Instrukcja, Opis |
 | F | dopasuj widok kanwy |
 | V / P | narzędzie Zaznacz / Pióro |
 | Spacja + przeciąganie | przesuń widok |
