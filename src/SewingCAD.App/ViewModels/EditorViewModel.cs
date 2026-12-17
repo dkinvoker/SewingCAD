@@ -44,6 +44,14 @@ public sealed partial class EditorViewModel : ViewModelBase
     [ObservableProperty] private string _status = "";
     [ObservableProperty] private EditorTool _tool = EditorTool.Select;
     [ObservableProperty] private int _selectedTabIndex;
+    /// <summary>Pointer position on the canvas in the coordinates of the selected piece (as used in point formulas).</summary>
+    [ObservableProperty] private string _cursorPosition = "";
+
+    [RelayCommand]
+    private void SelectTab(string index)
+    {
+        if (int.TryParse(index, out var i)) SelectedTabIndex = i;
+    }
     [ObservableProperty] private int _sideTabIndex;
     [ObservableProperty] private string? _selectedPointName;
     [ObservableProperty] private int _selectedEdgeIndex = -1;

@@ -32,6 +32,12 @@ public class UiTests
         root.GetVisualDescendants().OfType<T>().FirstOrDefault(c => c.Name == name)
         ?? throw new InvalidOperationException($"Control '{name}' not found");
 
+    private static void Check(RadioButton b)
+    {
+        b.IsChecked = true;
+        Dispatcher.UIThread.RunJobs();
+    }
+
     private static void Click(Button b)
     {
         if (b.Command != null) b.Command.Execute(b.CommandParameter);
@@ -53,13 +59,38 @@ public class UiTests
     public void LanguageSwitchUpdatesUi()
     {
         var (window, vm, _) = Open();
-        Click(Find<Button>(window, "LangPl"));
+        Check(Find<RadioButton>(window, "LangPl"));
         Assert.Equal("pl", Loc.Instance.Language);
         Assert.Equal("Nowy projekt", Find<Button>(window, "NewButton").Content);
         Screenshots.Save(window, "start-page-pl");
-        Click(Find<Button>(window, "LangEn"));
+        Check(Find<RadioButton>(window, "LangEn"));
         Assert.Equal("New project", Find<Button>(window, "NewButton").Content);
+        Assert.True(Find<RadioButton>(window, "LangEn").IsChecked);
+        Assert.False(Find<RadioButton>(window, "LangPl").IsChecked);
         window.Close();
+    }
+
+    [AvaloniaFact]
+    public void DarkThemeIsAppliedAndRemembered()
+    {
+        var (window, vm, _) = Open();
+        try
+        {
+            Check(Find<RadioButton>(window, "ThemeDark"));
+            Assert.Equal("Dark", vm.Settings.Theme);
+            Assert.Equal(Avalonia.Styling.ThemeVariant.Dark, Avalonia.Application.Current!.ActualThemeVariant);
+            Assert.True(window.TryFindResource("SurfaceBrush", window.ActualThemeVariant, out var surface));
+            Assert.Equal(Avalonia.Media.Color.Parse("#22252C"), ((Avalonia.Media.ISolidColorBrush)surface!).Color);
+            vm.ToggleThemeCommand.Execute(null);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal("Light", vm.Settings.Theme);
+            Assert.True(Find<RadioButton>(window, "ThemeLight").IsChecked);
+        }
+        finally
+        {
+            vm.Theme = "Light";
+            window.Close();
+        }
     }
 
     [AvaloniaFact]

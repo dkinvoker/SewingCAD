@@ -13,6 +13,13 @@
     <KeyBinding Gesture="Ctrl+Shift+S" Command="{Binding SaveAsCommand}" />
     <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
     <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
+    <KeyBinding Gesture="Ctrl+Shift+Z" Command="{Binding RedoCommand}" />
+    <KeyBinding Gesture="Ctrl+N" Command="{Binding Main.NewProjectCommand}" />
+    <KeyBinding Gesture="Ctrl+O" Command="{Binding Main.OpenProjectCommand}" />
+    <KeyBinding Gesture="Ctrl+D1" Command="{Binding SelectTabCommand}" CommandParameter="0" />
+    <KeyBinding Gesture="Ctrl+D2" Command="{Binding SelectTabCommand}" CommandParameter="1" />
+    <KeyBinding Gesture="Ctrl+D3" Command="{Binding SelectTabCommand}" CommandParameter="2" />
+    <KeyBinding Gesture="Ctrl+D4" Command="{Binding SelectTabCommand}" CommandParameter="3" />
     <KeyBinding Gesture="Ctrl+P" Command="{Binding PrintCommand}" />
   </UserControl.KeyBindings>
   <Grid RowDefinitions="Auto,*,Auto">
@@ -47,9 +54,9 @@
                   </CheckBox>
                   <TextBlock Classes="muted" Text="{l:T NestSizesHelp}" TextWrapping="Wrap" />
                   <TextBlock Classes="h3" Text="{l:T LanguageLabel}" />
-                  <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Button Classes="secondary" Content="Polski" Command="{Binding Main.SetLanguageCommand}" CommandParameter="pl" />
-                    <Button Classes="secondary" Content="English" Command="{Binding Main.SetLanguageCommand}" CommandParameter="en" />
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <RadioButton GroupName="EditorLanguage" Content="Polski" IsChecked="{Binding Main.IsPolish}" />
+                    <RadioButton GroupName="EditorLanguage" Content="English" IsChecked="{Binding Main.IsEnglish}" />
                   </StackPanel>
                   <TextBlock Classes="h3" Text="{l:T ThemeLabel}" />
                   <StackPanel Orientation="Horizontal" Spacing="10">
@@ -396,6 +403,10 @@
             <Border Grid.Row="1" Classes="card" Padding="0" ClipToBounds="True">
               <Grid>
                 <c:PatternCanvas Name="Canvas" Editor="{Binding}" />
+                <Border Classes="canvasHint" Name="CursorBorder" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="8" IsHitTestVisible="False"
+                        IsVisible="{Binding CursorPosition, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                  <TextBlock Text="{Binding CursorPosition}" FontFamily="Cascadia Mono, Consolas, DejaVu Sans Mono, monospace" />
+                </Border>
                 <Border Classes="canvasHint" Name="ToolHintBorder" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8,0,8,34" IsHitTestVisible="False">
                   <TextBlock Text="{Binding ToolHint}" TextWrapping="Wrap" MaxWidth="560" />
                 </Border>

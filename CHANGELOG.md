@@ -3,6 +3,17 @@
 All notable changes to SewingCAD. Versions are `major.minor.build`; the build number is assigned by CI on every push to `main`.
 The newest section is used as the GitHub release notes.
 
+## [0.10] – 2026-12-17
+
+### Added
+- The pattern canvas shows the pointer position in the coordinates of the selected piece (the same numbers you type
+  into point formulas) in its bottom-right corner.
+- Shortcuts: Ctrl+N new project, Ctrl+O open, Ctrl+Shift+Z redo, Ctrl+1…Ctrl+4 switch between the Pattern, 3D preview,
+  Instructions and Description tabs.
+
+### Changed
+- The language choice is shown as a selected option (like the theme), so you can see which one is active.
+
 ## [0.9] – 2026-12-17
 
 ### Added

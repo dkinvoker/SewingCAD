@@ -74,9 +74,9 @@
       <StackPanel Margin="24,40" Spacing="14">
         <TextBlock Classes="h2" Text="{l:T Settings}" />
         <TextBlock Classes="h3" Text="{l:T LanguageLabel}" />
-        <StackPanel Orientation="Horizontal" Spacing="8">
-          <Button Name="LangPl" Classes="secondary" Content="Polski" Command="{Binding Main.SetLanguageCommand}" CommandParameter="pl" />
-          <Button Name="LangEn" Classes="secondary" Content="English" Command="{Binding Main.SetLanguageCommand}" CommandParameter="en" />
+        <StackPanel Orientation="Horizontal" Spacing="14">
+          <RadioButton Name="LangPl" GroupName="Language" Content="Polski" IsChecked="{Binding Main.IsPolish}" />
+          <RadioButton Name="LangEn" GroupName="Language" Content="English" IsChecked="{Binding Main.IsEnglish}" />
         </StackPanel>
 <TextBlock Classes="h3" Text="{l:T ThemeLabel}" />
         <StackPanel Orientation="Horizontal" Spacing="14">

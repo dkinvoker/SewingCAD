@@ -105,8 +105,10 @@ changes automatically.
 | Shortcut | Action |
 |---|---|
 | Ctrl+S / Ctrl+Shift+S | save / save as |
-| Ctrl+Z / Ctrl+Y | undo / redo |
+| Ctrl+Z / Ctrl+Y (Ctrl+Shift+Z) | undo / redo |
 | Ctrl+P | print |
+| Ctrl+N / Ctrl+O | new / open project |
+| Ctrl+1 … Ctrl+4 | Pattern, 3D preview, Instructions, Description tab |
 | F | fit the canvas |
 | Delete / arrows (canvas) | delete / nudge the selected point |
 | Esc | cancel drawing, back to Select |

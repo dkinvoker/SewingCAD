@@ -114,8 +114,10 @@ agenta pojawiają się w edytorze automatycznie.
 | Skrót | Działanie |
 |---|---|
 | Ctrl+S / Ctrl+Shift+S | zapisz / zapisz jako |
-| Ctrl+Z / Ctrl+Y | cofnij / ponów |
+| Ctrl+Z / Ctrl+Y (Ctrl+Shift+Z) | cofnij / ponów |
 | Ctrl+P | drukuj |
+| Ctrl+N / Ctrl+O | nowy / otwórz projekt |
+| Ctrl+1 … Ctrl+4 | karta Wykrój, Podgląd 3D, Instrukcja, Opis |
 | F | dopasuj widok kanwy |
 | V / P | narzędzie Zaznacz / Pióro |
 | Spacja + przeciąganie | przesuń widok |

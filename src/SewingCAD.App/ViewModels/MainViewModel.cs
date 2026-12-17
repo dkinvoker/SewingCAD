@@ -59,12 +59,17 @@ public sealed partial class MainViewModel : ViewModelBase
             Settings.Language = value;
             SaveSettings();
             OnPropertyChanged();
+            OnPropertyChanged(nameof(IsPolish));
+            OnPropertyChanged(nameof(IsEnglish));
             (Content as EditorViewModel)?.OnLanguageChanged();
         }
     }
 
     [RelayCommand]
     private void SetLanguage(string lang) => Language = lang;
+
+    public bool IsPolish { get => Language == "pl"; set { if (value && Language != "pl") Language = "pl"; } }
+    public bool IsEnglish { get => Language == "en"; set { if (value && Language != "en") Language = "en"; } }
 
     /// <summary>"System", "Light" or "Dark"; applied to the whole app and remembered in the settings.</summary>
     public string Theme

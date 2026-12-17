@@ -672,6 +672,13 @@ public sealed class PatternCanvas : Control
         base.OnPointerMoved(e);
         var pos = e.GetPosition(this);
         _hover = pos;
+        if (Editor is { } edc)
+        {
+            var piece = edc.CurrentPiece;
+            var w = ToWorld(pos) - (piece != null ? Layout(piece) : default);
+            edc.CursorPosition = string.Format(CultureInfo.CurrentCulture, "{0}x {1:0.0}   y {2:0.0} cm",
+                piece != null ? piece.Name + ":  " : "", w.X, w.Y);
+        }
         var he = _drag == DragMode.None && Editor?.Tool is EditorTool.Pen or EditorTool.Select && HitPoint(pos) == null ? HitEdgeT(pos).Edge : -1;
         if (he != _hoverEdge)
         {
@@ -699,6 +706,12 @@ public sealed class PatternCanvas : Control
         }
         _lastPointer = pos;
         if (_drag != DragMode.None || _lineStart != null || Editor?.Tool == EditorTool.Pen) InvalidateVisual();
+    }
+
+    protected override void OnPointerExited(PointerEventArgs e)
+    {
+        base.OnPointerExited(e);
+        if (Editor is { } ed) ed.CursorPosition = "";
     }
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
