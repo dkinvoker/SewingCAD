@@ -115,6 +115,7 @@ if (mode == "final")
     foreach (var id in ids)
     {
         var project = SampleLibrary.Load(id);
+        if (Environment.GetEnvironmentVariable("HOODDOWN") == "1") project.Preview.HoodDown = true;
         sw.Restart();
         var drape = GarmentDrape.GetOrSimulate(project);
         var t1 = sw.ElapsedMilliseconds;
@@ -166,6 +167,20 @@ if (mode == "probe")
         Console.WriteLine($"y {y}: perimeter {per:0.0}");
     }
     foreach (var p in ev.Pieces) Console.WriteLine($"{p.Source.Name}: " + string.Join(", ", p.Edges.Select((e, i) => $"[{i}] {e.Length:0.0}")));
+}
+
+if (mode == "collar")
+{
+    // collar profile at the centre back: rest height above the neck seam vs. 3D height and depth
+    var project = SampleLibrary.Load(args[2]);
+    var drape = Environment.GetEnvironmentVariable("FRAMES") is { } fr ? GarmentDrape.Simulate(project, new DrapeOptions { Frames = int.Parse(fr) }) : GarmentDrape.GetOrSimulate(project);
+    foreach (var p in drape.Pieces.Where(p => p.Instance.Region == "collar"))
+    {
+        Console.WriteLine($"{p.Instance.Piece.Source.Name}{(p.Instance.Side > 0 ? "+" : "-")}");
+        var bottom = p.Mesh.Rest.Max(r => r.Y);
+        var rows = p.Positions.Select((q, i) => (q, r: p.Mesh.Rest[i])).Where(t => MathF.Abs(t.q.X) < 2 && t.q.Z < 0).OrderByDescending(t => t.r.Y);
+        foreach (var (q, r) in rows) Console.WriteLine($"  h {bottom - r.Y:0.0}: y {q.Y:0.0} z {q.Z:0.0}");
+    }
 }
 
 static void Save(List<RasterImage> images, string path)

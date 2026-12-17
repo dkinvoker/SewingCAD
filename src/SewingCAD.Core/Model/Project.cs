@@ -86,6 +86,8 @@ public sealed class PreviewSettings
     public string Mannequin { get; set; } = "male";
     /// <summary>Background colour of the 3D view.</summary>
     public string Background { get; set; } = "#ECEFF3";
+    /// <summary>Show a hood folded down on the back instead of up over the head.</summary>
+    public bool HoodDown { get; set; }
 }
 
 public static class ProjectKinds

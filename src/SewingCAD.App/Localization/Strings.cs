@@ -338,6 +338,7 @@ internal static class Strings
         // 3D preview
         ["Mannequin"] = ("Mannequin", "Manekin"),
         ["ShowMannequin"] = ("Mannequin", "Manekin"),
+        ["HoodDown"] = ("Hood down", "Kaptur opuszczony"),
         ["ShowSeams"] = ("Seams & stitching", "Szwy i przeszycia"),
         ["ShowEmbroidery"] = ("Embroidery", "Haft"),
         ["Rotation"] = ("Rotation", "Obrót"),

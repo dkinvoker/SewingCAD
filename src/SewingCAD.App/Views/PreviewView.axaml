@@ -41,6 +41,7 @@
         <TextBlock Classes="muted small" Text="{l:T ZoomLabel}" Margin="0,0,0,-6" />
         <Slider Minimum="0.4" Maximum="4" Value="{Binding PreviewZoom}" />
         <CheckBox Content="{l:T ShowMannequin}" IsChecked="{Binding PreviewShowMannequin}" IsVisible="{Binding !IsObjectProject}" />
+        <CheckBox Content="{l:T HoodDown}" IsChecked="{Binding HoodDown}" IsVisible="{Binding HasHood}" />
         <CheckBox Content="{l:T ShowSeams}" IsChecked="{Binding PreviewShowSeams}" />
         <CheckBox Content="{l:T ShowNotions}" IsChecked="{Binding PreviewShowAccessories}" />
         <CheckBox Content="{l:T ShowEmbroidery}" IsChecked="{Binding PreviewShowEmbroidery}" />

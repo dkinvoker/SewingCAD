@@ -725,6 +725,7 @@ public static partial class Samples
         var s2 = Sew(p, yoke, "NS", front, "NS", "Ramiona", 1);
         var s3 = Sew(p, sleeve, "CT", front, "SH", "Rękawy", 2);
         var s4 = Sew(p, front, "AP", back, "AP", "Boki", 2);
+        var s5 = Sew(p, collar, "C", front, "CN", "Kołnierz do dekoltu", 1);
         Step(p, "Krojenie z dopasowaniem kraty", """
             1. Flanelę w kratę tnij **w jednej warstwie** – tylko wtedy masz pewność, że krata zgadza się na obu przodach.
             2. Wybierz dominujący pasek kraty i ustaw go na tej samej wysokości na przodach, tyle i rękawach
@@ -765,7 +766,7 @@ public static partial class Samples
                wierzchnią zakryj szew i przestebnuj.
             4. Podłóż dół wąskim podwinięciem 2 × 7 mm.
             5. Wykonaj dziurki na lewym przodzie (pionowe) i przyszyj guziki z rogu.
-            """, [collar, cuff, front, back, sleeve])
+            """, [collar, cuff, front, back, sleeve], [s5])
             .Stitched("Kołnierz – stebnowanie 6 mm", collar, "right", StitchStyles.Topstitch, "D", "A", "B")
             .Section(SectionTypes.DoubleFoldHem, "Wąskie podwinięcie dołu")
             .Pose(collar, rotX: 20, lift: 5);

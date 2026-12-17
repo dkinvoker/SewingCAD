@@ -79,7 +79,12 @@ public sealed class PieceBuilder(Project project, Piece piece)
 
     public PieceBuilder Place(string region, double top = 0, double offset = 0, bool mirror = false)
     {
-        Piece.Placement = new Placement { Region = region, Top = top, Offset = offset, Mirror = mirror };
+        // keep the other placement flags (Folded, Hidden) that may have been set before
+        var pl = Piece.Placement ??= new Placement();
+        pl.Region = region;
+        pl.Top = top;
+        pl.Offset = offset;
+        pl.Mirror = mirror;
         return this;
     }
 

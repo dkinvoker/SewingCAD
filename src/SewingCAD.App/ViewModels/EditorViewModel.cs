@@ -296,6 +296,7 @@ public sealed partial class EditorViewModel : ViewModelBase
         {
             Apply(p => p.Kind = value, nameof(ProjectKind));
             OnPropertyChanged(nameof(IsObjectProject));
+            OnPropertyChanged(nameof(HasHood));
         }
     }
 
@@ -333,6 +334,15 @@ public sealed partial class EditorViewModel : ViewModelBase
         get => Project.Preview.Mannequin;
         set => Apply(p => p.Preview.Mannequin = value, nameof(Mannequin));
     }
+
+    public bool HoodDown
+    {
+        get => Project.Preview.HoodDown;
+        set => Apply(p => p.Preview.HoodDown = value, nameof(HoodDown));
+    }
+
+    /// <summary>The garment has a hood (the 3D preview can show it up or down).</summary>
+    public bool HasHood => !Project.IsObject && Project.Pieces.Any(p => p.Placement.Region == "hood" && !p.Placement.Hidden);
 
     public string ActiveProfile
     {
@@ -473,6 +483,7 @@ public sealed partial class EditorViewModel : ViewModelBase
             OnPropertyChanged(nameof(CanNestSizes));
             OnPropertyChanged(nameof(ProjectKind));
             OnPropertyChanged(nameof(IsObjectProject));
+            OnPropertyChanged(nameof(HasHood));
             Sync(Pieces, Project.Pieces, p => new PieceRow(this, p), r => r.Model);
             Sync(Materials, Project.Materials, m => new MaterialRow(this, m), r => r.Model);
             Sync(Accessories, Project.Accessories, a => new AccessoryRow(this, a), r => r.Model);

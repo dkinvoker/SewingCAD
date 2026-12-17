@@ -951,6 +951,7 @@
   "threadColor": "#C99A2E",
   "preview": {
     "mannequin": "female",
-    "background": "#ECEFF3"
+    "background": "#ECEFF3",
+    "hoodDown": false
   }
 }

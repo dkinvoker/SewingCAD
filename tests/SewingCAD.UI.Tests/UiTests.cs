@@ -384,6 +384,23 @@ public class UiTests
     }
 
     [AvaloniaFact]
+    public void HoodDownIsOfferedOnlyForHoods()
+    {
+        var (window, vm, _) = Open();
+        vm.OpenSample("mens-shirt");
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(vm.Editor!.HasHood);
+        vm.OpenSample("mens-hoodie");
+        Dispatcher.UIThread.RunJobs();
+        var editor = vm.Editor!;
+        Assert.True(editor.HasHood);
+        editor.HoodDown = true;
+        Assert.True(editor.Project.Preview.HoodDown);
+        Assert.True(editor.IsDirty);
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public void MarkdownViewRendersBlocks()
     {
         var blocks = MarkdownView.Parse("# Title\n\nSome **bold** text.\n\n- one\n- two\n\n| a | b |\n|---|---|\n| 1 | 2 |");

@@ -425,6 +425,7 @@
   "threadColor": "#7C1F2A",
   "preview": {
     "mannequin": "male",
-    "background": "#ECEFF3"
+    "background": "#ECEFF3",
+    "hoodDown": false
   }
 }

@@ -1436,6 +1436,7 @@
   "threadColor": "#1F2F4F",
   "preview": {
     "mannequin": "male",
-    "background": "#ECEFF3"
+    "background": "#ECEFF3",
+    "hoodDown": false
   }
 }

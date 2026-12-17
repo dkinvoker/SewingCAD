@@ -1258,6 +1258,18 @@
       "topstitchRows": 2,
       "topstitchDistance": 0.6,
       "stitchLength": 2.5
+    },
+    {
+      "id": "seam5",
+      "name": "Ko\u0142nierz do dekoltu",
+      "pieceA": "collar",
+      "edgeA": 2,
+      "pieceB": "front",
+      "edgeB": 0,
+      "threadColor": "",
+      "topstitchRows": 1,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
     }
   ],
   "instructions": [
@@ -1560,7 +1572,9 @@
         "back",
         "sleeve"
       ],
-      "seams": [],
+      "seams": [
+        "seam5"
+      ],
       "poses": {
         "collar": {
           "x": 0,
@@ -1633,6 +1647,7 @@
   "threadColor": "#1C1C1C",
   "preview": {
     "mannequin": "male",
-    "background": "#ECEFF3"
+    "background": "#ECEFF3",
+    "hoodDown": false
   }
 }

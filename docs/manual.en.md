@@ -66,7 +66,7 @@ The garment on a male or female mannequin built from the current measurements. T
 and draped on the mannequin by a physical cloth simulation – after a change you see the fabric settle for a few seconds
 (*Sewing and draping the fabric…*). Drag to rotate, wheel to zoom, *Front / Side / Back* buttons. Photographed fabric
 textures, seam threads, topstitching, notions and embroidery are shown; they are sewn onto their piece, so they stay in
-place when the view turns. Seams the project does not list (e.g. the back of a sleeve cap) are matched automatically.
+place when the view turns. Seams the project does not list (e.g. the back of a sleeve cap) are matched automatically. For a garment with a hood, *Hood down* shows it folded on the back instead of over the head.
 *Save image…* writes a high-resolution PNG.
 
 ![Embroidery in 3D](images/en-embroidery-3d.png)

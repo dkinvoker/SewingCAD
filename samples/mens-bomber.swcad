@@ -803,7 +803,7 @@
         "offset": 0,
         "mirror": false,
         "hidden": false,
-        "folded": false
+        "folded": true
       }
     },
     {
@@ -1554,6 +1554,7 @@
   "threadColor": "#3F4A22",
   "preview": {
     "mannequin": "male",
-    "background": "#ECEFF3"
+    "background": "#ECEFF3",
+    "hoodDown": false
   }
 }
