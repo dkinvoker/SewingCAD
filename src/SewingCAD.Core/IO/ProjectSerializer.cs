@@ -65,7 +65,8 @@ public sealed class AppSettings
 {
     public string Language { get; set; } = "";
     public List<RecentProject> RecentProjects { get; set; } = [];
-    public string Theme { get; set; } = "Light";
+    /// <summary>"System" (follow the OS), "Light" or "Dark".</summary>
+    public string Theme { get; set; } = "System";
     public bool CheckForUpdates { get; set; } = true;
     public bool FileAssociationRegistered { get; set; }
 

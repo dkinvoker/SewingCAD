@@ -3,6 +3,14 @@
 All notable changes to SewingCAD. Versions are `major.minor.build`; the build number is assigned by CI on every push to `main`.
 The newest section is used as the GitHub release notes.
 
+## [0.7] – 2026-12-17
+
+### Added
+- **Dark theme.** Settings (start screen and the ⚙ menu in the editor) have a new *Appearance* choice: System (follows
+  Windows), Light or Dark; the ◐ button in the editor toolbar flips between light and dark. The choice is remembered.
+  The drafting canvas, hints, descriptions and tables have their own dark colours; the instruction page keeps white
+  paper, like the printed booklet.
+
 ## [0.6] – 2026-12-15
 
 ### Added

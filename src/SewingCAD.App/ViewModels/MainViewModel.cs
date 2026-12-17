@@ -21,6 +21,7 @@ public sealed partial class MainViewModel : ViewModelBase
         Dialogs = dialogs ?? new AvaloniaDialogs();
         Settings = AppSettings.Load(settingsPath);
         Loc.Instance.Language = string.IsNullOrEmpty(Settings.Language) ? Loc.DetectSystemLanguage() : Settings.Language;
+        ApplyTheme(Settings.Theme);
         Start = new StartViewModel(this);
         Start.Refresh();
         _content = Start;
@@ -64,6 +65,49 @@ public sealed partial class MainViewModel : ViewModelBase
 
     [RelayCommand]
     private void SetLanguage(string lang) => Language = lang;
+
+    /// <summary>"System", "Light" or "Dark"; applied to the whole app and remembered in the settings.</summary>
+    public string Theme
+    {
+        get => Settings.Theme is "Light" or "Dark" ? Settings.Theme : "System";
+        set
+        {
+            if (value == Theme) return;
+            Settings.Theme = value;
+            ApplyTheme(value);
+            SaveSettings();
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(IsThemeSystem));
+            OnPropertyChanged(nameof(IsThemeLight));
+            OnPropertyChanged(nameof(IsThemeDark));
+        }
+    }
+
+    public bool IsThemeSystem { get => Theme == "System"; set { if (value) Theme = "System"; } }
+    public bool IsThemeLight { get => Theme == "Light"; set { if (value) Theme = "Light"; } }
+    public bool IsThemeDark { get => Theme == "Dark"; set { if (value) Theme = "Dark"; } }
+
+    [RelayCommand]
+    private void SetTheme(string theme) => Theme = theme;
+
+    /// <summary>Flips between light and dark, starting from what is shown now (also when following the system).</summary>
+    [RelayCommand]
+    private void ToggleTheme()
+    {
+        var dark = Avalonia.Application.Current?.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark;
+        Theme = dark ? "Light" : "Dark";
+    }
+
+    private static void ApplyTheme(string theme)
+    {
+        if (Avalonia.Application.Current is not { } app) return;
+        app.RequestedThemeVariant = theme switch
+        {
+            "Light" => Avalonia.Styling.ThemeVariant.Light,
+            "Dark" => Avalonia.Styling.ThemeVariant.Dark,
+            _ => Avalonia.Styling.ThemeVariant.Default,
+        };
+    }
 
     public void SaveSettings()
     {

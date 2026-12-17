@@ -32,8 +32,12 @@ public sealed partial class MarkdownView : UserControl
         if (change.Property == MarkdownProperty) Rebuild();
     }
 
-    private static readonly IBrush CodeBackground = new SolidColorBrush(Color.Parse("#F3F4F6"));
-    private static readonly IBrush QuoteBrush = new SolidColorBrush(Color.Parse("#4F46E5"));
+    /// <summary>Binds a brush property to a theme resource, so the text follows the light/dark theme.</summary>
+    private static T Themed<T>(T element, AvaloniaProperty property, string key) where T : StyledElement
+    {
+        element.Bind(property, element.GetResourceObservable(key));
+        return element;
+    }
     private static readonly FontFamily Mono = new("Cascadia Mono, Consolas, DejaVu Sans Mono, monospace");
 
     private void Rebuild()
@@ -77,11 +81,11 @@ public sealed partial class MarkdownView : UserControl
                 FlushPara();
                 var code = new List<string>();
                 for (i++; i < lines.Length && !lines[i].TrimStart().StartsWith("```", StringComparison.Ordinal); i++) code.Add(lines[i]);
-                blocks.Add(new Border
+                blocks.Add(Themed(new Border
                 {
-                    Background = CodeBackground, CornerRadius = new CornerRadius(6), Padding = new Thickness(10),
+                    CornerRadius = new CornerRadius(6), Padding = new Thickness(10),
                     Child = new SelectableTextBlock { Text = string.Join("\n", code), FontFamily = Mono, FontSize = 12 },
-                });
+                }, Border.BackgroundProperty, "CodeBackgroundBrush"));
                 continue;
             }
             if (Heading().Match(line) is { Success: true } h)
@@ -98,7 +102,7 @@ public sealed partial class MarkdownView : UserControl
             if (line.Trim() is "---" or "***" or "___")
             {
                 FlushPara();
-                blocks.Add(new Border { Height = 1, Background = Brushes.LightGray, Margin = new Thickness(0, 6) });
+                blocks.Add(Themed(new Border { Height = 1, Margin = new Thickness(0, 6) }, Border.BackgroundProperty, "RuleBrush"));
                 continue;
             }
             if (line.TrimStart().StartsWith('>'))
@@ -107,12 +111,13 @@ public sealed partial class MarkdownView : UserControl
                 var quote = new List<string>();
                 for (; i < lines.Length && lines[i].TrimStart().StartsWith('>'); i++) quote.Add(lines[i].TrimStart()[1..].Trim());
                 i--;
-                blocks.Add(new Border
+                var qb = new Border
                 {
-                    BorderBrush = QuoteBrush, BorderThickness = new Thickness(3, 0, 0, 0), Padding = new Thickness(10, 4),
-                    Background = new SolidColorBrush(Color.Parse("#F5F5FF")),
+                    BorderThickness = new Thickness(3, 0, 0, 0), Padding = new Thickness(10, 4),
                     Child = Text(string.Join(" ", quote), 14),
-                });
+                };
+                Themed(qb, Border.BorderBrushProperty, "AccentTextBrush");
+                blocks.Add(Themed(qb, Border.BackgroundProperty, "QuoteBackgroundBrush"));
                 continue;
             }
             if (line.TrimStart().StartsWith('|') && i + 1 < lines.Length && lines[i + 1].Contains("---"))
@@ -135,7 +140,7 @@ public sealed partial class MarkdownView : UserControl
                 var marker = li.Groups[2].Value;
                 var bullet = char.IsDigit(marker[0]) ? marker.TrimEnd(')', '.') + "." : "•";
                 var row = new DockPanel { Margin = new Thickness(8 + indent * 18, 0, 0, 0) };
-                var b = new TextBlock { Text = bullet, Width = 22, FontSize = 14, Foreground = QuoteBrush };
+                var b = Themed(new TextBlock { Text = bullet, Width = 22, FontSize = 14 }, TextBlock.ForegroundProperty, "AccentTextBrush");
                 DockPanel.SetDock(b, Dock.Left);
                 row.Children.Add(b);
                 row.Children.Add(Text(li.Groups[3].Value, 14));
@@ -158,11 +163,11 @@ public sealed partial class MarkdownView : UserControl
             grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
             for (var c = 0; c < rows[r].Length; c++)
             {
-                var cell = new Border
+                var cell = Themed(new Border
                 {
-                    BorderBrush = Brushes.LightGray, BorderThickness = new Thickness(0, 0, 1, 1), Padding = new Thickness(8, 4),
-                    Background = r == 0 ? CodeBackground : null, Child = Text(rows[r][c], 13),
-                };
+                    BorderThickness = new Thickness(0, 0, 1, 1), Padding = new Thickness(8, 4), Child = Text(rows[r][c], 13),
+                }, Border.BorderBrushProperty, "RuleBrush");
+                if (r == 0) Themed(cell, Border.BackgroundProperty, "CodeBackgroundBrush");
                 if (r == 0 && cell.Child is TextBlock t) t.FontWeight = FontWeight.SemiBold;
                 Grid.SetRow(cell, r);
                 Grid.SetColumn(cell, c);
@@ -187,11 +192,11 @@ public sealed partial class MarkdownView : UserControl
             if (m.Index > last) yield return new Run(text[last..m.Index]);
             var t = m.Value;
             if (t.StartsWith("**") || t.StartsWith("__")) yield return new Run(t[2..^2]) { FontWeight = FontWeight.Bold };
-            else if (t.StartsWith('`')) yield return new Run(t[1..^1]) { FontFamily = Mono, Background = CodeBackground };
+            else if (t.StartsWith('`')) yield return Themed(new Run(t[1..^1]) { FontFamily = Mono }, TextElement.BackgroundProperty, "CodeBackgroundBrush");
             else if (t.StartsWith('['))
             {
                 var close = t.IndexOf(']');
-                yield return new Run(t[1..close]) { Foreground = QuoteBrush, TextDecorations = TextDecorations.Underline };
+                yield return Themed(new Run(t[1..close]) { TextDecorations = TextDecorations.Underline }, TextElement.ForegroundProperty, "AccentTextBrush");
             }
             else yield return new Run(t[1..^1]) { FontStyle = FontStyle.Italic };
             last = m.Index + m.Length;

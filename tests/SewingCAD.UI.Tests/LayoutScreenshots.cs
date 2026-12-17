@@ -22,6 +22,8 @@ public class LayoutScreenshots
             foreach (var (w, h) in new[] { (1280, 720), (1920, 1080) })
             {
                 var vm = new MainViewModel(new FakeDialogs(), Screenshots.TempSettings()) { Language = "pl" };
+                // SEWINGCAD_LAYOUT_THEME=Dark captures the dark theme
+                vm.Theme = Environment.GetEnvironmentVariable("SEWINGCAD_LAYOUT_THEME") ?? "Light";
                 var window = new MainWindow { DataContext = vm, Width = w, Height = h };
                 window.Show();
                 void Pump() { for (var i = 0; i < 3; i++) Dispatcher.UIThread.RunJobs(); }
@@ -63,6 +65,7 @@ public class LayoutScreenshots
                 Shot("pattern-blocks");
                 ne.IsDirty = false;
                 window.Close();
+                vm.Theme = "Light";
             }
         }
         finally { GarmentView.Synchronous = false; }

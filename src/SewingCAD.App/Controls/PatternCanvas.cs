@@ -46,6 +46,7 @@ public sealed class PatternCanvas : Control
     {
         ClipToBounds = true;
         Focusable = true;
+        ActualThemeVariantChanged += (_, _) => InvalidateVisual();
     }
 
     public EditorViewModel? Editor
@@ -133,24 +134,14 @@ public sealed class PatternCanvas : Control
 
     // ---------------------------------------------------------------- rendering
 
-    private static readonly IBrush Background = new SolidColorBrush(Color.Parse("#FBFBFD"));
-    private static readonly IPen MinorGrid = new Pen(new SolidColorBrush(Color.Parse("#EEF0F4")), 1);
-    private static readonly IPen MajorGrid = new Pen(new SolidColorBrush(Color.Parse("#DDE1E8")), 1);
-    private static readonly IPen CutPen = new Pen(Brushes.Black, 1.4);
-    private static readonly IPen SelectedCutPen = new Pen(new SolidColorBrush(Color.Parse("#4F46E5")), 2.4);
-    private static readonly IPen SeamPen = new Pen(new SolidColorBrush(Color.Parse("#6B7280")), 1, new DashStyle([5, 3], 0));
-    private static readonly IPen InternalPen = new Pen(new SolidColorBrush(Color.Parse("#1E5AA8")), 1.2);
-    private static readonly IPen ControlPen = new Pen(new SolidColorBrush(Color.Parse("#E67E22")), 1, new DashStyle([3, 3], 0));
-    private static readonly IPen EdgeHighlightPen = new Pen(new SolidColorBrush(Color.Parse("#F59E0B")), 4);
-    private static readonly IPen HoverEdgePen = new Pen(new SolidColorBrush(Color.Parse("#4F46E5"), 0.35), 6);
-    private static readonly IPen PenPreview = new Pen(new SolidColorBrush(Color.Parse("#4F46E5")), 1.5, new DashStyle([4, 3], 0));
-    private static readonly IPen ErrorPen = new Pen(new SolidColorBrush(Color.Parse("#DC2626")), 1.5, new DashStyle([4, 2], 0));
+    private CanvasPalette P => ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark ? CanvasPalette.Dark : CanvasPalette.Light;
+
     private static readonly Typeface UiFont = new(FontFamily.Default);
 
     public override void Render(DrawingContext ctx)
     {
         var bounds = new Rect(Bounds.Size);
-        ctx.FillRectangle(Background, bounds);
+        ctx.FillRectangle(P.Background, bounds);
         if (Editor is not { } ed) return;
         if (!_fitted) Fit(invalidate: false);
 
@@ -175,7 +166,7 @@ public sealed class PatternCanvas : Control
         // hovered edge (pen: click to add a point there; select: double-click)
         if (_hoverEdge >= 0 && _drag == DragMode.None && ed.CurrentEvaluated is { } he && _hoverEdge < he.Edges.Count &&
             (ed.Tool == EditorTool.Pen || ed.Tool == EditorTool.Select))
-            ctx.DrawGeometry(null, HoverEdgePen, Polyline(he.Edges[_hoverEdge].Points.Select(p => p + Layout(he.Source)), false));
+            ctx.DrawGeometry(null, P.HoverEdgePen, Polyline(he.Edges[_hoverEdge].Points.Select(p => p + Layout(he.Source)), false));
 
         // pen preview
         if (ed.Tool == EditorTool.Pen && ed.CurrentEvaluated is { } pe && _hover is { } ph)
@@ -198,25 +189,25 @@ public sealed class PatternCanvas : Control
                         gc.CubicBezierTo(c1, c2, target);
                         gc.EndFigure(false);
                     }
-                    ctx.DrawGeometry(null, PenPreview, g);
+                    ctx.DrawGeometry(null, P.PenPreview, g);
                 }
-                else ctx.DrawLine(PenPreview, a, target);
+                else ctx.DrawLine(P.PenPreview, a, target);
             }
             if (_drag == DragMode.PenHandle && Vector.Distance(ph, target) > 4)
             {
                 var mirror = target - (ph - target);
-                ctx.DrawLine(ControlPen, mirror, ph);
-                ctx.DrawEllipse(Brushes.White, ControlPen, ph, 4, 4);
+                ctx.DrawLine(P.ControlPen, mirror, ph);
+                ctx.DrawEllipse(P.Halo, P.ControlPen, ph, 4, 4);
             }
             // closing hint on the first point
             if (_penFirst != null && _penPrev != null && pe.Points.TryGetValue(_penFirst, out var fp) &&
                 Vector.Distance(ToScreen(fp + off), ph) < 10)
-                ctx.DrawEllipse(null, new Pen(new SolidColorBrush(Color.Parse("#16A34A")), 2), ToScreen(fp + off), 9, 9);
+                ctx.DrawEllipse(null, P.CloseHintPen, ToScreen(fp + off), 9, 9);
         }
 
         // pending line start
         if (_lineStart != null && ed.CurrentEvaluated is { } cur && cur.Points.TryGetValue(_lineStart, out var ls) && _hover is { } h)
-            ctx.DrawLine(new Pen(new SolidColorBrush(Color.Parse("#4F46E5")), 1.5, new DashStyle([4, 3], 0)), ToScreen(ls + Layout(cur.Source)), h);
+            ctx.DrawLine(P.PenPreview, ToScreen(ls + Layout(cur.Source)), h);
 
         DrawScaleBar(ctx, bounds);
     }
@@ -230,12 +221,12 @@ public sealed class PatternCanvas : Control
         for (var x = Math.Floor(tl.X / step) * step; x <= br.X; x += step)
         {
             var sx = x * _scale + _offset.X;
-            ctx.DrawLine(Math.Abs(x % major) < 1e-6 ? MajorGrid : MinorGrid, new Point(sx, 0), new Point(sx, bounds.Height));
+            ctx.DrawLine(Math.Abs(x % major) < 1e-6 ? P.MajorGrid : P.MinorGrid, new Point(sx, 0), new Point(sx, bounds.Height));
         }
         for (var y = Math.Floor(tl.Y / step) * step; y <= br.Y; y += step)
         {
             var sy = y * _scale + _offset.Y;
-            ctx.DrawLine(Math.Abs(y % major) < 1e-6 ? MajorGrid : MinorGrid, new Point(0, sy), new Point(bounds.Width, sy));
+            ctx.DrawLine(Math.Abs(y % major) < 1e-6 ? P.MajorGrid : P.MinorGrid, new Point(0, sy), new Point(bounds.Width, sy));
         }
     }
 
@@ -245,11 +236,11 @@ public sealed class PatternCanvas : Control
         var len = cm * _scale;
         var y = bounds.Height - 18;
         var x = 16.0;
-        var pen = new Pen(new SolidColorBrush(Color.Parse("#374151")), 1.5);
+        var pen = P.ScaleBarPen;
         ctx.DrawLine(pen, new Point(x, y), new Point(x + len, y));
         ctx.DrawLine(pen, new Point(x, y - 4), new Point(x, y + 4));
         ctx.DrawLine(pen, new Point(x + len, y - 4), new Point(x + len, y + 4));
-        DrawText(ctx, $"{cm} cm", new Point(x + len + 6, y - 8), 11, Brushes.DimGray);
+        DrawText(ctx, $"{cm} cm", new Point(x + len + 6, y - 8), 11, P.InkMuted);
     }
 
     private StreamGeometry Polyline(IEnumerable<Vec2> world, bool closed)
@@ -280,32 +271,32 @@ public sealed class PatternCanvas : Control
         var fill = new SolidColorBrush(color, selected ? 0.55 : 0.4);
 
         var dragPointOffset = _drag == DragMode.Point && _dragPiece == piece.Source ? _dragDelta : default;
-        Vec2 P(string name, Vec2 v) => name == _dragPoint && _drag == DragMode.Point && _dragPiece == piece.Source ? v + dragPointOffset : v;
+        Vec2 Pt(string name, Vec2 v) => name == _dragPoint && _drag == DragMode.Point && _dragPiece == piece.Source ? v + dragPointOffset : v;
 
         if (piece.CutLine.Count >= 3 && ed.ShowSeamAllowance)
         {
-            ctx.DrawGeometry(fill, selected ? SelectedCutPen : CutPen, Polyline(piece.CutLine.Select(p => p + off), true));
-            ctx.DrawGeometry(null, SeamPen, Polyline(piece.SeamLine.Select(p => p + off), true));
+            ctx.DrawGeometry(fill, selected ? P.SelectedCutPen : P.CutPen, Polyline(piece.CutLine.Select(p => p + off), true));
+            ctx.DrawGeometry(null, P.SeamPen, Polyline(piece.SeamLine.Select(p => p + off), true));
         }
         else if (piece.SeamLine.Count >= 3)
         {
-            ctx.DrawGeometry(fill, selected ? SelectedCutPen : CutPen, Polyline(piece.SeamLine.Select(p => p + off), true));
+            ctx.DrawGeometry(fill, selected ? P.SelectedCutPen : P.CutPen, Polyline(piece.SeamLine.Select(p => p + off), true));
         }
         else
         {
             // incomplete outline: draw the edges we have
             foreach (var e in piece.Edges)
-                ctx.DrawGeometry(null, ErrorPen, Polyline(e.Points.Select(p => p + off), false));
+                ctx.DrawGeometry(null, P.ErrorPen, Polyline(e.Points.Select(p => p + off), false));
         }
 
         if (selected && ed.SelectedEdgeIndex >= 0 && ed.SelectedEdgeIndex < piece.Edges.Count)
-            ctx.DrawGeometry(null, EdgeHighlightPen, Polyline(piece.Edges[ed.SelectedEdgeIndex].Points.Select(p => p + off), false));
+            ctx.DrawGeometry(null, P.EdgeHighlightPen, Polyline(piece.Edges[ed.SelectedEdgeIndex].Points.Select(p => p + off), false));
 
         foreach (var e in piece.Edges.Where(e => e.Source.IsFold))
-            ctx.DrawGeometry(null, new Pen(Brushes.Black, 2, new DashStyle([10, 3, 2, 3], 0)), Polyline(e.Points.Select(p => p + off), false));
+            ctx.DrawGeometry(null, P.FoldPen, Polyline(e.Points.Select(p => p + off), false));
 
         foreach (var line in piece.InternalLines)
-            ctx.DrawGeometry(null, InternalPen, Polyline(line.Points.Select(p => p + off), false));
+            ctx.DrawGeometry(null, P.InternalPen, Polyline(line.Points.Select(p => p + off), false));
 
         // notches
         foreach (var n in piece.Source.Notches)
@@ -314,7 +305,7 @@ public sealed class PatternCanvas : Control
             var (c, normal) = PatternRenderer.ClosestOnPolygon(piece.SeamLine, np);
             var sa = piece.Edges.Count > 0 ? piece.Edges.Max(x => x.SeamAllowance) : 1;
             var o = c + normal * sa + off;
-            ctx.DrawLine(CutPen, ToScreen(o), ToScreen(o - normal * 0.6));
+            ctx.DrawLine(P.CutPen, ToScreen(o), ToScreen(o - normal * 0.6));
         }
 
         // grainline
@@ -323,7 +314,7 @@ public sealed class PatternCanvas : Control
         {
             var a = ToScreen(g1 + off);
             var b = ToScreen(g2 + off);
-            var pen = new Pen(Brushes.Black, 1.2);
+            var pen = P.GrainPen;
             ctx.DrawLine(pen, a, b);
             DrawArrowHead(ctx, pen, a, b);
             DrawArrowHead(ctx, pen, b, a);
@@ -334,9 +325,9 @@ public sealed class PatternCanvas : Control
         {
             var lp = ToScreen(PatternRenderer.LabelPoint(piece) + off);
             var size = Math.Clamp(_scale * 1.2, 9, 22);
-            DrawText(ctx, piece.Source.Name, lp, size, Brushes.Black, center: true, bold: true);
+            DrawText(ctx, piece.Source.Name, lp, size, P.Ink, center: true, bold: true);
             var cut = $"{piece.Source.CutCount}×" + (piece.Source.CutOnFold ? " ⟂" : "");
-            DrawText(ctx, cut, lp + new Point(0, size * 1.2), size * 0.7, Brushes.DimGray, center: true);
+            DrawText(ctx, cut, lp + new Point(0, size * 1.2), size * 0.7, P.InkMuted, center: true);
         }
 
         if (!selected) return;
@@ -347,10 +338,10 @@ public sealed class PatternCanvas : Control
             var s = e.Source;
             if (s.Kind == SegmentKind.Line) continue;
             if (s.Control1 != null && piece.Points.TryGetValue(s.Control1, out var c1) && piece.Points.TryGetValue(s.From, out var f))
-                ctx.DrawLine(ControlPen, ToScreen(P(s.From, f) + off), ToScreen(P(s.Control1, c1) + off));
+                ctx.DrawLine(P.ControlPen, ToScreen(Pt(s.From, f) + off), ToScreen(Pt(s.Control1, c1) + off));
             var lastControl = s.Kind == SegmentKind.Cubic ? s.Control2 : s.Control1;
             if (lastControl != null && piece.Points.TryGetValue(lastControl, out var c2) && piece.Points.TryGetValue(s.To, out var t))
-                ctx.DrawLine(ControlPen, ToScreen(P(s.To, t) + off), ToScreen(P(lastControl, c2) + off));
+                ctx.DrawLine(P.ControlPen, ToScreen(Pt(s.To, t) + off), ToScreen(Pt(lastControl, c2) + off));
         }
 
         // points (curve handles are always shown on the selected piece)
@@ -359,21 +350,20 @@ public sealed class PatternCanvas : Control
         {
             if (!piece.Points.TryGetValue(pp.Name, out var v)) continue;
             if (pp.IsConstruction && !ed.ShowConstruction && !handles.Contains(pp.Name)) continue;
-            var sp = ToScreen(P(pp.Name, v) + off);
+            var sp = ToScreen(Pt(pp.Name, v) + off);
             var isSel = pp.Name == ed.SelectedPointName;
             var r = isSel ? 5.5 : 4;
-            IBrush brush = pp.IsConstruction ? new SolidColorBrush(Color.Parse("#E67E22")) : new SolidColorBrush(Color.Parse("#C0392B"));
-            if (isSel) brush = new SolidColorBrush(Color.Parse("#4F46E5"));
+            var brush = isSel ? P.Accent : pp.IsConstruction ? P.ConstructionPoint : P.PatternPoint;
             if (pp.IsConstruction) ctx.DrawRectangle(brush, null, new Rect(sp.X - r, sp.Y - r, 2 * r, 2 * r));
-            else ctx.DrawEllipse(brush, new Pen(Brushes.White, 1), sp, r, r);
+            else ctx.DrawEllipse(brush, P.PointOutline, sp, r, r);
             if (ed.ShowPointNames)
-                DrawText(ctx, pp.Name, sp + new Point(7, -16), 11, isSel ? brush : Brushes.DarkRed, bold: isSel);
+                DrawText(ctx, pp.Name, sp + new Point(7, -16), 11, isSel ? brush : P.PointLabel, bold: isSel);
         }
 
         if (_drag == DragMode.Point && _dragPoint != null && piece.Points.TryGetValue(_dragPoint, out var dp))
         {
             var np = dp + _dragDelta;
-            DrawText(ctx, $"{np.X:0.0}; {np.Y:0.0}  (Δ {_dragDelta.X:+0.0;-0.0}; {_dragDelta.Y:+0.0;-0.0})", ToScreen(np + off) + new Point(10, 6), 11, Brushes.Black);
+            DrawText(ctx, $"{np.X:0.0}; {np.Y:0.0}  (Δ {_dragDelta.X:+0.0;-0.0}; {_dragDelta.Y:+0.0;-0.0})", ToScreen(np + off) + new Point(10, 6), 11, P.Ink);
         }
     }
 
@@ -413,7 +403,7 @@ public sealed class PatternCanvas : Control
         if (positions.Count == 0) return;
         var off = Layout(piece);
         var color = new SolidColorBrush(Color.Parse(acc.Color));
-        var outline = new Pen(new SolidColorBrush(Color.Parse("#374151")), 1);
+        var outline = P.AccessoryOutline;
         var r = acc.Size / 2 * _scale;
         switch (acc.Type)
         {
