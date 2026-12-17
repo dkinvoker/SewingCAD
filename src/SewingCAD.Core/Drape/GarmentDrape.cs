@@ -50,6 +50,10 @@ public sealed class DrapeResult
     public double Milliseconds { get; set; }
     public int Particles { get; set; }
     public bool Complete { get; set; }
+    /// <summary>A sewn object (bag, pillow…) standing on the floor: the mannequin is not part of the scene.</summary>
+    public bool IsObject { get; init; }
+    /// <summary>Handles of objects (straps), built after the simulation from the final shape.</summary>
+    public List<DrapedPiece> Straps { get; } = [];
     /// <summary>Diagnostics: which edges were sewn together.</summary>
     public List<string> Log { get; } = [];
 }
@@ -67,6 +71,7 @@ public sealed class GarmentDrape
     private EvaluatedProject _ev = null!;
     private BodyModel _body = null!;
     private Mannequin _man = null!;
+    private bool _object;
     private readonly List<DrapedPiece> _pieces = [];
     private readonly List<string> _log = [];
     private static string Name(DrapedPiece p) => $"{p.Instance.Piece.Source.Name}{(p.Instance.Side > 0 ? "+" : "-")}";
@@ -170,8 +175,8 @@ public sealed class GarmentDrape
         _body = new BodyModel(_ev.Values, _project.Preview.Mannequin == "female" || _project.Audience == "women");
         _man = Mannequin.For(_body);
         _phase.Add(("mannequin", sw.Elapsed.TotalMilliseconds));
-        var layout = new GarmentLayout(_project, _ev, _body);
-        var instances = layout.BuildInstances();
+        _object = _project.IsObject;
+        var instances = _object ? ObjectLayout.BuildInstances(_project, _ev) : new GarmentLayout(_project, _ev, _body).BuildInstances();
         _phase.Add(("layout", sw.Elapsed.TotalMilliseconds));
 
         var meshes = new Dictionary<string, PieceMesh?>();
@@ -203,16 +208,16 @@ public sealed class GarmentDrape
             if (agree < 0)
                 for (var t = 0; t < idx.Length; t += 3)
                     (idx[t + 1], idx[t + 2]) = (idx[t + 2], idx[t + 1]);
-            var layer = inst.Region switch
+            var layer = _object ? 0 : inst.Region switch
             {
                 "pocket" => 2,
                 "collar" or "cuff-left" or "cuff-right" or "waistband" or "hood" => 1,
                 _ => 0,
             };
-            _pieces.Add(new DrapedPiece { Instance = inst, Mesh = mesh, Indices = idx, Positions = pos, Layer = layer, Simulated = inst.Region != "pocket" });
+            _pieces.Add(new DrapedPiece { Instance = inst, Mesh = mesh, Indices = idx, Positions = pos, Layer = layer, Simulated = _object || inst.Region != "pocket" });
         }
 
-        var result = new DrapeResult { Mannequin = _man, Pieces = _pieces };
+        var result = new DrapeResult { Mannequin = _man, Pieces = _pieces, IsObject = _object };
         _log.Clear();
         if (_pieces.Count == 0)
         {
@@ -225,10 +230,10 @@ public sealed class GarmentDrape
         HoldOverlaps();
         BuildSeams();
         _phase.Add(("seams", sw.Elapsed.TotalMilliseconds));
-        PlaceSewnOnPieces();
+        if (!_object) PlaceSewnOnPieces();
         _phase.Add(("place", sw.Elapsed.TotalMilliseconds));
         BuildCollisionFlags();
-        for (var i = 0; i < _x.Length; i++)
+        for (var i = 0; i < _x.Length && !_object; i++)
         {
             if (_w[i] == 0) continue;
             var d = _man.Sample(_x[i], out var nrm);
@@ -236,7 +241,7 @@ public sealed class GarmentDrape
             _p[i] = _x[i];
         }
         HoldTops();
-        var pockets = BindPockets();
+        var pockets = _object ? [] : BindPockets();
         _phase.Add(("pockets", sw.Elapsed.TotalMilliseconds));
         result.Particles = _x.Length;
         result.Log.AddRange(_log);
@@ -247,9 +252,11 @@ public sealed class GarmentDrape
         {
             // close the remaining gaps along seams
             for (var it = 0; it < 12; it++) SolveSeams(0);
+            if (_object) SetOnFloor();
             WriteBack();
             UpdatePockets(pockets);
             foreach (var p in _pieces) p.Normals = ComputeNormals(p);
+            if (_object) result.Straps.AddRange(ObjectStraps.Build(_project, _ev, _pieces, _o.Spacing));
             result.Complete = true;
             double Ms(long t) => t * 1000.0 / Stopwatch.Frequency;
             result.Log.Add("phases: " + string.Join(", ", _phase.Select(ph => $"{ph.Item1} {ph.Item2:0}")));
@@ -623,6 +630,13 @@ public sealed class GarmentDrape
             }
             else
                 spread.Add((listA.Select(p => new EdgeRef(p, seam.EdgeA)).ToList(), listB.Select(p => new EdgeRef(p, seam.EdgeB)).ToList(), null, seam.Name));
+        }
+        if (_object)
+        {
+            // objects: exactly the seams of the project (an opening such as the top of a bag must stay open)
+            foreach (var (a, b, _, name) in oneToOne) SewChains(a, b, name);
+            foreach (var (a, b, _, name) in spread) SewChains(a, b, name);
+            return;
         }
         foreach (var (a, b, side, name) in oneToOne)
         {
@@ -1327,7 +1341,8 @@ public sealed class GarmentDrape
     private void Solve(DrapeResult result, List<PocketBinding> pockets)
     {
         var dt = 1f / 60 / _o.Substeps;
-        var gravity = new Vector3(0, -981, 0);
+        // objects are shaped without gravity (a filled bag or pillow carries its own weight) and set down afterwards
+        var gravity = _object ? Vector3.Zero : new Vector3(0, -981, 0);
         var closeFrames = Math.Max(1, (int)(_o.Frames * 0.35));
         var lastProgress = Stopwatch.StartNew();
         var n = _x.Length;
@@ -1355,6 +1370,7 @@ public sealed class GarmentDrape
                 var ta = Stopwatch.GetTimestamp();
                 SolveStretch(dt);
                 SolveBend(dt);
+                if (_object) Inflate(Math.Clamp((frame - closeFrames * 0.5f) / closeFrames, 0, 1));
                 SolveStretch(dt);
                 var tb = Stopwatch.GetTimestamp();
                 SolveSeams(seamFactor);
@@ -1366,6 +1382,7 @@ public sealed class GarmentDrape
                 var inv = 1 / dt;
                 for (var i = 0; i < n; i++)
                     if (_w[i] != 0) _v[i] = (_x[i] - _p[i]) * inv;
+                if (_object) RemoveRigidMotion();
             }
             if (_o.Progress != null && lastProgress.Elapsed >= _o.ProgressInterval)
             {
@@ -1376,6 +1393,113 @@ public sealed class GarmentDrape
                 _o.Progress(result, (frame + 1) / (float)_o.Frames);
             }
         }
+    }
+
+    /// <summary>
+    /// Objects are shaped in the air: they keep their place and orientation while the seams close and the shape fills
+    /// out, so the linear and angular momentum of the cloth is taken away (only deformation remains).
+    /// </summary>
+    private void RemoveRigidMotion()
+    {
+        double m = 0;
+        var c = Vector3.Zero;
+        var mv = Vector3.Zero;
+        for (var i = 0; i < _x.Length; i++)
+        {
+            if (_w[i] == 0) continue;
+            var mi = 1 / _w[i];
+            m += mi;
+            c += _x[i] * mi;
+            mv += _v[i] * mi;
+        }
+        if (m <= 0) return;
+        c /= (float)m;
+        var vMean = mv / (float)m;
+        var l = Vector3.Zero;
+        float ixx = 0, iyy = 0, izz = 0, ixy = 0, ixz = 0, iyz = 0;
+        for (var i = 0; i < _x.Length; i++)
+        {
+            if (_w[i] == 0) continue;
+            var mi = 1 / _w[i];
+            var r = _x[i] - c;
+            l += Vector3.Cross(r, _v[i] - vMean) * mi;
+            ixx += mi * (r.Y * r.Y + r.Z * r.Z);
+            iyy += mi * (r.X * r.X + r.Z * r.Z);
+            izz += mi * (r.X * r.X + r.Y * r.Y);
+            ixy -= mi * r.X * r.Y;
+            ixz -= mi * r.X * r.Z;
+            iyz -= mi * r.Y * r.Z;
+        }
+        var inertia = new Matrix4x4(ixx, ixy, ixz, 0, ixy, iyy, iyz, 0, ixz, iyz, izz, 0, 0, 0, 0, 1);
+        if (!Matrix4x4.Invert(inertia, out var invI)) return;
+        var w = Vector3.TransformNormal(l, invI);
+        for (var i = 0; i < _x.Length; i++)
+        {
+            if (_w[i] == 0) continue;
+            _v[i] -= vMean + Vector3.Cross(w, _x[i] - c);
+        }
+    }
+
+    /// <summary>Puts the finished object down: its lowest point on the floor, centred over the origin.</summary>
+    private void SetOnFloor()
+    {
+        var min = new Vector3(float.MaxValue);
+        var max = new Vector3(float.MinValue);
+        for (var i = 0; i < _x.Length; i++)
+        {
+            if (_w[i] == 0) continue;
+            min = Vector3.Min(min, _x[i]);
+            max = Vector3.Max(max, _x[i]);
+        }
+        if (min.X == float.MaxValue) return;
+        var shift = new Vector3(-(min.X + max.X) / 2, 0.3f - min.Y, -(min.Z + max.Z) / 2);
+        for (var i = 0; i < _x.Length; i++) _x[i] += shift;
+    }
+
+    private Vector3[] _inflateN = [];
+    /// <summary>Outward push per substep at full pressure (cm).</summary>
+    private const float InflateStep = 0.07f;
+
+    /// <summary>
+    /// Sewn objects are shown filled out, the way a bag is photographed with paper inside or a pillow with its insert:
+    /// every particle is pushed a little along its outward normal and the stretch constraints keep the fabric taut.
+    /// </summary>
+    private void Inflate(float amount)
+    {
+        if (amount <= 0) return;
+        if (_inflateN.Length != _x.Length) _inflateN = new Vector3[_x.Length];
+        Array.Clear(_inflateN);
+        foreach (var p in _pieces)
+        {
+            if (p.Instance.Region == "flat-lying") continue;
+            var o = p.Offset;
+            var idx = p.Indices;
+            for (var t = 0; t < idx.Length; t += 3)
+            {
+                int a = o + idx[t], b = o + idx[t + 1], c = o + idx[t + 2];
+                var n = Vector3.Cross(_x[b] - _x[a], _x[c] - _x[a]);
+                _inflateN[a] += n;
+                _inflateN[b] += n;
+                _inflateN[c] += n;
+            }
+        }
+        var step = InflateStep * amount;
+        // pressure pushes every wall outwards but must not move the object as a whole (an open bag would fly away like
+        // a rocket): the mean push is taken away again
+        var sum = Vector3.Zero;
+        var count = 0;
+        for (var i = 0; i < _x.Length; i++)
+        {
+            var n = _inflateN[i];
+            if (_w[i] == 0 || n == Vector3.Zero) continue;
+            var l = n.Length();
+            _inflateN[i] = l > 1e-9f ? n * (step / l) : Vector3.Zero;
+            sum += _inflateN[i];
+            count++;
+        }
+        var mean = count > 0 ? sum / count : Vector3.Zero;
+        for (var i = 0; i < _x.Length; i++)
+            if (_w[i] != 0 && _inflateN[i] != Vector3.Zero) _x[i] += _inflateN[i] - mean;
     }
 
     private void SolveStretch(float dt)
@@ -1454,6 +1578,7 @@ public sealed class GarmentDrape
     {
         _holdY = new float[_x.Length];
         Array.Fill(_holdY, float.NaN);
+        if (_object) return;
         var sim = _pieces.Where(p => p.Simulated).ToList();
         if (sim.Count == 0) return;
         var top = sim.Max(p => p.Positions.Max(q => q.Y));
@@ -1492,7 +1617,7 @@ public sealed class GarmentDrape
     private void CollideWithBody(int i, float staticFriction, float kineticFriction)
     {
         {
-            if (_w[i] == 0) return;
+            if (_w[i] == 0 || _object) return; // objects are shaped in the air and set down on the floor afterwards
             var th = _thickness[i];
             if (_x[i].Y < _holdY[i]) _x[i].Y = _holdY[i];
             if (_x[i].Y < th)
@@ -1525,7 +1650,7 @@ public sealed class GarmentDrape
                 Array.Copy(_x, p.Offset, p.Positions, 0, p.Mesh.VertexCount);
     }
 
-    private static Vector3[] ComputeNormals(DrapedPiece p)
+    internal static Vector3[] ComputeNormals(DrapedPiece p)
     {
         var n = new Vector3[p.Positions.Length];
         var idx = p.Indices;

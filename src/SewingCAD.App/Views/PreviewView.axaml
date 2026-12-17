@@ -20,8 +20,8 @@
 
     <Border Grid.Column="1" Classes="card" Margin="6,0,0,0">
       <StackPanel Spacing="8">
-        <TextBlock Classes="h3" Text="{l:T Mannequin}" />
-        <ComboBox HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:EditorViewModel.MannequinList}" SelectedItem="{Binding Mannequin}">
+        <TextBlock Classes="h3" Text="{l:T Mannequin}" IsVisible="{Binding !IsObjectProject}" />
+        <ComboBox HorizontalAlignment="Stretch" IsVisible="{Binding !IsObjectProject}" ItemsSource="{x:Static vm:EditorViewModel.MannequinList}" SelectedItem="{Binding Mannequin}">
           <ComboBox.ItemTemplate>
             <DataTemplate x:DataType="x:String">
               <TextBlock Text="{Binding Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=Man_}" />
@@ -40,7 +40,7 @@
         <Slider Minimum="0" Maximum="360" Value="{Binding PreviewAngle}" />
         <TextBlock Classes="muted small" Text="{l:T ZoomLabel}" Margin="0,0,0,-6" />
         <Slider Minimum="0.4" Maximum="4" Value="{Binding PreviewZoom}" />
-        <CheckBox Content="{l:T ShowMannequin}" IsChecked="{Binding PreviewShowMannequin}" />
+        <CheckBox Content="{l:T ShowMannequin}" IsChecked="{Binding PreviewShowMannequin}" IsVisible="{Binding !IsObjectProject}" />
         <CheckBox Content="{l:T ShowSeams}" IsChecked="{Binding PreviewShowSeams}" />
         <CheckBox Content="{l:T ShowNotions}" IsChecked="{Binding PreviewShowAccessories}" />
         <CheckBox Content="{l:T ShowEmbroidery}" IsChecked="{Binding PreviewShowEmbroidery}" />

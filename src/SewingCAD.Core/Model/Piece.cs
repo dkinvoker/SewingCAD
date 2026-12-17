@@ -77,6 +77,8 @@ public sealed class Placement
     /// <summary>
     /// Body region used by the 3D preview: front, back, sleeve-left, sleeve-right, collar, cuff-left, cuff-right, waistband,
     /// hood, leg-front, leg-back, pocket (anything sewn on top of the torso) or flat (not shown).
+    /// For objects (<see cref="Project.IsObject"/>) the region is ignored except: flat (not shown) and strap (a handle:
+    /// a loop whose ends are sewn to the top edge of the object, <see cref="Offset"/> cm left and right of its middle).
     /// </summary>
     public string Region { get; set; } = "front";
     /// <summary>Vertical position of the piece top on the body, in cm from the neck base (positive = down).</summary>

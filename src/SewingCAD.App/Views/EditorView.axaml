@@ -592,6 +592,11 @@
               <TextBox Text="{Binding ProjectSummary, UpdateSourceTrigger=LostFocus}" TextWrapping="Wrap" AcceptsReturn="False" />
               <TextBlock Classes="muted" Text="{l:T Category}" />
               <TextBox Text="{Binding ProjectCategory, UpdateSourceTrigger=LostFocus}" />
+              <TextBlock Classes="muted" Text="{l:T ProjectKindLabel}" />
+              <ComboBox Name="ProjectKindCombo" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:EditorViewModel.ProjectKindList}" SelectedItem="{Binding ProjectKind}">
+                <ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=PKind_}" /></DataTemplate></ComboBox.ItemTemplate>
+              </ComboBox>
+              <TextBlock Classes="muted" FontSize="11" TextWrapping="Wrap" Text="{l:T ProjectKindHelp}" IsVisible="{Binding IsObjectProject}" />
               <TextBlock Classes="muted" Text="{l:T Audience}" />
               <ComboBox HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:EditorViewModel.AudienceList}" SelectedItem="{Binding ProjectAudience}" >
 <ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=Aud_}" /></DataTemplate></ComboBox.ItemTemplate>

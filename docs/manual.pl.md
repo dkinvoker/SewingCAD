@@ -81,6 +81,15 @@ dodajesz napisy przez agenta AI. Gdzie element trafia na ciele, określa *Umiejs
 
 ![Jeansy – widok z tyłu](images/pl-jeans-3d.png)
 
+### Przedmioty: torby, poduszki, kosmetyczki
+
+Jeśli szyjesz coś, czego się nie nosi, w karcie *Opis* ustaw **Co szyjesz → Przedmiot**. Podgląd 3D pokazuje wtedy
+rzecz samodzielnie, bez manekina: element krojony 2× staje się przodem i tyłem, program zszywa **dokładnie szwy
+z listy** (górny brzeg torby zostaje otwarty), wypełnia kształt jak torbę z papierem w środku albo poduszkę z wkładem
+i stawia go na podłodze. Szew między tą samą krawędzią łączy przód z tyłem; szew między dwiema krawędziami jednego
+elementu zamyka go (np. narożniki dna torby). Uchwytom ustaw region 3D **Uchwyt** i *Przesunięcie* (odległość końców
+od środka, w cm) – staną łukiem nad górnym brzegiem. Element niezszyty z niczym (koc, podkładka) leży płasko.
+
 ## 6. Instrukcja szycia
 
 ![Instrukcja](images/pl-instructions.png)

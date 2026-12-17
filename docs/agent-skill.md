@@ -24,6 +24,9 @@ Use this skill when the user asks to design, draft, grade, modify or document a 
    `set_markings` for notches and the grainline, `add_segment(internal: true)` for darts, pockets, fold lines.
    Set `cutCount`, `cutOnFold` / `mirroredPair` and 3D placement with `set_piece_properties` (region, top, offset,
    folded for rib bands/cuffs/waistbands; waist ≈ 45 cm below the neck base for men, 41 for women).
+   Not a garment (bag, pouch, pillow, toy, blanket)? `set_project_info(kind: "object")`: no mannequin, a piece cut 2×
+   is front + back, only listed seams are sewn (same edge = front↔back, two edges of one piece = boxed corner),
+   handles get region `strap` with `offset` = distance of the ends from the middle.
 4. **Materials & notions**: `add_material` (fabric type, colour, print, g/m², width), `set_piece_properties(materialId)`;
    `add_accessory` for buttons (use `count` with x2/y2 to space them), zippers, rivets, patches, drawstrings, labels…
 5. **Seams**: `add_seam` for every pair of edges sewn together with thread colour and topstitching rows. Run

@@ -4,6 +4,7 @@
   "author": "SewingCAD",
   "category": "Spodnie",
   "audience": "men",
+  "kind": "garment",
   "difficulty": 2,
   "summary": "Wygodne joggery z dres\u00F3wki ze \u015Bci\u0105gaczami na dole nogawek i paskiem z gum\u0105.",
   "description": "# Joggery\n\nSpodnie dresowe zw\u0119\u017Cane ku do\u0142owi, zako\u0144czone **\u015Bci\u0105gaczami**. Pasek z gum\u0105 i sznurkiem, kieszenie boczne.\n\n## Materia\u0142y\n- dres\u00F3wka 280 g/m\u00B2 \u2013 1,2 m, \u015Bci\u0105gacz 0,3 m, guma 4 cm, sznurek.",

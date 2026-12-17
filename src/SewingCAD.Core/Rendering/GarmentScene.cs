@@ -36,7 +36,7 @@ public static class GarmentScene
         var bg = ColorSpace.HexToLinear(o.Background ?? (string.IsNullOrEmpty(project.Preview.Background) ? "#E6E6E6" : project.Preview.Background));
         scene.BackgroundTop = bg * 1.05f;
         scene.BackgroundBottom = bg * 0.82f;
-        if (o.ShowMannequin)
+        if (o.ShowMannequin && !drape.IsObject)
             scene.Objects.Add(new SceneObject
             {
                 Name = "mannequin", Mesh = drape.Mannequin.Mesh,
@@ -45,7 +45,7 @@ public static class GarmentScene
             });
 
         var step = o.Step is { } si && si >= 0 && si < project.Instructions.Count ? project.Instructions[si] : null;
-        var pieces = drape.Pieces.Where(p => step is not { Pieces.Count: > 0 } || step.Pieces.Contains(p.Instance.Piece.Source.Id)).ToList();
+        var pieces = drape.Pieces.Concat(drape.Straps).Where(p => step is not { Pieces.Count: > 0 } || step.Pieces.Contains(p.Instance.Piece.Source.Id)).ToList();
         foreach (var dp in pieces)
         {
             var mesh = dp.ToMesh();
@@ -60,7 +60,7 @@ public static class GarmentScene
                 mat.OverlayHeight = h;
                 mat.OverlayRect = canvas.Rect;
             }
-            var obj = new SceneObject { Name = src.Name, Mesh = mesh, Material = mat, Ao = BakeAo(mesh, drape.Mannequin, 0) };
+            var obj = new SceneObject { Name = src.Name, Mesh = mesh, Material = mat, Ao = drape.IsObject ? null : BakeAo(mesh, drape.Mannequin, 0) };
             obj.ComputeTangents();
             scene.Objects.Add(obj);
             if (o.ShowAccessories && dp.Instance.Primary) AddAccessories(scene, project, dp, mesh);

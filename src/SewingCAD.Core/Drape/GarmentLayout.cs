@@ -39,7 +39,7 @@ public sealed class GarmentLayout
     }
 
     public static readonly string[] Regions =
-        ["front", "back", "sleeve-left", "sleeve-right", "collar", "cuff-left", "cuff-right", "waistband", "hood", "leg-front", "leg-back", "pocket", "neck", "flat"];
+        ["front", "back", "sleeve-left", "sleeve-right", "collar", "cuff-left", "cuff-right", "waistband", "hood", "leg-front", "leg-back", "pocket", "neck", "flat", "strap"];
 
     public static bool IsHalf(Piece p) => p.CutOnFold || p.MirroredPair;
 

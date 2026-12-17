@@ -4,6 +4,7 @@
   "author": "SewingCAD",
   "category": "Spodnie",
   "audience": "men",
+  "kind": "garment",
   "difficulty": 2,
   "summary": "Wakacyjne szorty z lnu z paskiem na gumie i sznurkiem oraz kieszeniami w szwach bocznych.",
   "description": "# Szorty lniane\n\nPrzewiewne szorty z **lnu**, z paskiem na gumie i ozdobnym sznurkiem. Kieszenie ukryte w szwach bocznych.\n\n## Materia\u0142y\n- len 180 g/m\u00B2 \u2013 0,9 m, guma 3,5 cm \u00D7 obw\u00F3d talii, sznurek 120 cm.",
