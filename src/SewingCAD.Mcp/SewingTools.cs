@@ -166,7 +166,7 @@ public sealed class SewingTools(McpSession session)
                 size = $"{N(ep.Bounds.Width)} x {N(ep.Bounds.Height)} cm",
                 points = ep.Source.Points.Select(pt => new
                 {
-                    pt.Name, pt.X, pt.Y, construction = pt.IsConstruction,
+                    pt.Name, pt.X, pt.Y, construction = pt.IsConstruction, hidden = pt.IsHidden,
                     at = ep.Points.TryGetValue(pt.Name, out var v) ? $"{N(v.X)}, {N(v.Y)}" : "error",
                 }),
                 outline = ep.Source.Outline.Select((s, i) => new
@@ -175,6 +175,7 @@ public sealed class SewingTools(McpSession session)
                     length = ep.Edges.FirstOrDefault(e => e.Source == s) is { } e ? N(e.Length) : "error",
                 }),
                 internalLines = ep.Source.InternalLines.Select((s, i) => new { index = i, s.From, s.To, kind = s.Kind.ToString(), s.Control1, s.Control2, s.Label }),
+                darts = Darts.Find(ep).Select(d => new { tip = d.Tip, edge = d.Edge, width = N(d.Width), depth = N(d.Depth) }),
                 ep.Source.Notches, ep.Source.Grainline,
             }),
             seams = p.Seams.Select(s => new { s.Id, s.Name, s.PieceA, s.EdgeA, s.PieceB, s.EdgeB, s.MoreA, s.MoreB, s.Ease, s.ThreadColor, s.TopstitchRows }),
@@ -422,6 +423,27 @@ public sealed class SewingTools(McpSession session)
     {
         string? name = null;
         return Mutate(p => name = ProjectEditor.SplitEdge(p, piece, index, t), _ => name);
+    }
+
+    [McpServerTool(Name = "add_dart")]
+    [Description("Draws a dart whose opening is centred on outline edge `index` at parameter t (0..1). width and depth are formulas (cm). Returns the name of the dart's tip point.")]
+    public string AddDart(string piece, int index, double t, string width, string depth)
+    {
+        string? tip = null;
+        return Mutate(p => tip = ProjectEditor.AddDart(p, piece, new OutlineSpot(index, t), width, depth), _ => tip);
+    }
+
+    [McpServerTool(Name = "transfer_dart")]
+    [Description("Moves a dart (identified by its tip point, `darts` of get_project) to another place of the outline: closes it and opens it at edge `toIndex`, parameter t (0 or 1 = a corner). The sewn shape does not change, formulas keep following the sizes and seams stay attached. Edge indexes change, read them again.")]
+    public string TransferDart(string piece, string tip, int toIndex, double t) =>
+        Mutate(p => ProjectEditor.TransferDart(p, piece, tip, new OutlineSpot(toIndex, t)));
+
+    [McpServerTool(Name = "slash_and_spread")]
+    [Description("Cuts a piece from edge openIndex (parameter openT) to edge endIndex (endT) and spreads the parts by amount (cm formula; negative overlaps). parallel=false opens it like a fan, closed at the end (flared hem, puff sleeve); parallel=true opens it evenly (pleats, gathers). Returns the project variable that holds the amount. Edge indexes change, read them again.")]
+    public string SlashAndSpread(string piece, int openIndex, double openT, int endIndex, double endT, string amount, bool parallel = false)
+    {
+        string? variable = null;
+        return Mutate(p => variable = ProjectEditor.SlashAndSpread(p, piece, new OutlineSpot(openIndex, openT), new OutlineSpot(endIndex, endT), amount, parallel), _ => variable);
     }
 
     [McpServerTool(Name = "curve_edge")]

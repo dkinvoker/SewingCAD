@@ -35,6 +35,12 @@ dla agentów AI. Jeśli program zamknął się przed zapisaniem projektu (awaria
   Nowe punkty i uchwyty są formułami istniejących punktów, więc kształt podąża za zmianą rozmiaru.
 - **Kilka punktów naraz**: Shift+klik, ramka z Shiftem albo Ctrl+A. Zaznaczone punkty przeciągasz razem, a przyciski
   *W pionie* i *W poziomie* ustawiają je w linii z zaznaczonym jako ostatni.
+- **Zaszewka** (D): kliknij krawędź, aby narysować zaszewkę o podanej szerokości i długości. Aby **przenieść** istniejącą
+  (np. piersiową z boku na ramię), kliknij ją, a potem miejsce na innej krawędzi. Zszyty kształt się nie zmienia.
+- **Rozcięcie** (X): kliknij krawędź, która ma się poszerzyć (np. dół), a potem koniec cięcia (np. talię). Części
+  rozsuwają się w wachlarz albo, z opcją *na obu końcach*, równo (zakładki, marszczenie). Wielkość rozsunięcia trafia do
+  zmiennych (`rozcięcie1`), więc możesz ją potem zmienić. W obu narzędziach wykrój nadal podąża za rozmiarem; pierwotne
+  punkty zostają na końcu listy jako ukryte.
 - **Miarka** (M): wskaż krawędź, aby zobaczyć jej długość, albo kliknij dwa miejsca, aby zmierzyć odległość w linii
   prostej i po obrysie. Z Shiftem miarka trzyma poziom lub pion.
 
@@ -147,7 +153,7 @@ agenta pojawiają się w edytorze automatycznie.
 | Ctrl+N / Ctrl+O | nowy / otwórz projekt |
 | Ctrl+1 … Ctrl+4 | karta Wykrój, Podgląd 3D, Instrukcja, Opis |
 | F | dopasuj widok kanwy |
-| V / P / S / M | narzędzie Zaznacz / Pióro / Szew / Miarka |
+| V / P / S / D / X / M | narzędzie Zaznacz / Pióro / Szew / Zaszewka / Rozcięcie / Miarka |
 | Shift+klik, Shift+ramka, Ctrl+A | zaznacz kilka punktów |
 | Spacja + przeciąganie | przesuń widok |
 | Enter / Esc (pióro) | zakończ rysowaną linię |

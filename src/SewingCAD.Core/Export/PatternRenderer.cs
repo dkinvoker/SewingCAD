@@ -127,7 +127,7 @@ public static class PatternRenderer
             foreach (var pp in piece.Source.Points)
             {
                 if (!piece.Points.TryGetValue(pp.Name, out var p)) continue;
-                if (pp.IsConstruction && !options.ShowConstruction) continue;
+                if (pp.IsHidden || pp.IsConstruction && !options.ShowConstruction) continue;
                 d.Circle(p + offset, 0.12, pp.IsConstruction ? "#E67E22" : "#C0392B", 0.2, pp.IsConstruction ? null : "#C0392B");
                 if (options.ShowPointNames) d.Text(p + offset + new Vec2(0.25, -0.2), pp.Name, 0.35, "#C0392B");
             }

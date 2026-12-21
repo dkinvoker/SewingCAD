@@ -246,6 +246,9 @@ public sealed partial class PointRow(EditorViewModel editor, Piece piece, Patter
         }
     }
 
+    /// <summary>Points that only serve formulas are listed faintly.</summary>
+    public double Opacity => Model.IsHidden ? 0.55 : 1;
+
     public bool IsConstruction
     {
         get => Model.IsConstruction;

@@ -45,6 +45,9 @@ public sealed class PatternPoint
     public string Y { get; set; } = "0";
     /// <summary>Construction/control points are hidden on printouts.</summary>
     public bool IsConstruction { get; set; }
+    /// <summary>Only a formula for other points (the original of a moved point, an angle); never drawn.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool IsHidden { get; set; }
 }
 
 public enum SegmentKind

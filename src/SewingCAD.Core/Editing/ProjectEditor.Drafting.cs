@@ -74,6 +74,8 @@ public static partial class ProjectEditor
                 break;
             }
         }
+        // a formula using the length of the edge now needs both parts
+        RewriteEdgeLength(p, piece, s.From, prefix => $"({prefix}{s.From}.len + {prefix}{name}.len)");
         s.To = name;
         EditOutline(p, piece, () =>
         {

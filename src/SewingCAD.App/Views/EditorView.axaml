@@ -417,6 +417,8 @@
                 <ToggleButton Classes="tool" Name="ToolCurve" Content="{l:T ToolCurve}" ToolTip.Tip="{l:T ToolCurveTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Curve}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Curve}" />
                 <ToggleButton Classes="tool" Name="ToolEmbroidery" Content="{l:T ToolEmbroidery}" ToolTip.Tip="{l:T ToolEmbroideryTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Embroidery}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Embroidery}" />
                 <ToggleButton Classes="tool" Name="ToolSeam" Content="{l:T ToolSeam}" ToolTip.Tip="{l:T ToolSeamTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Seam}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Seam}" />
+                <ToggleButton Classes="tool" Name="ToolDart" Content="{l:T ToolDart}" ToolTip.Tip="{l:T ToolDartTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Dart}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Dart}" />
+                <ToggleButton Classes="tool" Name="ToolSlash" Content="{l:T ToolSlash}" ToolTip.Tip="{l:T ToolSlashTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Slash}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Slash}" />
                 <ToggleButton Classes="tool" Name="ToolMeasure" Content="{l:T ToolMeasure}" ToolTip.Tip="{l:T ToolMeasureTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Measure}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Measure}" />
                 <Separator Width="1" Height="22" Background="{DynamicResource BorderBrushSoft}" Margin="6,0" />
                 <Button Classes="toolbar" Content="{l:T Fit}" Click="OnFit" ToolTip.Tip="F" />
@@ -434,6 +436,19 @@
                   <Button Classes="small" Name="CurveEdgeButton" Content="{l:T CurveEdge}" ToolTip.Tip="{l:T CurveEdgeTip}" Command="{Binding CurveSelectedEdgeCommand}" IsVisible="{Binding SelectedEdgeIsLine}" />
                   <Button Classes="small" Name="StraightenEdgeButton" Content="{l:T StraightenEdge}" Command="{Binding StraightenSelectedEdgeCommand}" IsVisible="{Binding SelectedEdgeIsCurve}" />
                   <Button Classes="small" Content="{l:T ToggleFold}" ToolTip.Tip="{l:T ToggleFoldTip}" Command="{Binding ToggleFoldSelectedEdgeCommand}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Dart, Mode=OneWay}" Name="DartTools">
+                  <Separator Width="1" Height="22" Background="{DynamicResource BorderBrushSoft}" Margin="6,0" />
+                  <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T DartWidth}" />
+                  <TextBox Classes="small" Name="DartWidthBox" Width="60" Text="{Binding DartWidth}" />
+                  <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T DartDepth}" />
+                  <TextBox Classes="small" Width="60" Text="{Binding DartDepth}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Slash, Mode=OneWay}" Name="SlashTools">
+                  <Separator Width="1" Height="22" Background="{DynamicResource BorderBrushSoft}" Margin="6,0" />
+                  <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T SlashAmount}" ToolTip.Tip="{l:T SlashAmountTip}" />
+                  <TextBox Classes="small" Width="70" Text="{Binding SlashAmount}" ToolTip.Tip="{l:T SlashAmountTip}" />
+                  <CheckBox Content="{l:T SlashParallel}" IsChecked="{Binding SlashParallel}" ToolTip.Tip="{l:T SlashParallelTip}" Margin="4,0" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasPointGroup}" Name="PointGroupTools">
                   <Separator Width="1" Height="22" Background="{DynamicResource BorderBrushSoft}" Margin="6,0" />
@@ -517,7 +532,7 @@
                 <ItemsControl ItemsSource="{Binding Points}" Name="PointsList">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:PointRow">
-                      <Grid ColumnDefinitions="64,*,*,30,26" Margin="0,1" ToolTip.Tip="{Binding Value}">
+                      <Grid ColumnDefinitions="64,*,*,30,26" Margin="0,1" Opacity="{Binding Opacity}" ToolTip.Tip="{Binding Value}">
                         <TextBox Classes="formula" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" FontWeight="{Binding IsSelected, Converter={x:Static vm:Converters.BoolToBold}}" GotFocus="OnPointFocus" />
                         <TextBox Grid.Column="1" Classes="formula" Margin="4,0,0,0" Text="{Binding X, UpdateSourceTrigger=LostFocus}" GotFocus="OnPointFocus" />
                         <TextBox Grid.Column="2" Classes="formula" Margin="4,0,0,0" Text="{Binding Y, UpdateSourceTrigger=LostFocus}" GotFocus="OnPointFocus" />

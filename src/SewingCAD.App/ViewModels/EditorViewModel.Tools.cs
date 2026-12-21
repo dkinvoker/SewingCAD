@@ -224,4 +224,71 @@ public partial class EditorViewModel
         if (_seamDraft.Count == 0) return $"{m.A:0.0} cm";
         return $"{m.A:0.0} : {m.B:0.0} cm  " + (m.Ok ? "✓" : $"⚠ {m.Excess:+0.0;-0.0} cm");
     }
+
+    // ------------------------------------------------------------------ darts, slash and spread
+
+    /// <summary>Size of the next dart and how far the next cut opens (formulas).</summary>
+    [ObservableProperty] private string _dartWidth = "3";
+    [ObservableProperty] private string _dartDepth = "10";
+    [ObservableProperty] private string _slashAmount = "5";
+    [ObservableProperty] private bool _slashParallel;
+
+    /// <summary>Tip of the dart to be transferred by the next click on an edge.</summary>
+    public string? PickedDart { get; private set; }
+    public OutlineSpot? SlashStart { get; private set; }
+
+    /// <summary>Forgets the picked dart or the start of the cut. Returns false when there was nothing to forget.</summary>
+    public bool ClearConstruction()
+    {
+        var any = PickedDart != null || SlashStart != null;
+        PickedDart = null;
+        SlashStart = null;
+        OnPropertyChanged(nameof(ToolHint));
+        RequestRedraw();
+        return any;
+    }
+
+    public void PickDart(string tip)
+    {
+        PickedDart = PickedDart == tip ? null : tip;
+        OnPropertyChanged(nameof(ToolHint));
+        RequestRedraw();
+    }
+
+    /// <summary>A click on an edge with the dart tool: moves the picked dart there, or draws a new one.</summary>
+    public void DartClick(OutlineSpot at)
+    {
+        if (CurrentPiece is not { } piece) return;
+        var picked = PickedDart;
+        ClearConstruction();
+        if (picked != null)
+        {
+            if (Apply(p => ProjectEditor.TransferDart(p, piece.Id, picked, at))) Status = L["DartMoved"];
+        }
+        else Apply(p => ProjectEditor.AddDart(p, piece.Id, at, DartWidth, DartDepth));
+    }
+
+    public void RemovePickedDart()
+    {
+        if (CurrentPiece is not { } piece || PickedDart is not { } tip) return;
+        ClearConstruction();
+        Apply(p => ProjectEditor.RemoveDart(p, piece.Id, tip));
+    }
+
+    /// <summary>A click on an edge with the cutting tool: the first one is where the cut opens, the second where it ends.</summary>
+    public void SlashClick(OutlineSpot at)
+    {
+        if (CurrentPiece is not { } piece) return;
+        if (SlashStart is not { } start)
+        {
+            SlashStart = at;
+            OnPropertyChanged(nameof(ToolHint));
+            RequestRedraw();
+            return;
+        }
+        string? variable = null;
+        ClearConstruction();
+        if (Apply(p => variable = ProjectEditor.SlashAndSpread(p, piece.Id, start, at, SlashAmount, SlashParallel)))
+            Status = Loc.Instance.Format("SlashDone", variable!);
+    }
 }

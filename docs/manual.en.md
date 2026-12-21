@@ -38,6 +38,11 @@ for a hem). Construction (control) points are not printed.
   are **curve handles** – drag them. New points and handles are formulas of existing points, so shapes follow size changes.
 - **Several points at once**: Shift+click, a frame drawn with Shift, or Ctrl+A. Drag the selected points together; *Same x*
   and *Same y* line them up with the one selected last.
+- **Dart** (D): click an edge to draw a dart of the given width and length. To **move** an existing one (a bust dart from
+  the side to the shoulder) click it, then a place on another edge. The sewn shape does not change.
+- **Slash** (X): click the edge that should get wider (the hem), then where the cut ends (the waist). The parts open like a
+  fan or, with *at both ends*, evenly (pleats, gathers). The amount becomes a variable (`spread1`) you can change later.
+  With both tools the pattern still follows the sizes; the original points stay at the end of the list as hidden points.
 - **Tape measure** (M): point at an edge to see its length, or click two places for the straight distance and the way
   along the outline. With Shift the tape stays level or upright.
 - Space + drag pans, V selects, P picks the pen; a hint at the bottom of the canvas explains the active tool.
@@ -137,7 +142,7 @@ changes automatically.
 | Ctrl+N / Ctrl+O | new / open project |
 | Ctrl+1 … Ctrl+4 | Pattern, 3D preview, Instructions, Description tab |
 | F | fit the canvas |
-| V / P / S / M | Select / Pen / Seam / Measure tool |
+| V / P / S / D / X / M | Select / Pen / Seam / Dart / Slash / Measure tool |
 | Shift+click, Shift+frame, Ctrl+A | select several points |
 | Delete / arrows (canvas) | delete / nudge the selected points |
 | Esc | cancel drawing, back to Select |
