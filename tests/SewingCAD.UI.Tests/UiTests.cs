@@ -475,6 +475,57 @@ public class UiTests
     }
 
     [AvaloniaFact]
+    public void DartToolMovesADartAndSlashOpensTheHem()
+    {
+        var (window, vm, _) = Open("pl");
+        vm.OpenSample("womens-a-line-skirt");
+        var editor = vm.Editor!;
+        editor.SelectedPiece = editor.Pieces.First(p => p.Model.Id == "front");
+        Dispatcher.UIThread.RunJobs();
+        var canvas = Find<PatternCanvas>(window, "Canvas");
+        canvas.ZoomToFit();
+        Dispatcher.UIThread.RunJobs();
+        void Tap(Core.Geometry.Vec2 v)
+        {
+            var at = canvas.TranslatePoint(canvas.Locate(editor.CurrentPiece!, v), window)!.Value;
+            window.MouseMove(at);
+            window.MouseDown(at, MouseButton.Left);
+            window.MouseUp(at, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+        }
+        Core.Geometry.Vec2 Middle(string from)
+        {
+            var points = editor.CurrentEvaluated!.Edges.First(e => e.Source.From == from).Points;
+            return points[points.Count / 2];
+        }
+
+        editor.Tool = EditorTool.Dart;
+        var dart = Assert.Single(Core.Evaluation.Darts.Find(editor.CurrentEvaluated!));
+        Tap(editor.CurrentEvaluated!.Points[dart.Tip]);
+        Assert.Equal(dart.Tip, editor.PickedDart);
+        Tap(Middle("WS")); // hip curve
+        var moved = Assert.Single(Core.Evaluation.Darts.Find(editor.CurrentEvaluated!));
+        Assert.Equal(dart.Tip, moved.Tip);
+        Assert.NotEqual((dart.LegA, dart.LegB), (moved.LegA, moved.LegB));
+        Assert.Empty(editor.Evaluated.AllErrors);
+        Screenshots.Save(window, "dart-moved");
+        editor.UndoCommand.Execute(null);
+
+        editor.Tool = EditorTool.Slash;
+        editor.SlashAmount = "8";
+        var hem = editor.CurrentEvaluated!.Edges.First(e => e.Source.From == "HM").Length;
+        Tap(Middle("HM"));
+        Assert.NotNull(editor.SlashStart);
+        Tap(editor.CurrentEvaluated!.Points["W0"] + new Core.Geometry.Vec2(2, 0));
+        Assert.Null(editor.SlashStart);
+        Assert.Empty(editor.Evaluated.AllErrors);
+        Assert.Contains(editor.Variables, v => v.Name.StartsWith("rozcięcie"));
+        Assert.True(editor.CurrentEvaluated!.Edges.Where(e => e.Source.From != "W0").Sum(e => e.Length) > hem + 8);
+        Screenshots.Save(window, "slash");
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public void InstructionsStepsCanBeAddedAndReordered()
     {
         var (window, vm, _) = Open();

@@ -229,6 +229,7 @@ public sealed class PatternCanvas : Control
         if (ed.ShowsSeams) DrawSeams(ctx, ed);
         MeasureText = null;
         if (ed.Tool == EditorTool.Measure) DrawMeasure(ctx, ed);
+        if (ed.Tool is EditorTool.Dart or EditorTool.Slash) DrawConstructionTool(ctx, ed);
         if (_drag == DragMode.Marquee)
             ctx.DrawRectangle(P.MarqueeFill, P.MarqueePen, new Rect(_dragStart, _lastPointer));
 
@@ -376,7 +377,7 @@ public sealed class PatternCanvas : Control
         foreach (var pp in piece.Source.Points)
         {
             if (!piece.Points.TryGetValue(pp.Name, out var v)) continue;
-            if (pp.IsConstruction && !ed.ShowConstruction && !handles.Contains(pp.Name)) continue;
+            if (pp.IsHidden || pp.IsConstruction && !ed.ShowConstruction && !handles.Contains(pp.Name)) continue;
             var sp = ToScreen(Pt(pp.Name, v) + off);
             var isSel = ed.IsPointSelected(pp.Name);
             var r = isSel ? 5.5 : 4;
@@ -535,6 +536,56 @@ public sealed class PatternCanvas : Control
         DrawLabel(ctx, lines, new Point((a.X + b.X) / 2, (a.Y + b.Y) / 2));
     }
 
+    /// <summary>The picked dart or the start of the cut, joined with the place under the pointer.</summary>
+    private void DrawConstructionTool(DrawingContext ctx, EditorViewModel ed)
+    {
+        if (ed.CurrentEvaluated is not { } piece) return;
+        var off = Layout(piece.Source);
+        Vec2? from = null;
+        if (ed.PickedDart is { } tip && Darts.Find(piece).FirstOrDefault(d => d.Tip == tip) is { } dart)
+        {
+            from = piece.Points[tip];
+            ctx.DrawGeometry(P.MarqueeFill, P.EdgeHighlightPen, Polyline(new[] { dart.LegA, dart.Tip, dart.LegB }.Select(n => piece.Points[n] + off), false));
+        }
+        else if (ed.SlashStart is { } start) from = PlaceOf(piece, start);
+        if (from is { } f) ctx.DrawEllipse(P.LabelBack, P.MeasurePen, ToScreen(f + off), 4.5, 4.5);
+        if (_hover is not { } at || HitOutline(at) is not { } spot || PlaceOf(piece, spot) is not { } to) return;
+        if (from is { } a) ctx.DrawLine(P.PenPreview, ToScreen(a + off), ToScreen(to + off));
+        ctx.DrawEllipse(P.LabelBack, P.MeasurePen, ToScreen(to + off), 4.5, 4.5);
+    }
+
+    private static Vec2? PlaceOf(EvaluatedPiece piece, Core.Editing.OutlineSpot spot)
+    {
+        if (spot.Edge < 0 || spot.Edge >= piece.Edges.Count) return null;
+        var points = piece.Edges[spot.Edge].Points;
+        var t = spot.T * (points.Count - 1);
+        var i = Math.Min((int)t, points.Count - 2);
+        return Vec2.Lerp(points[i], points[i + 1], t - i);
+    }
+
+    /// <summary>Place on the outline of the selected piece under the pointer; close to a corner it is the corner.</summary>
+    private Core.Editing.OutlineSpot? HitOutline(Point screen)
+    {
+        if (Editor?.CurrentEvaluated is not { } piece || HitEdgeT(screen) is not { Edge: >= 0 } hit) return null;
+        var points = piece.Edges[hit.Edge].Points;
+        var off = Layout(piece.Source);
+        var t = Vector.Distance(ToScreen(points[0] + off), screen) < 8 ? 0 : Vector.Distance(ToScreen(points[^1] + off), screen) < 8 ? 1 : hit.T;
+        return new Core.Editing.OutlineSpot(hit.Edge, t);
+    }
+
+    /// <summary>Tip of the dart of the selected piece whose lines are under the pointer (not where they meet the edge).</summary>
+    private string? HitDart(Point screen)
+    {
+        if (Editor?.CurrentEvaluated is not { } piece) return null;
+        var w = ToWorld(screen) - Layout(piece.Source);
+        foreach (var dart in Darts.Find(piece))
+        {
+            var (a, tip, b) = (piece.Points[dart.LegA], piece.Points[dart.Tip], piece.Points[dart.LegB]);
+            if (Core.Geometry.Polygon.Contains([a, tip, b], w) || Vec2.Distance(w, tip) < 8 / _scale) return dart.Tip;
+        }
+        return null;
+    }
+
     private void DrawSpot(DrawingContext ctx, MeasureSpot spot) =>
         ctx.DrawEllipse(spot.Piece != null ? P.LabelBack : null, P.MeasurePen, ToScreen(spot.At), 4.5, 4.5);
 
@@ -560,7 +611,7 @@ public sealed class PatternCanvas : Control
         foreach (var piece in ed.Evaluated.Pieces)
             foreach (var pp in piece.Source.Points)
             {
-                if (pp.IsConstruction && !(ed.ShowConstruction && piece.Source == ed.CurrentPiece)) continue;
+                if (pp.IsHidden || pp.IsConstruction && !(ed.ShowConstruction && piece.Source == ed.CurrentPiece)) continue;
                 if (!piece.Points.TryGetValue(pp.Name, out var v)) continue;
                 var d = Vector.Distance(ToScreen(v + Layout(piece.Source)), screen);
                 if (d >= bestDistance) continue;
@@ -612,7 +663,7 @@ public sealed class PatternCanvas : Control
         var handles = Handles(piece.Source);
         foreach (var pp in piece.Source.Points.AsEnumerable().Reverse())
         {
-            if (pp.IsConstruction && !Editor.ShowConstruction && !handles.Contains(pp.Name)) continue;
+            if (pp.IsHidden || pp.IsConstruction && !Editor.ShowConstruction && !handles.Contains(pp.Name)) continue;
             if (!piece.Points.TryGetValue(pp.Name, out var v)) continue;
             var s = ToScreen(v + off);
             if (Math.Abs(s.X - screen.X) <= 8 && Math.Abs(s.Y - screen.Y) <= 8) return (piece.Source, pp.Name);
@@ -828,6 +879,19 @@ public sealed class PatternCanvas : Control
                 _stroke.Add(ToWorld(pos) - Layout(piece));
                 break;
             }
+            case EditorTool.Dart:
+            case EditorTool.Slash:
+            {
+                // clicking another piece works on that piece
+                if (HitEdgeT(pos).Edge < 0 && (ed.Tool == EditorTool.Slash || HitDart(pos) == null) &&
+                    (HitAnyEdge(pos)?.Piece ?? HitPiece(pos)?.Source.Id) is { } id && id != ed.CurrentPiece?.Id && ed.Project.FindPiece(id) is { } other)
+                    ed.SelectPiece(other);
+                if (ed.Tool == EditorTool.Dart && ed.PickedDart == null && HitDart(pos) is { } tip) ed.PickDart(tip);
+                else if (HitOutline(pos) is not { } spot) break;
+                else if (ed.Tool == EditorTool.Dart) ed.DartClick(spot);
+                else ed.SlashClick(spot);
+                break;
+            }
             case EditorTool.Seam:
                 if (HitAnyEdge(pos) is { } seamEdge) ed.SeamClick(seamEdge.Piece, seamEdge.Edge, _shiftDown);
                 break;
@@ -889,7 +953,7 @@ public sealed class PatternCanvas : Control
             }
         }
         _lastPointer = pos;
-        if (_drag != DragMode.None || _lineStart != null || Editor?.Tool is EditorTool.Pen or EditorTool.Measure) InvalidateVisual();
+        if (_drag != DragMode.None || _lineStart != null || Editor?.Tool is EditorTool.Pen or EditorTool.Measure or EditorTool.Dart or EditorTool.Slash) InvalidateVisual();
     }
 
     protected override void OnPointerExited(PointerEventArgs e)
@@ -924,7 +988,7 @@ public sealed class PatternCanvas : Control
                 var handles = Handles(framed.Source);
                 ed.SelectedEdgeIndex = -1;
                 ed.SelectPoints(framed.Source.Points
-                    .Where(pt => !pt.IsConstruction || ed.ShowConstruction || handles.Contains(pt.Name))
+                    .Where(pt => !pt.IsHidden && (!pt.IsConstruction || ed.ShowConstruction || handles.Contains(pt.Name)))
                     .Where(pt => framed.Points.TryGetValue(pt.Name, out var v) && frame.Contains(ToScreen(v + Layout(framed.Source))))
                     .Select(pt => pt.Name).ToList(), add: true);
                 break;
@@ -995,9 +1059,24 @@ public sealed class PatternCanvas : Control
                 ed.Tool = EditorTool.Measure;
                 e.Handled = true;
                 break;
+            case Key.D when e.KeyModifiers == KeyModifiers.None:
+                ed.Tool = EditorTool.Dart;
+                e.Handled = true;
+                break;
+            case Key.X when e.KeyModifiers == KeyModifiers.None:
+                ed.Tool = EditorTool.Slash;
+                e.Handled = true;
+                break;
+            case Key.Delete when ed.PickedDart != null:
+                ed.RemovePickedDart();
+                e.Handled = true;
+                break;
             case Key.A when e.KeyModifiers == KeyModifiers.Control && ed.CurrentPiece is { } all:
                 ed.Tool = EditorTool.Select;
-                ed.SelectPoints(all.Points.Select(pt => pt.Name));
+                ed.SelectPoints(all.Points.Where(pt => !pt.IsHidden).Select(pt => pt.Name));
+                e.Handled = true;
+                break;
+            case Key.Escape when ed.Tool is EditorTool.Dart or EditorTool.Slash && ed.ClearConstruction():
                 e.Handled = true;
                 break;
             case Key.Escape when ed.Tool == EditorTool.Seam && ed.ClearSeamDraft():

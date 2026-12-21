@@ -30,12 +30,15 @@ public partial class EditorViewModel
         EditorTool.Embroidery => L["HintEmbroidery"],
         EditorTool.Seam => L[_seamDraft.Count > 0 ? "HintSeamSecond" : _lastPickedSeam != null ? "HintSeamDone" : "HintSeam"],
         EditorTool.Measure => L["HintMeasure"],
+        EditorTool.Dart => L[PickedDart != null ? "HintDartMove" : "HintDart"],
+        EditorTool.Slash => L[SlashStart != null ? "HintSlashEnd" : "HintSlash"],
         _ => L["HintSelect"],
     };
 
     partial void OnToolChanged(EditorTool value)
     {
         ClearSeamDraft();
+        ClearConstruction();
         OnPropertyChanged(nameof(ToolHint));
     }
 

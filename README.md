@@ -24,7 +24,8 @@
 - **Parametric drafting** – every point of a pattern piece is a formula: `waist/4 + 2`, `NS.x + shoulder`,
   `back.A.y`. Change a measurement and the whole pattern redraws. Lines, quadratic and cubic Bézier curves, darts,
   notches, grain lines, fold edges and per-edge seam allowances. Seams are made by clicking edges; a tape measure and a
-  check of **every size** show whether the pieces fit together.
+  check of **every size** show whether the pieces fit together. Darts can be **moved to another edge** and pieces
+  **slashed and spread** without losing the formulas.
 - **Measurements and sizes** – a standard set of body measurements (PL/EN descriptions), your own variables and any
   number of *profiles* (people or sizes S–XL / 36–42) to switch between.
 - **Print for a person's measurements** – 1:1 tiled PDF (A4, A3, Letter) with a cover page, assembly map and a 5 cm test
@@ -43,7 +44,7 @@
   nested by the real piece outlines**.
 - **Polish and English** user interface, **light and dark theme** (or follow the system), undo/redo everywhere and
   **crash recovery** of unsaved work.
-- **MCP server** – every feature is available to AI agents (Claude, etc.) through 63 tools; the open editor reloads
+- **MCP server** – every feature is available to AI agents (Claude, etc.) through 66 tools; the open editor reloads
   the file live while an agent edits it.
 - **20 sample projects** of varying difficulty (14 menswear): shirts, jeans, chinos, hoodie, bomber, waistcoat, …
 

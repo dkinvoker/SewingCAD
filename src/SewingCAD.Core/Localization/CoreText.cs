@@ -111,6 +111,16 @@ public static class CoreText
         ["Point '{0}' is calculated from '{1}': align to '{1}' instead (select it last)"] =
             "Punkt „{0}” jest wyliczany z punktu „{1}”: wyrównaj do „{1}” (zaznacz go jako ostatni)",
 
+        ["dart"] = "zaszewka",
+        ["A dart cannot open on the fold"] = "Zaszewka nie może się otwierać na złożeniu",
+        ["The dart must be longer than it is wide and fit on the edge"] = "Zaszewka musi być dłuższa niż szersza i mieścić się na krawędzi",
+        ["There is no dart with its tip at '{0}' in {1}"] = "Nie ma zaszewki z czubkiem w punkcie „{0}” ({1})",
+        ["Choose a place outside the dart"] = "Wybierz miejsce poza zaszewką",
+        ["The cut must end on another edge"] = "Cięcie musi kończyć się na innej krawędzi",
+        ["The fold edge must stay in one piece"] = "Krawędź na złożeniu musi zostać w całości",
+        ["Close the outline of the piece first"] = "Najpierw zamknij obrys elementu",
+        ["{0}: how far the cut {1}–{2} opens"] = "{0}: o ile rozsuwa się cięcie {1}–{2}",
+
         // evaluation
         ["Unknown point '{0}'"] = "Nieznany punkt „{0}”",
         ["Circular reference involving '{0}'"] = "Odwołanie cykliczne (formuła zależy sama od siebie): „{0}”",

@@ -12,7 +12,7 @@ using SewingCAD.Core.Model;
 
 namespace SewingCAD.App.ViewModels;
 
-public enum EditorTool { Select, Pen, Point, Line, Curve, Embroidery, Seam, Measure }
+public enum EditorTool { Select, Pen, Point, Line, Curve, Embroidery, Seam, Measure, Dart, Slash }
 
 public enum EditorTab { Pattern, Preview3D, Instructions, Description }
 
@@ -236,6 +236,7 @@ public sealed partial class EditorViewModel : ViewModelBase
     {
         SelectedPointName = null;
         SelectedEdgeIndex = -1;
+        ClearConstruction();
         RebuildPieceDetails();
         OnPropertyChanged(nameof(CurrentPiece));
         OnPropertyChanged(nameof(CurrentEvaluated));

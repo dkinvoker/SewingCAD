@@ -46,6 +46,7 @@ Draft half-pieces for symmetric fronts/backs and set `cutOnFold` (centre edge wi
 The 3D preview mirrors fold/pair pieces automatically.
 
 ## Seams, notions, embroidery
+- `add_dart`, `transfer_dart`, `slash_and_spread` – darts, moving fullness, flare, pleats; the pattern stays parametric.
 - `add_seam(pieceA, edgeA, pieceB, edgeB, threadColor, topstitchRows)` – joins two edges; `moreA` / `moreB`
   (["back:0"]) continue a side on further edges (waistband to front + back). `ease` is the intended difference
   (cm or "-15%"). Give one seam per real seam; a mirrored pair is sewn left and right automatically.

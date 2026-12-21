@@ -3,6 +3,21 @@
 All notable changes to SewingCAD. Versions are `major.minor.build`; the build number is assigned by CI on every push to `main`.
 The newest section is used as the GitHub release notes.
 
+## [0.17] – 2026-12-22
+
+### Added
+- **Darts.** With the *Dart* tool (D) click an edge to draw a dart, or click an existing dart and then another edge to
+  **move it there**: a bust dart from the side to the shoulder, armhole or waist, in two clicks. The sewn shape and the
+  sewn lengths stay the same. MCP: `add_dart`, `transfer_dart`.
+- **Slash and spread** (*Slash*, X): click the edge that should get wider and the edge where the cut ends. Opens like a fan
+  (flared hem, puff sleeve) or at both ends (pleats, gathers); a negative amount makes the piece narrower. The amount is a
+  variable, so it can be changed afterwards. MCP: `slash_and_spread`.
+- Both keep the **formulas**: the piece still follows measurements and sizes, notions, embroidery, notches and internal
+  lines on the moved part go along, seams stay attached, and pieces calculated from the changed one do not change.
+
+### Fixed
+- A formula with the length of an edge (`SH.len`) keeps its value when that edge is split.
+
 ## [0.16] – 2026-12-21
 
 ### Added
