@@ -3,6 +3,18 @@
 All notable changes to SewingCAD. Versions are `major.minor.build`; the build number is assigned by CI on every push to `main`.
 The newest section is used as the GitHub release notes.
 
+## [0.16] – 2026-12-21
+
+### Added
+- **Seams by clicking.** With the *Seam* tool (S) click an edge, then the edge it is sewn to; the seam is made and its
+  lengths are compared at the pointer before you click. Shift+click continues a side on another edge, clicking one edge
+  twice sews it to its mirror image. Edges already sewn are green, both sides of the seam chosen in the list are shown
+  on the pattern, and *Choose on pattern* re-picks the edges of an existing seam.
+- **Tape measure** (M): point at an edge for its length, click two places for the distance (straight, across, down and
+  along the outline). Snaps to points and edges; Shift keeps it level or upright. MCP: `measure`.
+- **Several points at once.** Shift+click, Shift+drag a frame or Ctrl+A select points; drag them, nudge them with the
+  arrows, delete them, or line them up (*Same x*, *Same y*). Formulas are kept. MCP: `move_points`, `align_points`.
+
 ## [0.15] – 2026-12-21
 
 ### Added

@@ -28,10 +28,16 @@ public partial class EditorViewModel
         EditorTool.Line => L["HintLine"],
         EditorTool.Curve => L["HintCurve"],
         EditorTool.Embroidery => L["HintEmbroidery"],
+        EditorTool.Seam => L[_seamDraft.Count > 0 ? "HintSeamSecond" : _lastPickedSeam != null ? "HintSeamDone" : "HintSeam"],
+        EditorTool.Measure => L["HintMeasure"],
         _ => L["HintSelect"],
     };
 
-    partial void OnToolChanged(EditorTool value) => OnPropertyChanged(nameof(ToolHint));
+    partial void OnToolChanged(EditorTool value)
+    {
+        ClearSeamDraft();
+        OnPropertyChanged(nameof(ToolHint));
+    }
 
     /// <summary>True when the project has no pieces yet: the canvas shows a "first steps" card.</summary>
     public bool IsEmptyProject => Project.Pieces.Count == 0;

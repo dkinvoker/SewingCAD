@@ -332,6 +332,7 @@
                 <ScrollViewer>
                   <StackPanel Spacing="6">
                     <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T SeamsHelp}" />
+                    <Button Classes="small accent" Name="PickNewSeam" Content="{l:T NewSeamByClick}" ToolTip.Tip="{l:T ToolSeamTip}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Seam}" HorizontalAlignment="Left" />
                     <Button Classes="small" Content="{l:T AddSeam}" Command="{Binding AddSeamCommand}" HorizontalAlignment="Left" />
                     <ItemsControl Name="SeamList" ItemsSource="{Binding Seams}">
                       <ItemsControl.ItemTemplate>
@@ -342,6 +343,7 @@
                                 <TextBox Classes="small" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" />
                                 <Button Grid.Column="1" Classes="toolbar" Content="✕" Command="{Binding RemoveCommand}" />
                               </Grid>
+                              <Button Classes="link" Name="PickSeam" Content="{l:T PickSeam}" ToolTip.Tip="{l:T PickSeamTip}" Command="{Binding PickCommand}" />
                               <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
                                 <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding $parent[UserControl].((vm:EditorViewModel)DataContext).Pieces}" SelectedItem="{Binding PieceA}">
                                   <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:PieceRow"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
@@ -414,6 +416,8 @@
                 <ToggleButton Classes="tool" Name="ToolLine" Content="{l:T ToolLine}" ToolTip.Tip="{l:T ToolLineTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Line}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Line}" />
                 <ToggleButton Classes="tool" Name="ToolCurve" Content="{l:T ToolCurve}" ToolTip.Tip="{l:T ToolCurveTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Curve}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Curve}" />
                 <ToggleButton Classes="tool" Name="ToolEmbroidery" Content="{l:T ToolEmbroidery}" ToolTip.Tip="{l:T ToolEmbroideryTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Embroidery}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Embroidery}" />
+                <ToggleButton Classes="tool" Name="ToolSeam" Content="{l:T ToolSeam}" ToolTip.Tip="{l:T ToolSeamTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Seam}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Seam}" />
+                <ToggleButton Classes="tool" Name="ToolMeasure" Content="{l:T ToolMeasure}" ToolTip.Tip="{l:T ToolMeasureTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Measure}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Measure}" />
                 <Separator Width="1" Height="22" Background="{DynamicResource BorderBrushSoft}" Margin="6,0" />
                 <Button Classes="toolbar" Content="{l:T Fit}" Click="OnFit" ToolTip.Tip="F" />
                 <Button Classes="toolbar" Content="+" Click="OnZoomIn" />
@@ -430,6 +434,12 @@
                   <Button Classes="small" Name="CurveEdgeButton" Content="{l:T CurveEdge}" ToolTip.Tip="{l:T CurveEdgeTip}" Command="{Binding CurveSelectedEdgeCommand}" IsVisible="{Binding SelectedEdgeIsLine}" />
                   <Button Classes="small" Name="StraightenEdgeButton" Content="{l:T StraightenEdge}" Command="{Binding StraightenSelectedEdgeCommand}" IsVisible="{Binding SelectedEdgeIsCurve}" />
                   <Button Classes="small" Content="{l:T ToggleFold}" ToolTip.Tip="{l:T ToggleFoldTip}" Command="{Binding ToggleFoldSelectedEdgeCommand}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasPointGroup}" Name="PointGroupTools">
+                  <Separator Width="1" Height="22" Background="{DynamicResource BorderBrushSoft}" Margin="6,0" />
+                  <TextBlock Classes="muted" VerticalAlignment="Center" Text="{Binding PointGroupText}" />
+                  <Button Classes="small" Name="AlignVerticalButton" Content="{l:T AlignVertical}" ToolTip.Tip="{l:T AlignVerticalTip}" Command="{Binding AlignPointsVerticallyCommand}" />
+                  <Button Classes="small" Name="AlignHorizontalButton" Content="{l:T AlignHorizontal}" ToolTip.Tip="{l:T AlignHorizontalTip}" Command="{Binding AlignPointsHorizontallyCommand}" />
                 </StackPanel>
               </WrapPanel>
             </Border>

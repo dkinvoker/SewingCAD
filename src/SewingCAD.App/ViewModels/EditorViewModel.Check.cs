@@ -84,7 +84,7 @@ public partial class EditorViewModel
         if (issue.SeamId != null)
         {
             SideTabIndex = 4;
-            foreach (var s in Seams) s.IsHighlighted = s.Model.Id == issue.SeamId;
+            HighlightSeam(issue.SeamId);
             if (Seams.FirstOrDefault(s => s.IsHighlighted) is { } row) SeamShown?.Invoke(this, row);
         }
         else SideTabIndex = issue.Kind == IssueKind.SizeMeasurements ? 1 : 0;

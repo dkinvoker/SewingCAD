@@ -23,7 +23,7 @@ public sealed class PatternCanvas : Control
     private Vector _offset = new(40, 40);
     private bool _fitted;
 
-    private enum DragMode { None, Pan, Point, Piece, Embroidery, PenHandle }
+    private enum DragMode { None, Pan, Point, Piece, Embroidery, PenHandle, Marquee }
 
     private DragMode _drag;
     private Point _dragStart;
@@ -40,7 +40,19 @@ public sealed class PatternCanvas : Control
     private string? _penHit;
     private Vec2 _penWorld;
     private bool _spaceDown;
+    private bool _shiftDown;
     private int _hoverEdge = -1;
+    // seam tool: edge of any piece under the pointer
+    private (string Piece, int Edge)? _hoverSeamEdge;
+    // tape measure (canvas cm); the end is null while it follows the pointer
+    private MeasureSpot? _measureStart;
+    private MeasureSpot? _measureEnd;
+
+    /// <summary>A place the tape is held at: free on the canvas or, with a piece, on its point or outline.</summary>
+    private readonly record struct MeasureSpot(Vec2 At, EvaluatedPiece? Piece, string Name);
+
+    /// <summary>Text shown next to the tape measure or the hovered edge.</summary>
+    public string? MeasureText { get; private set; }
 
     public PatternCanvas()
     {
@@ -80,7 +92,13 @@ public sealed class PatternCanvas : Control
         }
     }
 
-    private void OnRedraw(object? sender, EventArgs e) => InvalidateVisual();
+    private void OnRedraw(object? sender, EventArgs e)
+    {
+        // the pattern changed under the tape
+        if (_measureStart is { } start && Editor is { } ed && new[] { start.Piece, _measureEnd?.Piece }.Any(p => p != null && !ed.Evaluated.Pieces.Contains(p)))
+            _measureStart = _measureEnd = null;
+        InvalidateVisual();
+    }
     private void OnFitRequested(object? sender, EventArgs e) => Avalonia.Threading.Dispatcher.UIThread.Post(ZoomToFit);
 
     private void OnEditorPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -93,6 +111,9 @@ public sealed class PatternCanvas : Control
     private Point ToScreen(Vec2 w) => new(w.X * _scale + _offset.X, w.Y * _scale + _offset.Y);
     private Vec2 ToWorld(Point s) => new((s.X - _offset.X) / _scale, (s.Y - _offset.Y) / _scale);
     private static Vec2 Layout(Piece p) => new(p.LayoutX, p.LayoutY);
+
+    /// <summary>Where a place of a piece is shown on the canvas.</summary>
+    public Point Locate(Piece piece, Vec2 p) => ToScreen(p + Layout(piece));
 
     public void ZoomToFit() => Fit(invalidate: true);
 
@@ -205,6 +226,12 @@ public sealed class PatternCanvas : Control
                 ctx.DrawEllipse(null, P.CloseHintPen, ToScreen(fp + off), 9, 9);
         }
 
+        if (ed.ShowsSeams) DrawSeams(ctx, ed);
+        MeasureText = null;
+        if (ed.Tool == EditorTool.Measure) DrawMeasure(ctx, ed);
+        if (_drag == DragMode.Marquee)
+            ctx.DrawRectangle(P.MarqueeFill, P.MarqueePen, new Rect(_dragStart, _lastPointer));
+
         // pending line start
         if (_lineStart != null && ed.CurrentEvaluated is { } cur && cur.Points.TryGetValue(_lineStart, out var ls) && _hover is { } h)
             ctx.DrawLine(P.PenPreview, ToScreen(ls + Layout(cur.Source)), h);
@@ -271,7 +298,7 @@ public sealed class PatternCanvas : Control
         var fill = new SolidColorBrush(color, selected ? 0.55 : 0.4);
 
         var dragPointOffset = _drag == DragMode.Point && _dragPiece == piece.Source ? _dragDelta : default;
-        Vec2 Pt(string name, Vec2 v) => name == _dragPoint && _drag == DragMode.Point && _dragPiece == piece.Source ? v + dragPointOffset : v;
+        Vec2 Pt(string name, Vec2 v) => _drag == DragMode.Point && _dragPiece == piece.Source && ed.IsPointSelected(name) ? v + dragPointOffset : v;
 
         if (piece.CutLine.Count >= 3 && ed.ShowSeamAllowance)
         {
@@ -351,7 +378,7 @@ public sealed class PatternCanvas : Control
             if (!piece.Points.TryGetValue(pp.Name, out var v)) continue;
             if (pp.IsConstruction && !ed.ShowConstruction && !handles.Contains(pp.Name)) continue;
             var sp = ToScreen(Pt(pp.Name, v) + off);
-            var isSel = pp.Name == ed.SelectedPointName;
+            var isSel = ed.IsPointSelected(pp.Name);
             var r = isSel ? 5.5 : 4;
             var brush = isSel ? P.Accent : pp.IsConstruction ? P.ConstructionPoint : P.PatternPoint;
             if (pp.IsConstruction) ctx.DrawRectangle(brush, null, new Rect(sp.X - r, sp.Y - r, 2 * r, 2 * r));
@@ -446,7 +473,137 @@ public sealed class PatternCanvas : Control
         ctx.DrawText(ft, center ? new Point(at.X - ft.Width / 2, at.Y - ft.Height / 2) : at);
     }
 
+    // ---------------------------------------------------------------- seams and tape measure
+
+    private IEnumerable<Vec2>? EdgeOnCanvas(EditorViewModel ed, (string Piece, int Edge) edge)
+    {
+        if (ed.Evaluated.Piece(edge.Piece) is not { } piece || edge.Edge < 0 || edge.Edge >= piece.Source.Outline.Count) return null;
+        var source = piece.Source.Outline[edge.Edge];
+        return piece.Edges.FirstOrDefault(e => e.Source == source)?.Points.Select(p => p + Layout(piece.Source));
+    }
+
+    private void DrawSeams(DrawingContext ctx, EditorViewModel ed)
+    {
+        void Draw((string, int) edge, IPen pen)
+        {
+            if (EdgeOnCanvas(ed, edge) is { } points) ctx.DrawGeometry(null, pen, Polyline(points, false));
+        }
+
+        if (ed.Tool == EditorTool.Seam)
+            foreach (var edge in ed.Project.Seams.SelectMany(s => s.AllEdges()).Distinct()) Draw(edge, P.SewnEdge);
+        if (ed.SeamDraft.Count == 0 && ed.HighlightedSeam is { } seam)
+        {
+            foreach (var edge in seam.SideB()) Draw(edge, P.SeamSideB);
+            foreach (var edge in seam.SideA()) Draw(edge, seam.IsSelfSeam() ? P.SeamSideB : P.SeamSideA);
+        }
+        foreach (var edge in ed.SeamDraft) Draw(edge, P.SeamSideA);
+        if (ed.Tool != EditorTool.Seam || _hoverSeamEdge is not { } hovered || _hover is not { } at) return;
+        if (ed.SeamDraft.Count > 0 || ed.HighlightedSeam?.AllEdges().Contains(hovered) != true) Draw(hovered, P.HoverEdgePen);
+        if (ed.SeamPreview(hovered.Piece, hovered.Edge) is { } text) DrawLabel(ctx, [text], at);
+    }
+
+    private void DrawMeasure(DrawingContext ctx, EditorViewModel ed)
+    {
+        if (_hover == null && _measureEnd == null) return;
+        var hoverAt = _hover ?? default;
+        if (_measureStart is not { } start)
+        {
+            if (HitAnyEdge(hoverAt) is { } hit && ed.Evaluated.Piece(hit.Piece) is { } piece)
+            {
+                var source = piece.Source.Outline[hit.Edge];
+                var edge = piece.Edges.First(e => e.Source == source);
+                ctx.DrawGeometry(null, P.HoverEdgePen, Polyline(edge.Points.Select(p => p + Layout(piece.Source)), false));
+                DrawLabel(ctx, [$"{piece.Source.Name} {source.From}–{source.To}: {edge.Length:0.0} cm", $"{source.From}.len"], hoverAt);
+            }
+            else if (Snap(hoverAt, null) is { Piece: not null } s) DrawSpot(ctx, s);
+            return;
+        }
+        var end = _measureEnd ?? Snap(hoverAt, start);
+        var (a, b) = (ToScreen(start.At), ToScreen(end.At));
+        ctx.DrawLine(P.MeasurePen, a, b);
+        DrawSpot(ctx, start);
+        DrawSpot(ctx, end);
+        var d = end.At - start.At;
+        var lines = new List<string> { $"{Vec2.Distance(start.At, end.At):0.0} cm", $"↔ {Math.Abs(d.X):0.0}   ↕ {Math.Abs(d.Y):0.0}" };
+        if (start.Piece != null && start.Piece.Source.Id == end.Piece?.Source.Id)
+        {
+            var m = PatternMeasure.Between(end.Piece, start.At - Layout(end.Piece.Source), end.At - Layout(end.Piece.Source));
+            if (m.Along is { } along && along - m.Straight > 0.05) lines.Add(Loc.Instance.Format("MeasureAlong", $"{along:0.0}"));
+            if (m.AlongOther is { } other) lines.Add(Loc.Instance.Format("MeasureAlongOther", $"{other:0.0}"));
+        }
+        if (start.Name != "" && end.Name != "") lines.Insert(0, $"{start.Name} – {end.Name}");
+        DrawLabel(ctx, lines, new Point((a.X + b.X) / 2, (a.Y + b.Y) / 2));
+    }
+
+    private void DrawSpot(DrawingContext ctx, MeasureSpot spot) =>
+        ctx.DrawEllipse(spot.Piece != null ? P.LabelBack : null, P.MeasurePen, ToScreen(spot.At), 4.5, 4.5);
+
+    /// <summary>A small text box next to a place, kept inside the canvas.</summary>
+    private void DrawLabel(DrawingContext ctx, IReadOnlyList<string> lines, Point at)
+    {
+        MeasureText = string.Join("\n", lines);
+        var ft = new FormattedText(MeasureText, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, UiFont, 12, P.Ink);
+        var size = new Size(ft.Width + 14, ft.Height + 8);
+        var x = Math.Clamp(at.X + 14, 4, Math.Max(4, Bounds.Width - size.Width - 4));
+        var y = Math.Clamp(at.Y + 14, 4, Math.Max(4, Bounds.Height - size.Height - 4));
+        ctx.DrawRectangle(P.LabelBack, P.MeasurePen, new Rect(new Point(x, y), size), 4, 4);
+        ctx.DrawText(ft, new Point(x + 7, y + 4));
+    }
+
+    /// <summary>Nearest pattern point or edge of any piece; with <paramref name="levelWith"/> and Shift the tape stays level or upright.</summary>
+    private MeasureSpot Snap(Point screen, MeasureSpot? levelWith)
+    {
+        var free = ToWorld(screen);
+        var best = new MeasureSpot(new Vec2(free.X, free.Y), null, "");
+        if (Editor is not { } ed) return best;
+        var bestDistance = 9.0;
+        foreach (var piece in ed.Evaluated.Pieces)
+            foreach (var pp in piece.Source.Points)
+            {
+                if (pp.IsConstruction && !(ed.ShowConstruction && piece.Source == ed.CurrentPiece)) continue;
+                if (!piece.Points.TryGetValue(pp.Name, out var v)) continue;
+                var d = Vector.Distance(ToScreen(v + Layout(piece.Source)), screen);
+                if (d >= bestDistance) continue;
+                bestDistance = d;
+                best = new MeasureSpot(v + Layout(piece.Source), piece, pp.Name);
+            }
+        if (best.Piece == null && HitAnyEdge(screen) is { } hit) best = new MeasureSpot(hit.At, ed.Evaluated.Piece(hit.Piece), "");
+        if (levelWith is { } start && _shiftDown)
+        {
+            var d = best.At - start.At;
+            var level = Math.Abs(d.X) >= Math.Abs(d.Y) ? new Vec2(best.At.X, start.At.Y) : new Vec2(start.At.X, best.At.Y);
+            if (Vec2.Distance(level, best.At) > 1e-6) best = new MeasureSpot(level, null, "");
+        }
+        return best;
+    }
+
     // ---------------------------------------------------------------- hit testing
+
+    /// <summary>Outline edge of any piece under the pointer (the selected piece wins ties) and the closest place on it.</summary>
+    private (string Piece, int Edge, Vec2 At)? HitAnyEdge(Point screen)
+    {
+        if (Editor is not { } ed) return null;
+        var world = ToWorld(screen);
+        var bestDistance = 7 / _scale;
+        (string, int, Vec2)? best = null;
+        foreach (var piece in ed.Evaluated.Pieces.OrderByDescending(p => p.Source == ed.CurrentPiece))
+        {
+            var w = world - Layout(piece.Source);
+            foreach (var edge in piece.Edges)
+                for (var k = 0; k + 1 < edge.Points.Count; k++)
+                {
+                    var a = edge.Points[k];
+                    var ab = edge.Points[k + 1] - a;
+                    var l2 = Vec2.Dot(ab, ab);
+                    var at = a + ab * (l2 < 1e-12 ? 0 : Math.Clamp(Vec2.Dot(w - a, ab) / l2, 0, 1));
+                    var d = Vec2.Distance(w, at);
+                    if (d >= bestDistance - 1e-9) continue;
+                    bestDistance = d;
+                    best = (piece.Source.Id, piece.Source.Outline.IndexOf(edge.Source), at + Layout(piece.Source));
+                }
+        }
+        return best;
+    }
 
     private (Piece Piece, string Point)? HitPoint(Point screen)
     {
@@ -556,6 +713,7 @@ public sealed class PatternCanvas : Control
         var props = e.GetCurrentPoint(this).Properties;
         _dragStart = _lastPointer = pos;
         _dragDelta = default;
+        _shiftDown = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
 
         if (props.IsMiddleButtonPressed || props.IsRightButtonPressed || e.KeyModifiers.HasFlag(KeyModifiers.Alt) || _spaceDown)
         {
@@ -574,9 +732,17 @@ public sealed class PatternCanvas : Control
                     ed.SplitEdgeAt(sp, split.Edge, split.T);
                     break;
                 }
-                if (HitPoint(pos) is { } hp)
+                var several = _shiftDown || e.KeyModifiers.HasFlag(KeyModifiers.Control);
+                if (several)
                 {
-                    ed.SelectedPointName = hp.Point;
+                    if (HitPoint(pos) is { } added) ed.TogglePoint(added.Point);
+                    else if (ed.CurrentPiece != null) _drag = DragMode.Marquee;
+                }
+                else if (HitPoint(pos) is { } hp)
+                {
+                    // a point of a selected group drags the whole group
+                    if (ed.IsPointSelected(hp.Point)) ed.SetPrimaryPoint(hp.Point);
+                    else ed.SelectedPointName = hp.Point;
                     _drag = DragMode.Point;
                     _dragPiece = hp.Piece;
                     _dragPoint = hp.Point;
@@ -662,6 +828,18 @@ public sealed class PatternCanvas : Control
                 _stroke.Add(ToWorld(pos) - Layout(piece));
                 break;
             }
+            case EditorTool.Seam:
+                if (HitAnyEdge(pos) is { } seamEdge) ed.SeamClick(seamEdge.Piece, seamEdge.Edge, _shiftDown);
+                break;
+            case EditorTool.Measure:
+                _hover = pos;
+                if (_measureStart is { } from && _measureEnd == null) _measureEnd = Snap(pos, from);
+                else
+                {
+                    _measureStart = Snap(pos, null);
+                    _measureEnd = null;
+                }
+                break;
         }
         if (_drag != DragMode.None) e.Pointer.Capture(this);
         InvalidateVisual();
@@ -672,6 +850,12 @@ public sealed class PatternCanvas : Control
         base.OnPointerMoved(e);
         var pos = e.GetPosition(this);
         _hover = pos;
+        _shiftDown = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
+        if (Editor?.Tool == EditorTool.Seam)
+        {
+            _hoverSeamEdge = HitAnyEdge(pos) is { } seamEdge ? (seamEdge.Piece, seamEdge.Edge) : null;
+            InvalidateVisual();
+        }
         if (Editor is { } edc)
         {
             var piece = edc.CurrentPiece;
@@ -705,13 +889,16 @@ public sealed class PatternCanvas : Control
             }
         }
         _lastPointer = pos;
-        if (_drag != DragMode.None || _lineStart != null || Editor?.Tool == EditorTool.Pen) InvalidateVisual();
+        if (_drag != DragMode.None || _lineStart != null || Editor?.Tool is EditorTool.Pen or EditorTool.Measure) InvalidateVisual();
     }
 
     protected override void OnPointerExited(PointerEventArgs e)
     {
         base.OnPointerExited(e);
         if (Editor is { } ed) ed.CursorPosition = "";
+        _hoverSeamEdge = null;
+        if (_measureEnd == null) _hover = null;
+        InvalidateVisual();
     }
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
@@ -725,8 +912,23 @@ public sealed class PatternCanvas : Control
         switch (mode)
         {
             case DragMode.Point when _dragPiece != null && _dragPoint != null && (_dragDelta.X != 0 || _dragDelta.Y != 0):
-                ed.MovePoint(_dragPiece, _dragPoint, _dragDelta.X, _dragDelta.Y);
+                ed.MoveSelectedPoints(_dragDelta.X, _dragDelta.Y);
                 break;
+            case DragMode.Point when _dragPoint != null && ed.HasPointGroup:
+                ed.SelectedPointName = null; // a plain click on one point of the group selects only that point
+                ed.SelectedPointName = _dragPoint;
+                break;
+            case DragMode.Marquee when ed.CurrentEvaluated is { } framed:
+            {
+                var frame = new Rect(_dragStart, e.GetPosition(this)).Normalize();
+                var handles = Handles(framed.Source);
+                ed.SelectedEdgeIndex = -1;
+                ed.SelectPoints(framed.Source.Points
+                    .Where(pt => !pt.IsConstruction || ed.ShowConstruction || handles.Contains(pt.Name))
+                    .Where(pt => framed.Points.TryGetValue(pt.Name, out var v) && frame.Contains(ToScreen(v + Layout(framed.Source))))
+                    .Select(pt => pt.Name).ToList(), add: true);
+                break;
+            }
             case DragMode.Piece when _dragPiece != null && (_dragDelta.X != 0 || _dragDelta.Y != 0):
                 ed.MovePiece(_dragPiece, _dragDelta.X, _dragDelta.Y);
                 break;
@@ -785,6 +987,32 @@ public sealed class PatternCanvas : Control
                 ed.Tool = EditorTool.Pen;
                 e.Handled = true;
                 break;
+            case Key.S when e.KeyModifiers == KeyModifiers.None:
+                ed.Tool = EditorTool.Seam;
+                e.Handled = true;
+                break;
+            case Key.M when e.KeyModifiers == KeyModifiers.None:
+                ed.Tool = EditorTool.Measure;
+                e.Handled = true;
+                break;
+            case Key.A when e.KeyModifiers == KeyModifiers.Control && ed.CurrentPiece is { } all:
+                ed.Tool = EditorTool.Select;
+                ed.SelectPoints(all.Points.Select(pt => pt.Name));
+                e.Handled = true;
+                break;
+            case Key.Escape when ed.Tool == EditorTool.Seam && ed.ClearSeamDraft():
+                e.Handled = true;
+                break;
+            case Key.Escape when ed.Tool == EditorTool.Measure && _measureStart != null:
+                _measureStart = _measureEnd = null;
+                InvalidateVisual();
+                e.Handled = true;
+                break;
+            case Key.Escape when ed.Tool == EditorTool.Select:
+                ed.SelectedPointName = null;
+                ed.SelectedEdgeIndex = -1;
+                e.Handled = true;
+                break;
             case Key.Escape when ed.Tool == EditorTool.Pen && _penPrev != null:
                 ResetTool();
                 InvalidateVisual();
@@ -797,15 +1025,14 @@ public sealed class PatternCanvas : Control
                 e.Handled = true;
                 break;
             case Key.Delete when ed.SelectedPointName != null && ed.CurrentPiece != null:
-                ed.Apply(p => Core.Editing.ProjectEditor.RemovePoint(p, ed.CurrentPiece.Id, ed.SelectedPointName));
-                ed.SelectedPointName = null;
+                ed.RemoveSelectedPoints();
                 e.Handled = true;
                 break;
             case Key.Left or Key.Right or Key.Up or Key.Down when ed.SelectedPointName != null && ed.CurrentPiece != null:
             {
                 var step = e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? 1 : 0.1;
                 var (dx, dy) = e.Key switch { Key.Left => (-step, 0.0), Key.Right => (step, 0.0), Key.Up => (0.0, -step), _ => (0.0, step) };
-                ed.MovePoint(ed.CurrentPiece, ed.SelectedPointName, dx, dy);
+                ed.MoveSelectedPoints(dx, dy);
                 e.Handled = true;
                 break;
             }
@@ -838,5 +1065,7 @@ public sealed class PatternCanvas : Control
     {
         _lineStart = null;
         _penPrev = _penFirst = _penHit = null;
+        if (Editor?.Tool != EditorTool.Measure) _measureStart = _measureEnd = null;
+        _hoverSeamEdge = null;
     }
 }

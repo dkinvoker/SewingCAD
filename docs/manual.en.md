@@ -36,6 +36,10 @@ for a hem). Construction (control) points are not printed.
   curve, click the first point to close the outline, Enter/Esc ends the line.
 - Selecting an edge shows the **Selected edge** bar: *Add point*, *Make curve* / *Make straight*, *Fold*. Orange squares
   are **curve handles** – drag them. New points and handles are formulas of existing points, so shapes follow size changes.
+- **Several points at once**: Shift+click, a frame drawn with Shift, or Ctrl+A. Drag the selected points together; *Same x*
+  and *Same y* line them up with the one selected last.
+- **Tape measure** (M): point at an edge to see its length, or click two places for the straight distance and the way
+  along the outline. With Shift the tape stays level or upright.
 - Space + drag pans, V selects, P picks the pen; a hint at the bottom of the canvas explains the active tool.
 
 ## 3. Measurements, sizes and variables
@@ -56,8 +60,10 @@ current values.
 - **Notions**: buttons, zippers, ribbons, patches, snaps, rivets, buckles, drawstrings, lace, fringe, labels – with colour
   and finish (plastic, metal, wood, horn, pearl…). Positions can be formulas; give a second point and a count to space
   buttons evenly.
-- **Seams**: which edges are sewn together, thread colour and topstitching rows. Edge lengths are compared. When a seam runs over several edges (a
-  waistband sewn to the front and the back) use *+ edge on this side*. *Intended difference* is ease or stretch: `3`
+- **Seams**: choose the *Seam* tool (S) and click the two edges to sew together on the pattern. Before the second click
+  the lengths are compared at the pointer. When a seam runs over several edges (a waistband sewn to the front and the
+  back) add them with Shift+click; clicking one edge twice sews it to its mirror image. The list sets thread colour and
+  topstitching rows, and *Choose on pattern* picks the edges again. *Intended difference* is ease or stretch: `3`
   (cm), a formula, or `-15%` for ribbing.
 
 ### Pattern check
@@ -131,6 +137,8 @@ changes automatically.
 | Ctrl+N / Ctrl+O | new / open project |
 | Ctrl+1 … Ctrl+4 | Pattern, 3D preview, Instructions, Description tab |
 | F | fit the canvas |
-| Delete / arrows (canvas) | delete / nudge the selected point |
+| V / P / S / M | Select / Pen / Seam / Measure tool |
+| Shift+click, Shift+frame, Ctrl+A | select several points |
+| Delete / arrows (canvas) | delete / nudge the selected points |
 | Esc | cancel drawing, back to Select |
 | arrows, +/− (3D preview) | rotate, tilt, zoom |

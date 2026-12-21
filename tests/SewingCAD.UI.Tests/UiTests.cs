@@ -353,6 +353,128 @@ public class UiTests
     }
 
     [AvaloniaFact]
+    public void SeamToolSewsClickedEdges()
+    {
+        var (window, vm, _) = Open("pl");
+        vm.NewProject();
+        var editor = vm.Editor!;
+        foreach (var width in new[] { "40", "20", "20" })
+            editor.Apply(p =>
+            {
+                var piece = Blocks.Rect(p, "r" + p.Pieces.Count, "R" + p.Pieces.Count, p.Materials[0].Id, width, "30");
+                piece.Piece.LayoutX = (p.Pieces.Count - 1) * 50;
+            });
+        Dispatcher.UIThread.RunJobs();
+        var canvas = Find<PatternCanvas>(window, "Canvas");
+        canvas.ZoomToFit();
+        Dispatcher.UIThread.RunJobs();
+        void ClickEdge(int piece, int edge, RawInputModifiers keys = RawInputModifiers.None)
+        {
+            var source = editor.Project.Pieces[piece];
+            var points = editor.Evaluated.Piece(source.Id)!.Edges[edge].Points;
+            var at = canvas.TranslatePoint(canvas.Locate(source, (points[0] + points[^1]) / 2), window)!.Value;
+            window.MouseMove(at, keys);
+            window.MouseDown(at, MouseButton.Left, keys);
+            window.MouseUp(at, MouseButton.Left, keys);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        canvas.Focus();
+        window.KeyPress(Key.S, RawInputModifiers.None, PhysicalKey.S, "s");
+        Assert.Equal(EditorTool.Seam, editor.Tool);
+        ClickEdge(0, 0);
+        Assert.Single(editor.SeamDraft);
+        ClickEdge(1, 0);
+        Assert.False(editor.Seams.Single().IsLengthOk); // 40 against 20
+        ClickEdge(2, 0, RawInputModifiers.Shift);
+        var seam = editor.Seams.Single();
+        Assert.True(seam.IsHighlighted);
+        Assert.True(seam.IsLengthOk);
+        Assert.Equal(2, seam.Model.SideB().Count());
+        Screenshots.Save(window, "seam-tool");
+
+        // the same pair again does not make a second seam; one edge twice = seam to the mirror image
+        ClickEdge(1, 1);
+        ClickEdge(1, 1);
+        Assert.Equal(2, editor.Seams.Count);
+        Assert.True(editor.Seams[1].Model.IsSelfSeam());
+        ClickEdge(1, 1);
+        ClickEdge(1, 1);
+        Assert.Equal(2, editor.Seams.Count);
+
+        // choose the sides of an existing seam again
+        editor.Seams[1].PickCommand.Execute(null);
+        ClickEdge(0, 1);
+        ClickEdge(2, 3);
+        Assert.Equal(2, editor.Seams.Count);
+        Assert.Equal(("r0", 1, "r2", 3), (editor.Seams[1].Model.PieceA, editor.Seams[1].Model.EdgeA, editor.Seams[1].Model.PieceB, editor.Seams[1].Model.EdgeB));
+        editor.UndoCommand.Execute(null);
+        Assert.True(editor.Seams[1].Model.IsSelfSeam());
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void MeasureToolAndPointGroups()
+    {
+        var (window, vm, _) = Open("pl");
+        vm.NewProject();
+        var editor = vm.Editor!;
+        editor.Apply(p => Blocks.Rect(p, "r", "R", p.Materials[0].Id, "40", "30"));
+        editor.SelectedPiece = editor.Pieces[0];
+        Dispatcher.UIThread.RunJobs();
+        var canvas = Find<PatternCanvas>(window, "Canvas");
+        canvas.ZoomToFit();
+        Dispatcher.UIThread.RunJobs();
+        var piece = editor.Project.Pieces[0];
+        var names = piece.Outline.Select(s => s.From).ToList();
+        Point At(Core.Geometry.Vec2 v) => canvas.TranslatePoint(canvas.Locate(piece, v), window)!.Value;
+        Core.Geometry.Vec2 Value(int i) => editor.Evaluated.Piece("r")!.Points[names[i]];
+        void Tap(Point at, RawInputModifiers keys = RawInputModifiers.None)
+        {
+            window.MouseMove(at, keys);
+            window.MouseDown(at, MouseButton.Left, keys);
+            window.MouseUp(at, MouseButton.Left, keys);
+            Dispatcher.UIThread.RunJobs();
+            window.CaptureRenderedFrame();
+        }
+
+        editor.Tool = EditorTool.Measure;
+        Tap(At(Value(0)) + new Point(3, 2)); // snaps to the corner
+        Tap(At(Value(2)) - new Point(3, 2));
+        Assert.Contains("50.0 cm", canvas.MeasureText!.Replace(',', '.'));
+        Assert.Contains("70.0 cm", canvas.MeasureText.Replace(',', '.')); // along two edges
+        Screenshots.Save(window, "measure-tool");
+
+        // frame round the two top corners, then drag them together
+        editor.Tool = EditorTool.Select;
+        var top = Enumerable.Range(0, 4).OrderBy(i => Value(i).Y).Take(2).ToList();
+        var bottom = Enumerable.Range(0, 4).Except(top).ToList();
+        var (from, to) = (At(new Core.Geometry.Vec2(-1, -1)), At(new Core.Geometry.Vec2(41, 1)));
+        window.MouseMove(from, RawInputModifiers.Shift);
+        window.MouseDown(from, MouseButton.Left, RawInputModifiers.Shift);
+        window.MouseMove(to, RawInputModifiers.Shift);
+        window.MouseUp(to, MouseButton.Left, RawInputModifiers.Shift);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(top.Select(i => names[i]).Order(), editor.SelectedPoints.Order());
+        Assert.True(Find<StackPanel>(window, "PointGroupTools").IsVisible);
+        var before = Enumerable.Range(0, 4).Select(Value).ToList();
+        var grab = At(Value(top[0]));
+        window.MouseDown(grab, MouseButton.Left);
+        window.MouseMove(grab + new Point(0, 60));
+        window.MouseUp(grab + new Point(0, 60), MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+        var moved = top.Select(i => Value(i).Y - before[i].Y).ToList();
+        Assert.True(moved[0] > 1);
+        Assert.Equal(moved[0], moved[1], 3);
+        Assert.Equal(2, editor.SelectedPoints.Count);
+        Screenshots.Save(window, "point-group");
+        canvas.Focus();
+        window.KeyPress(Key.Escape, RawInputModifiers.None, PhysicalKey.Escape, null);
+        Assert.Empty(editor.SelectedPoints);
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public void InstructionsStepsCanBeAddedAndReordered()
     {
         var (window, vm, _) = Open();
