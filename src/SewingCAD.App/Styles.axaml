@@ -91,6 +91,10 @@
     <Setter Property="CornerRadius" Value="10" />
     <Setter Property="Padding" Value="14" />
   </Style>
+  <Style Selector="Border.card.highlight">
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="BorderThickness" Value="2" />
+  </Style>
   <Style Selector="Border.hint">
     <Setter Property="Background" Value="{DynamicResource HintBackgroundBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource HintBorderBrush}" />

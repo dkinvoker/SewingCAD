@@ -37,6 +37,18 @@ public static class CoreText
         ["piece id"] = "identyfikatora elementu",
         ["seam allowance"] = "zapasu na szew",
 
+        // pattern check
+        ["ease"] = "różnicy długości",
+        ["Default"] = "Domyślne",
+        ["No seam '{0}'"] = "Brak szwu „{0}”",
+        ["Edge {0} of {1} already belongs to this seam"] = "Krawędź {0} elementu {1} już należy do tego szwu",
+        ["The seam refers to an edge that no longer exists"] = "Szew wskazuje krawędź, której już nie ma",
+        ["{0}: {1} is {2:0.0} cm too long"] = "{0}: {1} – o {2:0.0} cm za długo",
+        ["Sizes without their own value (the default is used): {0}"] = "Rozmiar nie ma własnej wartości (użyto domyślnej): {0}",
+        ["{0}: the outline crosses itself"] = "{0}: kontur przecina sam siebie",
+        ["{0} is wider ({1:0} cm) than the fabric {2} ({3:0} cm)"] = "{0} jest szerszy ({1:0} cm) niż tkanina {2} ({3:0} cm)",
+        ["{0} has no grain line"] = "{0} nie ma nitki prostej",
+
         // editing
         ["Invalid {0} name '{1}'. Use letters, digits and '_' (must not start with a digit)."] =
             "Nieprawidłowa nazwa {0}: „{1}”. Używaj liter, cyfr i „_” (nazwa nie może zaczynać się od cyfry).",

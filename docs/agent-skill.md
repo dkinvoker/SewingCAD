@@ -31,8 +31,9 @@ Use this skill when the user asks to design, draft, grade, modify or document a 
    pair), not front ↔ back. A hood can be shown down with `set_project_info(hoodDown: true)`.
 4. **Materials & notions**: `add_material` (fabric type, colour, print, g/m², width), `set_piece_properties(materialId)`;
    `add_accessory` for buttons (use `count` with x2/y2 to space them), zippers, rivets, patches, drawstrings, labels…
-5. **Seams**: `add_seam` for every pair of edges sewn together with thread colour and topstitching rows. Run
-   `evaluate` and compare seam lengths: matching edges should be within ~0.5 cm, sleeve caps may have 1–3 cm ease.
+5. **Seams**: `add_seam` for every seam with thread colour and topstitching rows; `moreA` / `moreB` continue a side on
+   further edges (waistband to front + back), `ease` is an intended difference (cm or `-15%`). Draft bands and sleeve
+   caps from edge lengths (`front.SH.len`), then run `check_pattern`: it must report no issues in any size.
 6. **Embroidery**: `add_text_embroidery` for lettering/monograms, `add_embroidery_stroke` for shapes (satin, chain,
    stem, running, cross, french-knot, fill). Coordinates are piece cm.
 7. **Instructions**: `add_instruction_step` in sewing order (cutting & interfacing → darts/pockets → shoulders →
@@ -48,7 +49,7 @@ Use this skill when the user asks to design, draft, grade, modify or document a 
 ## Rules of thumb
 
 - Ease (per quarter of the chest): T-shirt 2–3 cm, shirt 4 cm, hoodie 6 cm, jacket 6–7 cm, close-fitting 0–1 cm.
-- Armhole depth ≈ chest/8 + 9…13 cm; neck width ≈ neck/6 + 1…2 cm; front neck depth ≈ neck width + 1…3 cm.
+- Armhole depth ≈ chest/8 + 12…15 cm; neck width ≈ neck/6 + 1…2 cm; front neck depth ≈ neck width + 1…3 cm.
 - Trouser length = inseam + rise; front crotch extension ≈ hip/16, back ≈ hip/8.
 - Prefer formulas that reference points (`NS.x + shoulder`, `back.SH.y`) so edits propagate.
 - Write user-facing text (names, instructions) in the user's language; SewingCAD supports Polish and English.

@@ -115,7 +115,17 @@
         "talia": 68,
         "biodra": 92,
         "szyja": 34,
-        "wzrost": 164
+        "wzrost": 164,
+        "obw\u00F3dRamienia": 26,
+        "udo": 52,
+        "rami\u0119": 12.6,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 57,
+        "nadgarstek": 15.4,
+        "d\u0142ugo\u015B\u0107Nogi": 75.5,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 25.2,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 40.4,
+        "g\u0142owa": 54.5,
+        "szeroko\u015B\u0107Plec\u00F3w": 34
       }
     },
     {
@@ -125,7 +135,17 @@
         "talia": 72,
         "biodra": 96,
         "szyja": 35,
-        "wzrost": 166
+        "wzrost": 166,
+        "obw\u00F3dRamienia": 27,
+        "udo": 54,
+        "rami\u0119": 12.8,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 57.5,
+        "nadgarstek": 15.7,
+        "d\u0142ugo\u015B\u0107Nogi": 76,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 25.6,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 40.7,
+        "g\u0142owa": 54.8,
+        "szeroko\u015B\u0107Plec\u00F3w": 34.5
       }
     },
     {
@@ -135,7 +155,17 @@
         "talia": 76,
         "biodra": 100,
         "szyja": 36,
-        "wzrost": 168
+        "wzrost": 168,
+        "obw\u00F3dRamienia": 28,
+        "udo": 56,
+        "rami\u0119": 13,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 58,
+        "nadgarstek": 16,
+        "d\u0142ugo\u015B\u0107Nogi": 76.5,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 26,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 41,
+        "g\u0142owa": 55,
+        "szeroko\u015B\u0107Plec\u00F3w": 35
       }
     },
     {
@@ -145,7 +175,17 @@
         "talia": 80,
         "biodra": 104,
         "szyja": 37,
-        "wzrost": 170
+        "wzrost": 170,
+        "obw\u00F3dRamienia": 29,
+        "udo": 58,
+        "rami\u0119": 13.2,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 58.5,
+        "nadgarstek": 16.3,
+        "d\u0142ugo\u015B\u0107Nogi": 77,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 26.4,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 41.3,
+        "g\u0142owa": 55.3,
+        "szeroko\u015B\u0107Plec\u00F3w": 36
       }
     }
   ],
@@ -673,6 +713,8 @@
       "edgeA": 1,
       "pieceB": "back",
       "edgeB": 1,
+      "moreA": [],
+      "moreB": [],
       "threadColor": "",
       "topstitchRows": 0,
       "topstitchDistance": 0.6,
@@ -685,6 +727,18 @@
       "edgeA": 3,
       "pieceB": "back",
       "edgeB": 3,
+      "moreA": [
+        {
+          "piece": "front",
+          "edge": 4
+        }
+      ],
+      "moreB": [
+        {
+          "piece": "back",
+          "edge": 4
+        }
+      ],
       "threadColor": "",
       "topstitchRows": 0,
       "topstitchDistance": 0.6,
@@ -901,7 +955,7 @@
           "caption": "Boki razem z odszyciami",
           "pieces": [
             {
-              "pieceId": "back",
+              "pieceId": "front",
               "side": "right",
               "edge": -1,
               "rotation": 0,
@@ -911,10 +965,9 @@
               "dy": 0
             },
             {
-              "pieceId": "front",
-              "side": "wrong",
-              "alignTo": "back:3",
-              "edge": 3,
+              "pieceId": "back",
+              "side": "right",
+              "edge": -1,
               "rotation": 0,
               "mirror": false,
               "interfacing": false,
@@ -930,10 +983,34 @@
               "style": "seam",
               "from": 0,
               "to": 1
+            },
+            {
+              "pieceId": "front",
+              "edge": 4,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "back",
+              "edge": 3,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "back",
+              "edge": 4,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
             }
           ],
           "marks": [],
-          "pins": true
+          "pins": false
         },
         {
           "kind": "section",

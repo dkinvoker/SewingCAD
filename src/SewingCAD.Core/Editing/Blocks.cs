@@ -146,6 +146,8 @@ public static class Blocks
         public bool Back { get; init; }
         /// <summary>Centre edge is a seam / opening (zip, cut as a pair) instead of a fold.</summary>
         public bool OpenCentre { get; init; }
+        /// <summary>Extra length of the side seam, taken up again by a bust dart.</summary>
+        public string SideDrop { get; init; } = "0";
     }
 
     /// <summary>
@@ -159,7 +161,7 @@ public static class Blocks
             .Pt("NS", o.NeckW, "0")
             .Pt("SH", $"NS.x + {o.ShoulderLen}", o.ShoulderSlope)
             .Pt("AP", o.Q, o.ArmDepth)
-            .Pt("HS", $"{o.Q} + {o.HemFlare}", o.Length)
+            .Pt("HS", $"{o.Q} + {o.HemFlare}", o.SideDrop == "0" ? o.Length : $"{o.Length} + {o.SideDrop}")
             .Pt("CH", "0", $"{o.Length} + {o.Tail}")
             .Pt("nc", "NS.x", "CN.y", true)
             .Pt("a1", "SH.x - 0.6", "SH.y + (AP.y - SH.y) * 0.45", true)
@@ -168,7 +170,7 @@ public static class Blocks
         var outline = new List<string> { "CN", "NS", "SH", "AP" };
         if (o.WaistIn != null)
         {
-            b.Pt("WS", $"{o.Q} - {o.WaistIn}", $"armDepth + (({o.Length}) - armDepth) * 0.45");
+            b.Pt("WS", $"{o.Q} - {o.WaistIn}", $"armDepth + (({o.Length}) - armDepth) * 0.45" + (o.SideDrop == "0" ? "" : $" + {o.SideDrop}"));
             outline.Add("WS");
         }
         outline.AddRange(["HS", "CH"]);
@@ -189,6 +191,13 @@ public static class Blocks
         b.Place(o.Back ? "back" : "front");
         return b;
     }
+
+    /// <summary>
+    /// Cap height at which each half of a <see cref="Sleeve"/> cap is as long as the armhole (times <paramref name="ease"/>).
+    /// The cap curve is 1.6 % longer than its chord, so the height follows from Pythagoras.
+    /// </summary>
+    public static string CapHeight(string width, string armhole, string ease = "1") =>
+        $"sqrt(max(({armhole}{(ease == "1" ? "" : "*" + ease)}/1.016)^2 - ({width}/2)^2; 16))";
 
     /// <summary>Set-in sleeve: cap top centre, underarm points L/R, hem at `length`. Edges: L→CT cap, CT→R cap, R→WR seam, WR→WL hem, WL→L seam.</summary>
     public static PieceBuilder Sleeve(Project p, string id, string name, string material, string width = "sw", string capH = "capH",
@@ -216,27 +225,27 @@ public static class Blocks
 
     /// <summary>
     /// Trouser half (front or back): x = 0 at the centre front/back waist, side seam at x ≈ hip/4. Crotch extension goes to
-    /// negative x. Edges from: W0 waist, WS side hip, H side leg, HO hem, HI inseam, CX crotch, C0 centre.
+    /// negative x. A pull-on waist (elastic, no fly) is as wide as the hips. Edges from: W0 waist, WS side hip, H side leg, HO hem, HI inseam, CX crotch, C0 centre.
     /// </summary>
     public static PieceBuilder Trouser(Project p, string id, string name, string material, bool back, string length = "pantLen",
-        string hemHalf = "hemHalf", string kneeHalf = "kneeHalf")
+        string hemHalf = "hemHalf", string kneeHalf = "kneeHalf", bool pullOn = false, string crotchDrop = "1.2")
     {
         var crotchExt = back ? "hip/8 + 0.5" : "hip/16 + 0.5";
         var cbRise = back ? "-2.5" : "0";
         var cbIn = back ? "2" : "0";
         var b = Piece(p, id, name, material)
             .Pt("W0", cbIn, cbRise)
-            .Pt("WS", back ? "waist/4 + 3.5" : "waist/4 + 2", "0")
+            .Pt("WS", pullOn ? (back ? "hip/4 + 2.5" : "hip/4 + 1") : back ? "waist/4 + 3.5" : "waist/4 + 1", "0")
             .Pt("H", back ? "hip/4 + 2.5" : "hip/4 + 1", "20")
             .Pt("CR", $"(H.x - ({crotchExt}))/2", "rise", true)
             .Pt("KO", $"CR.x + {kneeHalf}", $"rise + ({length} - rise)*0.48")
             .Pt("HO", $"CR.x + {hemHalf}", length)
             .Pt("HI", $"CR.x - {hemHalf}", length)
             .Pt("KI", $"CR.x - {kneeHalf}", $"rise + ({length} - rise)*0.48")
-            .Pt("CX", $"-({crotchExt})", "rise")
+            .Pt("CX", $"-({crotchExt})", back ? $"rise + {crotchDrop}" : "rise") // the longer back inseam starts lower
             .Pt("C0", back ? "0.6" : "0", "rise - 6")
             .Pt("hs", back ? "hip/4 + 2.8" : "hip/4 + 1.2", "9", true)
-            .Pt("cc", back ? "-1" : "0", "rise", true)
+            .Pt("cc", back ? "-1" : "0", back ? $"rise + {crotchDrop}" : "rise", true)
             .Pt("ki", $"CR.x - {kneeHalf}*1.15", "rise + 8", true)
             .Outline("W0", "WS", "H", "KO", "HO", "HI", "KI", "CX", "C0")
             .Q("WS", "hs").Q("KI", "ki").Q("CX", "cc")

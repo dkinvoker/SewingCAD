@@ -27,7 +27,7 @@ public static class ObjectLayout
         if (pieces.Count == 0) return result;
 
         // pieces sewn to nothing (a blanket, a placemat, a loose lining) lie flat on the floor in front of the rest
-        var sewn = project.Seams.SelectMany(s => new[] { s.PieceA, s.PieceB }).ToHashSet();
+        var sewn = project.Seams.SelectMany(s => s.AllEdges().Select(e => e.Piece)).ToHashSet();
         var loose = pieces.Where(p => !sewn.Contains(p.Source.Id) && !p.Source.CutOnFold).ToList();
         pieces = pieces.Except(loose).ToList();
         var flatX = 0.0;

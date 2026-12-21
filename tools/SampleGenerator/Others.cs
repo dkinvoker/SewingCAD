@@ -45,13 +45,13 @@ public static partial class Samples
                 .Grain("hip/8", "10", "skirtLen - 8").Place(back ? "back" : "front", top: 40).Allowance("1.5");
         var front = Half("front", "Przód", false);
         var back = Half("back", "Tył", true);
-        var wb = Rect(p, "waistband", "Pasek", "wool", "waist + 4", "7", "waistband").Allowance("1");
+        var wb = Rect(p, "waistband", "Pasek", "wool", $"({Len(("front", "W0"), ("back", "W0"))} - dart*2)*2 + 4", "7", "waistband").Allowance("1");
         wb.Piece.Placement.Folded = true;
         wb.Place("waistband", top: 39);
         ProjectEditor.AddAccessory(p, AccessoryTypes.Zipper, front.Id, "H.x - 0.3", "1", "H.x - 0.3", "19", size: 0.5, color: "#2F5D50", finish: "plastic", name: "Kryty zamek");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Button, wb.Id, "waist + 2", "1.75", size: 1.5, color: "#1C2B26", finish: "horn", name: "Guzik");
-        var s1 = Sew(p, front, "WS", back, "WS", "Boki");
-        var s2 = Sew(p, wb, "C", front, "W0", "Pasek");
+        var s1 = SewMany(p, "Boki", [(front, "WS"), (front, "H")], [(back, "WS"), (back, "H")]);
+        var s2 = SewMany(p, "Pasek", [(wb, "C")], [(front, "W0"), (back, "W0")], "4");
         Step(p, "Krojenie i dekatyzacja", """
             1. Wełnę **zdekatyzuj parą**: rozłóż na desce, przyłóż mokrą zaparzaczkę i paruj centymetr po centymetrze,
                nie dociskając żelazka. Zostaw do wyschnięcia na płasko.
@@ -122,12 +122,13 @@ public static partial class Samples
             ("q", "chest/4 + 2.5", "Ćwiartka obwodu"),
             ("length", "backLength + 20", "Długość"),
             ("neckW", "neck/6 + 1.5", "Dekolt"),
-            ("armDepth", "chest/8 + 10", "Pacha"),
+            ("armDepth", "chest/8 + 12", "Pacha"),
             ("sw", "upperArm + 6", "Szerokość rękawa"),
-            ("capH", "12", "Główka"),
-            ("sleeveLen", "18", "Długość rękawa"),
+            ("armhole", "(front.SH.len + back.SH.len)/2", "Podkrój pachy (średnia przodu i tyłu)"),
+            ("capH", Blocks.CapHeight("sw", "armhole", "1.02"), "Wysokość główki dopasowana do podkroju"),
+            ("sleeveLen", "capH + 6", "Długość rękawa"),
             ("hemW", "sw - 2", "Dół rękawa"));
-        var front = Bodice(p, "front", "Przód", "silk", new BodiceOptions { NeckDepth = "neckW + 3", WaistIn = "2", HemFlare = "1.5", ShoulderLen = "shoulder" }).Allowance("1")
+        var front = Bodice(p, "front", "Przód", "silk", new BodiceOptions { NeckDepth = "neckW + 3", WaistIn = "2", HemFlare = "1.5", ShoulderLen = "shoulder", SideDrop = "3" }).Allowance("1")
             .Pt("B1", "q", "armDepth + 4").Pt("BP", "q*0.45", "armDepth + 3").Pt("B2", "q", "armDepth + 7")
             .Line("B1", "BP", "zaszewka piersiowa").Line("BP", "B2", "zaszewka piersiowa");
         var back = Bodice(p, "back", "Tył", "silk", new BodiceOptions { NeckDepth = "2", WaistIn = "2.5", HemFlare = "1.5", Back = true }).Allowance("1");
@@ -136,8 +137,9 @@ public static partial class Samples
         ProjectEditor.AddAccessory(p, AccessoryTypes.Ribbon, front.Id, "-1", "CN.y - 1", "-6", "CN.y + 18", size: 2.5, color: "#E9C9C3", finish: "fabric", name: "Kokarda");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Button, back.Id, "0.5", "4", size: 1, color: "#F7F1EA", finish: "pearl", name: "Guzik z pętelką");
         var s1 = Sew(p, front, "NS", back, "NS", "Ramiona");
-        var s2 = Sew(p, sleeve, "CT", front, "SH", "Rękawy");
-        var s3 = Sew(p, front, "AP", back, "AP", "Boki (szew francuski)");
+        var s2 = SewMany(p, "Rękawy – przód", [(sleeve, "CT")], [(front, "SH")], "2%");
+        var s2b = SewMany(p, "Rękawy – tył", [(sleeve, "L")], [(back, "SH")], "2%");
+        var s3 = SewMany(p, "Boki (szew francuski)", [(front, "AP"), (front, "WS")], [(back, "AP"), (back, "WS")]);
         Step(p, "Krojenie jedwabiu", """
             1. Jedwab jest śliski: rozłóż go na **bibule lub papierze** i przypnij razem z papierem do stołu, tnij przez papier.
             2. Wiązanie tnij ze skosu (45°) – ładnie się układa i nie strzępi się tak mocno.
@@ -171,7 +173,7 @@ public static partial class Samples
             2. Przypnij rękaw do podkroju, ściągnij nitki dolnej nici, rozkładając luz równomiernie.
                Na jedwabiu nie może powstać ani jedna zakładka.
             3. Zszyj od strony rękawa, usuń nitki marszczenia, obrzuć naddatki razem i zaprasuj w stronę rękawa.
-            """, [front, back, sleeve], [s2])
+            """, [front, back, sleeve], [s2, s2b])
             .Seams(p, "Rękaw do podkroju – główka lekko zmarszczona", s2)
             .Pose(sleeve, rotY: 15, lift: 4);
         Step(p, "Boki i wąskie podwinięcia", """
@@ -215,7 +217,7 @@ public static partial class Samples
         Stroke(p, front, "Kwiat", "#FFFFFF", "chain", 1.2, true, Circle(9, 20, 1.6, 12));
         Stroke(p, front, "Łodyga", "#3E6B3A", "stem", 1.2, false, 9, 21.6, 8.5, 25, 9.5, 29);
         var s1 = Sew(p, front, "NS", back, "NS", "Ramiona");
-        var s2 = Sew(p, front, "AP", back, "AP", "Boki");
+        var s2 = SewMany(p, "Boki", [(front, "AP"), (front, "WS")], [(back, "AP"), (back, "WS")]);
         Step(p, "Krojenie", """
             1. Len wypierz przed krojeniem – kurczy się do 5%.
             2. Przód z zagięcia, tył z dwóch części (szew środkowy z zamkiem), odszycia z tego samego lnu.
@@ -411,15 +413,16 @@ public static partial class Samples
             ("q", "chest/4 + 3", "Ćwiartka obwodu"),
             ("length", "height*0.36", "Długość"),
             ("neckW", "neck/6 + 1.5", "Dekolt"),
-            ("armDepth", "chest/8 + 7", "Pacha"),
+            ("armDepth", "chest/8 + 10", "Pacha"),
             ("sw", "upperArm + 7", "Rękaw"),
-            ("capH", "7", "Główka"),
-            ("sleeveLen", "12", "Długość rękawa"),
+            ("armhole", "(front.SH.len + back.SH.len)/2", "Podkrój pachy (średnia przodu i tyłu)"),
+            ("capH", Blocks.CapHeight("sw", "armhole"), "Wysokość główki dopasowana do podkroju"),
+            ("sleeveLen", "capH + 5", "Długość rękawa"),
             ("hemW", "sw - 3", "Dół rękawa"));
         var front = Bodice(p, "front", "Przód", "jersey", new BodiceOptions { NeckDepth = "neckW + 1.5", ShoulderSlope = "3", HemFlare = "0.5" }).Allowance("1").Sa("HS", "2");
         var back = Bodice(p, "back", "Tył", "jersey", new BodiceOptions { NeckDepth = "1.5", ShoulderSlope = "3", HemFlare = "0.5", Back = true }).Allowance("1").Sa("HS", "2");
         var sleeve = Sleeve(p, "sleeve", "Rękaw", "jersey").Allowance("1").Sa("WR", "2");
-        var band = Rect(p, "band", "Ściągacz", "rib", "neck + 3", "4.5", "collar").Allowance("0.7");
+        var band = Rect(p, "band", "Ściągacz", "rib", $"{Len(("front", "CN"), ("back", "CN"))}*2*0.87", "4.5", "collar").Allowance("0.7");
         band.Piece.Placement.Folded = true;
         // rocket (centre front at x = 0: draw the right half and mirror)
         Stroke(p, front, "Rakieta – kadłub", "#E74C3C", "fill", 1.5, true, 0, 12, 2, 15, 2.2, 22, 0, 22, -2.2, 22, -2, 15);
@@ -432,8 +435,9 @@ public static partial class Samples
         Stroke(p, front, "Gwiazdka 3", "#FFFFFF", "french-knot", 1.5, false, -5, 24, -5.2, 24.2);
         Text(p, back, "OLEK", 2, 8, 3, "#1F3A68", "satin", 1.8);
         var s1 = Sew(p, front, "NS", back, "NS", "Ramiona");
-        var s2 = Sew(p, band, "A", front, "CN", "Ściągacz");
-        var s3 = Sew(p, sleeve, "CT", front, "SH", "Rękawy");
+        var s2 = SewMany(p, "Ściągacz", [(band, "A")], [(front, "CN"), (back, "CN")], "-13%");
+        var s3 = Sew(p, sleeve, "CT", front, "SH", "Rękawy – przód");
+        var s3b = Sew(p, sleeve, "L", back, "SH", "Rękawy – tył");
         var s4 = Sew(p, front, "AP", back, "AP", "Boki");
         Step(p, "Krojenie", """
             1. Złóż jersey wzdłuż, przód i tył do złożenia, rękawy w parze.

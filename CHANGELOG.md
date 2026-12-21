@@ -3,6 +3,32 @@
 All notable changes to SewingCAD. Versions are `major.minor.build`; the build number is assigned by CI on every push to `main`.
 The newest section is used as the GitHub release notes.
 
+## [0.15] – 2026-12-21
+
+### Added
+- **Pattern check in every size.** The status bar shows how many things need attention, or that the pattern is fine.
+  Checked for the default measurements and every size: formulas, outlines that cross themselves, seam lengths, pieces
+  wider than the fabric, missing grain lines and sizes that lack a measurement the pattern uses. Clicking an entry opens
+  the seam, piece or measurement. MCP: `check_pattern`.
+- **Seams of several edges.** A side of a seam can continue on further edges (*+ edge on this side*): a waistband sewn to
+  the front and the back, a sleeve to the back and the yoke. Lengths are compared for the whole garment: fold halves and
+  mirrored pairs count twice and sewn darts are taken off. MCP `add_seam` has `moreA`, `moreB`.
+- **Intended difference** of a seam: in cm, as a formula, or in percent (`-15%` for stretched ribbing). MCP `ease`.
+- **Edge lengths in formulas:** `front.SH.len` is the length of the edge of `front` that starts at point `SH`.
+
+### Changed
+- **All samples redrafted where the check found mistakes.** Sleeve caps are calculated from the armhole and fit in every
+  size (the T-shirt sleeve was 4.6 cm too long in M and 6.2 cm in S), armholes are deeper, collars, neckbands and hem
+  bands are as long as the edge they are sewn to, the silk blouse front is longer by its bust dart, the back inseam of
+  trousers matches the front, pull-on trousers have a waist that goes over the hips.
+- Sizes S–XL and 36–42 of the samples define every measurement (shoulder, arm, wrist, leg…), so the sleeve of the silk
+  blouse and the length of trousers now change with the size.
+- A sleeve inserted from the block library fits the bodice blocks already in the project.
+
+### Fixed
+- Splitting, moving or deleting an outline edge no longer shifts seams and step drawings to the wrong edges.
+- Renaming a point also updates variables, notions and seam allowances that use it.
+
 ## [0.14] – 2026-12-17
 
 ### Added

@@ -139,7 +139,9 @@ public static partial class ProjectEditor
     {
         var piece = GetPiece(p, idOrName);
         p.Pieces.Remove(piece);
-        p.Seams.RemoveAll(s => s.PieceA == piece.Id || s.PieceB == piece.Id);
+        foreach (var s in p.Seams.Where(s => s.AllEdges().Any(e => e.Piece == piece.Id)).ToList())
+            if (!s.SetEdges(s.SideA().Where(e => e.Piece != piece.Id).ToList(), s.SideB().Where(e => e.Piece != piece.Id).ToList()))
+                RemoveSeam(p, s);
         p.Accessories.RemoveAll(a => a.PieceId == piece.Id);
         p.Embroideries.RemoveAll(e => e.PieceId == piece.Id);
         foreach (var step in p.Instructions)
@@ -183,7 +185,11 @@ public static partial class ProjectEditor
         var piece = GetPiece(p, pieceIdOrName);
         if (piece.Points.RemoveAll(x => x.Name == name) == 0) throw new EditException(CoreText.F("No point '{0}' in {1}", name, piece.Name));
         bool Uses(Segment s) => s.From == name || s.To == name || s.Control1 == name || s.Control2 == name;
-        piece.Outline.RemoveAll(Uses);
+        EditOutline(p, piece, () =>
+        {
+            piece.Outline.RemoveAll(Uses);
+            return null;
+        });
         piece.InternalLines.RemoveAll(Uses);
         piece.Notches.Remove(name);
         if (piece.Grainline.Contains(name)) piece.Grainline.Clear();
@@ -197,19 +203,12 @@ public static partial class ProjectEditor
         var pt = piece.FindPoint(oldName) ?? throw new EditException(CoreText.F("No point '{0}'", oldName));
         if (piece.FindPoint(newName) != null) throw new EditException(CoreText.F("Point '{0}' already exists", newName));
         pt.Name = newName;
-        var local = new Regex($@"(?<![\p{{L}}\p{{Nd}}_.]){Regex.Escape(oldName)}\.(?=[xXyY]\b)");
-        foreach (var q in piece.Points)
-        {
-            q.X = local.Replace(q.X, newName + ".");
-            q.Y = local.Replace(q.Y, newName + ".");
-        }
-        var remote = new Regex($@"(?<![\p{{L}}\p{{Nd}}_.])({Regex.Escape(piece.Id)}|{Regex.Escape(piece.Name.Replace(" ", ""))})\.{Regex.Escape(oldName)}\.(?=[xXyY]\b)");
-        foreach (var other in p.Pieces.Where(o => o != piece))
-        foreach (var q in other.Points)
-        {
-            q.X = remote.Replace(q.X, m => m.Groups[1].Value + "." + newName + ".");
-            q.Y = remote.Replace(q.Y, m => m.Groups[1].Value + "." + newName + ".");
-        }
+        var id = $"(?:{Regex.Escape(piece.Id)}|{Regex.Escape(piece.Name.Replace(" ", ""))})";
+        var remote = new Regex($@"(?<![\p{{L}}\p{{Nd}}_.])({id}\.){Regex.Escape(oldName)}\.(?=(?:[xXyY]|len)\b)");
+        Renaming.RewriteFormulas(p, f => remote.Replace(f, m => m.Groups[1].Value + newName + "."));
+        // inside the piece (and its notions) the piece name is left out
+        var local = new Regex($@"(?<![\p{{L}}\p{{Nd}}_.]){Regex.Escape(oldName)}\.(?=(?:[xXyY]|len)\b)");
+        Renaming.RewritePieceFormulas(p, piece, f => local.Replace(f, newName + "."));
         foreach (var s in piece.Outline.Concat(piece.InternalLines))
         {
             if (s.From == oldName) s.From = newName;
@@ -246,9 +245,16 @@ public static partial class ProjectEditor
         if (pointNames.Count < 3) throw new EditException(CoreText.T("An outline needs at least 3 points"));
         foreach (var n in pointNames)
             if (piece.FindPoint(n) == null) throw new EditException(CoreText.F("No point '{0}' in {1}", n, piece.Name));
-        piece.Outline.Clear();
-        for (var i = 0; i < pointNames.Count; i++)
-            piece.Outline.Add(new Segment { From = pointNames[i], To = pointNames[(i + 1) % pointNames.Count] });
+        EditOutline(p, piece, () =>
+        {
+            var old = piece.Outline.ToList();
+            piece.Outline.Clear();
+            for (var i = 0; i < pointNames.Count; i++)
+                piece.Outline.Add(new Segment { From = pointNames[i], To = pointNames[(i + 1) % pointNames.Count] });
+            // seams follow edges between the same points; an edge that no longer exists keeps its number when it can
+            return old.Select((s, i) => (s, New: piece.Outline.FirstOrDefault(n => n.From == s.From && n.To == s.To) ?? piece.Outline.ElementAtOrDefault(i)))
+                .ToDictionary(x => x.s, x => x.New == null ? Array.Empty<Segment>() : [x.New]);
+        });
     }
 
     /// <summary>Turns an outline edge into a curve using existing control points.</summary>
@@ -300,8 +306,8 @@ public static partial class ProjectEditor
     {
         var a = GetPiece(p, pieceA);
         var b = GetPiece(p, pieceB);
-        if (edgeA < 0 || edgeA >= a.Outline.Count) throw new EditException(CoreText.F("Edge {0} out of range for {1}", edgeA, a.Name));
-        if (edgeB < 0 || edgeB >= b.Outline.Count) throw new EditException(CoreText.F("Edge {0} out of range for {1}", edgeB, b.Name));
+        RequireEdge(a, edgeA);
+        RequireEdge(b, edgeB);
         if (threadColor != null && !Export.ColorUtil.IsValid(threadColor)) throw new EditException(CoreText.F("Invalid colour '{0}'", threadColor));
         var seam = new Seam
         {

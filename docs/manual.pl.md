@@ -36,7 +36,8 @@ dla agentów AI. Jeśli program zamknął się przed zapisaniem projektu (awaria
 
 ### Formuły
 Każda współrzędna punktu to formuła, np. `waist/4 + 2`, `NS.x + shoulder`, `max(chest, hip)/4`, `back.A.y`
-(punkt z innego elementu). Przeciągnięcie punktu myszą **poprawia formułę** (dodaje przesunięcie), nie zamienia jej
+(punkt z innego elementu), `front.SH.len` (długość krawędzi, która zaczyna się w punkcie SH – np. do dopasowania
+rękawa albo kołnierza). Przeciągnięcie punktu myszą **poprawia formułę** (dodaje przesunięcie), nie zamienia jej
 na liczbę. Krawędź może być linią, krzywą Béziera (punkty kontrolne) lub **złożeniem**; może mieć własny zapas
 (np. 3 cm na podwinięcie dołu). Punkty pomocnicze (kontrolne) nie są drukowane.
 
@@ -58,7 +59,14 @@ z bieżących wartości.
 - **Dodatki**: guziki, zamki, wstążki, naszywki, napy, nity, klamry, sznurki, koronki, frędzle, metki – z kolorem
   i wykończeniem (plastik, metal, drewno, róg, masa perłowa…). Pozycje też mogą być formułami; guziki rozkładasz
   równomiernie podając drugi punkt i liczbę.
-- **Szwy**: które krawędzie są zszywane, kolor nici i liczba rzędów przeszycia. Program porównuje długości krawędzi.
+- **Szwy**: które krawędzie są zszywane, kolor nici i liczba rzędów przeszycia. Jeśli szew biegnie po kilku
+  krawędziach (pasek wszyty do przodu i tyłu), użyj *+ krawędź po tej stronie*. *Zamierzona różnica* to luz albo
+  naciągnięcie: `3` (cm), formuła lub `-15%` dla ściągacza.
+
+### Kontrola wykroju
+Na dole okna widać, czy wykrój pasuje **we wszystkich rozmiarach**. Program porównuje długości zszywanych krawędzi
+(po zszyciu zaszewek i z obu stron złożenia), sprawdza kontury, szerokość tkaniny, nitkę prostą i to, czy rozmiary mają
+wszystkie potrzebne wymiary. Kliknij *Uwagi do wykroju*, a potem pozycję z listy, aby przejść do miejsca z problemem.
 
 ## 5. Podgląd 3D
 

@@ -60,7 +60,8 @@ public static class FigureFactory
             return fig;
         }
 
-        if (Stackable(a, first.EdgeA) && Stackable(b, first.EdgeB) && SimilarLength(a, first.EdgeA, b, first.EdgeB))
+        var multi = seams.Any(s => s.MoreA is { Count: > 0 } || s.MoreB is { Count: > 0 });
+        if (!multi && Stackable(a, first.EdgeA) && Stackable(b, first.EdgeB) && SimilarLength(a, first.EdgeA, b, first.EdgeB))
         {
             // right sides together: the larger piece right side up, the smaller on top wrong side up along the sewn edge
             var bottomIsA = a.Area >= b.Area;
@@ -74,16 +75,19 @@ public static class FigureFactory
         }
         else
         {
-            // curved or eased edges: pieces side by side, matching edges marked
-            fig.Pieces.Add(new FigurePiece { PieceId = a.Source.Id, Side = "right" });
-            fig.Pieces.Add(new FigurePiece { PieceId = b.Source.Id, Side = "right" });
-            foreach (var s in seams)
-            {
-                fig.Stitches.Add(new FigureStitch { PieceId = s.PieceA, Edge = s.EdgeA });
-                fig.Stitches.Add(new FigureStitch { PieceId = s.PieceB, Edge = s.EdgeB });
-            }
-            fig.Pins = false;
+            return SideBySide(ev, seams);
         }
+        return fig;
+    }
+
+    /// <summary>Curved, eased or multi-piece seams: the pieces side by side with the matching edges marked.</summary>
+    private static StepFigure SideBySide(EvaluatedProject ev, IReadOnlyList<Seam> seams)
+    {
+        var fig = new StepFigure { Kind = FigureKinds.Diagram, Pins = false };
+        foreach (var id in seams.SelectMany(s => s.AllEdges()).Select(e => e.Piece).Distinct().Where(id => ev.Piece(id) != null))
+            fig.Pieces.Add(new FigurePiece { PieceId = id, Side = "right" });
+        foreach (var (piece, edge) in seams.SelectMany(s => s.AllEdges()).Distinct().Where(e => ev.Piece(e.Piece) != null))
+            fig.Stitches.Add(new FigureStitch { PieceId = piece, Edge = edge });
         return fig;
     }
 

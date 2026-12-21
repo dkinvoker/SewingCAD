@@ -1,9 +1,11 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SewingCAD.App.Localization;
 using SewingCAD.Core.Editing;
 using SewingCAD.Core.Export;
 using SewingCAD.Core.Expressions;
+using SewingCAD.Core.Evaluation;
 using SewingCAD.Core.Model;
 
 namespace SewingCAD.App.ViewModels;
@@ -610,7 +612,9 @@ public sealed partial class SeamRow(EditorViewModel editor, Seam model) : RowBas
     public IEnumerable<string> EdgesA => EdgeNames(Model.PieceA);
     public IEnumerable<string> EdgesB => EdgeNames(Model.PieceB);
 
-    private IEnumerable<string> EdgeNames(string pieceId)
+    internal EditorViewModel EditorModel => Editor;
+
+    internal IEnumerable<string> EdgeNames(string pieceId)
     {
         var piece = Editor.Project.FindPiece(pieceId);
         if (piece == null) return [];
@@ -660,20 +664,89 @@ public sealed partial class SeamRow(EditorViewModel editor, Seam model) : RowBas
         }
     }
 
+    /// <summary>Intended length difference ("3" cm, "-15%"), empty = none.</summary>
+    public string Ease
+    {
+        get => Model.Ease ?? "";
+        set => Editor.Apply(p => ProjectEditor.SetSeamEase(p, Model.Id, value));
+    }
+
+    private SeamLengths Lengths => SeamCheck.Measure(Editor.Evaluated, Model);
+
     public string LengthCheck
     {
         get
         {
-            var a = Editor.Evaluated.Piece(Model.PieceA)?.Edges.ElementAtOrDefault(Model.EdgeA);
-            var b = Editor.Evaluated.Piece(Model.PieceB)?.Edges.ElementAtOrDefault(Model.EdgeB);
-            if (a == null || b == null) return "";
-            var diff = a.Length - b.Length;
-            return Math.Abs(diff) < 0.3 ? $"✓ {a.Length:0.0} cm" : $"Δ {diff:+0.0;-0.0} cm";
+            var m = Lengths;
+            if (m.Error != null) return "⚠";
+            return m.Ok ? $"✓ {m.A:0.0} cm" : $"⚠ {m.Excess:+0.0;-0.0} cm";
+        }
+    }
+
+    public bool IsLengthOk => Lengths.Ok;
+
+    public string LengthDetails
+    {
+        get
+        {
+            var m = Lengths;
+            return m.Error ?? Loc.Instance.Format(m.Whole ? "SeamLengthsWhole" : "SeamLengthsHalf", $"{m.A:0.0}", $"{m.B:0.0}", $"{m.Ease:0.0}");
+        }
+    }
+
+    /// <summary>Set when the pattern check points at this seam.</summary>
+    [ObservableProperty] private bool _isHighlighted;
+
+    public IReadOnlyList<SeamEdgeRow> MoreA => Model.MoreA.Select(e => new SeamEdgeRow(this, e, Model.MoreA)).ToList();
+    public IReadOnlyList<SeamEdgeRow> MoreB => Model.MoreB.Select(e => new SeamEdgeRow(this, e, Model.MoreB)).ToList();
+
+    [RelayCommand]
+    private void AddEdgeToA() => AddEdge(true);
+
+    [RelayCommand]
+    private void AddEdgeToB() => AddEdge(false);
+
+    /// <summary>Adds the next free edge: the selected one if it is not in the seam yet, otherwise the first free one.</summary>
+    private void AddEdge(bool sideA) => Editor.Apply(p =>
+    {
+        var taken = Model.AllEdges().ToHashSet();
+        var candidates = p.Pieces.SelectMany(x => Enumerable.Range(0, x.Outline.Count).Where(i => !x.Outline[i].IsFold).Select(i => (x.Id, i))).ToList();
+        if (Editor.CurrentPiece is { } cp && Editor.SelectedEdgeIndex >= 0) candidates.Insert(0, (cp.Id, Editor.SelectedEdgeIndex));
+        var free = candidates.FirstOrDefault(c => !taken.Contains(c));
+        if (free.Id != null) ProjectEditor.AddSeamEdge(p, Model.Id, sideA, free.Id, free.i);
+    });
+
+    [RelayCommand]
+    private void Remove() => Editor.RemoveSeamRow(this);
+}
+
+/// <summary>An additional edge of a seam side.</summary>
+public sealed partial class SeamEdgeRow(SeamRow seam, SeamEdge model, List<SeamEdge> side)
+{
+    private EditorViewModel Editor => seam.EditorModel;
+
+    public PieceRow? Piece
+    {
+        get => Editor.Pieces.FirstOrDefault(p => p.Model.Id == model.Piece);
+        set
+        {
+            if (value != null && value.Model.Id != model.Piece) Editor.Apply(_ => (model.Piece, model.Edge) = (value.Model.Id, 0));
+        }
+    }
+
+    public IEnumerable<string> Edges => seam.EdgeNames(model.Piece);
+
+    public string? Edge
+    {
+        get => Edges.ElementAtOrDefault(model.Edge);
+        set
+        {
+            if (value != null && int.TryParse(value.Split(':')[0], out var n) && n - 1 != model.Edge) Editor.Apply(_ => model.Edge = n - 1);
         }
     }
 
     [RelayCommand]
-    private void Remove() => Editor.RemoveSeamRow(this);
+    private void Remove() => Editor.Apply(_ => side.Remove(model));
 }
 
 public sealed partial class StepRow(EditorViewModel editor, InstructionStep model) : RowBase(editor)

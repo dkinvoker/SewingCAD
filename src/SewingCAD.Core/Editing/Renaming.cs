@@ -77,24 +77,32 @@ public static partial class Renaming
     public static void RewriteFormulas(Project p, Func<string, string> rewrite)
     {
         foreach (var v in p.Variables) v.Formula = rewrite(v.Formula);
-        foreach (var piece in p.Pieces)
+        foreach (var s in p.Seams)
+            if (s.Ease != null) s.Ease = rewrite(s.Ease);
+        foreach (var piece in p.Pieces) RewritePieceFormulas(p, piece, rewrite);
+        foreach (var a in p.Accessories.Where(a => p.FindPiece(a.PieceId) == null)) RewriteAccessory(a, rewrite);
+    }
+
+    /// <summary>Applies <paramref name="rewrite"/> to the formulas of one piece and of the notions placed on it.</summary>
+    public static void RewritePieceFormulas(Project p, Piece piece, Func<string, string> rewrite)
+    {
+        piece.SeamAllowance = rewrite(piece.SeamAllowance);
+        foreach (var pt in piece.Points)
         {
-            piece.SeamAllowance = rewrite(piece.SeamAllowance);
-            foreach (var pt in piece.Points)
-            {
-                pt.X = rewrite(pt.X);
-                pt.Y = rewrite(pt.Y);
-            }
-            foreach (var s in piece.Outline.Concat(piece.InternalLines))
-                if (s.SeamAllowance != null) s.SeamAllowance = rewrite(s.SeamAllowance);
+            pt.X = rewrite(pt.X);
+            pt.Y = rewrite(pt.Y);
         }
-        foreach (var a in p.Accessories)
-        {
-            a.X = rewrite(a.X);
-            a.Y = rewrite(a.Y);
-            if (a.X2 != null) a.X2 = rewrite(a.X2);
-            if (a.Y2 != null) a.Y2 = rewrite(a.Y2);
-        }
+        foreach (var s in piece.Outline.Concat(piece.InternalLines))
+            if (s.SeamAllowance != null) s.SeamAllowance = rewrite(s.SeamAllowance);
+        foreach (var a in p.Accessories.Where(a => a.PieceId == piece.Id)) RewriteAccessory(a, rewrite);
+    }
+
+    private static void RewriteAccessory(Accessory a, Func<string, string> rewrite)
+    {
+        a.X = rewrite(a.X);
+        a.Y = rewrite(a.Y);
+        if (a.X2 != null) a.X2 = rewrite(a.X2);
+        if (a.Y2 != null) a.Y2 = rewrite(a.Y2);
     }
 }
 
@@ -131,6 +139,7 @@ public static class NameLocalizer
         ("armDepth", "głębPachy"),
         ("sw", "szerRękawa"),
         ("capH", "wysGłówki"),
+        ("armhole", "podkrójPachy"),
         ("sleeveLen", "dłRękawa"),
         ("hemW", "szerDołuRękawa"),
         ("pantLen", "dłSpodni"),

@@ -103,8 +103,8 @@
     },
     {
       "name": "szerPaska",
-      "formula": "talia \u002B 8",
-      "description": "D\u0142ugo\u015B\u0107 paska"
+      "formula": "(front.W0.len \u002B back.W0.len)*2 \u002B 4",
+      "description": "D\u0142ugo\u015B\u0107 paska: talia spodni i 4 cm zak\u0142adki"
     }
   ],
   "profiles": [
@@ -117,7 +117,15 @@
         "szyja": 38,
         "wzrost": 174,
         "obw\u00F3dRamienia": 30,
-        "udo": 54
+        "udo": 54,
+        "rami\u0119": 15,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 62,
+        "nadgarstek": 17.5,
+        "d\u0142ugo\u015B\u0107Nogi": 80,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 26,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 44,
+        "g\u0142owa": 56.5,
+        "szeroko\u015B\u0107Plec\u00F3w": 38.5
       }
     },
     {
@@ -129,7 +137,15 @@
         "szyja": 40,
         "wzrost": 178,
         "obw\u00F3dRamienia": 32,
-        "udo": 58
+        "udo": 58,
+        "rami\u0119": 15.5,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 63,
+        "nadgarstek": 18,
+        "d\u0142ugo\u015B\u0107Nogi": 81,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 27,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 45,
+        "g\u0142owa": 57,
+        "szeroko\u015B\u0107Plec\u00F3w": 40
       }
     },
     {
@@ -141,7 +157,15 @@
         "szyja": 42,
         "wzrost": 182,
         "obw\u00F3dRamienia": 34,
-        "udo": 62
+        "udo": 62,
+        "rami\u0119": 16,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 64,
+        "nadgarstek": 18.5,
+        "d\u0142ugo\u015B\u0107Nogi": 82,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 28,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 46,
+        "g\u0142owa": 57.5,
+        "szeroko\u015B\u0107Plec\u00F3w": 41.5
       }
     },
     {
@@ -153,7 +177,15 @@
         "szyja": 44,
         "wzrost": 184,
         "obw\u00F3dRamienia": 36,
-        "udo": 66
+        "udo": 66,
+        "rami\u0119": 16.5,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 65,
+        "nadgarstek": 19,
+        "d\u0142ugo\u015B\u0107Nogi": 82.5,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 29,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 47,
+        "g\u0142owa": 58,
+        "szeroko\u015B\u0107Plec\u00F3w": 43
       }
     }
   ],
@@ -179,7 +211,7 @@
         },
         {
           "name": "WS",
-          "x": "talia/4 \u002B 2",
+          "x": "biodra/4 \u002B 1",
           "y": "0",
           "isConstruction": false
         },
@@ -359,7 +391,7 @@
       "mirroredPair": true,
       "seamAllowance": "1",
       "notes": "",
-      "layoutX": 57.4,
+      "layoutX": 57.7,
       "layoutY": 6.6,
       "points": [
         {
@@ -370,7 +402,7 @@
         },
         {
           "name": "WS",
-          "x": "talia/4 \u002B 3.5",
+          "x": "biodra/4 \u002B 2.5",
           "y": "0",
           "isConstruction": false
         },
@@ -413,7 +445,7 @@
         {
           "name": "CX",
           "x": "-(biodra/8 \u002B 0.5)",
-          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B 1.2",
           "isConstruction": false
         },
         {
@@ -431,7 +463,7 @@
         {
           "name": "cc",
           "x": "-1",
-          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B 1.2",
           "isConstruction": true
         },
         {
@@ -579,6 +611,26 @@
       "edgeA": 1,
       "pieceB": "back",
       "edgeB": 1,
+      "moreA": [
+        {
+          "piece": "front",
+          "edge": 2
+        },
+        {
+          "piece": "front",
+          "edge": 3
+        }
+      ],
+      "moreB": [
+        {
+          "piece": "back",
+          "edge": 2
+        },
+        {
+          "piece": "back",
+          "edge": 3
+        }
+      ],
       "threadColor": "",
       "topstitchRows": 0,
       "topstitchDistance": 0.6,
@@ -591,6 +643,18 @@
       "edgeA": 5,
       "pieceB": "back",
       "edgeB": 5,
+      "moreA": [
+        {
+          "piece": "front",
+          "edge": 6
+        }
+      ],
+      "moreB": [
+        {
+          "piece": "back",
+          "edge": 6
+        }
+      ],
       "threadColor": "",
       "topstitchRows": 0,
       "topstitchDistance": 0.6,
@@ -603,6 +667,8 @@
       "edgeA": 7,
       "pieceB": "front",
       "edgeB": 7,
+      "moreA": [],
+      "moreB": [],
       "threadColor": "",
       "topstitchRows": 0,
       "topstitchDistance": 0.6,
@@ -615,6 +681,8 @@
       "edgeA": 7,
       "pieceB": "back",
       "edgeB": 7,
+      "moreA": [],
+      "moreB": [],
       "threadColor": "",
       "topstitchRows": 0,
       "topstitchDistance": 0.6,
@@ -678,7 +746,7 @@
           "caption": "Boki \u2013 paski dopasowane",
           "pieces": [
             {
-              "pieceId": "back",
+              "pieceId": "front",
               "side": "right",
               "edge": -1,
               "rotation": 0,
@@ -688,10 +756,9 @@
               "dy": 0
             },
             {
-              "pieceId": "front",
-              "side": "wrong",
-              "alignTo": "back:1",
-              "edge": 1,
+              "pieceId": "back",
+              "side": "right",
+              "edge": -1,
               "rotation": 0,
               "mirror": false,
               "interfacing": false,
@@ -707,10 +774,50 @@
               "style": "seam",
               "from": 0,
               "to": 1
+            },
+            {
+              "pieceId": "front",
+              "edge": 2,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "front",
+              "edge": 3,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "back",
+              "edge": 1,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "back",
+              "edge": 2,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "back",
+              "edge": 3,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
             }
           ],
           "marks": [],
-          "pins": true
+          "pins": false
         },
         {
           "kind": "section",

@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 using SewingCAD.App.ViewModels;
 
 namespace SewingCAD.App.Views;
@@ -12,6 +13,22 @@ public partial class EditorView : UserControl
     private void OnFit(object? sender, RoutedEventArgs e) => Canvas.ZoomToFit();
     private void OnZoomIn(object? sender, RoutedEventArgs e) => Canvas.ZoomBy(1.25);
     private void OnZoomOut(object? sender, RoutedEventArgs e) => Canvas.ZoomBy(0.8);
+
+    private void OnIssueClick(object? sender, RoutedEventArgs e) => IssuesButton.Flyout?.Hide();
+
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        if (_seamSource != null) _seamSource.SeamShown -= OnSeamShown;
+        _seamSource = DataContext as EditorViewModel;
+        if (_seamSource != null) _seamSource.SeamShown += OnSeamShown;
+    }
+
+    private EditorViewModel? _seamSource;
+
+    private void OnSeamShown(object? sender, SeamRow row) =>
+        // the tab may have to be laid out first
+        Dispatcher.UIThread.Post(() => SeamList.ContainerFromItem(row)?.BringIntoView(), DispatcherPriority.Background);
 
     private void OnPointFocus(object? sender, RoutedEventArgs e)
     {

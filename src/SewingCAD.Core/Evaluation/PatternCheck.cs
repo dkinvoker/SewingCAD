@@ -1,0 +1,151 @@
+using SewingCAD.Core.Expressions;
+using SewingCAD.Core.Geometry;
+using SewingCAD.Core.Localization;
+using SewingCAD.Core.Model;
+
+namespace SewingCAD.Core.Evaluation;
+
+public enum IssueKind { Formula, SeamLength, SeamEdge, Outline, FabricWidth, SizeMeasurements, Grainline }
+
+/// <summary>One problem of the pattern, with every size (measurement profile) it occurs in.</summary>
+public sealed record PatternIssue(IssueKind Kind, string Message, string? PieceId, string? SeamId, IReadOnlyList<string> Sizes, bool AllSizes)
+{
+    /// <summary>Errors make the pattern unusable; the rest is worth a look before cutting.</summary>
+    public bool IsError => Kind is IssueKind.Formula or IssueKind.SeamEdge or IssueKind.Outline;
+}
+
+/// <summary>Checks the pattern in the default measurements and in every measurement profile.</summary>
+public static class PatternCheck
+{
+    public static List<PatternIssue> Run(Project project)
+    {
+        // key → issue; the message comes from the size with the largest deviation
+        var found = new Dictionary<string, (IssueKind Kind, string Message, string? Piece, string? Seam, List<string> Sizes, double Weight)>();
+        void Add(string key, IssueKind kind, string message, string? piece, string? seam, string size, double weight = 0)
+        {
+            if (!found.TryGetValue(key, out var f)) f = (kind, message, piece, seam, [], weight);
+            if (!f.Sizes.Contains(size)) f.Sizes.Add(size);
+            if (weight > f.Weight) f = f with { Message = message, Weight = weight };
+            found[key] = f;
+        }
+
+        var sizes = project.Profiles.Select(p => p.Name).ToList();
+        // the measurements shown when no size is chosen are a size of their own
+        var defaultName = CoreText.T("Default");
+        var all = new[] { (Name: defaultName, Profile: (MeasurementProfile?)null) }.Concat(project.Profiles.Select(p => (p.Name, (MeasurementProfile?)p))).ToList();
+        foreach (var (name, profile) in all)
+        {
+            var ev = EvaluateSize(project, profile);
+            foreach (var e in ev.Errors) Add("f:" + e, IssueKind.Formula, e.ToString(), null, null, name);
+            foreach (var piece in ev.Pieces)
+            {
+                foreach (var e in piece.Errors) Add("f:" + e, IssueKind.Formula, e.ToString(), piece.Source.Id, null, name);
+                CheckPiece(project, piece, name, Add);
+            }
+            foreach (var seam in project.Seams)
+            {
+                var m = SeamCheck.Measure(ev, seam);
+                if (m.Error != null)
+                {
+                    // a broken formula is already listed for its piece
+                    if (seam.AllEdges().All(x => ev.Piece(x.Piece) is { Errors.Count: 0 }) || seam.AllEdges().Any(x => ev.Piece(x.Piece) == null))
+                        Add("e:" + seam.Id, IssueKind.SeamEdge, $"{seam.Name}: {m.Error}", null, seam.Id, name);
+                }
+                else if (!m.Ok)
+                {
+                    var (longer, by) = (m.Excess > 0 ? seam.SideA() : seam.SideB(), Math.Abs(m.Excess));
+                    var pieces = string.Join(" + ", longer.Select(x => project.FindPiece(x.Piece)?.Name).Distinct());
+                    Add("s:" + seam.Id, IssueKind.SeamLength, CoreText.F("{0}: {1} is {2:0.0} cm too long", seam.Name, pieces, by), null, seam.Id, name, by);
+                }
+            }
+        }
+
+        var used = UsedMeasurements(project);
+        foreach (var profile in project.Profiles)
+        {
+            // only sizes that set measurements at all; a value left out silently stays at the default
+            var missing = used.Where(m => !profile.Values.ContainsKey(m)).ToList();
+            if (profile.Values.Count > 0 && missing.Count > 0)
+                Add("m:" + string.Join(",", missing), IssueKind.SizeMeasurements,
+                    CoreText.F("Sizes without their own value (the default is used): {0}", string.Join(", ", missing)), null, null, profile.Name);
+        }
+
+        return found.Values
+            .Select(f => new PatternIssue(f.Kind, f.Message, f.Piece, f.Seam, f.Sizes,
+                f.Sizes.Count == all.Count || f.Kind == IssueKind.SizeMeasurements && f.Sizes.Count == sizes.Count))
+            .OrderBy(i => !i.IsError).ThenBy(i => i.Kind).ToList();
+    }
+
+    /// <summary>Evaluates the project with a profile, or with the plain measurements when it is null.</summary>
+    public static EvaluatedProject EvaluateSize(Project project, MeasurementProfile? profile)
+    {
+        var values = project.Measurements.GroupBy(m => m.Name).ToDictionary(g => g.Key, g => g.Last().Value);
+        if (profile != null)
+            foreach (var kv in profile.Values) values[kv.Key] = kv.Value;
+        return ProjectEvaluator.Evaluate(project, values);
+    }
+
+    private static void CheckPiece(Project project, EvaluatedPiece piece, string size, Action<string, IssueKind, string, string?, string?, string, double> add)
+    {
+        var src = piece.Source;
+        if (piece.SeamLine.Count < 3) return;
+        if (SelfIntersects(piece.SeamLine))
+            add("o:" + src.Id, IssueKind.Outline, CoreText.F("{0}: the outline crosses itself", src.Name), src.Id, null, size, 0);
+        if (project.FindMaterial(src.MaterialId) is { Width: > 0 } mat)
+        {
+            // pieces may be turned across the fabric only by hand, so compare the smaller dimension
+            var fold = src.CutOnFold || src.Outline.Any(s => s.IsFold);
+            var narrow = Math.Min(piece.Bounds.Width * (fold ? 2 : 1), piece.Bounds.Height);
+            if (narrow > mat.Width)
+                add("w:" + src.Id, IssueKind.FabricWidth, CoreText.F("{0} is wider ({1:0} cm) than the fabric {2} ({3:0} cm)", src.Name, narrow, mat.Name, mat.Width), src.Id, null, size, narrow);
+        }
+        if (src.Grainline.Count < 2)
+            add("g:" + src.Id, IssueKind.Grainline, CoreText.F("{0} has no grain line", src.Name), src.Id, null, size, 0);
+    }
+
+    /// <summary>Measurements the pattern depends on, directly or through variables.</summary>
+    private static List<string> UsedMeasurements(Project p)
+    {
+        var used = new HashSet<string>();
+        var variables = p.Variables.GroupBy(v => v.Name).ToDictionary(g => g.Key, g => g.Last().Formula);
+        void Visit(string? formula)
+        {
+            if (string.IsNullOrWhiteSpace(formula)) return;
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(formula, @"(?<![\p{L}\p{Nd}_.])[\p{L}_][\p{L}\p{Nd}_]*"))
+                if (used.Add(m.Value) && variables.TryGetValue(m.Value, out var f)) Visit(f);
+        }
+        foreach (var piece in p.Pieces)
+        {
+            Visit(piece.SeamAllowance);
+            foreach (var pt in piece.Points)
+            {
+                Visit(pt.X);
+                Visit(pt.Y);
+            }
+            foreach (var s in piece.Outline) Visit(s.SeamAllowance);
+        }
+        return p.Measurements.Select(m => m.Name).Where(used.Contains).ToList();
+    }
+
+    internal static bool SelfIntersects(IReadOnlyList<Vec2> pts)
+    {
+        var n = pts.Count;
+        for (var i = 0; i < n; i++)
+        {
+            Vec2 a = pts[i], b = pts[(i + 1) % n];
+            for (var j = i + 2; j < n; j++)
+            {
+                if (i == 0 && j == n - 1) continue;
+                Vec2 c = pts[j], d = pts[(j + 1) % n];
+                if (Math.Max(a.X, b.X) < Math.Min(c.X, d.X) || Math.Max(c.X, d.X) < Math.Min(a.X, b.X)
+                    || Math.Max(a.Y, b.Y) < Math.Min(c.Y, d.Y) || Math.Max(c.Y, d.Y) < Math.Min(a.Y, b.Y)) continue;
+                var d1 = Vec2.Cross(b - a, c - a);
+                var d2 = Vec2.Cross(b - a, d - a);
+                var d3 = Vec2.Cross(d - c, a - c);
+                var d4 = Vec2.Cross(d - c, b - c);
+                if (d1 * d2 < -1e-9 && d3 * d4 < -1e-9) return true;
+            }
+        }
+        return false;
+    }
+}

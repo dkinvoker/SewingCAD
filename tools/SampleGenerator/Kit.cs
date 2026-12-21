@@ -49,19 +49,19 @@ public static class Kit
         foreach (var (n, f, d) in vars) ProjectEditor.SetVariable(p, n, f, d);
     }
 
-    /// <summary>Adds size profiles from a compact table: name → (chest, waist, hip, neck, height).</summary>
+    /// <summary>Adds size profiles from a table with every standard measurement (a size without its own arm would keep the default sleeve).</summary>
     public static void MenSizes(Project p, params string[] sizes)
     {
         var table = new Dictionary<string, Dictionary<string, double>>
         {
-            ["S"] = new() { ["chest"] = 92, ["waist"] = 78, ["hip"] = 94, ["neck"] = 38, ["height"] = 174, ["upperArm"] = 30, ["thigh"] = 54 },
-            ["M"] = new() { ["chest"] = 100, ["waist"] = 86, ["hip"] = 100, ["neck"] = 40, ["height"] = 178, ["upperArm"] = 32, ["thigh"] = 58 },
-            ["L"] = new() { ["chest"] = 108, ["waist"] = 96, ["hip"] = 106, ["neck"] = 42, ["height"] = 182, ["upperArm"] = 34, ["thigh"] = 62 },
-            ["XL"] = new() { ["chest"] = 116, ["waist"] = 106, ["hip"] = 112, ["neck"] = 44, ["height"] = 184, ["upperArm"] = 36, ["thigh"] = 66 },
-            ["36"] = new() { ["chest"] = 84, ["waist"] = 68, ["hip"] = 92, ["neck"] = 34, ["height"] = 164 },
-            ["38"] = new() { ["chest"] = 88, ["waist"] = 72, ["hip"] = 96, ["neck"] = 35, ["height"] = 166 },
-            ["40"] = new() { ["chest"] = 92, ["waist"] = 76, ["hip"] = 100, ["neck"] = 36, ["height"] = 168 },
-            ["42"] = new() { ["chest"] = 96, ["waist"] = 80, ["hip"] = 104, ["neck"] = 37, ["height"] = 170 },
+            ["S"] = new() { ["chest"] = 92, ["waist"] = 78, ["hip"] = 94, ["neck"] = 38, ["height"] = 174, ["upperArm"] = 30, ["thigh"] = 54, ["shoulder"] = 15, ["armLength"] = 62, ["wrist"] = 17.5, ["inseam"] = 80, ["rise"] = 26, ["backLength"] = 44, ["head"] = 56.5, ["backWidth"] = 38.5 },
+            ["M"] = new() { ["chest"] = 100, ["waist"] = 86, ["hip"] = 100, ["neck"] = 40, ["height"] = 178, ["upperArm"] = 32, ["thigh"] = 58, ["shoulder"] = 15.5, ["armLength"] = 63, ["wrist"] = 18, ["inseam"] = 81, ["rise"] = 27, ["backLength"] = 45, ["head"] = 57, ["backWidth"] = 40 },
+            ["L"] = new() { ["chest"] = 108, ["waist"] = 96, ["hip"] = 106, ["neck"] = 42, ["height"] = 182, ["upperArm"] = 34, ["thigh"] = 62, ["shoulder"] = 16, ["armLength"] = 64, ["wrist"] = 18.5, ["inseam"] = 82, ["rise"] = 28, ["backLength"] = 46, ["head"] = 57.5, ["backWidth"] = 41.5 },
+            ["XL"] = new() { ["chest"] = 116, ["waist"] = 106, ["hip"] = 112, ["neck"] = 44, ["height"] = 184, ["upperArm"] = 36, ["thigh"] = 66, ["shoulder"] = 16.5, ["armLength"] = 65, ["wrist"] = 19, ["inseam"] = 82.5, ["rise"] = 29, ["backLength"] = 47, ["head"] = 58, ["backWidth"] = 43 },
+            ["36"] = new() { ["chest"] = 84, ["waist"] = 68, ["hip"] = 92, ["neck"] = 34, ["height"] = 164, ["upperArm"] = 26, ["thigh"] = 52, ["shoulder"] = 12.6, ["armLength"] = 57, ["wrist"] = 15.4, ["inseam"] = 75.5, ["rise"] = 25.2, ["backLength"] = 40.4, ["head"] = 54.5, ["backWidth"] = 34 },
+            ["38"] = new() { ["chest"] = 88, ["waist"] = 72, ["hip"] = 96, ["neck"] = 35, ["height"] = 166, ["upperArm"] = 27, ["thigh"] = 54, ["shoulder"] = 12.8, ["armLength"] = 57.5, ["wrist"] = 15.7, ["inseam"] = 76, ["rise"] = 25.6, ["backLength"] = 40.7, ["head"] = 54.8, ["backWidth"] = 34.5 },
+            ["40"] = new() { ["chest"] = 92, ["waist"] = 76, ["hip"] = 100, ["neck"] = 36, ["height"] = 168, ["upperArm"] = 28, ["thigh"] = 56, ["shoulder"] = 13, ["armLength"] = 58, ["wrist"] = 16, ["inseam"] = 76.5, ["rise"] = 26, ["backLength"] = 41, ["head"] = 55, ["backWidth"] = 35 },
+            ["42"] = new() { ["chest"] = 96, ["waist"] = 80, ["hip"] = 104, ["neck"] = 37, ["height"] = 170, ["upperArm"] = 29, ["thigh"] = 58, ["shoulder"] = 13.2, ["armLength"] = 58.5, ["wrist"] = 16.3, ["inseam"] = 77, ["rise"] = 26.4, ["backLength"] = 41.3, ["head"] = 55.3, ["backWidth"] = 36 },
         };
         foreach (var s in sizes) ProjectEditor.SetProfile(p, s, table[s]);
     }
@@ -69,6 +69,21 @@ public static class Kit
     public static Seam Sew(Project p, PieceBuilder a, string fromA, PieceBuilder b, string fromB, string name,
         int topstitch = 0, string? thread = null) =>
         ProjectEditor.AddSeam(p, a.Id, a.EdgeFrom(fromA), b.Id, b.EdgeFrom(fromB), thread, topstitch, name);
+
+    /// <summary>Seam of several edges per side; <paramref name="ease"/> is the intended length difference (A − B).</summary>
+    public static Seam SewMany(Project p, string name, (PieceBuilder Piece, string From)[] a, (PieceBuilder Piece, string From)[] b,
+        string? ease = null, int topstitch = 0, string? thread = null)
+    {
+        var seam = Sew(p, a[0].Piece, a[0].From, b[0].Piece, b[0].From, name, topstitch, thread);
+        foreach (var (piece, from) in a.Skip(1)) ProjectEditor.AddSeamEdge(p, seam.Id, true, piece.Id, piece.EdgeFrom(from));
+        foreach (var (piece, from) in b.Skip(1)) ProjectEditor.AddSeamEdge(p, seam.Id, false, piece.Id, piece.EdgeFrom(from));
+        ProjectEditor.SetSeamEase(p, seam.Id, ease);
+        return seam;
+    }
+
+    /// <summary>Half of the neckline, armhole… as a formula: the sum of the lengths of the given edges.</summary>
+    public static string Len(params (string Piece, string From)[] edges) =>
+        "(" + string.Join(" + ", edges.Select(e => $"{e.Piece}.{e.From}.len")) + ")";
 
     public static InstructionStep Step(Project p, string title, string body, PieceBuilder[] pieces, Seam[]? seams = null)
     {
