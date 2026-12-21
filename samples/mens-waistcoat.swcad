@@ -122,7 +122,15 @@
         "szyja": 38,
         "wzrost": 174,
         "obw\u00F3dRamienia": 30,
-        "udo": 54
+        "udo": 54,
+        "rami\u0119": 15,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 62,
+        "nadgarstek": 17.5,
+        "d\u0142ugo\u015B\u0107Nogi": 80,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 26,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 44,
+        "g\u0142owa": 56.5,
+        "szeroko\u015B\u0107Plec\u00F3w": 38.5
       }
     },
     {
@@ -134,7 +142,15 @@
         "szyja": 40,
         "wzrost": 178,
         "obw\u00F3dRamienia": 32,
-        "udo": 58
+        "udo": 58,
+        "rami\u0119": 15.5,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 63,
+        "nadgarstek": 18,
+        "d\u0142ugo\u015B\u0107Nogi": 81,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 27,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 45,
+        "g\u0142owa": 57,
+        "szeroko\u015B\u0107Plec\u00F3w": 40
       }
     },
     {
@@ -146,7 +162,15 @@
         "szyja": 42,
         "wzrost": 182,
         "obw\u00F3dRamienia": 34,
-        "udo": 62
+        "udo": 62,
+        "rami\u0119": 16,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 64,
+        "nadgarstek": 18.5,
+        "d\u0142ugo\u015B\u0107Nogi": 82,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 28,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 46,
+        "g\u0142owa": 57.5,
+        "szeroko\u015B\u0107Plec\u00F3w": 41.5
       }
     },
     {
@@ -158,7 +182,15 @@
         "szyja": 44,
         "wzrost": 184,
         "obw\u00F3dRamienia": 36,
-        "udo": 66
+        "udo": 66,
+        "rami\u0119": 16.5,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 65,
+        "nadgarstek": 19,
+        "d\u0142ugo\u015B\u0107Nogi": 82.5,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 29,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 47,
+        "g\u0142owa": 58,
+        "szeroko\u015B\u0107Plec\u00F3w": 43
       }
     }
   ],
@@ -808,6 +840,8 @@
       "edgeA": 1,
       "pieceB": "back",
       "edgeB": 1,
+      "moreA": [],
+      "moreB": [],
       "threadColor": "",
       "topstitchRows": 0,
       "topstitchDistance": 0.6,
@@ -820,6 +854,18 @@
       "edgeA": 3,
       "pieceB": "back",
       "edgeB": 3,
+      "moreA": [
+        {
+          "piece": "front",
+          "edge": 4
+        }
+      ],
+      "moreB": [
+        {
+          "piece": "back",
+          "edge": 4
+        }
+      ],
       "threadColor": "",
       "topstitchRows": 0,
       "topstitchDistance": 0.6,
@@ -1093,9 +1139,8 @@
             },
             {
               "pieceId": "back",
-              "side": "wrong",
-              "alignTo": "front:3",
-              "edge": 3,
+              "side": "right",
+              "edge": -1,
               "rotation": 0,
               "mirror": false,
               "interfacing": false,
@@ -1105,8 +1150,32 @@
           ],
           "stitches": [
             {
+              "pieceId": "front",
+              "edge": 3,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "front",
+              "edge": 4,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
               "pieceId": "back",
               "edge": 3,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "back",
+              "edge": 4,
               "offset": -1,
               "style": "seam",
               "from": 0,
@@ -1114,7 +1183,7 @@
             }
           ],
           "marks": [],
-          "pins": true
+          "pins": false
         },
         {
           "kind": "machine",

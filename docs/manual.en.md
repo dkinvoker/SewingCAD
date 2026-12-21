@@ -24,7 +24,7 @@ copy is kept every minute – with *Restore* and *Discard*.
 
 ### Formulas
 Every point coordinate is a formula, e.g. `waist/4 + 2`, `NS.x + shoulder`, `max(chest, hip)/4` or `back.A.y`
-(a point of another piece). Dragging a point **adjusts its formula** (adds an offset) instead of replacing it with a
+(a point of another piece), `front.SH.len` (the length of the edge that starts at point SH, e.g. to fit a sleeve or collar). Dragging a point **adjusts its formula** (adds an offset) instead of replacing it with a
 number. An edge can be a line, a Bézier curve (control points) or a **fold**, and can have its own allowance (e.g. 3 cm
 for a hem). Construction (control) points are not printed.
 
@@ -56,7 +56,14 @@ current values.
 - **Notions**: buttons, zippers, ribbons, patches, snaps, rivets, buckles, drawstrings, lace, fringe, labels – with colour
   and finish (plastic, metal, wood, horn, pearl…). Positions can be formulas; give a second point and a count to space
   buttons evenly.
-- **Seams**: which edges are sewn together, thread colour and topstitching rows. Edge lengths are compared.
+- **Seams**: which edges are sewn together, thread colour and topstitching rows. Edge lengths are compared. When a seam runs over several edges (a
+  waistband sewn to the front and the back) use *+ edge on this side*. *Intended difference* is ease or stretch: `3`
+  (cm), a formula, or `-15%` for ribbing.
+
+### Pattern check
+The bottom of the window tells whether the pattern fits **in every size**. SewingCAD compares the lengths of sewn edges
+(with darts closed and both sides of a fold counted), and checks outlines, fabric width, grain lines and whether sizes
+have all measurements they need. Click *Pattern check*, then an entry, to go to the problem.
 
 ## 5. 3D preview
 

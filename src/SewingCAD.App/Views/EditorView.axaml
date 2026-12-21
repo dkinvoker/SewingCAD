@@ -333,10 +333,10 @@
                   <StackPanel Spacing="6">
                     <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T SeamsHelp}" />
                     <Button Classes="small" Content="{l:T AddSeam}" Command="{Binding AddSeamCommand}" HorizontalAlignment="Left" />
-                    <ItemsControl ItemsSource="{Binding Seams}">
+                    <ItemsControl Name="SeamList" ItemsSource="{Binding Seams}">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:SeamRow">
-                          <Border Classes="card" Padding="8" Margin="0,0,0,6">
+                          <Border Classes="card" Classes.highlight="{Binding IsHighlighted}" Padding="8" Margin="0,0,0,6">
                             <StackPanel Spacing="4">
                               <Grid ColumnDefinitions="*,Auto">
                                 <TextBox Classes="small" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" />
@@ -348,17 +348,50 @@
                                 </ComboBox>
                                 <ComboBox Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding EdgesA}" SelectedItem="{Binding EdgeA}" />
                               </Grid>
+                              <ItemsControl ItemsSource="{Binding MoreA}">
+                                <ItemsControl.ItemTemplate>
+                                  <DataTemplate x:DataType="vm:SeamEdgeRow">
+                                    <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="4" Margin="10,0,0,4">
+                                      <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding $parent[UserControl].((vm:EditorViewModel)DataContext).Pieces}" SelectedItem="{Binding Piece}">
+                                        <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:PieceRow"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+                                      </ComboBox>
+                                      <ComboBox Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding Edges}" SelectedItem="{Binding Edge}" />
+                                      <Button Grid.Column="2" Classes="toolbar" Content="✕" Command="{Binding RemoveCommand}" />
+                                    </Grid>
+                                  </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                              </ItemsControl>
+                              <Button Classes="link" Name="AddEdgeA" Content="{l:T AddSeamEdge}" ToolTip.Tip="{l:T AddSeamEdgeTip}" Command="{Binding AddEdgeToACommand}" />
                               <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
                                 <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding $parent[UserControl].((vm:EditorViewModel)DataContext).Pieces}" SelectedItem="{Binding PieceB}">
                                   <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:PieceRow"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
                                 </ComboBox>
                                 <ComboBox Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding EdgesB}" SelectedItem="{Binding EdgeB}" />
                               </Grid>
+                              <ItemsControl ItemsSource="{Binding MoreB}">
+                                <ItemsControl.ItemTemplate>
+                                  <DataTemplate x:DataType="vm:SeamEdgeRow">
+                                    <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="4" Margin="10,0,0,4">
+                                      <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding $parent[UserControl].((vm:EditorViewModel)DataContext).Pieces}" SelectedItem="{Binding Piece}">
+                                        <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:PieceRow"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+                                      </ComboBox>
+                                      <ComboBox Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding Edges}" SelectedItem="{Binding Edge}" />
+                                      <Button Grid.Column="2" Classes="toolbar" Content="✕" Command="{Binding RemoveCommand}" />
+                                    </Grid>
+                                  </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                              </ItemsControl>
+                              <Button Classes="link" Name="AddEdgeB" Content="{l:T AddSeamEdge}" ToolTip.Tip="{l:T AddSeamEdgeTip}" Command="{Binding AddEdgeToBCommand}" />
                               <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="6">
                                 <ColorPicker Color="{Binding AvaloniaThreadColor}" Width="44" ToolTip.Tip="{l:T ThreadColor}" />
                                 <TextBlock Grid.Column="1" Classes="muted" VerticalAlignment="Center" Text="{l:T Topstitch}" />
                                 <TextBox Grid.Column="2" Classes="small" Text="{Binding TopstitchRows, UpdateSourceTrigger=LostFocus}" />
-                                <TextBlock Grid.Column="3" Classes="muted" VerticalAlignment="Center" Text="{Binding LengthCheck}" />
+                                <TextBlock Grid.Column="3" Classes="muted" VerticalAlignment="Center" Text="{Binding LengthCheck}" ToolTip.Tip="{Binding LengthDetails}" IsVisible="{Binding IsLengthOk}" />
+                                <TextBlock Grid.Column="3" Classes="error" VerticalAlignment="Center" Text="{Binding LengthCheck}" ToolTip.Tip="{Binding LengthDetails}" IsVisible="{Binding !IsLengthOk}" />
+                              </Grid>
+                              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" ToolTip.Tip="{l:T SeamEaseTip}">
+                                <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T SeamEase}" />
+                                <TextBox Grid.Column="1" Classes="small" Text="{Binding Ease, UpdateSourceTrigger=LostFocus}" />
                               </Grid>
                             </StackPanel>
                           </Border>
@@ -624,17 +657,31 @@
     <!-- ======================= status bar ======================= -->
     <Border Grid.Row="2" Classes="panel" BorderThickness="0,1,0,0" Padding="10,4">
       <DockPanel>
-        <Button DockPanel.Dock="Right" Classes="link" Content="{Binding ErrorSummary}" Foreground="{DynamicResource ErrorBrush}" IsVisible="{Binding HasErrors}">
+        <Button DockPanel.Dock="Right" Classes="link" Name="IssuesButton" Content="{Binding IssueSummary}" Foreground="{DynamicResource ErrorBrush}" IsVisible="{Binding HasIssues}">
           <Button.Flyout>
-            <Flyout>
-              <ItemsControl ItemsSource="{Binding Errors}" MaxWidth="500">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="x:String"><TextBlock Classes="error" Text="{Binding}" TextWrapping="Wrap" /></DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
+            <Flyout Placement="TopEdgeAlignedRight">
+              <StackPanel Width="440" Spacing="6">
+                <TextBlock Classes="h3" Text="{l:T PatternCheck}" />
+                <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T PatternCheckHelp}" />
+                <ScrollViewer MaxHeight="420">
+                  <ItemsControl ItemsSource="{Binding Issues}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:IssueRow">
+                        <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Margin="0,0,0,4" Command="{Binding GoCommand}" Click="OnIssueClick">
+                          <StackPanel>
+                            <TextBlock Text="{Binding Message}" Classes.error="{Binding IsError}" TextWrapping="Wrap" />
+                            <TextBlock Classes="muted" Text="{Binding Sizes}" TextWrapping="Wrap" />
+                          </StackPanel>
+                        </Button>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+              </StackPanel>
             </Flyout>
           </Button.Flyout>
         </Button>
+        <TextBlock DockPanel.Dock="Right" Classes="muted" Name="PatternOkText" Text="{l:T PatternOk}" IsVisible="{Binding IsPatternOk}" VerticalAlignment="Center" />
         <TextBlock Classes="muted" Name="StatusText" Text="{Binding Status}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
       </DockPanel>
     </Border>

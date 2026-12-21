@@ -478,4 +478,43 @@ public class UiTests
         window.Close();
         File.Delete(path);
     }
+
+    [AvaloniaFact]
+    public async Task PatternCheckListsProblemsAndOpensThem()
+    {
+        var (window, vm, _) = Open("pl");
+        vm.OpenSample("mens-tshirt");
+        var ed = vm.Editor!;
+        await ed.CheckPatternAsync();
+        Assert.True(ed.IsPatternOk);
+        // a sleeve cap no longer fitted to the armhole
+        ed.Apply(p => ProjectEditor.SetVariable(p, "wysGłówki", "18"));
+        await ed.CheckPatternAsync();
+        Assert.True(ed.HasIssues);
+        ed.SelectedTabIndex = 1;
+        ed.Issues.First(i => i.Issue.SeamId != null).GoCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(0, ed.SelectedTabIndex);
+        Assert.Equal(4, ed.SideTabIndex);
+        Assert.Single(ed.Seams, s => s.IsHighlighted);
+        Find<Button>(window, "IssuesButton").Flyout!.ShowAt(Find<Button>(window, "IssuesButton"));
+        Screenshots.Save(window, "pattern-check");
+        ed.IsDirty = false;
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void SeamCardAddsAndRemovesEdges()
+    {
+        var (window, vm, _) = Open();
+        vm.OpenSample("mens-tshirt");
+        var ed = vm.Editor!;
+        var row = ed.Seams.First(s => s.Model.MoreB.Count == 0);
+        row.AddEdgeToBCommand.Execute(null);
+        Assert.Single(row.Model.MoreB);
+        row.MoreB[0].RemoveCommand.Execute(null);
+        Assert.Empty(row.Model.MoreB);
+        ed.IsDirty = false;
+        window.Close();
+    }
 }

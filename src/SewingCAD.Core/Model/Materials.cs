@@ -54,6 +54,15 @@ public sealed class Seam
     public int EdgeA { get; set; }
     public string PieceB { get; set; } = "";
     public int EdgeB { get; set; }
+    /// <summary>Further edges on side A, in sewing order (e.g. a waistband sewn to the front and the back).</summary>
+    public List<SeamEdge> MoreA { get; set; } = [];
+    /// <summary>Further edges on side B, in sewing order.</summary>
+    public List<SeamEdge> MoreB { get; set; } = [];
+    /// <summary>
+    /// Intended difference between side A and side B: a formula in cm ("3") or a percentage of side B ("-15%", stretched
+    /// ribbing). Empty = the sides should have the same length.
+    /// </summary>
+    public string? Ease { get; set; }
     /// <summary>Thread colour (#RRGGBB), empty = project default.</summary>
     public string ThreadColor { get; set; } = "";
     /// <summary>Visible topstitching rows on the outside (0 = none).</summary>
@@ -62,6 +71,14 @@ public sealed class Seam
     public double TopstitchDistance { get; set; } = 0.6;
     /// <summary>Stitch length in mm.</summary>
     public double StitchLength { get; set; } = 2.5;
+}
+
+/// <summary>An outline edge taking part in a seam.</summary>
+public sealed class SeamEdge
+{
+    public string Piece { get; set; } = "";
+    /// <summary>Index of the outline segment.</summary>
+    public int Edge { get; set; }
 }
 
 /// <summary>Buttons, zippers, ribbons, patches, snaps, fringes and other notions.</summary>

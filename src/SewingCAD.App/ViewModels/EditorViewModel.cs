@@ -231,8 +231,6 @@ public sealed partial class EditorViewModel : ViewModelBase
 
     public Piece? CurrentPiece => SelectedPiece?.Model;
     public EvaluatedPiece? CurrentEvaluated => CurrentPiece == null ? null : Evaluated.Piece(CurrentPiece.Id);
-    public bool HasErrors => Errors.Count > 0;
-    public string ErrorSummary => Errors.Count == 0 ? L["NoErrors"] : Loc.Instance.Format("ErrorsCount", Errors.Count);
 
     partial void OnSelectedPieceChanged(PieceRow? value)
     {
@@ -492,8 +490,7 @@ public sealed partial class EditorViewModel : ViewModelBase
             if (SelectedPiece != null && !Pieces.Contains(SelectedPiece)) SelectedPiece = Pieces.FirstOrDefault();
             RebuildPieceDetails();
             SyncStrings(Errors, Evaluated.AllErrors.Select(e => e.ToString()).ToList());
-            OnPropertyChanged(nameof(HasErrors));
-            OnPropertyChanged(nameof(ErrorSummary));
+            ScheduleCheck();
             OnPropertyChanged(nameof(ProfileChoices));
             OnPropertyChanged(nameof(ActiveProfile));
             foreach (var r in Measurements) r.Refresh();
@@ -851,7 +848,16 @@ public sealed partial class EditorViewModel : ViewModelBase
     }
 
     public void RemoveSegmentRow(SegmentRow row) =>
-        Apply(_ => (row.IsInternal ? row.Piece.InternalLines : row.Piece.Outline).Remove(row.Model));
+        Apply(p =>
+        {
+            if (row.IsInternal) row.Piece.InternalLines.Remove(row.Model);
+            else
+                ProjectEditor.EditOutline(p, row.Piece, () =>
+                {
+                    row.Piece.Outline.Remove(row.Model);
+                    return null;
+                });
+        });
 
     public void MoveSegmentRow(SegmentRow row, int delta)
     {
@@ -859,7 +865,16 @@ public sealed partial class EditorViewModel : ViewModelBase
         var i = list.IndexOf(row.Model);
         var j = i + delta;
         if (i < 0 || j < 0 || j >= list.Count) return;
-        Apply(_ => (list[i], list[j]) = (list[j], list[i]));
+        Apply(p =>
+        {
+            if (row.IsInternal) (list[i], list[j]) = (list[j], list[i]);
+            else
+                ProjectEditor.EditOutline(p, row.Piece, () =>
+                {
+                    (list[i], list[j]) = (list[j], list[i]);
+                    return null;
+                });
+        });
     }
 
     // ---- canvas interaction helpers (coordinates in piece space, cm)
@@ -970,11 +985,7 @@ public sealed partial class EditorViewModel : ViewModelBase
         Apply(p => ProjectEditor.AddSeam(p, a.Id, 0, b.Id, 0));
     }
 
-    public void RemoveSeamRow(SeamRow row) => Apply(p =>
-    {
-        p.Seams.Remove(row.Model);
-        foreach (var s in p.Instructions) s.Seams.Remove(row.Model.Id);
-    });
+    public void RemoveSeamRow(SeamRow row) => Apply(p => ProjectEditor.RemoveSeam(p, row.Model));
 
     // ------------------------------------------------------------------ instructions
 

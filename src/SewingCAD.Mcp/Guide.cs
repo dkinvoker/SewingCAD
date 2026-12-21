@@ -46,8 +46,11 @@ Draft half-pieces for symmetric fronts/backs and set `cutOnFold` (centre edge wi
 The 3D preview mirrors fold/pair pieces automatically.
 
 ## Seams, notions, embroidery
-- `add_seam(pieceA, edgeA, pieceB, edgeB, threadColor, topstitchRows)` – evaluate reports both lengths: they should match
-  (ease in sleeves is fine).
+- `add_seam(pieceA, edgeA, pieceB, edgeB, threadColor, topstitchRows)` – joins two edges; `moreA` / `moreB`
+  (["back:0"]) continue a side on further edges (waistband to front + back). `ease` is the intended difference
+  (cm or "-15%"). Give one seam per real seam; a mirrored pair is sewn left and right automatically.
+- Formulas can use edge lengths: `front.SH.len` is the length of the edge of piece `front` that starts at point SH.
+  Draft bands and sleeve caps from them (`(front.CN.len + back.CN.len)*2*0.87`) so that every size fits.
 - `add_accessory` – buttons (count + x2,y2 to space them), zipper, ribbon, patch (with text), snap, clip, fringe, rivet,
   buckle, drawstring, lace, label.
 - `add_embroidery_stroke` (free-hand polyline) or `add_text_embroidery` (lettering/monograms).
@@ -57,7 +60,7 @@ The 3D preview mirrors fold/pair pieces automatically.
 seams, collar, sleeves, side seams, hems, buttonholes, pressing. `set_step_pose` positions pieces in 3D for a step.
 
 ## Checking
-`evaluate` (problems, sizes, seam lengths), `render_preview(view="pattern"|"3d")` then read the PNG,
+`check_pattern` (all sizes: seam lengths, outlines, missing measurements), `evaluate` (sizes, edge lengths), `render_preview(view="pattern"|"3d")` then read the PNG,
 `export_pdf` for printing, `export_booklet_pdf` for an illustrated sewing booklet, `get_shopping_list` for fabric lengths and notions. Study `list_samples` / `open_sample` (e.g. men's shirt) to copy proven drafting.
 """;
 }

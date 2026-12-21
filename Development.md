@@ -69,7 +69,7 @@ without a GPU under Xvfb: `SEWINGCAD_ALLOW_LLVMPIPE=1 xvfb-run SewingCAD --previ
 files written by a newer version are refused. Main parts: `measurements` (name, value, description), `variables` (name, formula),
 `profiles` (named measurement overrides) and `activeProfile`, `pieces` (points with `x`/`y` formulas, `outline`
 segments `{kind, from, to, control1, control2, seamAllowance, isFold, label}`, `internalLines`, `notches`, `grainline`,
-`placement`), `materials`, `seams`, `accessories`, `embroideries` (strokes as flat `[x, y, …]` lists in piece cm),
+`placement`), `materials`, `seams` (first edge of each side, `moreA`/`moreB`, `ease`), `accessories`, `embroideries` (strokes as flat `[x, y, …]` lists in piece cm),
 `instructions` (Markdown `body`, `pieces`, `seams`, `poses`).
 
 ## Build, test, release
@@ -104,6 +104,7 @@ Status: ✅ done · 🔜 planned · 💭 maybe later
 | ✅ | **Nested size print** | all profiles (S–XL) on top of each other in different colours/dashes, the classic multi-size sheet: ⚙ → *All sizes nested on one pattern*, MCP `export_pdf nested=true` (`Core/Export/NestedSizes.cs`, v0.9) |
 | 🔜 | **Dart and slash-and-spread tools** | rotate a dart, add fullness by cutting and spreading a piece; tools that write formulas, not numbers |
 | 🔜 | **Faster drape** | parallel constraint solving (graph colouring), mesh caching, GPU simulation |
+| ✅ | **Pattern check** | seam lengths, outlines, measurements in every size (`Core/Evaluation/PatternCheck.cs`, `SeamCheck.cs`, v0.15); outline edits go through `ProjectEditor.EditOutline` so that seams follow their edges |
 | 🔜 | **Seam walking** | walk two edges against each other to check notches and lengths visually |
 | 🔜 | **Measurement import** | CSV / JSON import of measurement sets, a "how to measure" picture guide |
 | 💭 | **Industry export** | DXF-AAMA / ASTM export for cutting tables and plotters |

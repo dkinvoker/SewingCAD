@@ -177,7 +177,7 @@ public sealed class SewingTools(McpSession session)
                 internalLines = ep.Source.InternalLines.Select((s, i) => new { index = i, s.From, s.To, kind = s.Kind.ToString(), s.Control1, s.Control2, s.Label }),
                 ep.Source.Notches, ep.Source.Grainline,
             }),
-            seams = p.Seams.Select(s => new { s.Id, s.Name, s.PieceA, s.EdgeA, s.PieceB, s.EdgeB, s.ThreadColor, s.TopstitchRows }),
+            seams = p.Seams.Select(s => new { s.Id, s.Name, s.PieceA, s.EdgeA, s.PieceB, s.EdgeB, s.MoreA, s.MoreB, s.Ease, s.ThreadColor, s.TopstitchRows }),
             accessories = p.Accessories.Select(a => new { a.Id, a.Type, a.Name, a.PieceId, a.X, a.Y, a.X2, a.Y2, a.Count, a.Size, a.Color, a.Finish }),
             embroideries = p.Embroideries.Select(e => new { e.Id, e.Name, e.PieceId, strokes = e.Strokes.Count }),
             instructions = p.Instructions.Select((s, i) => new { index = i, s.Title, s.Pieces }),
@@ -439,7 +439,13 @@ public sealed class SewingTools(McpSession session)
             var pc = ProjectEditor.GetPiece(p, piece);
             var list = @internal ? pc.InternalLines : pc.Outline;
             if (index < 0 || index >= list.Count) throw new EditException("Index out of range");
-            list.RemoveAt(index);
+            if (@internal) list.RemoveAt(index);
+            else
+                ProjectEditor.EditOutline(p, pc, () =>
+                {
+                    list.RemoveAt(index);
+                    return null;
+                });
         });
 
     [McpServerTool(Name = "set_markings")]
@@ -504,9 +510,21 @@ public sealed class SewingTools(McpSession session)
     public string RemoveMaterial(string id) => Mutate(p => ProjectEditor.RemoveMaterial(p, id));
 
     [McpServerTool(Name = "add_seam")]
-    [Description("Declares that outline edge edgeA of pieceA is sewn to edge edgeB of pieceB (0-based indexes). Thread colour and topstitch rows (0-3) appear in the 3D preview; get_project reports lengths so you can check they match.")]
-    public string AddSeam(string pieceA, int edgeA, string pieceB, int edgeB, string? threadColor = null, int topstitchRows = 0, string? name = null) =>
-        Mutate(p => ProjectEditor.AddSeam(p, pieceA, edgeA, pieceB, edgeB, threadColor, topstitchRows, name), p => new { id = p.Seams[^1].Id });
+    [Description("Declares that outline edge edgeA of pieceA is sewn to edge edgeB of pieceB (0-based indexes). Thread colour and topstitch rows (0-3) appear in the 3D preview; check_pattern verifies the lengths in every size. A side made of several edges (waistband to front + back, sleeve to back + yoke): list the rest in moreA / moreB as pieceId:edgeIndex. ease = intended difference A - B: cm formula (3) or percent of B (-15% for stretched ribbing).")]
+    public string AddSeam(string pieceA, int edgeA, string pieceB, int edgeB, string? threadColor = null, int topstitchRows = 0, string? name = null,
+        List<string>? moreA = null, List<string>? moreB = null, string? ease = null) =>
+        Mutate(p =>
+        {
+            var seam = ProjectEditor.AddSeam(p, pieceA, edgeA, pieceB, edgeB, threadColor, topstitchRows, name);
+            foreach (var (list, sideA) in new[] { (moreA, true), (moreB, false) })
+            foreach (var item in list ?? [])
+            {
+                var colon = item.LastIndexOf(':');
+                if (colon <= 0 || !int.TryParse(item[(colon + 1)..], out var edge)) throw new EditException($"'{item}' is not pieceId:edgeIndex");
+                ProjectEditor.AddSeamEdge(p, seam.Id, sideA, item[..colon], edge);
+            }
+            ProjectEditor.SetSeamEase(p, seam.Id, ease);
+        }, p => new { id = p.Seams[^1].Id });
 
     [McpServerTool(Name = "add_accessory")]
     [Description("Adds a notion on a piece. type: button, zipper, ribbon, patch, snap, clip, fringe, rivet, buckle, drawstring, lace, label. Position x,y are formulas in piece coordinates; linear types (zipper, ribbon, fringe, lace, drawstring) also need x2,y2; count>1 repeats evenly from (x,y) to (x2,y2) (e.g. buttons on a placket). finish: plastic, metal, wood, horn, pearl, fabric, leather.")]
@@ -651,12 +669,19 @@ public sealed class SewingTools(McpSession session)
             }),
             seams = p.Seams.Select(s =>
             {
-                var a = ev.Piece(s.PieceA)?.Edges.ElementAtOrDefault(s.EdgeA);
-                var b = ev.Piece(s.PieceB)?.Edges.ElementAtOrDefault(s.EdgeB);
-                return new { s.Name, lengthA = a == null ? "?" : N(a.Length), lengthB = b == null ? "?" : N(b.Length) };
+                var m = SeamCheck.Measure(ev, s);
+                return new { s.Name, lengthA = N(m.A), lengthB = N(m.B), ease = N(m.Ease), ok = m.Ok, error = m.Error };
             }),
             fabricCm2 = ev.FabricAreaByMaterial().ToDictionary(kv => kv.Key, kv => N(kv.Value)),
         });
+    }
+
+    [McpServerTool(Name = "check_pattern", ReadOnly = true)]
+    [Description("Checks the pattern in the default measurements and in every size: formulas, closed outlines, seam lengths (several edges, darts and intended ease included), pieces wider than the fabric, missing grain lines, sizes lacking a measurement the pattern uses. Run it before exporting.")]
+    public string CheckPattern()
+    {
+        var issues = PatternCheck.Run(session.Require());
+        return Ok(new { ok = issues.Count == 0, issues = issues.Select(i => new { kind = i.Kind.ToString(), i.Message, i.PieceId, i.SeamId, sizes = i.AllSizes ? "all" : string.Join(", ", i.Sizes) }) });
     }
 
     [McpServerTool(Name = "export_pdf")]

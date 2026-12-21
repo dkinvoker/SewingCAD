@@ -39,6 +39,8 @@ public sealed class EvaluatedPiece
 public sealed class EvaluatedProject
 {
     public required Project Source { get; init; }
+    /// <summary>Measurement values the project was evaluated with instead of its own (null = none).</summary>
+    public IReadOnlyDictionary<string, double>? Overrides { get; init; }
     public Dictionary<string, double> Values { get; } = new(StringComparer.Ordinal);
     public List<EvaluatedPiece> Pieces { get; } = [];
     public List<EvaluationError> Errors { get; } = [];
@@ -68,7 +70,7 @@ public static class ProjectEvaluator
     public static EvaluatedProject Evaluate(Project project, IReadOnlyDictionary<string, double>? measurementOverrides = null)
     {
         var scope = new Scope(project, measurementOverrides);
-        var result = new EvaluatedProject { Source = project };
+        var result = new EvaluatedProject { Source = project, Overrides = measurementOverrides };
 
         foreach (var m in project.Measurements)
             if (scope.TryResolve(m.Name, out var v)) result.Values[m.Name] = v;
@@ -194,35 +196,40 @@ public static class ProjectEvaluator
 
         try
         {
-            var a = Get(seg.From);
-            var b = Get(seg.To);
-            switch (seg.Kind)
-            {
-                case SegmentKind.Quadratic:
-                {
-                    var c = Get(seg.Control1);
-                    var n = Bezier.Steps(a, c, b);
-                    var list = new List<Vec2>(n + 1);
-                    for (var i = 0; i <= n; i++) list.Add(Bezier.Quadratic(a, c, b, i / (double)n));
-                    return list;
-                }
-                case SegmentKind.Cubic:
-                {
-                    var c1 = Get(seg.Control1);
-                    var c2 = Get(seg.Control2 ?? seg.Control1);
-                    var n = Bezier.Steps(a, c1, c2, b);
-                    var list = new List<Vec2>(n + 1);
-                    for (var i = 0; i <= n; i++) list.Add(Bezier.Cubic(a, c1, c2, b, i / (double)n));
-                    return list;
-                }
-                default:
-                    return [a, b];
-            }
+            return FlattenPoints(seg, Get);
         }
         catch (ExpressionException ex)
         {
             ev.Errors.Add(new EvaluationError(location, ex.Message));
             return null;
+        }
+    }
+
+    private static List<Vec2> FlattenPoints(Segment seg, Func<string?, Vec2> get)
+    {
+        var a = get(seg.From);
+        var b = get(seg.To);
+        switch (seg.Kind)
+        {
+            case SegmentKind.Quadratic:
+            {
+                var c = get(seg.Control1);
+                var n = Bezier.Steps(a, c, b);
+                var list = new List<Vec2>(n + 1);
+                for (var i = 0; i <= n; i++) list.Add(Bezier.Quadratic(a, c, b, i / (double)n));
+                return list;
+            }
+            case SegmentKind.Cubic:
+            {
+                var c1 = get(seg.Control1);
+                var c2 = get(seg.Control2 ?? seg.Control1);
+                var n = Bezier.Steps(a, c1, c2, b);
+                var list = new List<Vec2>(n + 1);
+                for (var i = 0; i <= n; i++) list.Add(Bezier.Cubic(a, c1, c2, b, i / (double)n));
+                return list;
+            }
+            default:
+                return [a, b];
         }
     }
 
@@ -264,6 +271,16 @@ public static class ProjectEvaluator
         private double Coord(Piece piece, PatternPoint p, char axis) =>
             Cached($"pt:{piece.Id}:{p.Name}.{axis}", () => Eval(axis == 'x' ? p.X : p.Y, piece));
 
+        private Piece? FindPiece(string idOrName) =>
+            _project.Pieces.FirstOrDefault(x => x.Id == idOrName)
+            ?? _project.Pieces.FirstOrDefault(x => x.Name.Replace(" ", "") == idOrName);
+
+        private double EdgeLength(Piece piece, Segment seg) => Cached($"len:{piece.Id}:{seg.From}", () =>
+        {
+            Vec2 Get(string? name) => EvalPoint(piece, piece.FindPoint(name ?? "") ?? throw new ExpressionException(CoreText.F("Unknown point '{0}'", name)));
+            return Polygon.Length(FlattenPoints(seg, Get), false);
+        });
+
         private double Cached(string key, Func<double> compute)
         {
             if (_cache.TryGetValue(key, out var v)) return v;
@@ -294,12 +311,22 @@ public static class ProjectEvaluator
                 }
 
                 var parts = identifier.Split('.');
+                // length of the outline edge that starts at a point: "SH.len", "front.SH.len"
+                if (parts.Length is 2 or 3 && parts[^1] is "len")
+                {
+                    var owner = parts.Length == 2 ? piece : scope.FindPiece(parts[0]);
+                    var edge = owner?.Outline.FirstOrDefault(s => s.From == parts[^2]);
+                    if (edge != null)
+                    {
+                        value = scope.EdgeLength(owner!, edge);
+                        return true;
+                    }
+                }
                 if (parts.Length == 2 && piece != null && IsAxis(parts[1]))
                     return TryPoint(piece, parts[0], parts[1], out value);
                 if (parts.Length == 3 && IsAxis(parts[2]))
                 {
-                    var other = scope._project.Pieces.FirstOrDefault(x => x.Id == parts[0])
-                                ?? scope._project.Pieces.FirstOrDefault(x => x.Name.Replace(" ", "") == parts[0]);
+                    var other = scope.FindPiece(parts[0]);
                     if (other != null) return TryPoint(other, parts[1], parts[2], out value);
                 }
                 value = 0;

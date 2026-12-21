@@ -14,7 +14,7 @@ public static partial class Samples
             ("pantLen", len, "Długość od talii do dołu"),
             ("kneeHalf", knee, "Połowa szerokości w kolanie"),
             ("hemHalf", hem, "Połowa szerokości dołu"),
-            ("wbW", "waist + 8", "Długość paska"));
+            ("wbW", $"{Len(("front", "W0"), ("back", "W0"))}*2 + 4", "Długość paska: talia spodni i 4 cm zakładki"));
     }
 
     // ------------------------------------------------------------------ 9. chinos
@@ -47,9 +47,9 @@ public static partial class Samples
             .Pt("P1", "waist/4 - 2", "0").Pt("P2", "H.x - 0.3", "17").Line("P1", "P2", "kieszeń skośna")
             .Pt("Z1", "0", "0").Pt("Z2", "0", "rise - 8").Pt("Z3", "3.5", "rise - 10").Line("Z1", "Z2", "rozporek");
         var back = Trouser(p, "back", "Tył nogawki", "twill", back: true).Allowance("1")
-            .Pt("D1", "waist/8 + 2", "-1.5").Pt("D2", "waist/8 + 2.5", "10").Line("D1", "D2", "zaszewka")
+            .Pt("D1", "waist/8 + 1.2", "-1.2").Pt("D2", "waist/8 + 2.5", "10").Pt("D3", "waist/8 + 2.7", "-1.05").Line("D1", "D2", "zaszewka").Line("D2", "D3", "zaszewka")
             .Pt("K1", "5", "8").Pt("K2", "18", "7.5").Line("K1", "K2", "kieszeń wpuszczana");
-        var wb = Rect(p, "waistband", "Pasek", "twill", "wbW", "8", "waistband").Allowance("1").Note("Złóż na pół, flizelina na całą długość.");
+        var wb = Rect(p, "waistband", "Pasek", "twill", "wbW - 3", "8", "waistband").Allowance("1").Note("Złóż na pół, flizelina na całą długość.");
         wb.Piece.Placement.Folded = true;
         wb.Place("waistband", top: 44);
         var bag = Rect(p, "pocketBag", "Worek kieszeni", "pocketing", "17", "30").Cut(4).Allowance("1");
@@ -57,11 +57,11 @@ public static partial class Samples
         ProjectEditor.AddAccessory(p, AccessoryTypes.Button, wb.Id, "2.5", "2", size: 1.5, color: "#6B5A3C", finish: "horn", name: "Guzik paska");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Zipper, front.Id, "1.5", "1", "1.5", "rise - 9", size: 0.6, color: "#A89468", finish: "metal", name: "Zamek rozporka");
         var t = "#A89468";
-        var s1 = Sew(p, front, "WS", back, "WS", "Szew boczny", 0, t);
-        var s2 = Sew(p, front, "HI", back, "HI", "Szew wewnętrzny", 0, t);
+        var s1 = SewMany(p, "Szew boczny", [(front, "WS"), (front, "H"), (front, "KO")], [(back, "WS"), (back, "H"), (back, "KO")], null, 0, t);
+        var s2 = SewMany(p, "Szew wewnętrzny", [(front, "HI"), (front, "KI")], [(back, "HI"), (back, "KI")], null, 0, t);
         var s3 = Sew(p, front, "CX", front, "CX", "Krok przodu", 2, t);
         var s3b = Sew(p, back, "CX", back, "CX", "Krok tyłu", 2, t);
-        var s4 = Sew(p, wb, "C", front, "W0", "Pasek", 1, t);
+        var s4 = SewMany(p, "Pasek", [(wb, "C")], [(front, "W0"), (back, "W0")], "4", 1, t);
         Step(p, "Krojenie i oznaczenia", """
             1. Diagonal ma skośny prążek – wszystkie nogawki tnij **w jednym kierunku** (góra wykroju w tę samą stronę),
                inaczej nogawki będą się różnić odcieniem.
@@ -187,11 +187,11 @@ public static partial class Samples
         ProjectEditor.AddAccessory(p, AccessoryTypes.Button, wb.Id, "2.5", "2", size: 1.7, color: "#9A9A9A", finish: "metal", name: "Guzik jeansowy");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Patch, wb.Id, "wbW/2 + 5", "2", size: 6, color: "#8B5A2B", finish: "leather", name: "Naszywka skórzana", text: "SC");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Zipper, front.Id, "1.5", "1", "1.5", "rise - 9", size: 0.6, color: "#9A9A9A", finish: "metal", name: "Zamek");
-        var s2 = Sew(p, front, "HI", back, "HI", "Szew wewnętrzny", 2, t);
+        var s2 = SewMany(p, "Szew wewnętrzny", [(front, "HI"), (front, "KI")], [(back, "HI"), (back, "KI")], null, 2, t);
         var s3 = Sew(p, front, "CX", front, "CX", "Krok przodu", 2, t);
         var s3b = Sew(p, back, "CX", back, "CX", "Krok tyłu", 2, t);
-        var s4 = Sew(p, front, "WS", back, "WS", "Boki", 0, t);
-        var s5 = Sew(p, wb, "C", front, "W0", "Pasek", 1, t);
+        var s4 = SewMany(p, "Boki", [(front, "WS"), (front, "H"), (front, "KO")], [(back, "WS"), (back, "H"), (back, "KO")], null, 0, t);
+        var s5 = SewMany(p, "Pasek", [(wb, "C")], [(front, "W0"), (back, "W0")], "4", 1, t);
         Step(p, "Krojenie", """
             1. Denim **zdekatyzuj** dwukrotnie (pranie 40°C) – surowy denim kurczy się nawet 8%.
             2. Złóż wzdłuż prawą stroną do środka. Nogawki tnij w jednym kierunku, nitka prosta równolegle do brzegu.
@@ -278,14 +278,14 @@ public static partial class Samples
         p.ThreadColor = "#2E4A62";
         MenSizes(p, "S", "M", "L", "XL");
         TrouserVars(p, "rise + inseam*0.25", "14", "14");
-        var front = Trouser(p, "front", "Przód", "linen", back: false).Allowance("1").Sa("W0", "4.5", "tunel na gumę");
-        var back = Trouser(p, "back", "Tył", "linen", back: true).Allowance("1").Sa("W0", "4.5", "tunel na gumę");
+        var front = Trouser(p, "front", "Przód", "linen", back: false, pullOn: true).Allowance("1").Sa("W0", "4.5", "tunel na gumę");
+        var back = Trouser(p, "back", "Tył", "linen", back: true, pullOn: true, hemHalf: "(hemHalf + 2.7)", kneeHalf: "(kneeHalf + 2.7)", crotchDrop: "0.7").Allowance("1").Sa("W0", "4.5", "tunel na gumę");
         var pocket = Piece(p, "pocket", "Kieszeń w szwie", "linen")
             .Pt("A", "0", "0").Pt("B", "0", "18").Pt("C", "12", "20").Pt("D", "14", "8").Pt("c1", "15", "18", true)
-            .Outline("A", "B", "C", "D").Q("C", "c1").Cut(4, pair: true).Place("flat").Allowance("1");
+            .Outline("A", "B", "C", "D").Q("C", "c1").Grain("7", "5", "17").Cut(4, pair: true).Place("flat").Allowance("1");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Drawstring, front.Id, "1", "1", "6", "12", size: 0.6, color: "#F0EBDD", finish: "fabric", name: "Sznurek");
-        var s1 = Sew(p, front, "WS", back, "WS", "Boki z kieszeniami");
-        var s2 = Sew(p, front, "HI", back, "HI", "Szew wewnętrzny");
+        var s1 = SewMany(p, "Boki z kieszeniami", [(front, "WS"), (front, "H"), (front, "KO")], [(back, "WS"), (back, "H"), (back, "KO")]);
+        var s2 = SewMany(p, "Szew wewnętrzny", [(front, "HI"), (front, "KI")], [(back, "HI"), (back, "KI")]);
         var s3 = Sew(p, front, "CX", front, "CX", "Krok przodu");
         var s3b = Sew(p, back, "CX", back, "CX", "Krok tyłu");
         Step(p, "Krojenie i obrzucanie", """
@@ -346,16 +346,16 @@ public static partial class Samples
         TrouserVars(p, "rise + inseam - 7", "11", "7");
         var front = Trouser(p, "front", "Przód", "fleece", back: false).Allowance("1");
         var back = Trouser(p, "back", "Tył", "fleece", back: true).Allowance("1");
-        var wb = Rect(p, "waistband", "Pasek", "fleece", "waist*0.95", "10", "waistband").Allowance("1");
+        var wb = Rect(p, "waistband", "Pasek", "fleece", $"{Len(("front", "W0"), ("back", "W0"))}*2*0.88", "10", "waistband").Allowance("1");
         wb.Piece.Placement.Folded = true;
         wb.Place("waistband", top: 44);
         var cuff = Rect(p, "cuff", "Ściągacz nogawki", "rib", "hemHalf*4*0.8", "18").Cut(2).Allowance("0.8");
-        ProjectEditor.AddAccessory(p, AccessoryTypes.Drawstring, wb.Id, "waist*0.95/2 - 2", "2", "waist*0.95/2 - 5", "16", size: 0.7, color: "#E6E6E6", finish: "fabric", name: "Sznurek");
-        var s1 = Sew(p, front, "WS", back, "WS", "Boki");
-        var s2 = Sew(p, front, "HI", back, "HI", "Szew wewnętrzny");
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Drawstring, wb.Id, "B.x/2 - 2", "2", "B.x/2 - 5", "16", size: 0.7, color: "#E6E6E6", finish: "fabric", name: "Sznurek");
+        var s1 = SewMany(p, "Boki", [(front, "WS"), (front, "H"), (front, "KO")], [(back, "WS"), (back, "H"), (back, "KO")]);
+        var s2 = SewMany(p, "Szew wewnętrzny", [(front, "HI"), (front, "KI")], [(back, "HI"), (back, "KI")]);
         var s3 = Sew(p, front, "CX", front, "CX", "Krok przodu");
         var s3b = Sew(p, back, "CX", back, "CX", "Krok tyłu");
-        var s4 = Sew(p, wb, "C", front, "W0", "Pasek");
+        var s4 = SewMany(p, "Pasek", [(wb, "C")], [(front, "W0"), (back, "W0")], "-12%");
         Step(p, "Krojenie", """
             1. Dresówkę złóż wzdłuż prawą stroną do środka, nogawki ułóż wzdłuż kolumienek.
             2. Pasek tnij **w poprzek** (rozciągliwość wzdłuż paska), ściągacze nogawek z ribu.
@@ -406,11 +406,11 @@ public static partial class Samples
         p.ThreadColor = "#2D4F8A";
         MenSizes(p, "S", "M", "L", "XL");
         TrouserVars(p, "rise + inseam + 1", "14", "13");
-        var front = Trouser(p, "front", "Przód", "cotton", back: false).Allowance("1").Sa("W0", "4", "tunel");
-        var back = Trouser(p, "back", "Tył", "cotton", back: true).Allowance("1").Sa("W0", "4", "tunel");
+        var front = Trouser(p, "front", "Przód", "cotton", back: false, pullOn: true).Allowance("1").Sa("W0", "4", "tunel");
+        var back = Trouser(p, "back", "Tył", "cotton", back: true, pullOn: true).Allowance("1").Sa("W0", "4", "tunel");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Label, back.Id, "4", "2", size: 3, color: "#FFFFFF", finish: "fabric", name: "Metka", text: "ZZZ");
-        var s1 = Sew(p, front, "WS", back, "WS", "Boki");
-        var s2 = Sew(p, front, "HI", back, "HI", "Szew wewnętrzny");
+        var s1 = SewMany(p, "Boki", [(front, "WS"), (front, "H"), (front, "KO")], [(back, "WS"), (back, "H"), (back, "KO")]);
+        var s2 = SewMany(p, "Szew wewnętrzny", [(front, "HI"), (front, "KI")], [(back, "HI"), (back, "KI")]);
         var s3 = Sew(p, front, "CX", front, "CX", "Krok przodu");
         var s3b = Sew(p, back, "CX", back, "CX", "Krok tyłu");
         Step(p, "Krojenie w paski", """

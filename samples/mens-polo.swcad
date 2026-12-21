@@ -103,7 +103,7 @@
     },
     {
       "name": "g\u0142\u0119bPachy",
-      "formula": "klatka/8 \u002B 10",
+      "formula": "klatka/8 \u002B 13",
       "description": "G\u0142\u0119boko\u015B\u0107 pachy"
     },
     {
@@ -112,13 +112,18 @@
       "description": "Szeroko\u015B\u0107 r\u0119kawa"
     },
     {
+      "name": "podkr\u00F3jPachy",
+      "formula": "(front.SH.len \u002B back.SH.len)/2",
+      "description": "Podkr\u00F3j pachy (\u015Brednia przodu i ty\u0142u)"
+    },
+    {
       "name": "wysG\u0142\u00F3wki",
-      "formula": "10",
-      "description": "G\u0142\u00F3wka"
+      "formula": "sqrt(max((podkr\u00F3jPachy/1.016)^2 - (szerR\u0119kawa/2)^2; 16))",
+      "description": "Wysoko\u015B\u0107 g\u0142\u00F3wki dopasowana do podkroju"
     },
     {
       "name": "d\u0142R\u0119kawa",
-      "formula": "20",
+      "formula": "wysG\u0142\u00F3wki \u002B 10",
       "description": "D\u0142ugo\u015B\u0107 r\u0119kawa"
     },
     {
@@ -137,7 +142,15 @@
         "szyja": 38,
         "wzrost": 174,
         "obw\u00F3dRamienia": 30,
-        "udo": 54
+        "udo": 54,
+        "rami\u0119": 15,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 62,
+        "nadgarstek": 17.5,
+        "d\u0142ugo\u015B\u0107Nogi": 80,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 26,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 44,
+        "g\u0142owa": 56.5,
+        "szeroko\u015B\u0107Plec\u00F3w": 38.5
       }
     },
     {
@@ -149,7 +162,15 @@
         "szyja": 40,
         "wzrost": 178,
         "obw\u00F3dRamienia": 32,
-        "udo": 58
+        "udo": 58,
+        "rami\u0119": 15.5,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 63,
+        "nadgarstek": 18,
+        "d\u0142ugo\u015B\u0107Nogi": 81,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 27,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 45,
+        "g\u0142owa": 57,
+        "szeroko\u015B\u0107Plec\u00F3w": 40
       }
     },
     {
@@ -161,7 +182,15 @@
         "szyja": 42,
         "wzrost": 182,
         "obw\u00F3dRamienia": 34,
-        "udo": 62
+        "udo": 62,
+        "rami\u0119": 16,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 64,
+        "nadgarstek": 18.5,
+        "d\u0142ugo\u015B\u0107Nogi": 82,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 28,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 46,
+        "g\u0142owa": 57.5,
+        "szeroko\u015B\u0107Plec\u00F3w": 41.5
       }
     },
     {
@@ -173,7 +202,15 @@
         "szyja": 44,
         "wzrost": 184,
         "obw\u00F3dRamienia": 36,
-        "udo": 66
+        "udo": 66,
+        "rami\u0119": 16.5,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 65,
+        "nadgarstek": 19,
+        "d\u0142ugo\u015B\u0107Nogi": 82.5,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 29,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 47,
+        "g\u0142owa": 58,
+        "szeroko\u015B\u0107Plec\u00F3w": 43
       }
     }
   ],
@@ -659,7 +696,7 @@
         },
         {
           "name": "B",
-          "x": "szyja \u002B 2",
+          "x": "(front.CN.len \u002B back.CN.len)*2*0.96",
           "y": "0",
           "isConstruction": false
         },
@@ -742,8 +779,8 @@
       "mirroredPair": false,
       "seamAllowance": "1",
       "notes": "",
-      "layoutX": 176,
-      "layoutY": 1,
+      "layoutX": 1,
+      "layoutY": 87,
       "points": [
         {
           "name": "A",
@@ -971,11 +1008,13 @@
   "seams": [
     {
       "id": "seam1",
-      "name": "Listwa",
-      "pieceA": "placket",
-      "edgeA": 0,
-      "pieceB": "front",
-      "edgeB": 0,
+      "name": "Ramiona",
+      "pieceA": "front",
+      "edgeA": 1,
+      "pieceB": "back",
+      "edgeB": 1,
+      "moreA": [],
+      "moreB": [],
       "threadColor": "",
       "topstitchRows": 0,
       "topstitchDistance": 0.6,
@@ -983,11 +1022,19 @@
     },
     {
       "id": "seam2",
-      "name": "Ramiona",
-      "pieceA": "front",
-      "edgeA": 1,
-      "pieceB": "back",
-      "edgeB": 1,
+      "name": "Ko\u0142nierz",
+      "pieceA": "collar",
+      "edgeA": 2,
+      "pieceB": "front",
+      "edgeB": 0,
+      "moreA": [],
+      "moreB": [
+        {
+          "piece": "back",
+          "edge": 0
+        }
+      ],
+      "ease": "-4%",
       "threadColor": "",
       "topstitchRows": 0,
       "topstitchDistance": 0.6,
@@ -995,11 +1042,13 @@
     },
     {
       "id": "seam3",
-      "name": "Ko\u0142nierz",
-      "pieceA": "collar",
-      "edgeA": 2,
+      "name": "G\u0142\u00F3wka \u2013 prz\u00F3d",
+      "pieceA": "sleeve",
+      "edgeA": 1,
       "pieceB": "front",
-      "edgeB": 0,
+      "edgeB": 2,
+      "moreA": [],
+      "moreB": [],
       "threadColor": "",
       "topstitchRows": 0,
       "topstitchDistance": 0.6,
@@ -1007,11 +1056,13 @@
     },
     {
       "id": "seam4",
-      "name": "G\u0142\u00F3wka \u2013 prz\u00F3d",
+      "name": "G\u0142\u00F3wka \u2013 ty\u0142",
       "pieceA": "sleeve",
-      "edgeA": 1,
-      "pieceB": "front",
+      "edgeA": 0,
+      "pieceB": "back",
       "edgeB": 2,
+      "moreA": [],
+      "moreB": [],
       "threadColor": "",
       "topstitchRows": 0,
       "topstitchDistance": 0.6,
@@ -1024,6 +1075,8 @@
       "edgeA": 3,
       "pieceB": "back",
       "edgeB": 3,
+      "moreA": [],
+      "moreB": [],
       "threadColor": "",
       "topstitchRows": 1,
       "topstitchDistance": 0.6,
@@ -1081,9 +1134,7 @@
         "front",
         "placket"
       ],
-      "seams": [
-        "seam1"
-      ],
+      "seams": [],
       "poses": {
         "placket": {
           "x": 0,
@@ -1101,7 +1152,7 @@
           "caption": "Listwa przy\u0142o\u017Cona do linii rozci\u0119cia",
           "pieces": [
             {
-              "pieceId": "placket",
+              "pieceId": "front",
               "side": "right",
               "edge": -1,
               "rotation": 0,
@@ -1111,8 +1162,8 @@
               "dy": 0
             },
             {
-              "pieceId": "front",
-              "side": "right",
+              "pieceId": "placket",
+              "side": "wrong",
               "edge": -1,
               "rotation": 0,
               "mirror": false,
@@ -1121,24 +1172,7 @@
               "dy": 0
             }
           ],
-          "stitches": [
-            {
-              "pieceId": "placket",
-              "edge": 0,
-              "offset": -1,
-              "style": "seam",
-              "from": 0,
-              "to": 1
-            },
-            {
-              "pieceId": "front",
-              "edge": 0,
-              "offset": -1,
-              "style": "seam",
-              "from": 0,
-              "to": 1
-            }
-          ],
+          "stitches": [],
           "marks": [],
           "pins": false
         },
@@ -1172,8 +1206,8 @@
         "collar"
       ],
       "seams": [
-        "seam2",
-        "seam3"
+        "seam1",
+        "seam2"
       ],
       "poses": {
         "collar": {
@@ -1249,6 +1283,16 @@
               "interfacing": false,
               "dx": 0,
               "dy": 0
+            },
+            {
+              "pieceId": "back",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
             }
           ],
           "stitches": [
@@ -1262,6 +1306,14 @@
             },
             {
               "pieceId": "front",
+              "edge": 0,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "back",
               "edge": 0,
               "offset": -1,
               "style": "seam",
@@ -1283,6 +1335,7 @@
         "sleeve"
       ],
       "seams": [
+        "seam3",
         "seam4",
         "seam5"
       ],

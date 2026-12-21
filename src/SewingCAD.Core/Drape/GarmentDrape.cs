@@ -621,6 +621,27 @@ public sealed class GarmentDrape
         var spread = new List<(List<EdgeRef> A, List<EdgeRef> B, int? Side, string Name)>();
         foreach (var seam in _project.Seams)
         {
+            if (seam.MoreA is { Count: > 0 } || seam.MoreB is { Count: > 0 })
+            {
+                // several edges per side: once for each half of the garment when every edge has a left and a right copy,
+                // otherwise all copies together (a band around the whole opening)
+                List<EdgeRef> Copies((string Piece, int Edge) e) =>
+                    sim.Where(p => p.Instance.Piece.Source.Id == e.Piece && e.Edge >= 0 && e.Edge < p.Mesh.EdgeVertices.Length).Select(p => new EdgeRef(p, e.Edge)).ToList();
+                var sideA = seam.SideA().Select(Copies).Where(l => l.Count > 0).ToList();
+                var sideB = seam.SideB().Select(Copies).Where(l => l.Count > 0).ToList();
+                if (sideA.Count == 0 || sideB.Count == 0) continue;
+                bool Paired(List<EdgeRef> l) => l.Any(e => e.P.Instance.Side > 0) && l.Any(e => e.P.Instance.Side < 0);
+                if (sideA.Concat(sideB).All(Paired))
+                {
+                    foreach (var side in new[] { 1, -1 })
+                    {
+                        EdgeRef Of(List<EdgeRef> l) => l.First(e => Math.Sign(e.P.Instance.Side) == side);
+                        oneToOne.Add((sideA.Select(Of).ToList(), sideB.Select(Of).ToList(), sideA[0].First(e => Math.Sign(e.P.Instance.Side) == side).P.Instance.Side, seam.Name));
+                    }
+                }
+                else spread.Add((sideA.SelectMany(l => l).Distinct().ToList(), sideB.SelectMany(l => l).Distinct().ToList(), null, seam.Name));
+                continue;
+            }
             var listA = sim.Where(p => p.Instance.Piece.Source.Id == seam.PieceA && seam.EdgeA < p.Mesh.EdgeVertices.Length).ToList();
             var listB = sim.Where(p => p.Instance.Piece.Source.Id == seam.PieceB && seam.EdgeB < p.Mesh.EdgeVertices.Length).ToList();
             if (listA.Count == 0 || listB.Count == 0) continue;

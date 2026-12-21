@@ -133,7 +133,7 @@ public static class GarmentScene
             }
             foreach (var seam in project.Seams)
             {
-                foreach (var (pieceId, edge) in new[] { (seam.PieceA, seam.EdgeA), (seam.PieceB, seam.EdgeB) })
+                foreach (var (pieceId, edge) in seam.AllEdges())
                 {
                     if (pieceId != src.Id || seam.TopstitchRows <= 0 || edge >= piece.Edges.Count) continue;
                     var thread = ColorSpace.HexToLinear(string.IsNullOrEmpty(seam.ThreadColor) ? project.ThreadColor : seam.ThreadColor);

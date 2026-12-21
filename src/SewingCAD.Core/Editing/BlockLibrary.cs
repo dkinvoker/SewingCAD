@@ -36,9 +36,9 @@ public static class BlockLibrary
         ("q", "chest/4 + ease", "Quarter chest with ease", "Ćwiartka obwodu z luzem"),
         ("length", "height*0.42", "Length from the neck point", "Długość od podstawy szyi"),
         ("neckW", "neck/6 + 1", "Half neck width", "Połowa szerokości dekoltu"),
-        ("armDepth", "chest/8 + 10", "Armhole depth", "Głębokość pachy"),
+        ("armDepth", "chest/8 + 13", "Armhole depth", "Głębokość pachy"),
         ("sw", "upperArm + 6", "Sleeve width", "Szerokość rękawa"),
-        ("capH", "11", "Sleeve cap height", "Wysokość główki rękawa"),
+        ("capH", "sw*0.3", "Sleeve cap height", "Wysokość główki rękawa"),
         ("sleeveLen", "armLength", "Sleeve length", "Długość rękawa"),
         ("hemW", "wrist + 10", "Sleeve hem width", "Szerokość dołu rękawa"),
         ("pantLen", "inseam + rise", "Trouser length", "Długość spodni"),
@@ -59,6 +59,8 @@ public static class BlockLibrary
         ProjectTemplates.AddStandardMeasurements(scratch, polish: false, female: false, localizedNames: false);
         foreach (var v in Variables)
             scratch.Variables.Add(new Variable { Name = v.Name, Formula = v.Formula, Description = lang == "pl" ? v.Pl : v.En });
+        if (blockId == "sleeve" && ArmholeOf(target) is { } armhole)
+            scratch.Variables.First(v => v.Name == "capH").Formula = Blocks.CapHeight("sw", armhole);
         var pieceName = name ?? info.Name(lang);
         var material = materialId ?? target.Materials.FirstOrDefault()?.Id ?? "";
         var b = Build(scratch, info.Id, pieceName, null!);
@@ -88,6 +90,15 @@ public static class BlockLibrary
             if (!Exists(target, v.Name)) target.Variables.Add(v);
         target.Pieces.Add(piece);
         return piece;
+    }
+
+    /// <summary>Formula of half the armhole of the bodice blocks in the project, so that a sleeve cap fits it.</summary>
+    private static string? ArmholeOf(Project p)
+    {
+        var edges = new[] { "front", "back" }
+            .Select(region => p.Pieces.FirstOrDefault(x => x.Placement.Region == region && x.FindPoint("AP") != null && x.Outline.Any(s => s.From == "SH" && s.To == "AP")))
+            .OfType<Piece>().Select(x => $"{x.Id}.SH.len").ToList();
+        return edges.Count switch { 0 => null, 1 => edges[0], _ => $"({edges[0]} + {edges[1]})/2" };
     }
 
     private static PieceBuilder Build(Project p, string id, string name, string material)
