@@ -718,6 +718,10 @@ public sealed partial class SeamRow(EditorViewModel editor, Seam model) : RowBas
 
     [RelayCommand]
     private void Remove() => Editor.RemoveSeamRow(this);
+
+    /// <summary>Choose both sides again by clicking edges on the pattern.</summary>
+    [RelayCommand]
+    private void Pick() => Editor.PickSeamEdges(Model.Id);
 }
 
 /// <summary>An additional edge of a seam side.</summary>

@@ -12,7 +12,7 @@ using SewingCAD.Core.Model;
 
 namespace SewingCAD.App.ViewModels;
 
-public enum EditorTool { Select, Pen, Point, Line, Curve, Embroidery }
+public enum EditorTool { Select, Pen, Point, Line, Curve, Embroidery, Seam, Measure }
 
 public enum EditorTab { Pattern, Preview3D, Instructions, Description }
 
@@ -244,8 +244,10 @@ public sealed partial class EditorViewModel : ViewModelBase
 
     partial void OnSelectedPointNameChanged(string? value)
     {
-        foreach (var p in Points) p.IsSelected = p.Name == value;
-        RequestRedraw();
+        if (_keepPointGroup) return;
+        _selectedPoints.Clear();
+        if (value != null) _selectedPoints.Add(value);
+        PointSelectionChanged();
     }
 
     partial void OnSelectedEdgeIndexChanged(int value)
@@ -509,6 +511,7 @@ public sealed partial class EditorViewModel : ViewModelBase
 
     private void RebuildPieceDetails()
     {
+        PrunePointSelection();
         var piece = CurrentPiece;
         var wasRebuilding = _isRebuilding;
         _isRebuilding = true;
@@ -529,7 +532,7 @@ public sealed partial class EditorViewModel : ViewModelBase
             foreach (var p in Points)
             {
                 p.Refresh();
-                p.IsSelected = p.Name == SelectedPointName;
+                p.IsSelected = IsPointSelected(p.Name);
             }
             foreach (var e in Edges) e.Refresh();
             foreach (var e in InternalLines) e.Refresh();
@@ -903,19 +906,6 @@ public sealed partial class EditorViewModel : ViewModelBase
             }
             else ProjectEditor.AddSegment(p, piece.Id, from, to);
         });
-    }
-
-    /// <summary>
-    /// Moves a point by (dx, dy). Numeric formulas are replaced, formulas ending in "+/- number" get the constant adjusted,
-    /// other formulas get an offset appended — so parametric relationships are preserved.
-    /// </summary>
-    public void MovePoint(Piece piece, string name, double dx, double dy)
-    {
-        var pt = piece.FindPoint(name);
-        if (pt == null) return;
-        var nx = Math.Abs(dx) > 1e-9 ? FormulaMath.Shift(pt.X, dx) : pt.X;
-        var ny = Math.Abs(dy) > 1e-9 ? FormulaMath.Shift(pt.Y, dy) : pt.Y;
-        Apply(p => ProjectEditor.SetPoint(p, piece.Id, name, nx, ny), coalesce: false);
     }
 
     public void MovePiece(Piece piece, double dx, double dy) =>

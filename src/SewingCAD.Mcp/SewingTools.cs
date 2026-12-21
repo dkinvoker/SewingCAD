@@ -355,6 +355,35 @@ public sealed class SewingTools(McpSession session)
             foreach (var pt in points) ProjectEditor.SetPoint(p, piece, pt.Name, pt.X, pt.Y, pt.Construction);
         });
 
+    [McpServerTool(Name = "move_points")]
+    [Description("Moves several points of a piece together by dx, dy (cm; y grows downward). Formulas are kept and only shifted; points that depend on other moved points are not moved twice.")]
+    public string MovePoints(string piece, List<string> names, double dx, double dy) => Mutate(p => ProjectEditor.MovePoints(p, piece, names, dx, dy));
+
+    [McpServerTool(Name = "align_points")]
+    [Description("Lines points up with a reference point: vertical=true gives them the same x (one above another), false the same y. They become references to that point, so they stay aligned in every size.")]
+    public string AlignPoints(string piece, List<string> names, string reference, bool vertical) =>
+        Mutate(p => ProjectEditor.AlignPoints(p, piece, names, reference, vertical));
+
+    [McpServerTool(Name = "measure", ReadOnly = true)]
+    [Description("Measures between two points of a piece in cm: straight, horizontal (dx) and vertical (dy) distance and, when both lie on the outline, along the edges both ways round.")]
+    public string Measure(string piece, string from, string to)
+    {
+        try
+        {
+            var source = ProjectEditor.GetPiece(session.Require(), piece);
+            var ev = ProjectEvaluator.Evaluate(session.Require()).Piece(source.Id)!;
+            if (!ev.Points.TryGetValue(from, out var a)) return Error($"No point '{from}' in {source.Name}");
+            if (!ev.Points.TryGetValue(to, out var b)) return Error($"No point '{to}' in {source.Name}");
+            var m = PatternMeasure.Between(ev, a, b);
+            double? R(double? v) => v is { } x ? Math.Round(x, 2) : null;
+            return Ok(new { ok = true, straight = R(m.Straight), dx = R(m.Dx), dy = R(m.Dy), along = R(m.Along), alongOtherWay = R(m.AlongOther) });
+        }
+        catch (EditException ex)
+        {
+            return Error(ex.Message);
+        }
+    }
+
     [McpServerTool(Name = "remove_point")]
     [Description("Removes a point and every segment that uses it.")]
     public string RemovePoint(string piece, string name) => Mutate(p => ProjectEditor.RemovePoint(p, piece, name));

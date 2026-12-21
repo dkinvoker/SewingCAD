@@ -108,6 +108,9 @@ public static class CoreText
         ["Unknown figure kind '{0}'"] = "Nieznany rodzaj ilustracji „{0}”",
         ["The point is used by an edge – delete the edge first"] = "Punkt jest używany przez krawędź – najpierw usuń krawędź",
 
+        ["Point '{0}' is calculated from '{1}': align to '{1}' instead (select it last)"] =
+            "Punkt „{0}” jest wyliczany z punktu „{1}”: wyrównaj do „{1}” (zaznacz go jako ostatni)",
+
         // evaluation
         ["Unknown point '{0}'"] = "Nieznany punkt „{0}”",
         ["Circular reference involving '{0}'"] = "Odwołanie cykliczne (formuła zależy sama od siebie): „{0}”",

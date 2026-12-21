@@ -33,6 +33,10 @@ dla agentów AI. Jeśli program zamknął się przed zapisaniem projektu (awaria
 - Po kliknięciu krawędzi pojawia się pasek **Zaznaczona krawędź**: *Dodaj punkt* (podział w połowie), *Zamień na
   krzywą* / *Wyprostuj*, *Zagięcie*. Pomarańczowe kwadraty to **uchwyty krzywej** – przeciągnij je, aby zmienić kształt.
   Nowe punkty i uchwyty są formułami istniejących punktów, więc kształt podąża za zmianą rozmiaru.
+- **Kilka punktów naraz**: Shift+klik, ramka z Shiftem albo Ctrl+A. Zaznaczone punkty przeciągasz razem, a przyciski
+  *W pionie* i *W poziomie* ustawiają je w linii z zaznaczonym jako ostatni.
+- **Miarka** (M): wskaż krawędź, aby zobaczyć jej długość, albo kliknij dwa miejsca, aby zmierzyć odległość w linii
+  prostej i po obrysie. Z Shiftem miarka trzyma poziom lub pion.
 
 ### Formuły
 Każda współrzędna punktu to formuła, np. `waist/4 + 2`, `NS.x + shoulder`, `max(chest, hip)/4`, `back.A.y`
@@ -59,8 +63,10 @@ z bieżących wartości.
 - **Dodatki**: guziki, zamki, wstążki, naszywki, napy, nity, klamry, sznurki, koronki, frędzle, metki – z kolorem
   i wykończeniem (plastik, metal, drewno, róg, masa perłowa…). Pozycje też mogą być formułami; guziki rozkładasz
   równomiernie podając drugi punkt i liczbę.
-- **Szwy**: które krawędzie są zszywane, kolor nici i liczba rzędów przeszycia. Jeśli szew biegnie po kilku
-  krawędziach (pasek wszyty do przodu i tyłu), użyj *+ krawędź po tej stronie*. *Zamierzona różnica* to luz albo
+- **Szwy**: wybierz narzędzie *Szew* (S) i kliknij na wykroju dwie krawędzie, które mają być zszyte. Przed drugim
+  kliknięciem widać przy kursorze, czy długości pasują. Jeśli szew biegnie po kilku krawędziach (pasek wszyty do przodu
+  i tyłu), dołóż je klikając z Shiftem. Dwa kliknięcia w tę samą krawędź zszywają ją z lustrzanym odbiciem. Na liście
+  ustawisz kolor nici i liczbę rzędów przeszycia, a *Wskaż na wykroju* pozwala wybrać krawędzie od nowa. *Zamierzona różnica* to luz albo
   naciągnięcie: `3` (cm), formuła lub `-15%` dla ściągacza.
 
 ### Kontrola wykroju
@@ -141,9 +147,10 @@ agenta pojawiają się w edytorze automatycznie.
 | Ctrl+N / Ctrl+O | nowy / otwórz projekt |
 | Ctrl+1 … Ctrl+4 | karta Wykrój, Podgląd 3D, Instrukcja, Opis |
 | F | dopasuj widok kanwy |
-| V / P | narzędzie Zaznacz / Pióro |
+| V / P / S / M | narzędzie Zaznacz / Pióro / Szew / Miarka |
+| Shift+klik, Shift+ramka, Ctrl+A | zaznacz kilka punktów |
 | Spacja + przeciąganie | przesuń widok |
 | Enter / Esc (pióro) | zakończ rysowaną linię |
-| Delete / strzałki (kanwa) | usuń / przesuń zaznaczony punkt |
+| Delete / strzałki (kanwa) | usuń / przesuń zaznaczone punkty |
 | Esc | anuluj rysowanie, wróć do zaznaczania |
 | strzałki, +/− (podgląd 3D) | obrót, pochylenie, zoom |

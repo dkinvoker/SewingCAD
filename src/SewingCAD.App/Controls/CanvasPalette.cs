@@ -23,6 +23,15 @@ public sealed class CanvasPalette
     public required IPen CloseHintPen { get; init; }
     public required IPen AccessoryOutline { get; init; }
     public required IPen PointOutline { get; init; }
+    /// <summary>The two sides of the seam being chosen or highlighted.</summary>
+    public required IPen SeamSideA { get; init; }
+    public required IPen SeamSideB { get; init; }
+    /// <summary>Edges that already belong to a seam.</summary>
+    public required IPen SewnEdge { get; init; }
+    public required IPen MeasurePen { get; init; }
+    public required IPen MarqueePen { get; init; }
+    public required IBrush MarqueeFill { get; init; }
+    public required IBrush LabelBack { get; init; }
     public required IBrush Ink { get; init; }
     public required IBrush InkMuted { get; init; }
     public required IBrush Accent { get; init; }
@@ -62,6 +71,13 @@ public sealed class CanvasPalette
             CloseHintPen = new Pen(B(dark ? "#4ADE80" : "#16A34A"), 2),
             AccessoryOutline = new Pen(B(dark ? "#C7CBD3" : "#374151"), 1),
             PointOutline = new Pen(B(dark ? "#1B1E24" : "#FFFFFF"), 1),
+            SeamSideA = new Pen(B(accent), 5, lineCap: PenLineCap.Round),
+            SeamSideB = new Pen(B(dark ? "#F472B6" : "#DB2777"), 5, lineCap: PenLineCap.Round),
+            SewnEdge = new Pen(B(dark ? "#4ADE80" : "#16A34A", 0.45), 5),
+            MeasurePen = new Pen(B(dark ? "#22D3EE" : "#0E7490"), 1.8),
+            MarqueePen = new Pen(B(accent), 1, new DashStyle([4, 3], 0)),
+            MarqueeFill = B(accent, 0.1),
+            LabelBack = B(dark ? "#2A2F38" : "#FFFFFF", 0.94),
             Ink = B(ink),
             InkMuted = B(muted),
             Accent = B(accent),
