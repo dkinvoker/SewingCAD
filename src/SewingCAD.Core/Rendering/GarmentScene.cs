@@ -148,13 +148,24 @@ public static class GarmentScene
             }
         }
 
-        if (o.ShowEmbroidery && primary)
+        // a motif across the fold continues on the other half; a back is seen from behind, so there the drawn half is the other one
+        float? fold = null;
+        if (piece.Edges.FirstOrDefault(e => e.Source.IsFold) is { } foldEdge && Math.Abs(foldEdge.Points[0].X - foldEdge.Points[^1].X) < 0.1)
+            fold = (float)foldEdge.Points[0].X;
+        if (!primary && fold == null) return canvas;
+        var mirror = primary == (src.Placement.Region == "back") ? fold : null;
+        canvas.MirrorAt = mirror;
+        if (o.ShowEmbroidery)
             foreach (var emb in project.Embroideries.Where(e => e.PieceId == src.Id))
                 PaintEmbroidery(canvas, emb);
 
-        if (o.ShowAccessories && primary)
-            foreach (var acc in project.Accessories.Where(a => a.PieceId == src.Id))
+        if (o.ShowAccessories)
+            foreach (var acc in project.Accessories.Where(a => a.PieceId == src.Id && (primary || a.Type is AccessoryTypes.Label or AccessoryTypes.Patch)))
+            {
+                canvas.MirrorAt = acc.Type is AccessoryTypes.Label or AccessoryTypes.Patch ? mirror : null;
                 PaintAccessory(canvas, project, acc, baseColor, project.Pieces.Any(q => q.Placement.Region.StartsWith("leg", StringComparison.Ordinal)));
+            }
+        canvas.MirrorAt = null;
         return canvas;
     }
 
@@ -181,7 +192,8 @@ public static class GarmentScene
         foreach (var s in emb.Strokes)
         {
             var pts = new List<Vector2>();
-            for (var i = 0; i + 1 < s.Points.Count; i += 2) pts.Add(new Vector2((float)s.Points[i], (float)s.Points[i + 1]));
+            for (var i = 0; i + 1 < s.Points.Count; i += 2)
+                pts.Add(new Vector2((float)s.Points[i], (float)s.Points[i + 1]));
             if (pts.Count < 2) continue;
             if (s.Closed) pts.Add(pts[0]);
             var color = ColorSpace.HexToLinear(s.Color);
