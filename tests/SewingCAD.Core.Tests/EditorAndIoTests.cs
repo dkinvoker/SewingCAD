@@ -138,11 +138,11 @@ public class EditorAndIoTests
     }
 
     [Fact]
-    public void SampleLibraryHasTwentyValidProjectsMostlyMenswear()
+    public void SampleLibraryHasValidProjectsMostlyMenswear()
     {
         var samples = SampleLibrary.List();
-        Assert.Equal(20, samples.Count);
-        Assert.True(samples.Count(s => s.Audience == "men") >= 14);
+        Assert.Equal(25, samples.Count);
+        Assert.True(samples.Count(s => s.Audience == "men") >= 16);
         foreach (var info in samples)
         {
             var project = SampleLibrary.Load(info.Id);
@@ -150,6 +150,19 @@ public class EditorAndIoTests
             Assert.Empty(ev.AllErrors);
             Assert.NotEmpty(project.Instructions);
             Assert.All(ev.Pieces, p => Assert.True(p.IsValid, info.Id + ": " + p.Source.Name));
+        }
+    }
+
+    [Fact]
+    public void SampleInstructionsUseEveryPieceAndSeam()
+    {
+        foreach (var info in SampleLibrary.List())
+        {
+            var p = SampleLibrary.Load(info.Id);
+            foreach (var piece in p.Pieces)
+                Assert.True(p.Instructions.Any(s => s.Pieces.Contains(piece.Id)), $"{info.Id}: no step uses {piece.Name}");
+            foreach (var seam in p.Seams)
+                Assert.True(p.Instructions.Any(s => s.Seams.Contains(seam.Id)), $"{info.Id}: no step sews {seam.Name}");
         }
     }
 
@@ -168,7 +181,8 @@ public class EditorAndIoTests
     {
         var ev = ProjectEvaluator.Evaluate(SampleLibrary.Load("mens-shirt"));
         var layouts = CuttingLayout.Compute(ev);
-        var oxford = Assert.Single(layouts);
+        Assert.Equal(2, layouts.Count); // oxford and interfacing
+        var oxford = layouts.Single(l => l.Material.Id == "oxford");
         var expected = ev.Pieces.Where(p => p.Source.MaterialId == "oxford").Sum(p => p.Source.CutCount);
         Assert.Equal(expected, oxford.Pieces.Count);
         Assert.All(oxford.Pieces, p => Assert.True(p.Box.Right <= oxford.FabricWidth + 0.01));

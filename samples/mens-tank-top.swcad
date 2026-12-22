@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 1,
   "summary": "Lekka koszulka na rami\u0105czkach z dzianiny, wyko\u0144czona lam\u00F3wk\u0105.",
-  "description": "# Tank top\n\nNajprostszy projekt w kolekcji: **dwa elementy i lam\u00F3wki**. Idealny do nauki szycia dzianin.\n\n## Materia\u0142y\n- jersey lub dzianina wiskozowa 0,8 m,\n- lam\u00F3wka z tej samej dzianiny (pas 4 cm wyci\u0119ty w poprzek).",
+  "description": "# Tank top\n\nNajprostszy projekt w kolekcji: **dwa elementy i lam\u00F3wki**. Idealny do nauki szycia dzianin.\n\n## Materia\u0142y\n- jersey lub dzianina wiskozowa,\n- lam\u00F3wka z tej samej dzianiny (pas 4 cm wyci\u0119ty w poprzek).\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Jersey melan\u017C (150 cm) | 0,9 m | 0,9 m | 1,0 m | 1,0 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -495,13 +495,13 @@
     },
     {
       "id": "binding",
-      "name": "Lam\u00F3wka",
+      "name": "Lam\u00F3wka dekoltu",
       "materialId": "jersey",
-      "cutCount": 3,
+      "cutCount": 1,
       "cutOnFold": false,
       "mirroredPair": false,
       "seamAllowance": "0",
-      "notes": "",
+      "notes": "90% obwodu dekoltu i 2 \u00D7 6 mm na zszycie w obw\u00F3d.",
       "layoutX": 73.1,
       "layoutY": 0,
       "points": [
@@ -513,7 +513,101 @@
         },
         {
           "name": "B",
-          "x": "szyja*1.6",
+          "x": "(front.CN.len \u002B back.CN.len)*2*0.9 \u002B 1.2",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "B.x",
+          "y": "4",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "B.x/2",
+          "y": "C.y*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "B.x/2",
+          "y": "C.y*0.8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "armBinding",
+      "name": "Lam\u00F3wka pachy",
+      "materialId": "jersey",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "0",
+      "notes": "90% d\u0142ugo\u015Bci podkroju. Ko\u0144ce zszywa si\u0119 razem z bokami.",
+      "layoutX": 0,
+      "layoutY": 84.8,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "(front.SH.len \u002B back.SH.len)*0.9",
           "y": "0",
           "isConstruction": false
         },
@@ -639,7 +733,8 @@
       "pieces": [
         "front",
         "back",
-        "binding"
+        "binding",
+        "armBinding"
       ],
       "seams": [],
       "poses": {},
@@ -727,11 +822,12 @@
     },
     {
       "title": "Lam\u00F3wki dekoltu i pach",
-      "body": "1. Z\u0142\u00F3\u017C lam\u00F3wk\u0119 wzd\u0142u\u017C na p\u00F3\u0142 lew\u0105 stron\u0105 do \u015Brodka i zaprasuj.\n2. Przy\u0142\u00F3\u017C do dekoltu od prawej strony, surowe brzegi razem, i przyszyj owerlokiem na 6 mm,\n   **lekko naci\u0105gaj\u0105c lam\u00F3wk\u0119** (ok. 10%) \u2013 na zaokr\u0105gleniach odrobin\u0119 mocniej.\n3. Zaprasuj lam\u00F3wk\u0119 do g\u00F3ry, naddatki do \u015Brodka i przestebnuj podw\u00F3jn\u0105 ig\u0142\u0105 3 mm od szwu.\n4. Tak samo wyko\u0144cz podkroje pach (przed zszyciem bok\u00F3w \u2013 na p\u0142asko).",
+      "body": "1. Lam\u00F3wk\u0119 dekoltu zszyj w obw\u00F3d na 6 mm. Wszystkie lam\u00F3wki z\u0142\u00F3\u017C wzd\u0142u\u017C na p\u00F3\u0142 lew\u0105 stron\u0105 do \u015Brodka i zaprasuj.\n2. Przy\u0142\u00F3\u017C do dekoltu od prawej strony, surowe brzegi razem, i przyszyj owerlokiem na 6 mm,\n   **lekko naci\u0105gaj\u0105c lam\u00F3wk\u0119** (ok. 10%) \u2013 na zaokr\u0105gleniach odrobin\u0119 mocniej.\n3. Zaprasuj lam\u00F3wk\u0119 do g\u00F3ry, naddatki do \u015Brodka i przestebnuj podw\u00F3jn\u0105 ig\u0142\u0105 3 mm od szwu.\n4. Podkroje pach wyko\u0144cz **otwartymi** lam\u00F3wkami, na p\u0142asko, zanim zszyjesz boki.",
       "pieces": [
         "front",
         "back",
-        "binding"
+        "binding",
+        "armBinding"
       ],
       "seams": [],
       "poses": {},

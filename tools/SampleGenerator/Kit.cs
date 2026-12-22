@@ -21,7 +21,7 @@ public static class Kit
         p.Preview.Mannequin = audience == "women" ? "female" : mannequin;
         if (audience == "kids")
         {
-            // average 8-year-old
+            // average 8-year-old (the size 128 of the table below)
             var kid = new Dictionary<string, double>
             {
                 ["height"] = 128, ["chest"] = 64, ["waist"] = 58, ["hip"] = 68, ["neck"] = 29, ["shoulder"] = 9.5,
@@ -50,7 +50,7 @@ public static class Kit
     }
 
     /// <summary>Adds size profiles from a table with every standard measurement (a size without its own arm would keep the default sleeve).</summary>
-    public static void MenSizes(Project p, params string[] sizes)
+    public static void Sizes(Project p, params string[] sizes)
     {
         var table = new Dictionary<string, Dictionary<string, double>>
         {
@@ -62,6 +62,11 @@ public static class Kit
             ["38"] = new() { ["chest"] = 88, ["waist"] = 72, ["hip"] = 96, ["neck"] = 35, ["height"] = 166, ["upperArm"] = 27, ["thigh"] = 54, ["shoulder"] = 12.8, ["armLength"] = 57.5, ["wrist"] = 15.7, ["inseam"] = 76, ["rise"] = 25.6, ["backLength"] = 40.7, ["head"] = 54.8, ["backWidth"] = 34.5 },
             ["40"] = new() { ["chest"] = 92, ["waist"] = 76, ["hip"] = 100, ["neck"] = 36, ["height"] = 168, ["upperArm"] = 28, ["thigh"] = 56, ["shoulder"] = 13, ["armLength"] = 58, ["wrist"] = 16, ["inseam"] = 76.5, ["rise"] = 26, ["backLength"] = 41, ["head"] = 55, ["backWidth"] = 35 },
             ["42"] = new() { ["chest"] = 96, ["waist"] = 80, ["hip"] = 104, ["neck"] = 37, ["height"] = 170, ["upperArm"] = 29, ["thigh"] = 58, ["shoulder"] = 13.2, ["armLength"] = 58.5, ["wrist"] = 16.3, ["inseam"] = 77, ["rise"] = 26.4, ["backLength"] = 41.3, ["head"] = 55.3, ["backWidth"] = 36 },
+            // children, by height
+            ["104"] = new() { ["height"] = 104, ["chest"] = 56, ["waist"] = 53, ["hip"] = 59, ["neck"] = 26, ["shoulder"] = 8, ["backWidth"] = 23, ["backLength"] = 25, ["armLength"] = 35, ["upperArm"] = 17.5, ["wrist"] = 12.3, ["inseam"] = 43, ["thigh"] = 34, ["rise"] = 17, ["head"] = 50.5 },
+            ["116"] = new() { ["height"] = 116, ["chest"] = 60, ["waist"] = 55.5, ["hip"] = 63, ["neck"] = 27.5, ["shoulder"] = 8.7, ["backWidth"] = 25, ["backLength"] = 27.5, ["armLength"] = 39, ["upperArm"] = 18.7, ["wrist"] = 12.9, ["inseam"] = 50, ["thigh"] = 37, ["rise"] = 18.5, ["head"] = 51.3 },
+            ["128"] = new() { ["height"] = 128, ["chest"] = 64, ["waist"] = 58, ["hip"] = 68, ["neck"] = 29, ["shoulder"] = 9.5, ["backWidth"] = 27, ["backLength"] = 30, ["armLength"] = 43, ["upperArm"] = 20, ["wrist"] = 13.5, ["inseam"] = 56, ["thigh"] = 40, ["rise"] = 20, ["head"] = 52 },
+            ["140"] = new() { ["height"] = 140, ["chest"] = 70, ["waist"] = 61.5, ["hip"] = 74, ["neck"] = 30.5, ["shoulder"] = 10.3, ["backWidth"] = 29.5, ["backLength"] = 33, ["armLength"] = 47, ["upperArm"] = 21.5, ["wrist"] = 14.2, ["inseam"] = 62.5, ["thigh"] = 43.5, ["rise"] = 21.5, ["head"] = 53 },
         };
         foreach (var s in sizes) ProjectEditor.SetProfile(p, s, table[s]);
     }
@@ -180,6 +185,24 @@ public static class Kit
             list.Add(Math.Round(cy + Math.Sin(a) * r, 2));
         }
         return [.. list];
+    }
+
+    /// <summary>
+    /// Adds the fabric to buy for every size to the description. Calculated from the cutting layout, so that it always agrees with the pattern.
+    /// </summary>
+    public static void FabricTable(Project p)
+    {
+        var sizes = p.Profiles.Count > 0 ? p.Profiles.Cast<MeasurementProfile?>().ToList() : [null];
+        var layouts = sizes.Select(s => SewingCAD.Core.Export.CuttingLayout.Compute(SewingCAD.Core.Evaluation.PatternCheck.EvaluateSize(p, s))).ToList();
+        var pl = System.Globalization.CultureInfo.GetCultureInfo("pl-PL");
+        var sb = new System.Text.StringBuilder("\n\n## Ile materiału kupić\n");
+        sb.Append("| Materiał (szerokość) |" + string.Concat(sizes.Select(s => $" {s?.Name ?? "Ilość"} |")) + "\n");
+        sb.Append("|---|" + string.Concat(sizes.Select(_ => "---|")) + "\n");
+        foreach (var m in layouts[0])
+            sb.Append($"| {m.Material.Name} ({m.FabricWidth:0} cm) |"
+                + string.Concat(layouts.Select(l => string.Create(pl, $" {l.First(x => x.Material == m.Material).BuyLength / 100:0.0} m |"))) + "\n");
+        sb.Append("\nDługości wynikają z układu na rozłożonej tkaninie. Dolicz 5–10% na zbieganie w praniu, a przy kratce i pasach także na dopasowanie wzoru.");
+        p.Description = p.Description.TrimEnd() + sb;
     }
 
     /// <summary>Lays pieces out left to right in rows for a tidy initial canvas.</summary>

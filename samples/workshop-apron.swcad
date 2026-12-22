@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 1,
   "summary": "Fartuch z woskowanego p\u0142\u00F3tna ze sk\u00F3rzanymi paskami, nitami i kieszeniami na narz\u0119dzia.",
-  "description": "# Fartuch warsztatowy\n\nSolidny fartuch do warsztatu, kuchni albo grilla. **P\u0142\u00F3tno canvas**, paski ze sk\u00F3ry, wzmocnienia nitami.\n\n## Materia\u0142y\n- canvas 400 g/m\u00B2 \u2013 1 m,\n- pasek sk\u00F3rzany 2,5 cm \u2013 2,5 m, 8 nit\u00F3w, 2 k\u00F3\u0142ka/klamry.\n\n## Parametry\nSzeroko\u015B\u0107 i d\u0142ugo\u015B\u0107 wynikaj\u0105 ze wzrostu i obwodu bioder \u2013 fartuch ro\u015Bnie razem z w\u0142a\u015Bcicielem.",
+  "description": "# Fartuch warsztatowy\n\nSolidny fartuch do warsztatu, kuchni albo grilla. **P\u0142\u00F3tno canvas**, paski ze sk\u00F3ry, wzmocnienia nitami.\n\n## Materia\u0142y\n- canvas 400 g/m\u00B2,\n- pasek sk\u00F3rzany 2,5 cm \u2013 2,5 m, 8 nit\u00F3w, 2 k\u00F3\u0142ka/klamry.\n\n## Parametry\nSzeroko\u015B\u0107 i d\u0142ugo\u015B\u0107 wynikaj\u0105 ze wzrostu i obwodu bioder \u2013 fartuch ro\u015Bnie razem z w\u0142a\u015Bcicielem.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Canvas woskowany (150 cm) | 1,0 m | 1,0 m | 1,0 m | 1,0 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -107,7 +107,88 @@
       "description": "Wysoko\u015B\u0107 \u015Bliniaka"
     }
   ],
-  "profiles": [],
+  "profiles": [
+    {
+      "name": "S",
+      "values": {
+        "klatka": 92,
+        "talia": 78,
+        "biodra": 94,
+        "szyja": 38,
+        "wzrost": 174,
+        "obw\u00F3dRamienia": 30,
+        "udo": 54,
+        "rami\u0119": 15,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 62,
+        "nadgarstek": 17.5,
+        "d\u0142ugo\u015B\u0107Nogi": 80,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 26,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 44,
+        "g\u0142owa": 56.5,
+        "szeroko\u015B\u0107Plec\u00F3w": 38.5
+      }
+    },
+    {
+      "name": "M",
+      "values": {
+        "klatka": 100,
+        "talia": 86,
+        "biodra": 100,
+        "szyja": 40,
+        "wzrost": 178,
+        "obw\u00F3dRamienia": 32,
+        "udo": 58,
+        "rami\u0119": 15.5,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 63,
+        "nadgarstek": 18,
+        "d\u0142ugo\u015B\u0107Nogi": 81,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 27,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 45,
+        "g\u0142owa": 57,
+        "szeroko\u015B\u0107Plec\u00F3w": 40
+      }
+    },
+    {
+      "name": "L",
+      "values": {
+        "klatka": 108,
+        "talia": 96,
+        "biodra": 106,
+        "szyja": 42,
+        "wzrost": 182,
+        "obw\u00F3dRamienia": 34,
+        "udo": 62,
+        "rami\u0119": 16,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 64,
+        "nadgarstek": 18.5,
+        "d\u0142ugo\u015B\u0107Nogi": 82,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 28,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 46,
+        "g\u0142owa": 57.5,
+        "szeroko\u015B\u0107Plec\u00F3w": 41.5
+      }
+    },
+    {
+      "name": "XL",
+      "values": {
+        "klatka": 116,
+        "talia": 106,
+        "biodra": 112,
+        "szyja": 44,
+        "wzrost": 184,
+        "obw\u00F3dRamienia": 36,
+        "udo": 66,
+        "rami\u0119": 16.5,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 65,
+        "nadgarstek": 19,
+        "d\u0142ugo\u015B\u0107Nogi": 82.5,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 29,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 47,
+        "g\u0142owa": 58,
+        "szeroko\u015B\u0107Plec\u00F3w": 43
+      }
+    }
+  ],
   "activeProfile": "",
   "pieces": [
     {
@@ -621,7 +702,7 @@
     },
     {
       "title": "Obr\u0119bienie fartucha",
-      "body": "1. Podwi\u0144 wszystkie brzegi fartucha 1 cm, potem jeszcze raz 1 cm (ob\u0142o\u017Cenie g\u00F3ry i d\u00F3\u0142 \u2013 po 1,5 cm).\n2. Na \u0142ukach pod pachami nacinaj tylko pierwsz\u0105 warstw\u0119 \u2013 druga \u0142adnie si\u0119 u\u0142o\u017Cy.\n3. Przestebnuj **podw\u00F3jnym \u015Bciegiem** (2 mm i 8 mm od brzegu) jasn\u0105 nici\u0105.",
+      "body": "1. Podwi\u0144 boki i \u0142uki 1 cm, potem jeszcze raz 1 cm. G\u00F3r\u0119 i d\u00F3\u0142 podwi\u0144 dwa razy po 1,5 cm.\n2. Na \u0142ukach pod pachami nacinaj tylko pierwsz\u0105 warstw\u0119 \u2013 druga \u0142adnie si\u0119 u\u0142o\u017Cy.\n3. Przestebnuj **podw\u00F3jnym \u015Bciegiem** (2 mm i 8 mm od brzegu) jasn\u0105 nici\u0105.",
       "pieces": [
         "apron"
       ],

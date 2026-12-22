@@ -6,7 +6,7 @@
 
 ![Strona startowa](images/pl-start.png)
 
-Na stronie startowej utworzysz **nowy projekt**, otworzysz plik `.swcad` albo jeden z **20 przykładowych projektów**
+Na stronie startowej utworzysz **nowy projekt**, otworzysz plik `.swcad` albo jeden z **25 przykładowych projektów**
 (kropki oznaczają trudność). Po prawej: język (polski/angielski), **wygląd** (systemowy, jasny lub ciemny – w edytorze
 przełącza go też przycisk ◐), aktualizacje, skojarzenie plików `.swcad` (w wersji przenośnej) i konfiguracja **MCP**
 dla agentów AI. Jeśli program zamknął się przed zapisaniem projektu (awaria, brak prądu), na górze strony pojawi się

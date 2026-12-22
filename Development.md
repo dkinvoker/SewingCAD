@@ -62,7 +62,8 @@ file after each change; the editor watches the open file and reloads it, so an a
    Instruction steps show only their pieces from the finished drape, with their poses applied.
 
 Working on it: `dotnet run -c Release --project tools/DrapeLab -- final out.png mens-shirt,mens-jeans 20` renders
-samples with timings (`drape` mode prints the seam log, `batch` a row of samples). The OpenGL view can be tested
+samples with timings (`drape` mode prints the seam log, `batch` a row of samples; instead of an id you can give a `.swcad` path, and several
+angles separated by commas). The OpenGL view can be tested
 without a GPU under Xvfb: `SEWINGCAD_ALLOW_LLVMPIPE=1 xvfb-run SewingCAD --preview-window mens-shirt`
 (`SEWINGCAD_GL_STATS=1` spins the view and prints frame times).
 

@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 3,
   "summary": "Prosta sukienka bez r\u0119kaw\u00F3w z lnu, z zamkiem na plecach i podkrojem wyko\u0144czonym odszyciem.",
-  "description": "# Sukienka prosta\n\nPonadczasowa sukienka **shift** z lnu \u2013 bez wci\u0119cia w talii, z delikatnym poszerzeniem do\u0142u.\nZapi\u0119cie na kryty zamek na \u015Brodku ty\u0142u, dekolt i pachy wyko\u0144czone odszyciem.\n\n## Materia\u0142y\n- len 200 g/m\u00B2 \u2013 1,4 m, kryty zamek 55 cm, flizelina do odszy\u0107.",
+  "description": "# Sukienka prosta\n\nPonadczasowa sukienka **shift** z lnu \u2013 bez wci\u0119cia w talii, z delikatnym poszerzeniem do\u0142u.\nZapi\u0119cie na kryty zamek na \u015Brodku ty\u0142u, dekolt i pachy wyko\u0144czone jednym, wsp\u00F3lnym odszyciem. Zaszewki piersiowe z boku\ni zaszewki talii z ty\u0142u nadaj\u0105 jej kszta\u0142t.\n\n## Materia\u0142y\n- len 200 g/m\u00B2, kryty zamek 55 cm, flizelina do odszy\u0107.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | 36 | 38 | 40 | 42 |\n|---|---|---|---|---|\n| Len musztardowy (150 cm) | 1,3 m | 1,3 m | 1,3 m | 1,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -230,7 +230,7 @@
         {
           "name": "HS",
           "x": "q \u002B 4",
-          "y": "d\u0142ugo\u015B\u0107",
+          "y": "d\u0142ugo\u015B\u0107 \u002B 3",
           "isConstruction": false
         },
         {
@@ -266,7 +266,7 @@
         {
           "name": "WS",
           "x": "q - 1.5",
-          "y": "g\u0142\u0119bPachy \u002B ((d\u0142ugo\u015B\u0107) - g\u0142\u0119bPachy) * 0.45",
+          "y": "g\u0142\u0119bPachy \u002B ((d\u0142ugo\u015B\u0107) - g\u0142\u0119bPachy) * 0.45 \u002B 3",
           "isConstruction": false
         },
         {
@@ -280,6 +280,24 @@
           "x": "q * 0.45",
           "y": "d\u0142ugo\u015B\u0107 - 8",
           "isConstruction": true
+        },
+        {
+          "name": "B1",
+          "x": "q",
+          "y": "g\u0142\u0119bPachy \u002B 4",
+          "isConstruction": false
+        },
+        {
+          "name": "BP",
+          "x": "q*0.45",
+          "y": "g\u0142\u0119bPachy \u002B 3",
+          "isConstruction": false
+        },
+        {
+          "name": "B2",
+          "x": "q",
+          "y": "g\u0142\u0119bPachy \u002B 7",
+          "isConstruction": false
         }
       ],
       "outline": [
@@ -338,7 +356,22 @@
           "label": ""
         }
       ],
-      "internalLines": [],
+      "internalLines": [
+        {
+          "kind": "Line",
+          "from": "B1",
+          "to": "BP",
+          "isFold": false,
+          "label": "zaszewka piersiowa"
+        },
+        {
+          "kind": "Line",
+          "from": "BP",
+          "to": "B2",
+          "isFold": false,
+          "label": "zaszewka piersiowa"
+        }
+      ],
       "notches": [
         "AP"
       ],
@@ -364,7 +397,7 @@
       "mirroredPair": true,
       "seamAllowance": "1.5",
       "notes": "",
-      "layoutX": 41.6,
+      "layoutX": 41.7,
       "layoutY": 2.2,
       "points": [
         {
@@ -444,6 +477,30 @@
           "x": "q * 0.45",
           "y": "d\u0142ugo\u015B\u0107 - 8",
           "isConstruction": true
+        },
+        {
+          "name": "T1",
+          "x": "q*0.45",
+          "y": "d\u0142ugo\u015B\u0107Plec\u00F3w - 13",
+          "isConstruction": false
+        },
+        {
+          "name": "T2",
+          "x": "T1.x \u002B 1.2",
+          "y": "d\u0142ugo\u015B\u0107Plec\u00F3w",
+          "isConstruction": false
+        },
+        {
+          "name": "T3",
+          "x": "T1.x",
+          "y": "d\u0142ugo\u015B\u0107Plec\u00F3w \u002B 13",
+          "isConstruction": false
+        },
+        {
+          "name": "T4",
+          "x": "T1.x - 1.2",
+          "y": "d\u0142ugo\u015B\u0107Plec\u00F3w",
+          "isConstruction": false
         }
       ],
       "outline": [
@@ -502,7 +559,36 @@
           "label": "\u015Brodek ty\u0142u"
         }
       ],
-      "internalLines": [],
+      "internalLines": [
+        {
+          "kind": "Line",
+          "from": "T1",
+          "to": "T2",
+          "isFold": false,
+          "label": "zaszewka talii"
+        },
+        {
+          "kind": "Line",
+          "from": "T2",
+          "to": "T3",
+          "isFold": false,
+          "label": "zaszewka talii"
+        },
+        {
+          "kind": "Line",
+          "from": "T3",
+          "to": "T4",
+          "isFold": false,
+          "label": "zaszewka talii"
+        },
+        {
+          "kind": "Line",
+          "from": "T4",
+          "to": "T1",
+          "isFold": false,
+          "label": "zaszewka talii"
+        }
+      ],
       "notches": [
         "AP"
       ],
@@ -521,81 +607,299 @@
     },
     {
       "id": "facing",
-      "name": "Odszycie dekoltu",
+      "name": "Odszycie przodu",
       "materialId": "linen",
-      "cutCount": 2,
-      "cutOnFold": false,
+      "cutCount": 1,
+      "cutOnFold": true,
       "mirroredPair": false,
-      "seamAllowance": "1",
+      "seamAllowance": "1.5",
       "notes": "",
-      "layoutX": 82.9,
-      "layoutY": 1,
+      "layoutX": 81.9,
+      "layoutY": 2.2,
       "points": [
         {
-          "name": "A",
+          "name": "CN",
+          "x": "front.CN.x",
+          "y": "front.CN.y",
+          "isConstruction": false
+        },
+        {
+          "name": "NS",
+          "x": "front.NS.x",
+          "y": "front.NS.y",
+          "isConstruction": false
+        },
+        {
+          "name": "SH",
+          "x": "front.SH.x",
+          "y": "front.SH.y",
+          "isConstruction": false
+        },
+        {
+          "name": "AP",
+          "x": "front.AP.x",
+          "y": "front.AP.y",
+          "isConstruction": false
+        },
+        {
+          "name": "SB",
+          "x": "front.AP.x - 0.2",
+          "y": "front.AP.y \u002B 3.5",
+          "isConstruction": false
+        },
+        {
+          "name": "CB",
           "x": "0",
-          "y": "0",
+          "y": "CN.y \u002B 7",
           "isConstruction": false
         },
         {
-          "name": "B",
-          "x": "szyja \u002B 12",
-          "y": "0",
-          "isConstruction": false
+          "name": "nc",
+          "x": "front.nc.x",
+          "y": "front.nc.y",
+          "isConstruction": true
         },
         {
-          "name": "C",
-          "x": "B.x",
-          "y": "6",
-          "isConstruction": false
+          "name": "a1",
+          "x": "front.a1.x",
+          "y": "front.a1.y",
+          "isConstruction": true
         },
         {
-          "name": "D",
-          "x": "0",
-          "y": "C.y",
-          "isConstruction": false
+          "name": "a2",
+          "x": "front.a2.x",
+          "y": "front.a2.y",
+          "isConstruction": true
+        },
+        {
+          "name": "k1",
+          "x": "SB.x*0.75",
+          "y": "SB.y",
+          "isConstruction": true
+        },
+        {
+          "name": "k2",
+          "x": "SB.x*0.45",
+          "y": "CB.y",
+          "isConstruction": true
         },
         {
           "name": "G1",
-          "x": "B.x/2",
-          "y": "C.y*0.2",
+          "x": "NS.x \u002B 2",
+          "y": "NS.y \u002B 5",
           "isConstruction": true
         },
         {
           "name": "G2",
-          "x": "B.x/2",
-          "y": "C.y*0.8",
+          "x": "NS.x \u002B 2",
+          "y": "NS.y \u002B 14",
           "isConstruction": true
         }
       ],
       "outline": [
         {
-          "kind": "Line",
-          "from": "A",
-          "to": "B",
+          "kind": "Quadratic",
+          "from": "CN",
+          "to": "NS",
+          "control1": "nc",
           "isFold": false,
-          "label": ""
+          "label": "dekolt"
         },
         {
           "kind": "Line",
-          "from": "B",
-          "to": "C",
+          "from": "NS",
+          "to": "SH",
           "isFold": false,
-          "label": ""
+          "label": "rami\u0119"
+        },
+        {
+          "kind": "Cubic",
+          "from": "SH",
+          "to": "AP",
+          "control1": "a1",
+          "control2": "a2",
+          "isFold": false,
+          "label": "pacha"
         },
         {
           "kind": "Line",
-          "from": "C",
-          "to": "D",
+          "from": "AP",
+          "to": "SB",
           "isFold": false,
-          "label": ""
+          "label": "bok"
+        },
+        {
+          "kind": "Cubic",
+          "from": "SB",
+          "to": "CB",
+          "control1": "k1",
+          "control2": "k2",
+          "seamAllowance": "0.5",
+          "isFold": false,
+          "label": "dolny brzeg"
         },
         {
           "kind": "Line",
-          "from": "D",
-          "to": "A",
+          "from": "CB",
+          "to": "CN",
+          "isFold": true,
+          "label": "\u015Brodek przodu"
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "backFacing",
+      "name": "Odszycie ty\u0142u",
+      "materialId": "linen",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": true,
+      "seamAllowance": "1.5",
+      "notes": "",
+      "layoutX": 119,
+      "layoutY": 2.2,
+      "points": [
+        {
+          "name": "CN",
+          "x": "back.CN.x",
+          "y": "back.CN.y",
+          "isConstruction": false
+        },
+        {
+          "name": "NS",
+          "x": "back.NS.x",
+          "y": "back.NS.y",
+          "isConstruction": false
+        },
+        {
+          "name": "SH",
+          "x": "back.SH.x",
+          "y": "back.SH.y",
+          "isConstruction": false
+        },
+        {
+          "name": "AP",
+          "x": "back.AP.x",
+          "y": "back.AP.y",
+          "isConstruction": false
+        },
+        {
+          "name": "SB",
+          "x": "back.AP.x - 0.2",
+          "y": "back.AP.y \u002B 3.5",
+          "isConstruction": false
+        },
+        {
+          "name": "CB",
+          "x": "0",
+          "y": "CN.y \u002B 7",
+          "isConstruction": false
+        },
+        {
+          "name": "nc",
+          "x": "back.nc.x",
+          "y": "back.nc.y",
+          "isConstruction": true
+        },
+        {
+          "name": "a1",
+          "x": "back.a1.x",
+          "y": "back.a1.y",
+          "isConstruction": true
+        },
+        {
+          "name": "a2",
+          "x": "back.a2.x",
+          "y": "back.a2.y",
+          "isConstruction": true
+        },
+        {
+          "name": "k1",
+          "x": "SB.x*0.75",
+          "y": "SB.y",
+          "isConstruction": true
+        },
+        {
+          "name": "k2",
+          "x": "SB.x*0.45",
+          "y": "CB.y",
+          "isConstruction": true
+        },
+        {
+          "name": "G1",
+          "x": "NS.x \u002B 2",
+          "y": "NS.y \u002B 5",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "NS.x \u002B 2",
+          "y": "NS.y \u002B 14",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Quadratic",
+          "from": "CN",
+          "to": "NS",
+          "control1": "nc",
           "isFold": false,
-          "label": ""
+          "label": "dekolt"
+        },
+        {
+          "kind": "Line",
+          "from": "NS",
+          "to": "SH",
+          "isFold": false,
+          "label": "rami\u0119"
+        },
+        {
+          "kind": "Cubic",
+          "from": "SH",
+          "to": "AP",
+          "control1": "a1",
+          "control2": "a2",
+          "isFold": false,
+          "label": "pacha"
+        },
+        {
+          "kind": "Line",
+          "from": "AP",
+          "to": "SB",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Cubic",
+          "from": "SB",
+          "to": "CB",
+          "control1": "k1",
+          "control2": "k2",
+          "seamAllowance": "0.5",
+          "isFold": false,
+          "label": "dolny brzeg"
+        },
+        {
+          "kind": "Line",
+          "from": "CB",
+          "to": "CN",
+          "isFold": false,
+          "label": "\u015Brodek ty\u0142u"
         }
       ],
       "internalLines": [],
@@ -752,7 +1056,8 @@
       "pieces": [
         "front",
         "back",
-        "facing"
+        "facing",
+        "backFacing"
       ],
       "seams": [],
       "poses": {},
@@ -787,7 +1092,7 @@
     },
     {
       "title": "Zaszewki",
-      "body": "1. Zszyj zaszewki piersiowe na przodzie i zaszewki talii na tyle (od szerokiego ko\u0144ca do czubka).\n2. Zaprasuj zaszewki piersiowe w d\u00F3\u0142, a talii w stron\u0119 \u015Brodka.",
+      "body": "1. Zszyj zaszewki piersiowe na przodzie, od boku do czubka.\n2. Zaszewki talii na tyle maj\u0105 dwa czubki: zacznij **na \u015Brodku**, w najszerszym miejscu, i szyj do jednego\n   czubka, a potem od \u015Brodka do drugiego. Nitki zawi\u0105\u017C, a zaszewk\u0119 natnij w po\u0142owie d\u0142ugo\u015Bci.\n3. Zaprasuj zaszewki piersiowe w d\u00F3\u0142, a talii w stron\u0119 \u015Brodka.",
       "pieces": [
         "front",
         "back"
@@ -797,7 +1102,7 @@
       "figures": [
         {
           "kind": "diagram",
-          "caption": "Prz\u00F3d i ty\u0142 z zaszewkami",
+          "caption": "Prz\u00F3d i ty\u0142 z zaszewkami (lewa strona)",
           "pieces": [
             {
               "pieceId": "front",
@@ -868,17 +1173,47 @@
     },
     {
       "title": "Ramiona i odszycia",
-      "body": "1. Zszyj ramiona sukienki prawymi stronami, rozprasuj.\n2. Zszyj ramiona odszy\u0107, obrzu\u0107 zewn\u0119trzny brzeg odszy\u0107.\n3. Przy\u0142\u00F3\u017C odszycie do dekoltu i podkroj\u00F3w pach prawymi stronami i przyszyj.\n4. Natnij \u0142uki co 1 cm, przytnij naddatki do 5 mm.\n5. **Podkr\u00F3j** odszycie: naddatki do odszycia, przestebnuj odszycie 2 mm od szwu. Dzi\u0119ki temu odszycie nie wychodzi na wierzch.\n6. Wywr\u00F3\u0107 odszycie do \u015Brodka i zaprasuj.",
+      "body": "1. Zszyj ramiona sukienki prawymi stronami, rozprasuj.\n2. Zszyj ramiona odszy\u0107, obrzu\u0107 zewn\u0119trzny brzeg odszy\u0107.\n3. Przy\u0142\u00F3\u017C odszycie do dekoltu i podkroj\u00F3w pach prawymi stronami i przyszyj.\n4. Natnij \u0142uki co 1 cm, przytnij naddatki do 5 mm.\n5. **Podkr\u00F3j** odszycie: naddatki do odszycia, przestebnuj odszycie 2 mm od szwu. Dzi\u0119ki temu odszycie nie wychodzi na wierzch.\n6. Wywr\u00F3\u0107 sukienk\u0119: przez tunel mi\u0119dzy sukienk\u0105 a odszyciem na ramieniu przeci\u0105gnij **ka\u017Cdy ty\u0142 osobno**\n   w stron\u0119 przodu. Dzia\u0142a to tylko dlatego, \u017Ce ty\u0142 jest rozci\u0119ty na \u015Brodku. Zaprasuj.\n7. Kraw\u0119dzie odszycia przy zamku podwi\u0144 i przyszyj r\u0119cznie do jego ta\u015Bmy.",
       "pieces": [
         "front",
         "back",
-        "facing"
+        "facing",
+        "backFacing"
       ],
       "seams": [
         "seam1"
       ],
       "poses": {},
       "figures": [
+        {
+          "kind": "diagram",
+          "caption": "Odszycia przodu i ty\u0142u",
+          "pieces": [
+            {
+              "pieceId": "facing",
+              "side": "wrong",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "backFacing",
+              "side": "wrong",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [],
+          "marks": [],
+          "pins": false
+        },
         {
           "kind": "diagram",
           "caption": "Ramiona prawymi stronami",

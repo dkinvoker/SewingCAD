@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 1,
   "summary": "Najprostsze spodnie: dwie cz\u0119\u015Bci nogawek, tunel na gum\u0119, bawe\u0142na w paski.",
-  "description": "# Spodnie od pi\u017Camy\n\nProjekt na pierwsze spodnie: **tylko dwa elementy** (prz\u00F3d i ty\u0142, ka\u017Cdy \u00D72), tunel na gum\u0119 i podwini\u0119cie.\n\n## Materia\u0142y\n- bawe\u0142na lub flanela 1,3 m (dla rozmiaru M), guma 2,5 cm.",
+  "description": "# Spodnie od pi\u017Camy\n\nProjekt na pierwsze spodnie: **tylko dwa elementy** (prz\u00F3d i ty\u0142, ka\u017Cdy \u00D72), tunel na gum\u0119 i podwini\u0119cie.\n\n## Materia\u0142y\n- bawe\u0142na lub flanela, guma 2,5 cm (obw\u00F3d talii minus 4 cm).\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Bawe\u0142na w paski (150 cm) | 1,2 m | 1,7 m | 2,4 m | 2,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -88,7 +88,7 @@
   "variables": [
     {
       "name": "d\u0142Spodni",
-      "formula": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B d\u0142ugo\u015B\u0107Nogi \u002B 1",
+      "formula": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B d\u0142ugo\u015B\u0107Nogi - 3",
       "description": "D\u0142ugo\u015B\u0107 od talii do do\u0142u"
     },
     {
@@ -375,7 +375,7 @@
       ],
       "placement": {
         "region": "leg-front",
-        "top": 45,
+        "top": 41,
         "offset": 0,
         "mirror": false,
         "hidden": false,
@@ -391,7 +391,7 @@
       "mirroredPair": true,
       "seamAllowance": "1",
       "notes": "",
-      "layoutX": 57.7,
+      "layoutX": 57.6,
       "layoutY": 6.6,
       "points": [
         {
@@ -445,7 +445,7 @@
         {
           "name": "CX",
           "x": "-(biodra/8 \u002B 0.5)",
-          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B 1.2",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B 1",
           "isConstruction": false
         },
         {
@@ -463,7 +463,7 @@
         {
           "name": "cc",
           "x": "-1",
-          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B 1.2",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B 1",
           "isConstruction": true
         },
         {
@@ -566,7 +566,7 @@
       ],
       "placement": {
         "region": "leg-back",
-        "top": 45,
+        "top": 41,
         "offset": 0,
         "mirror": false,
         "hidden": false,

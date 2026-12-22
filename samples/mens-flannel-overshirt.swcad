@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 4,
   "summary": "Ciep\u0142a koszula wierzchnia z flaneli w krat\u0119 z dwiema kieszeniami z patkami.",
-  "description": "# Koszula flanelowa (overshirt)\n\nLu\u017Aniejsza koszula wierzchnia z grubej **flaneli w krat\u0119**, noszona tak\u017Ce jako lekka kurtka.\nDwie kieszenie z patkami, guziki z rogu, karczek i r\u0119kaw z mankietem.\n\n## Dopasowanie kraty\nPrzy krojeniu dopasuj krat\u0119 na \u015Brodku przodu, na kieszeniach i na bokach. Kup o **20% materia\u0142u wi\u0119cej**.\nKarczek i kieszenie mo\u017Cna wykroi\u0107 po skosie \u2013 efekt uko\u015Bnej kraty jest bardzo dekoracyjny.",
+  "description": "# Koszula flanelowa (overshirt)\n\nLu\u017Aniejsza koszula wierzchnia z grubej **flaneli w krat\u0119**, noszona tak\u017Ce jako lekka kurtka.\nDwie kieszenie z patkami, guziki z rogu, karczek i r\u0119kaw z mankietem.\n\n## Dopasowanie kraty\nPrzy krojeniu dopasuj krat\u0119 na \u015Brodku przodu, na kieszeniach i na bokach. Kup o **20% materia\u0142u wi\u0119cej**.\nTabela poni\u017Cej podaje d\u0142ugo\u015B\u0107 bez tego zapasu. Karczek i kieszenie mo\u017Cna wykroi\u0107 po skosie \u2013 efekt uko\u015Bnej kraty jest bardzo dekoracyjny.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | M | L | XL |\n|---|---|---|---|\n| Flanela w krat\u0119 (150 cm) | 1,7 m | 1,8 m | 1,8 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -731,6 +731,18 @@
           "x": "szerR\u0119kawa/2",
           "y": "d\u0142R\u0119kawa - 5",
           "isConstruction": true
+        },
+        {
+          "name": "S1",
+          "x": "WL.x \u002B szerDo\u0142uR\u0119kawa*0.25",
+          "y": "d\u0142R\u0119kawa",
+          "isConstruction": false
+        },
+        {
+          "name": "S2",
+          "x": "S1.x",
+          "y": "d\u0142R\u0119kawa - 12",
+          "isConstruction": false
         }
       ],
       "outline": [
@@ -774,7 +786,15 @@
           "label": "szew r\u0119kawa"
         }
       ],
-      "internalLines": [],
+      "internalLines": [
+        {
+          "kind": "Line",
+          "from": "S1",
+          "to": "S2",
+          "isFold": false,
+          "label": "rozporek mankietu"
+        }
+      ],
       "notches": [
         "CT"
       ],
@@ -795,7 +815,7 @@
       "id": "cuff",
       "name": "Mankiet",
       "materialId": "flannel",
-      "cutCount": 4,
+      "cutCount": 2,
       "cutOnFold": false,
       "mirroredPair": true,
       "seamAllowance": "1",
@@ -1193,6 +1213,100 @@
         "hidden": false,
         "folded": false
       }
+    },
+    {
+      "id": "sleeveBinding",
+      "name": "Lam\u00F3wka rozporka",
+      "materialId": "flannel",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "0",
+      "notes": "Pasek na obie kraw\u0119dzie rozci\u0119cia d\u0142ugo\u015Bci 12 cm.",
+      "layoutX": 139.3,
+      "layoutY": 88.1,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "3.5",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "B.x",
+          "y": "25",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "B.x/2",
+          "y": "C.y*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "B.x/2",
+          "y": "C.y*0.8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
     }
   ],
   "materials": [
@@ -1348,7 +1462,8 @@
         "cuff",
         "collar",
         "pocket",
-        "flap"
+        "flap",
+        "sleeveBinding"
       ],
       "seams": [],
       "poses": {},
@@ -1552,6 +1667,56 @@
           "marks": [],
           "pins": false,
           "section": "enclosed-edge"
+        }
+      ]
+    },
+    {
+      "title": "Rozporek r\u0119kawa",
+      "body": "Rozporek szyje si\u0119 **na p\u0142asko, zanim r\u0119kaw trafi do podkroju** \u2013 potem trudno si\u0119 do niego dosta\u0107.\n\n1. Przeszyj w\u0105skie \u201EV\u201D wok\u00F3\u0142 linii rozporka: 5 mm od niej przy dole, zbiegaj\u0105c do zera na czubku. Rozetnij do czubka.\n2. Roz\u0142\u00F3\u017C rozci\u0119cie w lini\u0119 prost\u0105 i przy\u0142\u00F3\u017C lam\u00F3wk\u0119 praw\u0105 stron\u0105 do **lewej** strony r\u0119kawa. Zszyj na 5 mm,\n   na czubku \u0142api\u0105c tylko 1\u20132 nitki r\u0119kawa.\n3. Podwi\u0144 drugi brzeg lam\u00F3wki 7 mm, prze\u0142\u00F3\u017C na praw\u0105 stron\u0119, zakryj szew i przestebnuj 1 mm od brzegu.\n4. Z\u0142\u00F3\u017C r\u0119kaw przy rozci\u0119ciu i przeszyj czubek lam\u00F3wki sko\u015Bnie \u2013 nie b\u0119dzie si\u0119 wywija\u0107 na wierzch.\n5. Lam\u00F3wk\u0119 od strony przodu r\u0119kawa podwi\u0144 do \u015Brodka, tyln\u0105 zostaw wystawion\u0105 pod guzik.",
+      "pieces": [
+        "sleeve",
+        "sleeveBinding"
+      ],
+      "seams": [],
+      "poses": {},
+      "figures": [
+        {
+          "kind": "diagram",
+          "caption": "R\u0119kaw z lini\u0105 rozporka i lam\u00F3wka",
+          "pieces": [
+            {
+              "pieceId": "sleeve",
+              "side": "wrong",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "sleeveBinding",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [],
+          "marks": [],
+          "pins": false
+        },
+        {
+          "kind": "section",
+          "caption": "Lam\u00F3wka obejmuje brzeg rozci\u0119cia",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "section": "binding"
         }
       ]
     },

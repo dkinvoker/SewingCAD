@@ -1,4 +1,5 @@
 using SewingCAD.Core.Evaluation;
+using SewingCAD.Core.Geometry;
 using SewingCAD.Core.Model;
 using SewingCAD.Core.Rendering;
 
@@ -52,7 +53,14 @@ public static class ObjectLayout
         {
             var b = piece.Bounds;
             double centerX;
+            var raise = 0.0;
             if (piece == ordered[0]) centerX = 0;
+            else if (BesideSeam(project, ordered[0], piece) is { } shift)
+            {
+                // sewn along an outer edge of the main piece (a cuff, a gusset): start right at that edge
+                centerX = shift.X + b.X + b.Width / 2 - (main.X + main.Width / 2);
+                raise = main.Bottom - (shift.Y + b.Bottom);
+            }
             else
             {
                 centerX = x + b.Width / 2;
@@ -68,7 +76,7 @@ public static class ObjectLayout
                 var bottom = b.Bottom;
                 var z = twoSided ? side * Gap : 0;
                 var normal = new Vec3(0, 0, side);
-                (Vec3, Vec3)? Map(double u, double v) => (new Vec3(centerX + u - cx, Lift + bottom - v, z), normal);
+                (Vec3, Vec3)? Map(double u, double v) => (new Vec3(centerX + u - cx, Lift + raise + bottom - v, z), normal);
                 result.Add(new PieceInstance
                 {
                     Piece = piece, Side = side, Primary = first, Region = "object", Map = Map, Material = material, Index = result.Count,
@@ -77,5 +85,28 @@ public static class ObjectLayout
             }
         }
         return result;
+    }
+
+    /// <summary>
+    /// Translation (in the flat coordinates of the main piece) that lays the sewn edge of a piece on the edge of the main
+    /// piece, or null when they are not sewn or the piece would then cover the main piece (a pocket, a flap).
+    /// </summary>
+    private static Vec2? BesideSeam(Project project, EvaluatedPiece main, EvaluatedPiece piece)
+    {
+        foreach (var s in project.Seams)
+        {
+            var (edge, mainEdge) = s.PieceA == piece.Source.Id && s.PieceB == main.Source.Id ? (s.EdgeA, s.EdgeB)
+                : s.PieceB == piece.Source.Id && s.PieceA == main.Source.Id ? (s.EdgeB, s.EdgeA) : (-1, -1);
+            if (edge < 0 || edge >= piece.Edges.Count || mainEdge < 0 || mainEdge >= main.Edges.Count) continue;
+            var pe = piece.Edges[edge].Points;
+            var me = main.Edges[mainEdge].Points;
+            var shift = (me[0] + me[^1]) / 2 - (pe[0] + pe[^1]) / 2;
+            var dir = me[^1] - me[0];
+            var mid = (me[0] + me[^1]) / 2;
+            Vec2 Centre(EvaluatedPiece p) => new(p.Bounds.X + p.Bounds.Width / 2, p.Bounds.Y + p.Bounds.Height / 2);
+            // the two pieces must lie on opposite sides of the seam
+            if (Vec2.Cross(dir, Centre(main) - mid) * Vec2.Cross(dir, Centre(piece) + shift - mid) < 0) return shift;
+        }
+        return null;
     }
 }

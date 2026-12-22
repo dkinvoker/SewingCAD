@@ -21,14 +21,14 @@ public static partial class Samples
             z krytym zamkiem w lewym boku i paskiem na guzik.
 
             ## Materiały
-            - wełna 260 g/m² – 0,8 m, kryty zamek 20 cm, guzik, flizelina do paska.
+            - wełna 260 g/m², kryty zamek 20 cm, guzik, flizelina do paska.
 
             ## Parametry
             `flare` określa poszerzenie dołu w każdym boku, `skirtLen` długość od talii.
             """);
         Mat(p, "wool", "Wełna butelkowa zieleń", FabricTypes.Wool, "#2F5D50", 260);
         p.ThreadColor = "#2F5D50";
-        MenSizes(p, "36", "38", "40", "42");
+        Sizes(p, "36", "38", "40", "42");
         Vars(p,
             ("skirtLen", "58", "Długość od talii"),
             ("flare", "9", "Poszerzenie dołu (na bok)"),
@@ -110,14 +110,18 @@ public static partial class Samples
             # Bluzka jedwabna
 
             Lekka bluzka z **jedwabiu lub wiskozy**, z zaszewkami piersiowymi, krótkim rękawem i wstążką wiązaną przy dekolcie.
-            Z tyłu zapięcie na jeden guzik z pętelką.
+            Z tyłu rozcięcie zapinane na jeden guzik z pętelką – bez niego głowa nie przejdzie przez dekolt.
+
+            ## Materiały
+            - jedwab lub wiskoza 70–90 g/m²,
+            - guzik 10 mm, 5 cm cienkiego sznureczka na pętelkę.
 
             ## Wskazówki
             Jedwab tnij między dwiema warstwami papieru i używaj cienkiej igły 60/8. Szwy wykończ szwem francuskim.
             """);
         Mat(p, "silk", "Jedwab pudrowy róż", FabricTypes.Silk, "#E9C9C3", 75);
         p.ThreadColor = "#E9C9C3";
-        MenSizes(p, "36", "38", "40", "42");
+        Sizes(p, "36", "38", "40", "42");
         Vars(p,
             ("q", "chest/4 + 2.5", "Ćwiartka obwodu"),
             ("length", "backLength + 20", "Długość"),
@@ -131,9 +135,11 @@ public static partial class Samples
         var front = Bodice(p, "front", "Przód", "silk", new BodiceOptions { NeckDepth = "neckW + 3", WaistIn = "2", HemFlare = "1.5", ShoulderLen = "shoulder", SideDrop = "3" }).Allowance("1")
             .Pt("B1", "q", "armDepth + 4").Pt("BP", "q*0.45", "armDepth + 3").Pt("B2", "q", "armDepth + 7")
             .Line("B1", "BP", "zaszewka piersiowa").Line("BP", "B2", "zaszewka piersiowa");
-        var back = Bodice(p, "back", "Tył", "silk", new BodiceOptions { NeckDepth = "2", WaistIn = "2.5", HemFlare = "1.5", Back = true }).Allowance("1");
+        var back = Bodice(p, "back", "Tył", "silk", new BodiceOptions { NeckDepth = "2", WaistIn = "2.5", HemFlare = "1.5", Back = true }).Allowance("1")
+            .Pt("O1", "0", "CN.y").Pt("O2", "0", "CN.y + 12").Line("O1", "O2", "rozcięcie");
+        var slitFacing = Rect(p, "slitFacing", "Odszycie rozcięcia", "silk", "8", "15").Allowance("0").Note("Obrzuć trzy boki – góra wchodzi w szew dekoltu.");
         var sleeve = Sleeve(p, "sleeve", "Rękaw", "silk").Allowance("1");
-        var tie = Rect(p, "tie", "Wiązanie", "silk", "110", "8").Allowance("0.7").Note("Skos 45° wygląda najlepiej.");
+        var tie = Rect(p, "tie", "Wiązanie", "silk", $"{Len(("front", "CN"), ("back", "CN"))}*2 + 90", "8").Allowance("0.7").Note("Obwód dekoltu i 2 × 45 cm na kokardę. Skos 45° wygląda najlepiej.");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Ribbon, front.Id, "-1", "CN.y - 1", "-6", "CN.y + 18", size: 2.5, color: "#E9C9C3", finish: "fabric", name: "Kokarda");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Button, back.Id, "0.5", "4", size: 1, color: "#F7F1EA", finish: "pearl", name: "Guzik z pętelką");
         var s1 = Sew(p, front, "NS", back, "NS", "Ramiona");
@@ -145,7 +151,7 @@ public static partial class Samples
             2. Wiązanie tnij ze skosu (45°) – ładnie się układa i nie strzępi się tak mocno.
             3. Używaj cienkich szpilek do jedwabiu i wbijaj je tylko w naddatki.
             4. Nacięcia zaznacz cienką nitką fastrygującą, nie nacinaj – jedwab łatwo rozedrzeć.
-            """, [front, back, sleeve, tie])
+            """, [front, back, sleeve, tie, slitFacing])
             .Cutting("silk", "Układ na jedwabiu – wiązanie ze skosu")
             .Machine("straight", 2, 0, "60/8 microtex", "z płytką prostego ściegu", "Nić jedwabna lub cienka poliestrowa; zaczynaj na skrawku");
         Step(p, "Zaszewki piersiowe", """
@@ -154,6 +160,16 @@ public static partial class Samples
             3. Zaprasuj zaszewkę w dół na poduszce krawieckiej, żelazko na „jedwab”, przez organzę.
             """, [front])
             .Flat("Przód z zaszewkami (lewa strona)", (front, "wrong"));
+        Step(p, "Rozcięcie z pętelką", """
+            1. Odszycie połóż na środku tyłu prawą stroną do prawej strony, górne brzegi razem.
+            2. Przeszyj wąskie „U” wokół linii rozcięcia: 4 mm od niej z obu stron, na dole dwa poprzeczne ściegi.
+               W szew po jednej stronie, 1 cm pod dekoltem, wsuń **pętelkę** skierowaną do środka odszycia.
+            3. Rozetnij po linii aż do dolnych ściegów, nie przecinając nitki.
+            4. Przełóż odszycie na lewą stronę, wyroluj szew i zaprasuj. Dolne rogi odszycia złap ręcznie do tyłu.
+            """, [back, slitFacing])
+            .Flat("Tył z linią rozcięcia i odszycie", (back, "right"), (slitFacing, "wrong"))
+            .Section(SectionTypes.Facing, "Brzeg rozcięcia z odszyciem")
+            .Pose(back, rotY: 180);
         Step(p, "Ramiona szwem francuskim", """
             1. Złóż przód z tyłem **lewymi stronami**, zszyj ramiona 5 mm od brzegu.
             2. Przytnij do 3 mm, wywróć, zaprasuj na szwie.
@@ -166,6 +182,7 @@ public static partial class Samples
             2. Zszyj **tylko końce** (od końca do znaku dekoltu), przytnij, wywróć, zaprasuj.
             3. Środkową część wiązania przyszyj do dekoltu jak lamówkę: jedną warstwę do prawej strony dekoltu,
                drugą podwiń i przyszyj ręcznie od lewej strony ściegiem krytym.
+            4. Naprzeciw pętelki przyszyj guzik.
             """, [front, back, tie])
             .Section(SectionTypes.Binding, "Wiązanie jako lamówka dekoltu");
         Step(p, "Rękawy", """
@@ -197,22 +214,42 @@ public static partial class Samples
             # Sukienka prosta
 
             Ponadczasowa sukienka **shift** z lnu – bez wcięcia w talii, z delikatnym poszerzeniem dołu.
-            Zapięcie na kryty zamek na środku tyłu, dekolt i pachy wykończone odszyciem.
+            Zapięcie na kryty zamek na środku tyłu, dekolt i pachy wykończone jednym, wspólnym odszyciem. Zaszewki piersiowe z boku
+            i zaszewki talii z tyłu nadają jej kształt.
 
             ## Materiały
-            - len 200 g/m² – 1,4 m, kryty zamek 55 cm, flizelina do odszyć.
+            - len 200 g/m², kryty zamek 55 cm, flizelina do odszyć.
             """);
         Mat(p, "linen", "Len musztardowy", FabricTypes.Linen, "#C99A2E", 200);
         p.ThreadColor = "#C99A2E";
-        MenSizes(p, "36", "38", "40", "42");
+        Sizes(p, "36", "38", "40", "42");
         Vars(p,
             ("q", "max(chest, hip - 4)/4 + 2", "Ćwiartka obwodu"),
             ("length", "height*0.52", "Długość"),
             ("neckW", "neck/6 + 2.5", "Dekolt"),
             ("armDepth", "chest/8 + 11", "Pacha"));
-        var front = Bodice(p, "front", "Przód", "linen", new BodiceOptions { NeckDepth = "neckW + 5", HemFlare = "4", WaistIn = "1.5", ShoulderLen = "shoulder - 2" }).Allowance("1.5").Sa("HS", "4");
+        var front = Bodice(p, "front", "Przód", "linen", new BodiceOptions { NeckDepth = "neckW + 5", HemFlare = "4", WaistIn = "1.5", ShoulderLen = "shoulder - 2", SideDrop = "3" }).Allowance("1.5").Sa("HS", "4")
+            .Pt("B1", "q", "armDepth + 4").Pt("BP", "q*0.45", "armDepth + 3").Pt("B2", "q", "armDepth + 7")
+            .Line("B1", "BP", "zaszewka piersiowa").Line("BP", "B2", "zaszewka piersiowa");
         var back = Bodice(p, "back", "Tył", "linen", new BodiceOptions { NeckDepth = "2.5", HemFlare = "4", WaistIn = "2", ShoulderLen = "shoulder - 2", Back = true, OpenCentre = true }).Allowance("1.5").Sa("HS", "4");
-        var facing = Rect(p, "facing", "Odszycie dekoltu", "linen", "neck + 12", "6").Cut(2).Allowance("1");
+        // back waist dart: a diamond between the shoulder blade and the hip
+        back.Pt("T1", "q*0.45", "backLength - 13").Pt("T2", "T1.x + 1.2", "backLength").Pt("T3", "T1.x", "backLength + 13").Pt("T4", "T1.x - 1.2", "backLength")
+            .Line("T1", "T2", "zaszewka talii").Line("T2", "T3", "zaszewka talii").Line("T3", "T4", "zaszewka talii").Line("T4", "T1", "zaszewka talii");
+        // all-in-one facings: neckline, shoulder and armhole of the dress, 6 cm deep below them
+        PieceBuilder DressFacing(string id, string name, string of, bool fold)
+        {
+            var f = Piece(p, id, name, "linen")
+                .Pt("CN", $"{of}.CN.x", $"{of}.CN.y").Pt("NS", $"{of}.NS.x", $"{of}.NS.y").Pt("SH", $"{of}.SH.x", $"{of}.SH.y").Pt("AP", $"{of}.AP.x", $"{of}.AP.y")
+                .Pt("SB", $"{of}.AP.x - 0.2", $"{of}.AP.y + 3.5").Pt("CB", "0", "CN.y + 7")
+                .Pt("nc", $"{of}.nc.x", $"{of}.nc.y", true).Pt("a1", $"{of}.a1.x", $"{of}.a1.y", true).Pt("a2", $"{of}.a2.x", $"{of}.a2.y", true)
+                .Pt("k1", "SB.x*0.75", "SB.y", true).Pt("k2", "SB.x*0.45", "CB.y", true)
+                .Outline("CN", "NS", "SH", "AP", "SB", "CB").Q("CN", "nc").C("SH", "a1", "a2").C("SB", "k1", "k2")
+                .Label("CN", "dekolt").Label("NS", "ramię").Label("SH", "pacha").Label("AP", "bok").Label("SB", "dolny brzeg").Label("CB", fold ? "środek przodu" : "środek tyłu")
+                .Grain("NS.x + 2", "NS.y + 5", "NS.y + 14").Place("flat").Allowance("1.5").Sa("SB", "0.5");
+            return fold ? f.Fold("CB") : f.Cut(2, pair: true);
+        }
+        var facing = DressFacing("facing", "Odszycie przodu", "front", true);
+        var backFacing = DressFacing("backFacing", "Odszycie tyłu", "back", false);
         ProjectEditor.AddAccessory(p, AccessoryTypes.Zipper, back.Id, "0", "CN.y", "0", "CN.y + 55", size: 0.5, color: "#C99A2E", finish: "plastic", name: "Kryty zamek");
         Stroke(p, front, "Kwiat", "#FFFFFF", "chain", 1.2, true, Circle(9, 20, 1.6, 12));
         Stroke(p, front, "Łodyga", "#3E6B3A", "stem", 1.2, false, 9, 21.6, 8.5, 25, 9.5, 29);
@@ -223,14 +260,16 @@ public static partial class Samples
             2. Przód z zagięcia, tył z dwóch części (szew środkowy z zamkiem), odszycia z tego samego lnu.
             3. Na odszycia naprasuj lekką flizelinę.
             4. Obrzuć wszystkie brzegi oprócz dekoltu i pach.
-            """, [front, back, facing])
+            """, [front, back, facing, backFacing])
             .Cutting("linen", "Układ na lnie")
             .Machine("straight", 2.5, 0, "80/12 universal", "standardowa", "Do zamka krytego – stopka do zamków krytych");
         Step(p, "Zaszewki", """
-            1. Zszyj zaszewki piersiowe na przodzie i zaszewki talii na tyle (od szerokiego końca do czubka).
-            2. Zaprasuj zaszewki piersiowe w dół, a talii w stronę środka.
+            1. Zszyj zaszewki piersiowe na przodzie, od boku do czubka.
+            2. Zaszewki talii na tyle mają dwa czubki: zacznij **na środku**, w najszerszym miejscu, i szyj do jednego
+               czubka, a potem od środka do drugiego. Nitki zawiąż, a zaszewkę natnij w połowie długości.
+            3. Zaprasuj zaszewki piersiowe w dół, a talii w stronę środka.
             """, [front, back])
-            .Flat("Przód i tył z zaszewkami", (front, "wrong"), (back, "wrong"));
+            .Flat("Przód i tył z zaszewkami (lewa strona)", (front, "wrong"), (back, "wrong"));
         Step(p, "Kryty zamek w tyle", """
             1. Rozprasuj ząbki zamka krytego letnim żelazkiem.
             2. Przyszyj taśmy zamka do obu części tyłu stopką do zamków krytych, od góry do znaku.
@@ -244,8 +283,11 @@ public static partial class Samples
             3. Przyłóż odszycie do dekoltu i podkrojów pach prawymi stronami i przyszyj.
             4. Natnij łuki co 1 cm, przytnij naddatki do 5 mm.
             5. **Podkrój** odszycie: naddatki do odszycia, przestebnuj odszycie 2 mm od szwu. Dzięki temu odszycie nie wychodzi na wierzch.
-            6. Wywróć odszycie do środka i zaprasuj.
-            """, [front, back, facing], [s1])
+            6. Wywróć sukienkę: przez tunel między sukienką a odszyciem na ramieniu przeciągnij **każdy tył osobno**
+               w stronę przodu. Działa to tylko dlatego, że tył jest rozcięty na środku. Zaprasuj.
+            7. Krawędzie odszycia przy zamku podwiń i przyszyj ręcznie do jego taśmy.
+            """, [front, back, facing, backFacing], [s1])
+            .Flat("Odszycia przodu i tyłu", (facing, "wrong"), (backFacing, "wrong"))
             .Seam(p, s1, "Ramiona prawymi stronami")
             .Section(SectionTypes.Facing, "Odszycie podkrojone")
             .Section(SectionTypes.PlainSeamOpen, "Szew ramienia rozprasowany");
@@ -272,7 +314,7 @@ public static partial class Samples
             Na przedniej ściance wyhaftowany napis *„Zakupy”* i listek.
 
             ## Materiały
-            - canvas 340 g/m² – 0,6 m, taśma nośna 3 cm – 1,4 m (albo uchwyty z tkaniny).
+            - canvas 340 g/m² na ścianki i uchwyty, bawełna na podszewkę.
 
             > Torba to przedmiot, nie ubranie: w podglądzie 3D stoi zszyta na podłodze, z wypełnionym dnem i uchwytami.
             """, mannequin: "female");
@@ -286,6 +328,11 @@ public static partial class Samples
             .Pt("C2", "bagW - depth/2", "bagH").Pt("D2", "depth/2", "bagH").Pt("Dn", "depth/2", "bagH - depth/2").Pt("D", "0", "bagH - depth/2")
             .Outline("A", "B", "C", "Cn", "C2", "D2", "Dn", "D").Sa("A", "4", "obłożenie").Grain("bagW/2", "5", "bagH - 8").Cut(2).Allowance("1")
             .Place("front");
+        var lining = Piece(p, "lining", "Podszewka", "lining")
+            .Pt("A", "0", "3").Pt("B", "bagW", "3").Pt("C", "bagW", "bagH - depth/2").Pt("Cn", "bagW - depth/2", "bagH - depth/2")
+            .Pt("C2", "bagW - depth/2", "bagH").Pt("D2", "depth/2", "bagH").Pt("Dn", "depth/2", "bagH - depth/2").Pt("D", "0", "bagH - depth/2")
+            .Outline("A", "B", "C", "Cn", "C2", "D2", "Dn", "D").Grain("bagW/2", "6", "bagH - 8").Cut(2).Allowance("1").Place("flat")
+            .Note("Krótsza o 3 cm: obłożenie z canvasu zawija się do środka torby.");
         var handle = Rect(p, "handle", "Uchwyt", "canvas", "8", "65").Cut(2).Allowance("1").Note("Złóż na 4 i przestebnuj z obu stron.")
             .Place("strap", offset: 10);
         var pocket = Rect(p, "pocket", "Kieszeń wewnętrzna", "lining", "18", "16").Allowance("1");
@@ -301,9 +348,9 @@ public static partial class Samples
         var s3b = Sew(p, body, "D2", body, "Dn", "Narożnik lewy", 0);
         Step(p, "Krojenie", """
             1. Canvas i podszewkę wypierz przed krojeniem.
-            2. Wytnij 2 ścianki z canvasu i 2 z podszewki (z tej samej formy), uchwyty i kieszeń.
+            2. Wytnij 2 ścianki z canvasu, 2 z podszewki (są krótsze u góry), uchwyty i kieszeń.
             3. Wycięte narożniki dna zostaw – to z nich powstanie głębokość torby.
-            """, [body, handle, pocket])
+            """, [body, lining, handle, pocket])
             .Cutting("canvas", "Canvas – ścianki i uchwyty")
             .Cutting("lining", "Podszewka i kieszeń")
             .Machine("straight", 3, 0, "100/16 jeans", "standardowa", "Gruba nić do stebnowań");
@@ -317,7 +364,7 @@ public static partial class Samples
             2. Złóż ścianki canvasu prawymi stronami i zszyj boki oraz dno, **bez narożników**. Rozprasuj.
             3. Narożniki: rozłóż róg tak, żeby szew boku leżał na szwie dna, i zszyj w poprzek – powstaje płaskie dno.
             4. Tak samo zszyj podszewkę, zostawiając w dnie **otwór 12 cm** do wywrócenia.
-            """, [body, pocket], [s1, s1b, s2, s3, s3b])
+            """, [body, lining, pocket], [s1, s1b, s2, s3, s3b])
             .Seam(p, s1, "Ścianki prawymi stronami – boki")
             .Seam(p, s3, "Narożnik dna zszyty w poprzek");
         Step(p, "Uchwyty", """
@@ -330,11 +377,11 @@ public static partial class Samples
             .Pose(handle, lift: 6);
         Step(p, "Łączenie z podszewką", """
             1. Włóż torbę z canvasu (prawą stroną na zewnątrz) do podszewki (lewą stroną na zewnątrz) – prawe strony do siebie.
-            2. Zszyj górną krawędź dookoła, łapiąc uchwyty.
+            2. Zszyj górne krawędzie na 1 cm, łapiąc uchwyty. Obłożenie z canvasu zawinie się do środka na 3 cm.
             3. Wywróć przez otwór w podszewce, zaszyj otwór na maszynie przy brzegu.
             4. Wciśnij podszewkę do środka, zaprasuj górę i przestebnuj 3 mm oraz 3,5 cm od góry.
             5. Uchwyty dodatkowo przeszyj w kwadrat z krzyżykiem.
-            """, [body, handle])
+            """, [body, lining, handle])
             .Section(SectionTypes.Enclosed, "Górna krawędź – canvas i podszewka")
             .Machine("straight", 3.5, 0, "100/16 jeans", "standardowa", "Szyj powoli przez uchwyty");
         return p;
@@ -353,7 +400,7 @@ public static partial class Samples
             w rogu monogram wyhaftowany ściegiem łańcuszkowym.
 
             ## Materiały
-            - wełna lub flanela wełniana 30 × 180 cm.
+            - wełna lub flanela wełniana: pas na całą długość, dłuższy o 2 × 8 cm na frędzle.
             """);
         Mat(p, "wool", "Wełna w kratę", FabricTypes.Wool, "#7C1F2A", 300, "checks", "#1D2A3A");
         p.ThreadColor = "#7C1F2A";
@@ -400,14 +447,15 @@ public static partial class Samples
             """
             # Koszulka dziecięca z haftem
 
-            T-shirt dla dziecka (wymiary 8-latka, wzrost 128 cm) z kolorowym **haftem rakiety** z gwiazdkami
+            T-shirt dla dziecka (domyślnie dla 8-latka, wzrost 128 cm; rozmiary 104–140) z kolorowym **haftem rakiety** z gwiazdkami
             i imieniem na plecach. Imię zmienisz w zakładce *Wykrój* (narzędzie haft) albo przez agenta AI.
 
             ## Materiały
-            - jersey 0,6 m, ściągacz 10 × 40 cm, mulina w 4 kolorach, flizelina zrywalna.
+            - jersey, ściągacz, mulina w 4 kolorach, flizelina zrywalna.
             """);
         Mat(p, "jersey", "Jersey żółty", FabricTypes.Jersey, "#F2C94C", 170);
         Mat(p, "rib", "Ściągacz granatowy", FabricTypes.Knit, "#1F3A68", 220);
+        Sizes(p, "104", "116", "128", "140");
         p.ThreadColor = "#1F3A68";
         Vars(p,
             ("q", "chest/4 + 3", "Ćwiartka obwodu"),
@@ -462,7 +510,7 @@ public static partial class Samples
         Step(p, "Rękawy i boki", """
             1. Wszyj rękawy na płasko, środek główki do szwu ramienia.
             2. Zszyj boki z rękawami jednym szwem.
-            """, [front, back, sleeve], [s3, s4])
+            """, [front, back, sleeve], [s3, s3b, s4])
             .Seams(p, "Rękaw do podkroju", s3)
             .Seams(p, "Boki", s4);
         Step(p, "Dół", """

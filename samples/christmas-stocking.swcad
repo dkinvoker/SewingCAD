@@ -1,0 +1,1554 @@
+{
+  "formatVersion": 1,
+  "name": "Skarpeta \u015Bwi\u0105teczna",
+  "author": "SewingCAD",
+  "category": "\u015Awi\u0119ta",
+  "audience": "unisex",
+  "kind": "object",
+  "difficulty": 1,
+  "summary": "Wielka skarpeta na prezenty z czerwonego polaru, z bia\u0142ym mankietem i haftowanym imieniem.",
+  "description": "# Skarpeta \u015Bwi\u0105teczna\n\nSkarpeta na kominek, por\u0119cz albo klamk\u0119. Uszyjesz j\u0105 w **godzin\u0119 lub dwie** ze skrawk\u00F3w, a z imieniem na mankiecie\nb\u0119dzie \u015Bwietnym prezentem. Mie\u015Bci pomara\u0144cz\u0119, ksi\u0105\u017Ck\u0119 kieszonkow\u0105 i gar\u015B\u0107 cukierk\u00F3w.\n\n## Materia\u0142y\n- polar, filc lub flausz w dw\u00F3ch kolorach,\n- bawe\u0142na na podszewk\u0119, tasiemka 1,5 \u00D7 16 cm na wieszak, mulina.\n\n## Parametry\n- \u0060szerCholewki\u0060 \u2013 szeroko\u015B\u0107 cholewki, \u0060wysSkarpety\u0060 \u2013 wysoko\u015B\u0107 ca\u0142ej skarpety, \u0060wysoko\u015B\u0107Mankietu\u0060 \u2013 wysoko\u015B\u0107 mankietu.\n\n\u003E To przedmiot, nie ubranie: w podgl\u0105dzie 3D skarpeta stoi zszyta i wypchana.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | Ilo\u015B\u0107 |\n|---|---|\n| Polar czerwony (150 cm) | 0,5 m |\n| Polar bia\u0142y (150 cm) | 0,2 m |\n| Bawe\u0142na w paski (150 cm) | 0,6 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "measurements": [
+    {
+      "name": "wzrost",
+      "value": 178,
+      "description": "Wzrost"
+    },
+    {
+      "name": "klatka",
+      "value": 100,
+      "description": "Obw\u00F3d klatki piersiowej / biustu"
+    },
+    {
+      "name": "talia",
+      "value": 86,
+      "description": "Obw\u00F3d talii"
+    },
+    {
+      "name": "biodra",
+      "value": 100,
+      "description": "Obw\u00F3d bioder"
+    },
+    {
+      "name": "szyja",
+      "value": 40,
+      "description": "Obw\u00F3d szyi"
+    },
+    {
+      "name": "rami\u0119",
+      "value": 15.5,
+      "description": "D\u0142ugo\u015B\u0107 ramienia (od szyi do barku)"
+    },
+    {
+      "name": "szeroko\u015B\u0107Plec\u00F3w",
+      "value": 40,
+      "description": "Szeroko\u015B\u0107 plec\u00F3w"
+    },
+    {
+      "name": "d\u0142ugo\u015B\u0107Plec\u00F3w",
+      "value": 45,
+      "description": "D\u0142ugo\u015B\u0107 plec\u00F3w (od karku do talii)"
+    },
+    {
+      "name": "d\u0142ugo\u015B\u0107R\u0119ki",
+      "value": 63,
+      "description": "D\u0142ugo\u015B\u0107 r\u0119ki (od barku do nadgarstka)"
+    },
+    {
+      "name": "obw\u00F3dRamienia",
+      "value": 32,
+      "description": "Obw\u00F3d ramienia"
+    },
+    {
+      "name": "nadgarstek",
+      "value": 18,
+      "description": "Obw\u00F3d nadgarstka"
+    },
+    {
+      "name": "d\u0142ugo\u015B\u0107Nogi",
+      "value": 81,
+      "description": "D\u0142ugo\u015B\u0107 nogawki wewn\u0119trzna"
+    },
+    {
+      "name": "udo",
+      "value": 58,
+      "description": "Obw\u00F3d uda"
+    },
+    {
+      "name": "g\u0142\u0119boko\u015B\u0107Siedzenia",
+      "value": 27,
+      "description": "G\u0142\u0119boko\u015B\u0107 siedzenia"
+    },
+    {
+      "name": "g\u0142owa",
+      "value": 57,
+      "description": "Obw\u00F3d g\u0142owy"
+    }
+  ],
+  "variables": [
+    {
+      "name": "szerCholewki",
+      "formula": "17",
+      "description": "Szeroko\u015B\u0107 cholewki"
+    },
+    {
+      "name": "wysSkarpety",
+      "formula": "40",
+      "description": "Wysoko\u015B\u0107 bez mankietu"
+    },
+    {
+      "name": "d\u0142Stopy",
+      "formula": "28",
+      "description": "D\u0142ugo\u015B\u0107 stopy"
+    },
+    {
+      "name": "wysoko\u015B\u0107Mankietu",
+      "formula": "9",
+      "description": "Wysoko\u015B\u0107 mankietu"
+    }
+  ],
+  "profiles": [],
+  "activeProfile": "",
+  "pieces": [
+    {
+      "id": "sock",
+      "name": "Skarpeta",
+      "materialId": "red",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": true,
+      "seamAllowance": "1",
+      "notes": "",
+      "layoutX": 1,
+      "layoutY": 1,
+      "points": [
+        {
+          "name": "TL",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "TR",
+          "x": "szerCholewki",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "AN",
+          "x": "szerCholewki",
+          "y": "wysSkarpety*0.55",
+          "isConstruction": false
+        },
+        {
+          "name": "TO",
+          "x": "d\u0142Stopy - 3",
+          "y": "wysSkarpety*0.76",
+          "isConstruction": false
+        },
+        {
+          "name": "TB",
+          "x": "d\u0142Stopy - 5",
+          "y": "wysSkarpety",
+          "isConstruction": false
+        },
+        {
+          "name": "HB",
+          "x": "5",
+          "y": "wysSkarpety",
+          "isConstruction": false
+        },
+        {
+          "name": "HE",
+          "x": "0",
+          "y": "wysSkarpety - 7",
+          "isConstruction": false
+        },
+        {
+          "name": "a1",
+          "x": "szerCholewki \u002B 0.5",
+          "y": "wysSkarpety*0.7",
+          "isConstruction": true
+        },
+        {
+          "name": "t1",
+          "x": "d\u0142Stopy \u002B 2.5",
+          "y": "wysSkarpety*0.82",
+          "isConstruction": true
+        },
+        {
+          "name": "t2",
+          "x": "d\u0142Stopy \u002B 1",
+          "y": "wysSkarpety",
+          "isConstruction": true
+        },
+        {
+          "name": "h1",
+          "x": "-0.5",
+          "y": "wysSkarpety",
+          "isConstruction": true
+        },
+        {
+          "name": "G1",
+          "x": "szerCholewki/2",
+          "y": "4",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "szerCholewki/2",
+          "y": "wysSkarpety - 8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "TL",
+          "to": "TR",
+          "isFold": false,
+          "label": "g\u00F3ra"
+        },
+        {
+          "kind": "Line",
+          "from": "TR",
+          "to": "AN",
+          "isFold": false,
+          "label": "prz\u00F3d"
+        },
+        {
+          "kind": "Quadratic",
+          "from": "AN",
+          "to": "TO",
+          "control1": "a1",
+          "isFold": false,
+          "label": "podbicie"
+        },
+        {
+          "kind": "Cubic",
+          "from": "TO",
+          "to": "TB",
+          "control1": "t1",
+          "control2": "t2",
+          "isFold": false,
+          "label": "palce"
+        },
+        {
+          "kind": "Line",
+          "from": "TB",
+          "to": "HB",
+          "isFold": false,
+          "label": "podeszwa"
+        },
+        {
+          "kind": "Quadratic",
+          "from": "HB",
+          "to": "HE",
+          "control1": "h1",
+          "isFold": false,
+          "label": "pi\u0119ta"
+        },
+        {
+          "kind": "Line",
+          "from": "HE",
+          "to": "TL",
+          "isFold": false,
+          "label": "ty\u0142"
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "front",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "lining",
+      "name": "Podszewka",
+      "materialId": "lining",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": true,
+      "seamAllowance": "1",
+      "notes": "Si\u0119ga do g\u00F3rnego brzegu mankietu.",
+      "layoutX": 39.5,
+      "layoutY": 10,
+      "points": [
+        {
+          "name": "TL",
+          "x": "0",
+          "y": "-wysoko\u015B\u0107Mankietu",
+          "isConstruction": false
+        },
+        {
+          "name": "TR",
+          "x": "szerCholewki",
+          "y": "-wysoko\u015B\u0107Mankietu",
+          "isConstruction": false
+        },
+        {
+          "name": "AN",
+          "x": "szerCholewki",
+          "y": "wysSkarpety*0.55",
+          "isConstruction": false
+        },
+        {
+          "name": "TO",
+          "x": "d\u0142Stopy - 3",
+          "y": "wysSkarpety*0.76",
+          "isConstruction": false
+        },
+        {
+          "name": "TB",
+          "x": "d\u0142Stopy - 5",
+          "y": "wysSkarpety",
+          "isConstruction": false
+        },
+        {
+          "name": "HB",
+          "x": "5",
+          "y": "wysSkarpety",
+          "isConstruction": false
+        },
+        {
+          "name": "HE",
+          "x": "0",
+          "y": "wysSkarpety - 7",
+          "isConstruction": false
+        },
+        {
+          "name": "a1",
+          "x": "szerCholewki \u002B 0.5",
+          "y": "wysSkarpety*0.7",
+          "isConstruction": true
+        },
+        {
+          "name": "t1",
+          "x": "d\u0142Stopy \u002B 2.5",
+          "y": "wysSkarpety*0.82",
+          "isConstruction": true
+        },
+        {
+          "name": "t2",
+          "x": "d\u0142Stopy \u002B 1",
+          "y": "wysSkarpety",
+          "isConstruction": true
+        },
+        {
+          "name": "h1",
+          "x": "-0.5",
+          "y": "wysSkarpety",
+          "isConstruction": true
+        },
+        {
+          "name": "G1",
+          "x": "szerCholewki/2",
+          "y": "4",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "szerCholewki/2",
+          "y": "wysSkarpety - 8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "TL",
+          "to": "TR",
+          "isFold": false,
+          "label": "g\u00F3ra"
+        },
+        {
+          "kind": "Line",
+          "from": "TR",
+          "to": "AN",
+          "isFold": false,
+          "label": "prz\u00F3d"
+        },
+        {
+          "kind": "Quadratic",
+          "from": "AN",
+          "to": "TO",
+          "control1": "a1",
+          "isFold": false,
+          "label": "podbicie"
+        },
+        {
+          "kind": "Cubic",
+          "from": "TO",
+          "to": "TB",
+          "control1": "t1",
+          "control2": "t2",
+          "isFold": false,
+          "label": "palce"
+        },
+        {
+          "kind": "Line",
+          "from": "TB",
+          "to": "HB",
+          "isFold": false,
+          "label": "podeszwa"
+        },
+        {
+          "kind": "Quadratic",
+          "from": "HB",
+          "to": "HE",
+          "control1": "h1",
+          "isFold": false,
+          "label": "pi\u0119ta"
+        },
+        {
+          "kind": "Line",
+          "from": "HE",
+          "to": "TL",
+          "isFold": false,
+          "label": "ty\u0142"
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "cuff",
+      "name": "Mankiet",
+      "materialId": "white",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "1",
+      "notes": "",
+      "layoutX": 77.9,
+      "layoutY": 1,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "szerCholewki",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "B.x",
+          "y": "wysoko\u015B\u0107Mankietu",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "B.x/2",
+          "y": "C.y*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "B.x/2",
+          "y": "C.y*0.8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "front",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "loop",
+      "name": "Wieszak",
+      "materialId": "white",
+      "cutCount": 1,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "0.5",
+      "notes": "Albo gotowa tasiemka.",
+      "layoutX": 104.4,
+      "layoutY": 0.5,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "4",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "B.x",
+          "y": "14",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "B.x/2",
+          "y": "C.y*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "B.x/2",
+          "y": "C.y*0.8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    }
+  ],
+  "materials": [
+    {
+      "id": "red",
+      "name": "Polar czerwony",
+      "fabric": "fleece",
+      "color": "#B3202C",
+      "pattern": "none",
+      "gsm": 280,
+      "width": 150,
+      "notes": ""
+    },
+    {
+      "id": "white",
+      "name": "Polar bia\u0142y",
+      "fabric": "fleece",
+      "color": "#F7F4EE",
+      "pattern": "none",
+      "gsm": 280,
+      "width": 150,
+      "notes": ""
+    },
+    {
+      "id": "lining",
+      "name": "Bawe\u0142na w paski",
+      "fabric": "cotton",
+      "color": "#F4EFE4",
+      "patternColor": "#2E6B45",
+      "pattern": "stripes",
+      "gsm": 130,
+      "width": 150,
+      "notes": ""
+    }
+  ],
+  "accessories": [],
+  "embroideries": [
+    {
+      "id": "emb1",
+      "name": "\u015Anie\u017Cynka \u2013 rami\u0119 1",
+      "pieceId": "sock",
+      "strokes": [
+        {
+          "stitch": "satin",
+          "color": "#FFFFFF",
+          "width": 2,
+          "points": [
+            8.5,
+            12,
+            12.83,
+            14.5
+          ],
+          "closed": false
+        }
+      ]
+    },
+    {
+      "id": "emb2",
+      "name": "\u015Anie\u017Cynka \u2013 ga\u0142\u0105zka 1",
+      "pieceId": "sock",
+      "strokes": [
+        {
+          "stitch": "stem",
+          "color": "#FFFFFF",
+          "width": 1.4,
+          "points": [
+            11.73,
+            15.6,
+            11.1,
+            13.5,
+            13.23,
+            13
+          ],
+          "closed": false
+        }
+      ]
+    },
+    {
+      "id": "emb3",
+      "name": "\u015Anie\u017Cynka \u2013 rami\u0119 2",
+      "pieceId": "sock",
+      "strokes": [
+        {
+          "stitch": "satin",
+          "color": "#FFFFFF",
+          "width": 2,
+          "points": [
+            8.5,
+            12,
+            8.5,
+            17
+          ],
+          "closed": false
+        }
+      ]
+    },
+    {
+      "id": "emb4",
+      "name": "\u015Anie\u017Cynka \u2013 ga\u0142\u0105zka 2",
+      "pieceId": "sock",
+      "strokes": [
+        {
+          "stitch": "stem",
+          "color": "#FFFFFF",
+          "width": 1.4,
+          "points": [
+            7,
+            16.6,
+            8.5,
+            15,
+            10,
+            16.6
+          ],
+          "closed": false
+        }
+      ]
+    },
+    {
+      "id": "emb5",
+      "name": "\u015Anie\u017Cynka \u2013 rami\u0119 3",
+      "pieceId": "sock",
+      "strokes": [
+        {
+          "stitch": "satin",
+          "color": "#FFFFFF",
+          "width": 2,
+          "points": [
+            8.5,
+            12,
+            4.17,
+            14.5
+          ],
+          "closed": false
+        }
+      ]
+    },
+    {
+      "id": "emb6",
+      "name": "\u015Anie\u017Cynka \u2013 ga\u0142\u0105zka 3",
+      "pieceId": "sock",
+      "strokes": [
+        {
+          "stitch": "stem",
+          "color": "#FFFFFF",
+          "width": 1.4,
+          "points": [
+            3.77,
+            13,
+            5.9,
+            13.5,
+            5.27,
+            15.6
+          ],
+          "closed": false
+        }
+      ]
+    },
+    {
+      "id": "emb7",
+      "name": "\u015Anie\u017Cynka \u2013 rami\u0119 4",
+      "pieceId": "sock",
+      "strokes": [
+        {
+          "stitch": "satin",
+          "color": "#FFFFFF",
+          "width": 2,
+          "points": [
+            8.5,
+            12,
+            4.17,
+            9.5
+          ],
+          "closed": false
+        }
+      ]
+    },
+    {
+      "id": "emb8",
+      "name": "\u015Anie\u017Cynka \u2013 ga\u0142\u0105zka 4",
+      "pieceId": "sock",
+      "strokes": [
+        {
+          "stitch": "stem",
+          "color": "#FFFFFF",
+          "width": 1.4,
+          "points": [
+            5.27,
+            8.4,
+            5.9,
+            10.5,
+            3.77,
+            11
+          ],
+          "closed": false
+        }
+      ]
+    },
+    {
+      "id": "emb9",
+      "name": "\u015Anie\u017Cynka \u2013 rami\u0119 5",
+      "pieceId": "sock",
+      "strokes": [
+        {
+          "stitch": "satin",
+          "color": "#FFFFFF",
+          "width": 2,
+          "points": [
+            8.5,
+            12,
+            8.5,
+            7
+          ],
+          "closed": false
+        }
+      ]
+    },
+    {
+      "id": "emb10",
+      "name": "\u015Anie\u017Cynka \u2013 ga\u0142\u0105zka 5",
+      "pieceId": "sock",
+      "strokes": [
+        {
+          "stitch": "stem",
+          "color": "#FFFFFF",
+          "width": 1.4,
+          "points": [
+            10,
+            7.4,
+            8.5,
+            9,
+            7,
+            7.4
+          ],
+          "closed": false
+        }
+      ]
+    },
+    {
+      "id": "emb11",
+      "name": "\u015Anie\u017Cynka \u2013 rami\u0119 6",
+      "pieceId": "sock",
+      "strokes": [
+        {
+          "stitch": "satin",
+          "color": "#FFFFFF",
+          "width": 2,
+          "points": [
+            8.5,
+            12,
+            12.83,
+            9.5
+          ],
+          "closed": false
+        }
+      ]
+    },
+    {
+      "id": "emb12",
+      "name": "\u015Anie\u017Cynka \u2013 ga\u0142\u0105zka 6",
+      "pieceId": "sock",
+      "strokes": [
+        {
+          "stitch": "stem",
+          "color": "#FFFFFF",
+          "width": 1.4,
+          "points": [
+            13.23,
+            11,
+            11.1,
+            10.5,
+            11.73,
+            8.4
+          ],
+          "closed": false
+        }
+      ]
+    },
+    {
+      "id": "emb13",
+      "name": "Napis: ZUZIA",
+      "pieceId": "cuff",
+      "strokes": [
+        {
+          "stitch": "satin",
+          "color": "#2E6B45",
+          "width": 2.4,
+          "points": [
+            3,
+            3.4,
+            4.733,
+            3.4,
+            3,
+            6,
+            4.733,
+            6
+          ],
+          "closed": false
+        },
+        {
+          "stitch": "satin",
+          "color": "#2E6B45",
+          "width": 2.4,
+          "points": [
+            5.253,
+            3.4,
+            5.253,
+            5.567,
+            5.687,
+            6,
+            6.553,
+            6,
+            6.987,
+            5.567,
+            6.987,
+            3.4
+          ],
+          "closed": false
+        },
+        {
+          "stitch": "satin",
+          "color": "#2E6B45",
+          "width": 2.4,
+          "points": [
+            7.507,
+            3.4,
+            9.24,
+            3.4,
+            7.507,
+            6,
+            9.24,
+            6
+          ],
+          "closed": false
+        },
+        {
+          "stitch": "satin",
+          "color": "#2E6B45",
+          "width": 2.4,
+          "points": [
+            10.193,
+            3.4,
+            11.06,
+            3.4
+          ],
+          "closed": false
+        },
+        {
+          "stitch": "satin",
+          "color": "#2E6B45",
+          "width": 2.4,
+          "points": [
+            10.627,
+            3.4,
+            10.627,
+            6
+          ],
+          "closed": false
+        },
+        {
+          "stitch": "satin",
+          "color": "#2E6B45",
+          "width": 2.4,
+          "points": [
+            10.193,
+            6,
+            11.06,
+            6
+          ],
+          "closed": false
+        },
+        {
+          "stitch": "satin",
+          "color": "#2E6B45",
+          "width": 2.4,
+          "points": [
+            12.013,
+            6,
+            12.88,
+            3.4,
+            13.747,
+            6
+          ],
+          "closed": false
+        },
+        {
+          "stitch": "satin",
+          "color": "#2E6B45",
+          "width": 2.4,
+          "points": [
+            12.317,
+            5.133,
+            13.443,
+            5.133
+          ],
+          "closed": false
+        }
+      ]
+    }
+  ],
+  "seams": [
+    {
+      "id": "seam1",
+      "name": "Mankiet do skarpety",
+      "pieceA": "cuff",
+      "edgeA": 2,
+      "pieceB": "sock",
+      "edgeB": 0,
+      "moreA": [],
+      "moreB": [],
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam2",
+      "name": "Prz\u00F3d",
+      "pieceA": "sock",
+      "edgeA": 1,
+      "pieceB": "sock",
+      "edgeB": 1,
+      "moreA": [],
+      "moreB": [],
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam3",
+      "name": "Podbicie",
+      "pieceA": "sock",
+      "edgeA": 2,
+      "pieceB": "sock",
+      "edgeB": 2,
+      "moreA": [],
+      "moreB": [],
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam4",
+      "name": "Palce",
+      "pieceA": "sock",
+      "edgeA": 3,
+      "pieceB": "sock",
+      "edgeB": 3,
+      "moreA": [],
+      "moreB": [],
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam5",
+      "name": "Podeszwa",
+      "pieceA": "sock",
+      "edgeA": 4,
+      "pieceB": "sock",
+      "edgeB": 4,
+      "moreA": [],
+      "moreB": [],
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam6",
+      "name": "Pi\u0119ta",
+      "pieceA": "sock",
+      "edgeA": 5,
+      "pieceB": "sock",
+      "edgeB": 5,
+      "moreA": [],
+      "moreB": [],
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam7",
+      "name": "Ty\u0142",
+      "pieceA": "sock",
+      "edgeA": 6,
+      "pieceB": "sock",
+      "edgeB": 6,
+      "moreA": [],
+      "moreB": [],
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam8",
+      "name": "Bok mankietu \u2013 prz\u00F3d",
+      "pieceA": "cuff",
+      "edgeA": 1,
+      "pieceB": "cuff",
+      "edgeB": 1,
+      "moreA": [],
+      "moreB": [],
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam9",
+      "name": "Bok mankietu \u2013 ty\u0142",
+      "pieceA": "cuff",
+      "edgeA": 3,
+      "pieceB": "cuff",
+      "edgeB": 3,
+      "moreA": [],
+      "moreB": [],
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    }
+  ],
+  "instructions": [
+    {
+      "title": "Krojenie",
+      "body": "1. Z\u0142\u00F3\u017C polar praw\u0105 stron\u0105 do \u015Brodka i wytnij obie strony skarpety **naraz**, b\u0119d\u0105 lustrzanym odbiciem.\n2. Tak samo wytnij podszewk\u0119. Mankiet wytnij dwa razy.\n3. Sprawd\u017A w\u0142os polaru: na wszystkich cz\u0119\u015Bciach powinien uk\u0142ada\u0107 si\u0119 w d\u00F3\u0142.",
+      "pieces": [
+        "sock",
+        "lining",
+        "cuff",
+        "loop"
+      ],
+      "seams": [],
+      "poses": {},
+      "figures": [
+        {
+          "kind": "cutting",
+          "caption": "Skarpeta na polarze",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "materialId": "red"
+        },
+        {
+          "kind": "cutting",
+          "caption": "Podszewka",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "materialId": "lining"
+        },
+        {
+          "kind": "machine",
+          "caption": "",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "machine": {
+            "stitch": "straight",
+            "length": 3,
+            "width": 0,
+            "needle": "90/14 universal",
+            "foot": "standardowa",
+            "thread": "",
+            "notes": "Zmniejsz nacisk stopki, polar jest gruby"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Haft",
+      "body": "1. Napisz imi\u0119 kred\u0105 na \u015Brodku jednego mankietu i wyhaftuj je \u015Bciegiem p\u0142askim. Haft tekstowy zmienisz w zak\u0142adce *Wykr\u00F3j*.\n2. \u015Anie\u017Cynk\u0119 zacznij od sze\u015Bciu ramion, potem dodaj ga\u0142\u0105zki.\n3. Na polar po\u0142\u00F3\u017C foli\u0119 rozpuszczaln\u0105 \u2013 \u015Bciegi nie zapadn\u0105 si\u0119 we w\u0142os.",
+      "pieces": [
+        "cuff",
+        "sock"
+      ],
+      "seams": [],
+      "poses": {},
+      "figures": [
+        {
+          "kind": "diagram",
+          "caption": "Imi\u0119 na mankiecie, \u015Bnie\u017Cynka na cholewce",
+          "pieces": [
+            {
+              "pieceId": "cuff",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "sock",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [],
+          "marks": [],
+          "pins": false
+        }
+      ]
+    },
+    {
+      "title": "Mankiet do skarpety",
+      "body": "1. Przy\u0142\u00F3\u017C mankiet do g\u00F3ry skarpety prawymi stronami i zszyj na 1 cm. Powt\u00F3rz z drug\u0105 stron\u0105.\n2. Rozchyl naddatki palcami. Polaru **nie dotykaj gor\u0105cym \u017Celazkiem**, bo si\u0119 topi.",
+      "pieces": [
+        "cuff",
+        "sock"
+      ],
+      "seams": [
+        "seam1"
+      ],
+      "poses": {},
+      "figures": [
+        {
+          "kind": "diagram",
+          "caption": "Mankiet na g\u00F3rnej kraw\u0119dzi skarpety",
+          "pieces": [
+            {
+              "pieceId": "sock",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "cuff",
+              "side": "wrong",
+              "alignTo": "sock:0",
+              "edge": 2,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "cuff",
+              "edge": 2,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [],
+          "pins": true
+        }
+      ]
+    },
+    {
+      "title": "Zszycie skarpety",
+      "body": "1. Po\u0142\u00F3\u017C obie strony prawymi stronami do siebie. Najpierw przypnij miejsca, gdzie **spotykaj\u0105 si\u0119 szwy mankietu**.\n2. Zszyj jednym szwem: od g\u00F3ry mankietu, przez podbicie, palce, podeszw\u0119 i pi\u0119t\u0119, z powrotem do g\u00F3ry.\n3. Przytnij naddatki na palcach i pi\u0119cie do 5 mm, na podbiciu natnij je co 1 cm.\n4. Wywr\u00F3\u0107 i wypchnij \u0142uki trzonkiem drewnianej \u0142y\u017Cki.",
+      "pieces": [
+        "sock",
+        "cuff"
+      ],
+      "seams": [
+        "seam2",
+        "seam3",
+        "seam4",
+        "seam5",
+        "seam6",
+        "seam7",
+        "seam8",
+        "seam9"
+      ],
+      "poses": {},
+      "figures": [
+        {
+          "kind": "diagram",
+          "caption": "Szew dooko\u0142a, g\u00F3ra zostaje otwarta",
+          "pieces": [
+            {
+              "pieceId": "sock",
+              "side": "wrong",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "sock",
+              "edge": 1,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "sock",
+              "edge": 1,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "sock",
+              "edge": 2,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "sock",
+              "edge": 2,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "sock",
+              "edge": 3,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "sock",
+              "edge": 3,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "sock",
+              "edge": 4,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "sock",
+              "edge": 4,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "sock",
+              "edge": 5,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "sock",
+              "edge": 5,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "sock",
+              "edge": 6,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "sock",
+              "edge": 6,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [
+            {
+              "type": "arrow",
+              "pieceId": "sock",
+              "x": 17,
+              "y": 11,
+              "x2": 17,
+              "y2": 11,
+              "text": ""
+            },
+            {
+              "type": "arrow",
+              "pieceId": "sock",
+              "x": 21,
+              "y": 26.2,
+              "x2": 21,
+              "y2": 26.2,
+              "text": ""
+            },
+            {
+              "type": "arrow",
+              "pieceId": "sock",
+              "x": 24,
+              "y": 35.2,
+              "x2": 24,
+              "y2": 35.2,
+              "text": ""
+            },
+            {
+              "type": "arrow",
+              "pieceId": "sock",
+              "x": 14,
+              "y": 40,
+              "x2": 14,
+              "y2": 40,
+              "text": ""
+            },
+            {
+              "type": "arrow",
+              "pieceId": "sock",
+              "x": 2.5,
+              "y": 36.5,
+              "x2": 2.5,
+              "y2": 36.5,
+              "text": ""
+            },
+            {
+              "type": "arrow",
+              "pieceId": "sock",
+              "x": 0,
+              "y": 16.5,
+              "x2": 0,
+              "y2": 16.5,
+              "text": ""
+            }
+          ],
+          "pins": false
+        },
+        {
+          "kind": "section",
+          "caption": "Szew zwyk\u0142y",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "section": "seam-side"
+        }
+      ]
+    },
+    {
+      "title": "Podszewka i wieszak",
+      "body": "1. Podszewk\u0119 zszyj tak samo, ale na podeszwie zostaw **otw\u00F3r 10 cm**. Nie wywracaj jej.\n2. Pasek na wieszak z\u0142\u00F3\u017C wzd\u0142u\u017C na trzy, przestebnuj i z\u0142\u00F3\u017C w p\u0119telk\u0119. Przypnij do g\u00F3rnego brzegu mankietu przy tylnym\n   szwie, p\u0119telk\u0105 w d\u00F3\u0142.\n3. W\u0142\u00F3\u017C skarpet\u0119 do podszewki prawymi stronami do siebie. Podszewka si\u0119ga do g\u00F3ry mankietu, wi\u0119c zr\u00F3wnaj\n   g\u00F3rne brzegi i zszyj dooko\u0142a, \u0142api\u0105c wieszak.\n4. Wywr\u00F3\u0107 przez otw\u00F3r, zaszyj go i wsu\u0144 podszewk\u0119 do \u015Brodka.\n5. Przeszyj wieszak jeszcze raz: pe\u0142na skarpeta potrafi wa\u017Cy\u0107 ponad kilogram.",
+      "pieces": [
+        "lining",
+        "sock",
+        "cuff",
+        "loop"
+      ],
+      "seams": [],
+      "poses": {},
+      "figures": [
+        {
+          "kind": "diagram",
+          "caption": "Podszewka i wieszak",
+          "pieces": [
+            {
+              "pieceId": "lining",
+              "side": "wrong",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "loop",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [],
+          "marks": [],
+          "pins": false
+        },
+        {
+          "kind": "section",
+          "caption": "G\u00F3rny brzeg z podszewk\u0105",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "section": "enclosed-edge"
+        }
+      ]
+    }
+  ],
+  "images": [],
+  "threadColor": "#B3202C",
+  "preview": {
+    "mannequin": "male",
+    "background": "#ECEFF3",
+    "hoodDown": false
+  }
+}

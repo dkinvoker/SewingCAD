@@ -166,6 +166,21 @@ public static class NameLocalizer
         ("vDepth", "głębDekoltuV"),
         ("flare", "rozkloszowanie"),
         ("dart", "zaszewka"),
+        ("bell", "poszerzenieRękawa"),
+        ("bandW", "szerListwy"),
+        ("neckHalf", "połDekoltu"),
+        ("hoodTip", "szpicKaptura"),
+        ("slit", "rozporek"),
+        ("opening", "rozcięcie"),
+        ("waistR", "promieńTalii"),
+        ("hemR", "promieńDołu"),
+        ("capeL", "dłPeleryny"),
+        ("capeFlare", "poszerzeniePeleryny"),
+        ("tabL", "dłZapięcia"),
+        ("sockW", "szerCholewki"),
+        ("sockH", "wysSkarpety"),
+        ("footL", "dłStopy"),
+        ("cuffTall", "wysokośćMankietu"),
     ];
 
     /// <summary>Name of a standard identifier in the requested language ("en"/"pl"); unknown names are returned unchanged.</summary>

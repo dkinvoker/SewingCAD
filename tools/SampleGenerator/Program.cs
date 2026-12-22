@@ -35,6 +35,8 @@ internal static class Program
                 failed = true;
             }
             if (report)
+                foreach (var issue in PatternCheck.Run(project)) Console.WriteLine($"   CHECK {issue.Message} [{string.Join(", ", issue.Sizes)}]");
+            if (report)
                 foreach (var s in project.Seams)
                 {
                     double Len(string pid, int edge)
@@ -54,7 +56,7 @@ internal static class Program
             if (!string.IsNullOrEmpty(bookletDir))
             {
                 Directory.CreateDirectory(bookletDir);
-                SewingCAD.Core.Export.BookletExporter.Save(ev, Path.Combine(bookletDir, id + ".pdf"));
+                SewingCAD.Core.Export.BookletExporter.Save(ev, Path.Combine(bookletDir, id + ".pdf"), new SewingCAD.Core.Export.BookletOptions { Language = "pl" });
             }
             if (figDir != null)
             {

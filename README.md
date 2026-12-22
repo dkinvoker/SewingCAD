@@ -47,7 +47,7 @@
   **crash recovery** of unsaved work.
 - **MCP server** – every feature is available to AI agents (Claude, etc.) through 68 tools; the open editor reloads
   the file live while an agent edits it.
-- **20 sample projects** of varying difficulty (14 menswear): shirts, jeans, chinos, hoodie, bomber, waistcoat, …
+- **25 sample projects** of varying difficulty (16 menswear): a wizard robe, shirts, jeans, chinos, hoodie, bomber, waistcoat, …
 
 | Pattern editor | 3D preview | Instructions |
 |---|---|---|

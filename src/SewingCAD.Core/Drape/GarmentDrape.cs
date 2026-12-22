@@ -1016,6 +1016,7 @@ public sealed partial class GarmentDrape
             }
         record.Rev = best.Rev;
         record.Off = best.Off;
+        if (Environment.GetEnvironmentVariable("DRAPEDEBUG") == "1") _log.Add($"    rev={best.Rev} cost={best.Cost / 17:0.0} lengths {la:0.0} / {lb:0.0}, starts {_x[ia[0]]:0.0} {_x[ib[0]]:0.0}, ends {_x[ia[^1]]:0.0} {_x[ib[^1]]:0.0}");
         for (var k = 0; k < ia.Count; k++)
         {
             var (b0, b1, t) = Locate(ib, ab, MapU(aa[k] / la, best.Rev, best.Off, closed) * lb);
@@ -1108,8 +1109,8 @@ public sealed partial class GarmentDrape
             var minus = _pieces.FirstOrDefault(p => p != plus && p.Instance.Piece == plus.Instance.Piece && p.Instance.Side < 0);
             if (minus == null) continue;
             var b = plus.Instance.Piece.Bounds;
-            // the centre line is x = 0 in drafting; the piece must reach past it
-            if (!(b.X < -1.5 && b.Right > 1.5)) continue;
+            // the centre line is x = 0 in drafting; the piece itself (not only its seam allowance) must reach past it
+            if (!(b.X + AllowanceAt(plus.Instance.Piece) < -1 && b.Right > 1.5)) continue;
             var top = women ? minus : plus;
             var mesh = plus.Mesh;
             // lift the upper copy
