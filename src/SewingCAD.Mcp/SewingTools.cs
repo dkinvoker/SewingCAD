@@ -756,6 +756,33 @@ public sealed class SewingTools(McpSession session)
         return Ok(new { ok = true, path, pages = doc.Pages.Count });
     }
 
+    [McpServerTool(Name = "export_projector_pdf")]
+    [Description("Exports a PDF for cutting with a projector: a calibration grid, then one untiled 1:1 page per fabric with the cutting layout of every piece copy on the open fabric, in bold lines (pieces cut on the fold are shown whole).")]
+    public string ExportProjectorPdf(string path, string? profile = null, [Description("Light lines on black, for dark fabric")] bool dark = false,
+        [Description("Show stitching lines as well as cutting lines")] bool seamLines = true, [Description("pl or en")] string language = "en")
+    {
+        var clone = ProjectSerializer.Clone(session.Require());
+        if (profile != null) ProjectEditor.SetActiveProfile(clone, profile);
+        var doc = ProjectorExporter.Export(ProjectEvaluator.Evaluate(clone), new ProjectorOptions
+        {
+            Dark = dark, ShowSeamLine = seamLines, Language = language, ProfileName = string.IsNullOrEmpty(clone.ActiveProfile) ? null : clone.ActiveProfile,
+        });
+        doc.Save(path);
+        return Ok(new { ok = true, path, pages = doc.Pages.Count });
+    }
+
+    [McpServerTool(Name = "export_dxf")]
+    [Description("Exports the pieces as a 1:1 DXF (R12, millimetres) for plotters, cutting machines and other CAD programs: one block per piece, layers 1 cutting line, 4 notches, 7 grain, 8 internal lines, 14 stitching line, 15 texts. With `allSizes` every measurement profile is written, one block per piece and size.")]
+    public string ExportDxf(string path, string? profile = null, bool allSizes = false)
+    {
+        var clone = ProjectSerializer.Clone(session.Require());
+        if (profile != null) ProjectEditor.SetActiveProfile(clone, profile);
+        if (allSizes && clone.Profiles.Count == 0) throw new EditException("The project has no measurement profiles.");
+        var sizes = allSizes ? NestedSizes.Evaluate(clone) : [new SizeVariant(clone.ActiveProfile, ProjectEvaluator.Evaluate(clone))];
+        DxfExporter.Save(sizes, path);
+        return Ok(new { ok = true, path, sizes = sizes.Select(s => s.Name) });
+    }
+
     [McpServerTool(Name = "export_booklet_pdf")]
     [Description("Exports an A4 sewing booklet PDF: cover with 3D renders, shopping list (fabric lengths from a cutting layout, notions, threads), measurements, cutting plan, the project description and every instruction step illustrated in 3D.")]
     public string ExportBookletPdf(string path, string? profile = null, [Description("pl or en")] string language = "en")

@@ -94,13 +94,7 @@ public static class NestedSizes
                 var low = cut.MaxBy(p => p.Y);
                 drawing.Text(low + new Vec2(0.2, -0.15), sizes[i].Name, 0.35, color);
                 foreach (var n in piece.Source.Notches)
-                {
-                    if (!piece.Points.TryGetValue(n, out var np)) continue;
-                    var (c, normal) = PatternRenderer.ClosestOnPolygon(piece.SeamLine, np);
-                    var allowance = piece.Edges.Count == 0 ? 1 : piece.Edges.Max(e => e.SeamAllowance);
-                    var o = c + normal * allowance + offset;
-                    drawing.Line([o, o - normal * 0.6], false, color, 0.4);
-                }
+                    if (PatternRenderer.NotchLine(piece, n) is var (from, to)) drawing.Line([from + offset, to + offset], false, color, 0.4);
             }
             // grainline and label from the middle size
             var mid = middle.Piece(id)!;

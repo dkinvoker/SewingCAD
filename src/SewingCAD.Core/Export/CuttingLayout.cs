@@ -11,20 +11,22 @@ namespace SewingCAD.Core.Export;
 /// </summary>
 public sealed record PlacedPiece(EvaluatedPiece Piece, int Copy, Vec2 Offset, bool Mirrored, bool Unfolded, Rect Box, bool Rotated = false)
 {
-    /// <summary>Cut outline(s) in fabric coordinates (two mirrored halves for pieces cut on the fold).</summary>
-    public List<List<Vec2>> Outlines()
+    private WholePiece? _whole;
+
+    /// <summary>The piece as it is cut, opened when it is drawn on the fold.</summary>
+    public WholePiece Whole => _whole ??= WholePiece.Of(Piece, Unfolded);
+
+    /// <summary>Turns a place of the <see cref="Whole"/> piece into fabric coordinates.</summary>
+    public Vec2 Place(Vec2 p)
     {
-        var src = Piece.CutLine;
-        var b = Rect.FromPoints(src);
-        var shift = Unfolded ? b.Width : 0;
-        var main = src.Select(p => new Vec2(shift + (Mirrored ? b.Right - p.X : p.X - b.X), p.Y - b.Y)).ToList();
-        var result = new List<List<Vec2>> { main };
-        if (Unfolded) result.Add(src.Select(p => new Vec2(b.Right - p.X, p.Y - b.Y)).ToList());
-        var w = Unfolded ? b.Width * 2 : b.Width;
-        return result.Select(o => o.Select(p => Rotated
-            ? new Vec2(Offset.X + w - p.X, Offset.Y + b.Height - p.Y)
-            : new Vec2(Offset.X + p.X, Offset.Y + p.Y)).ToList()).ToList();
+        var b = Whole.Bounds;
+        var x = Mirrored ? b.Right - p.X : p.X - b.X;
+        var y = p.Y - b.Y;
+        return Rotated ? new Vec2(Offset.X + b.Width - x, Offset.Y + b.Height - y) : new Vec2(Offset.X + x, Offset.Y + y);
     }
+
+    /// <summary>Cut outline(s) in fabric coordinates.</summary>
+    public List<List<Vec2>> Outlines() => Whole.Cut.Select(o => o.Select(Place).ToList()).ToList();
 
     /// <summary>Middle of the piece (for its label): the centre of the box, moved inside the outline when needed.</summary>
     public Vec2 LabelPoint

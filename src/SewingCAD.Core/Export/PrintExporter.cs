@@ -110,7 +110,7 @@ public static class PrintExporter
     private static (double X, double Y) ToPt(Rect pageArea, Vec2 cm) =>
         ((cm.X - pageArea.X) * PtPerCm, (pageArea.Bottom - cm.Y) * PtPerCm);
 
-    private static void DrawDrawing(PdfPage page, Drawing drawing, Rect pageArea, double scale = 1)
+    internal static void DrawDrawing(PdfPage page, Drawing drawing, Rect pageArea, double scale = 1)
     {
         (double, double) P(Vec2 v) => ToPt(pageArea, new Vec2(pageArea.X + (v.X - pageArea.X) * scale, pageArea.Y + (v.Y - pageArea.Y) * scale));
         foreach (var item in drawing.Items)

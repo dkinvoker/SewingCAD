@@ -131,11 +131,21 @@ projekty mają takie instrukcje.
 
 ## 7. Druk
 
-*Drukuj* tworzy PDF 1:1 i otwiera go w przeglądarce PDF (drukuj w skali **100%**). *Eksport* zapisuje PDF lub SVG.
+*Drukuj* tworzy PDF 1:1 i otwiera go w przeglądarce PDF (drukuj w skali **100%**). *Eksport* zapisuje PDF, SVG, DXF albo plik do projektora.
 PDF ma stronę tytułową z wymiarami, listę elementów, mapę sklejania kartek i **kwadrat kontrolny 5 cm** – zmierz go
 po wydruku. Arkusze mają znaczniki do sklejania; dostępne formaty A4, A3, Letter i jeden arkusz ploterowy.
 W ustawieniach wydruku (⚙) opcja *Wszystkie rozmiary na jednym wykroju* drukuje wszystkie zestawy wymiarów (np. S–XL)
 naraz, każdy inną linią i kolorem – jak arkusz z wykrojami w gazecie.
+
+**Krojenie z projektorem.** *Eksport → Plik do projektora* zapisuje PDF bez dzielenia na kartki. Zawieś projektor prosto
+nad stołem, otwórz stronę 1 i zmieniaj powiększenie, aż każda kratka będzie miała 10 × 10 cm, a obie przekątne będą równe.
+Potem, przy tym samym powiększeniu, przejdź do strony swojej tkaniny: leżą na niej wszystkie elementy, ułożone na tkaninie
+rozłożonej w jednej warstwie, a elementy krojone na złożeniu są całe. Na ciemnej tkaninie włącz *jasne linie na czarnym
+tle* (⚙).
+
+**Ploter lub wycinarka.** *Eksport → DXF* zapisuje elementy 1:1 w milimetrach (wybierz mm, jeśli program o to pyta).
+Warstwy: 1 linia cięcia, 4 nacinki, 7 nitka prosta, 8 linie wewnętrzne, 14 linia szycia, 15 opisy – wyłącz te, które nie
+mają być cięte. Przy włączonej opcji *Wszystkie rozmiary* plik zawiera każdy rozmiar, osobny blok na element i rozmiar.
 
 ## 8. Agent AI (MCP)
 
