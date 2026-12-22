@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 4,
   "summary": "Kamizelka z tweedu w jode\u0142k\u0119 z satynowym ty\u0142em, pi\u0119cioma guzikami i klamr\u0105 regulacyjn\u0105.",
-  "description": "# Kamizelka garniturowa\n\nElegancka kamizelka z **tweedu w jode\u0142k\u0119**, z ty\u0142em z podszewkowej satyny i regulacj\u0105 klamr\u0105.\nPrzody zako\u0144czone szpicami, dwie kieszenie wpuszczane z listewk\u0105.\n\n## Materia\u0142y\n- tweed 0,7 m, satyna podszewkowa 1,2 m (ty\u0142 \u002B podszewka przod\u00F3w),\n- flizelina krawiecka, 5 guzik\u00F3w 15 mm, klamra kamizelkowa 3 cm.",
+  "description": "# Kamizelka garniturowa\n\nElegancka kamizelka z **tweedu w jode\u0142k\u0119**, z ty\u0142em z podszewkowej satyny i regulacj\u0105 klamr\u0105.\nPrzody zako\u0144czone szpicami, dwie kieszenie wpuszczane z listewk\u0105.\n\n## Materia\u0142y\n- tweed na przody, satyna podszewkowa na ty\u0142, podszewk\u0119 i worki kieszeni,\n- flizelina krawiecka, 5 guzik\u00F3w 15 mm, klamra kamizelkowa 3 cm.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Tweed w jode\u0142k\u0119 (150 cm) | 0,8 m | 0,8 m | 0,8 m | 0,8 m |\n| Satyna ty\u0142 (150 cm) | 1,3 m | 1,4 m | 1,4 m | 1,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -429,11 +429,11 @@
       "id": "back",
       "name": "Ty\u0142",
       "materialId": "satin",
-      "cutCount": 1,
+      "cutCount": 2,
       "cutOnFold": true,
       "mirroredPair": false,
       "seamAllowance": "1",
-      "notes": "",
+      "notes": "Wytnij 2 razy z zagi\u0119cia: ty\u0142 i podszewka ty\u0142u.",
       "layoutX": 38.4,
       "layoutY": 1.4,
       "points": [
@@ -590,6 +590,290 @@
       }
     },
     {
+      "id": "frontLining",
+      "name": "Podszewka przodu",
+      "materialId": "satin",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": true,
+      "seamAllowance": "1",
+      "notes": "",
+      "layoutX": 77,
+      "layoutY": 1.3,
+      "points": [
+        {
+          "name": "CN",
+          "x": "0",
+          "y": "g\u0142\u0119bDekoltuV",
+          "isConstruction": false
+        },
+        {
+          "name": "NS",
+          "x": "szerDekoltu",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "SH",
+          "x": "NS.x \u002B rami\u0119 - 4",
+          "y": "4.5",
+          "isConstruction": false
+        },
+        {
+          "name": "AP",
+          "x": "q",
+          "y": "g\u0142\u0119bPachy",
+          "isConstruction": false
+        },
+        {
+          "name": "HS",
+          "x": "q \u002B -1",
+          "y": "d\u0142ugo\u015B\u0107",
+          "isConstruction": false
+        },
+        {
+          "name": "CH",
+          "x": "0",
+          "y": "d\u0142ugo\u015B\u0107 \u002B 7",
+          "isConstruction": false
+        },
+        {
+          "name": "nc",
+          "x": "NS.x",
+          "y": "CN.y",
+          "isConstruction": true
+        },
+        {
+          "name": "a1",
+          "x": "SH.x - 0.6",
+          "y": "SH.y \u002B (AP.y - SH.y) * 0.45",
+          "isConstruction": true
+        },
+        {
+          "name": "a2",
+          "x": "AP.x - (AP.x - SH.x) * 0.9 - 0.5",
+          "y": "AP.y",
+          "isConstruction": true
+        },
+        {
+          "name": "hc",
+          "x": "q * 0.55",
+          "y": "d\u0142ugo\u015B\u0107 \u002B 7",
+          "isConstruction": true
+        },
+        {
+          "name": "WS",
+          "x": "q - 2",
+          "y": "g\u0142\u0119bPachy \u002B ((d\u0142ugo\u015B\u0107) - g\u0142\u0119bPachy) * 0.45",
+          "isConstruction": false
+        },
+        {
+          "name": "EH",
+          "x": "-1.8",
+          "y": "CH.y",
+          "isConstruction": false
+        },
+        {
+          "name": "EN",
+          "x": "-1.8",
+          "y": "CN.y",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "q * 0.45",
+          "y": "g\u0142\u0119bPachy",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "q * 0.45",
+          "y": "d\u0142ugo\u015B\u0107 - 8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "CN",
+          "to": "NS",
+          "control1": "nc",
+          "isFold": false,
+          "label": "dekolt"
+        },
+        {
+          "kind": "Line",
+          "from": "NS",
+          "to": "SH",
+          "isFold": false,
+          "label": "rami\u0119"
+        },
+        {
+          "kind": "Cubic",
+          "from": "SH",
+          "to": "AP",
+          "control1": "a1",
+          "control2": "a2",
+          "isFold": false,
+          "label": "pacha"
+        },
+        {
+          "kind": "Line",
+          "from": "AP",
+          "to": "WS",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Line",
+          "from": "WS",
+          "to": "HS",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Quadratic",
+          "from": "HS",
+          "to": "CH",
+          "control1": "hc",
+          "seamAllowance": "2",
+          "isFold": false,
+          "label": "d\u00F3\u0142"
+        },
+        {
+          "kind": "Line",
+          "from": "CH",
+          "to": "EH",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "EH",
+          "to": "EN",
+          "isFold": false,
+          "label": "kraw\u0119d\u017A przodu"
+        },
+        {
+          "kind": "Line",
+          "from": "EN",
+          "to": "CN",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [
+        "AP"
+      ],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "pocketBag",
+      "name": "Worek kieszeni",
+      "materialId": "satin",
+      "cutCount": 4,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "1",
+      "notes": "",
+      "layoutX": 113.6,
+      "layoutY": 1,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "14",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "B.x",
+          "y": "20",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "B.x/2",
+          "y": "C.y*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "B.x/2",
+          "y": "C.y*0.8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
       "id": "welt",
       "name": "Listewka kieszeni",
       "materialId": "tweed",
@@ -598,7 +882,7 @@
       "mirroredPair": false,
       "seamAllowance": "1",
       "notes": "",
-      "layoutX": 75.2,
+      "layoutX": 137.6,
       "layoutY": 1,
       "points": [
         {
@@ -692,7 +976,7 @@
       "mirroredPair": false,
       "seamAllowance": "1",
       "notes": "",
-      "layoutX": 97.2,
+      "layoutX": 159.6,
       "layoutY": 1,
       "points": [
         {
@@ -879,7 +1163,9 @@
       "pieces": [
         "front",
         "back",
+        "frontLining",
         "welt",
+        "pocketBag",
         "strap"
       ],
       "seams": [],
@@ -929,7 +1215,8 @@
       "body": "1. Listewk\u0119 z\u0142\u00F3\u017C wzd\u0142u\u017C na p\u00F3\u0142 prawymi stronami, zszyj kr\u00F3tkie boki, wywr\u00F3\u0107, zaprasuj.\n2. Przy\u0142\u00F3\u017C listewk\u0119 do linii kieszeni na prawej stronie przodu (brzegi surowe w g\u00F3r\u0119) i przyszyj.\n3. Nad ni\u0105 przy\u0142\u00F3\u017C worek kieszeni i przyszyj r\u00F3wnoleg\u0142\u0105 lini\u0119 **1 cm wy\u017Cej, 5 mm kr\u00F3tsz\u0105 z obu stron**.\n4. Rozetnij mi\u0119dzy szwami z jask\u00F3\u0142kami w rogach, prze\u0142\u00F3\u017C worki na lew\u0105 stron\u0119.\n5. Postaw listewk\u0119 do g\u00F3ry i przyszyj jej boki do przodu \u015Bciegiem krytym lub przestebnuj 1 mm.\n6. Zszyj worki kieszeni dooko\u0142a.",
       "pieces": [
         "front",
-        "welt"
+        "welt",
+        "pocketBag"
       ],
       "seams": [],
       "poses": {
@@ -979,7 +1266,8 @@
       "title": "Prz\u00F3d z podszewk\u0105",
       "body": "1. Po\u0142\u00F3\u017C prz\u00F3d tweedowy na podszewce przodu prawymi stronami do siebie.\n2. Zszyj wzd\u0142u\u017C **dekoltu, kraw\u0119dzi przodu, szpica do\u0142u i podkroju pachy** \u2013 boki i ramiona zostaw otwarte.\n3. Przytnij naddatki do 5 mm, natnij \u0142uki co 1 cm, rogi sko\u015Bnie.\n4. Wywr\u00F3\u0107 przez rami\u0119, wypchnij szpic i zaprasuj tak, \u017Ceby podszewka cofn\u0119\u0142a si\u0119 1\u20132 mm do \u015Brodka.",
       "pieces": [
-        "front"
+        "front",
+        "frontLining"
       ],
       "seams": [],
       "poses": {
@@ -994,6 +1282,35 @@
         }
       },
       "figures": [
+        {
+          "kind": "diagram",
+          "caption": "Prz\u00F3d z tweedu i jego podszewka",
+          "pieces": [
+            {
+              "pieceId": "front",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "frontLining",
+              "side": "wrong",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [],
+          "marks": [],
+          "pins": false
+        },
         {
           "kind": "section",
           "caption": "Kraw\u0119d\u017A przodu \u2013 tweed i podszewka",

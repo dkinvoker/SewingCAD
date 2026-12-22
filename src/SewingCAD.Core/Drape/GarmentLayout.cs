@@ -30,6 +30,7 @@ public sealed class GarmentLayout
     private readonly EvaluatedProject _ev;
     private readonly BodyModel _body;
     private readonly Dictionary<string, double[]> _groupCircumference = [];
+    private readonly Dictionary<string, double[]> _reach = [];
 
     public GarmentLayout(Project project, EvaluatedProject ev, BodyModel body)
     {
@@ -145,6 +146,46 @@ public sealed class GarmentLayout
         }
     }
 
+    /// <summary>x of the body's centre line in the coordinates of a front or back piece.</summary>
+    private static double CentreLine(EvaluatedPiece piece)
+    {
+        // centre line: x of the fold edge if present, otherwise x = 0 (drafting convention), or the piece centre for full pieces
+        var src = piece.Source;
+        var b = piece.Bounds;
+        var centre = 0.0;
+        var fold = piece.Edges.FirstOrDefault(e => e.Source.IsFold);
+        if (fold != null) centre = fold.Points.Average(p => p.X);
+        else if (!IsHalf(src)) centre = b.X + b.Width / 2 + src.Placement.Offset;
+        else if (b.X > 0.5 || b.Right < -0.5)
+            // a half that does not reach the centre line (a side panel) stands Offset cm away from it
+            centre = Math.Abs(b.X) < Math.Abs(b.Right)
+                ? (src.Placement.Offset == 0 ? b.X : piece.SeamLine.Min(q => q.X) - src.Placement.Offset)
+                : (src.Placement.Offset == 0 ? b.Right : piece.SeamLine.Max(q => q.X) + src.Placement.Offset);
+        else if (src.MirroredPair) centre = -src.Placement.Offset;
+        return centre;
+    }
+
+    /// <summary>
+    /// How far (cm from the centre line) the front or the back reaches at a depth, 0 when no half piece is there. Used to
+    /// keep the side edges of front and back from crossing at the start: crossed panels jam against each other.
+    /// </summary>
+    private double Reach(string region, double depth)
+    {
+        if (!_reach.TryGetValue(region, out var arr))
+        {
+            arr = new double[220];
+            foreach (var p in _ev.Pieces.Where(p => p.IsValid && !p.Source.Placement.Hidden && p.Source.Placement.Region == region && IsHalf(p.Source)))
+            {
+                var centre = CentreLine(p);
+                for (var r = 0; r < arr.Length; r++)
+                    if (RowExtent(p, p.Bounds.Y + r - p.Source.Placement.Top) is { } e)
+                        arr[r] = Math.Max(arr[r], Math.Max(Math.Abs(e.Max - centre), Math.Abs(e.Min - centre)));
+            }
+            _reach[region] = arr;
+        }
+        return arr[Math.Clamp((int)Math.Round(depth), 0, arr.Length - 1)];
+    }
+
     private double GroupCirc(string group, double depth)
     {
         if (!_groupCircumference.TryGetValue(group, out var arr)) return 0;
@@ -167,7 +208,8 @@ public sealed class GarmentLayout
         var (a, b, _) = _body.TorsoSection(y);
         var perim = BodyModel.EllipsePerimeter(a, b);
         var c = GroupCirc("torso", depth);
-        return Math.Clamp(c <= 0 ? 1.04 : c / perim, 1.035, 1.9);
+        // a wide flared skirt starts as a cone, otherwise its panels would wrap past each other
+        return Math.Clamp(c <= 0 ? 1.04 : c / perim, 1.035, 3.6);
     }
 
     /// <summary>Maps the shoulder zone (above the shoulder line) over the top of the shoulders.</summary>
@@ -200,12 +242,7 @@ public sealed class GarmentLayout
             case "back":
             {
                 var isBack = region == "back";
-                // centre line: x of the fold edge if present, otherwise x = 0 (drafting convention), or the piece centre for full pieces
-                var centre = 0.0;
-                var fold = piece.Edges.FirstOrDefault(e => e.Source.IsFold);
-                if (fold != null) centre = fold.Points.Average(p => p.X);
-                else if (!IsHalf(src)) centre = b.X + b.Width / 2 + src.Placement.Offset;
-                else if (b.X > 0.5 || b.Right < -0.5) centre = Math.Abs(b.X) < Math.Abs(b.Right) ? b.X : b.Right;
+                var centre = CentreLine(piece);
                 // half pieces drafted with the centre on the right (x decreasing towards the side) are flipped
                 var dir = b.X + b.Width / 2 >= centre ? 1.0 : -1.0;
                 return (x, y) =>
@@ -215,6 +252,13 @@ public sealed class GarmentLayout
                     var s = TorsoScale(depth);
                     var arc = (x - centre) * dir;
                     var ang = _body.ArcToAngle(Math.Min(by, _body.ShoulderY), arc, s);
+                    double front = Reach("front", depth), rear = Reach("back", depth);
+                    if (front > 0 && rear > 0)
+                    {
+                        var ry = Math.Min(by, _body.ShoulderY);
+                        var sum = _body.ArcToAngle(ry, front, s) + _body.ArcToAngle(ry, rear, s);
+                        if (sum > 178) ang *= 178 / sum;
+                    }
                     if (isBack) ang = 180 - ang;
                     ang *= side;
                     return TorsoWrap(by, ang, s, 0.35);

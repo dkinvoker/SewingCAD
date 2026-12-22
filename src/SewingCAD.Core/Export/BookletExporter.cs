@@ -223,7 +223,12 @@ public static partial class BookletExporter
 
     // ------------------------------------------------------------------ markdown → styled lines
 
-    internal sealed record Line(string Text, double Size, string Color, double Indent, double SpaceBefore, string? Bullet = null);
+    internal sealed record Line(string Text, double Size, string Color, double Indent, double SpaceBefore, string? Bullet = null)
+    {
+        /// <summary>Cells of a table row and the start of each column (points from the indent); null for normal text.</summary>
+        public string[]? Cells { get; init; }
+        public double[]? Columns { get; init; }
+    }
 
     [GeneratedRegex(@"\*\*|__|`|(?<!\w)_(?!\w)|(?<!\*)\*(?!\*)")]
     private static partial Regex InlineMarks();
@@ -246,10 +251,31 @@ public static partial class BookletExporter
             result.Add(new Line(Inline(string.Join(' ', paragraph)), Body, "#1F2937", 0, 4));
             paragraph.Clear();
         }
+        var rows = new List<string[]>();
+        void FlushTable()
+        {
+            if (rows.Count == 0) return;
+            var columns = new double[rows.Max(r => r.Length)];
+            for (var c = 1; c < columns.Length; c++)
+                columns[c] = columns[c - 1] + 18 + rows.Max(r => c <= r.Length ? PdfText.MeasureWidth(r[c - 1], Body) : 0);
+            for (var i = 0; i < rows.Count; i++)
+                result.Add(new Line("", Body, i == 0 ? "#6B7280" : "#1F2937", 6, i == 0 ? 4 : 2) { Cells = rows[i], Columns = columns });
+            rows.Clear();
+        }
+        // the last line was a list item or a quote: an indented line continues it
+        var open = false;
         foreach (var raw in (markdown ?? "").Replace("\r", "").Split('\n'))
         {
             var line = raw.Trim();
-            if (line.Length == 0) { Flush(); continue; }
+            if (!line.StartsWith('|')) FlushTable();
+            if (line.Length == 0) { Flush(); open = false; continue; }
+            var item = line.StartsWith("- ") || line.StartsWith("* ") || line.StartsWith("+ ") || line.StartsWith('>') || Numbered().IsMatch(line);
+            if (open && (!item && char.IsWhiteSpace(raw[0]) && line[0] is not ('#' or '|') || line.StartsWith('>') && result[^1].Bullet == "|"))
+            {
+                result[^1] = result[^1] with { Text = result[^1].Text + " " + Inline(line.TrimStart('>').Trim()) };
+                continue;
+            }
+            open = item;
             if (line.StartsWith('#'))
             {
                 Flush();
@@ -275,12 +301,12 @@ public static partial class BookletExporter
             {
                 Flush();
                 if (line.Replace("|", "").Replace("-", "").Replace(":", "").Trim().Length == 0) continue;
-                var cells = line.Trim('|').Split('|').Select(c => Inline(c.Trim()));
-                result.Add(new Line(string.Join("   ·   ", cells), Body, "#1F2937", 6, 2));
+                rows.Add(line.Trim('|').Split('|').Select(c => Inline(c.Trim())).ToArray());
             }
             else paragraph.Add(line);
         }
         Flush();
+        FlushTable();
         return result;
     }
 
@@ -422,6 +448,8 @@ public static partial class BookletExporter
                 {
                     if (Y - l.Size * 1.4 < M) NewPage();
                     Y -= l.Size * 1.4;
+                    for (var c = 0; l.Cells != null && c < l.Cells.Length; c++)
+                        Page.Text(x + l.Indent + l.Columns![c], Y, l.Size, l.Cells[c], l.Color);
                     if (first && l.Bullet != null) Page.Text(x + l.Indent - 11, Y, l.Size, l.Bullet, "#4F46E5");
                     Page.Text(x + l.Indent, Y, l.Size, text, l.Color);
                     first = false;

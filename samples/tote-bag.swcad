@@ -7,7 +7,7 @@
   "kind": "object",
   "difficulty": 1,
   "summary": "Mocna torba z p\u0142\u00F3tna z dnem, d\u0142ugimi uchwytami, kieszeni\u0105 wewn\u0119trzn\u0105 i wyhaftowanym napisem.",
-  "description": "# Torba na zakupy\n\nTorba z grubego **p\u0142\u00F3tna canvas** z p\u0142askim dnem i d\u0142ugimi uchwytami na rami\u0119.\nNa przedniej \u015Bciance wyhaftowany napis *\u201EZakupy\u201D* i listek.\n\n## Materia\u0142y\n- canvas 340 g/m\u00B2 \u2013 0,6 m, ta\u015Bma no\u015Bna 3 cm \u2013 1,4 m (albo uchwyty z tkaniny).\n\n\u003E Torba to przedmiot, nie ubranie: w podgl\u0105dzie 3D stoi zszyta na pod\u0142odze, z wype\u0142nionym dnem i uchwytami.",
+  "description": "# Torba na zakupy\n\nTorba z grubego **p\u0142\u00F3tna canvas** z p\u0142askim dnem i d\u0142ugimi uchwytami na rami\u0119.\nNa przedniej \u015Bciance wyhaftowany napis *\u201EZakupy\u201D* i listek.\n\n## Materia\u0142y\n- canvas 340 g/m\u00B2 na \u015Bcianki i uchwyty, bawe\u0142na na podszewk\u0119.\n\n\u003E Torba to przedmiot, nie ubranie: w podgl\u0105dzie 3D stoi zszyta na pod\u0142odze, z wype\u0142nionym dnem i uchwytami.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | Ilo\u015B\u0107 |\n|---|---|\n| Canvas ecru (150 cm) | 0,7 m |\n| Bawe\u0142na w kropki (150 cm) | 0,5 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -253,6 +253,152 @@
       }
     },
     {
+      "id": "lining",
+      "name": "Podszewka",
+      "materialId": "lining",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "1",
+      "notes": "Kr\u00F3tsza o 3 cm: ob\u0142o\u017Cenie z canvasu zawija si\u0119 do \u015Brodka torby.",
+      "layoutX": 49,
+      "layoutY": -2,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "3",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "szerTorby",
+          "y": "3",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "szerTorby",
+          "y": "wysTorby - g\u0142\u0119boko\u015B\u0107/2",
+          "isConstruction": false
+        },
+        {
+          "name": "Cn",
+          "x": "szerTorby - g\u0142\u0119boko\u015B\u0107/2",
+          "y": "wysTorby - g\u0142\u0119boko\u015B\u0107/2",
+          "isConstruction": false
+        },
+        {
+          "name": "C2",
+          "x": "szerTorby - g\u0142\u0119boko\u015B\u0107/2",
+          "y": "wysTorby",
+          "isConstruction": false
+        },
+        {
+          "name": "D2",
+          "x": "g\u0142\u0119boko\u015B\u0107/2",
+          "y": "wysTorby",
+          "isConstruction": false
+        },
+        {
+          "name": "Dn",
+          "x": "g\u0142\u0119boko\u015B\u0107/2",
+          "y": "wysTorby - g\u0142\u0119boko\u015B\u0107/2",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "wysTorby - g\u0142\u0119boko\u015B\u0107/2",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "szerTorby/2",
+          "y": "6",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "szerTorby/2",
+          "y": "wysTorby - 8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "Cn",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "Cn",
+          "to": "C2",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C2",
+          "to": "D2",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D2",
+          "to": "Dn",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "Dn",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
       "id": "handle",
       "name": "Uchwyt",
       "materialId": "canvas",
@@ -261,7 +407,7 @@
       "mirroredPair": false,
       "seamAllowance": "1",
       "notes": "Z\u0142\u00F3\u017C na 4 i przestebnuj z obu stron.",
-      "layoutX": 49,
+      "layoutX": 97,
       "layoutY": 1,
       "points": [
         {
@@ -355,7 +501,7 @@
       "mirroredPair": false,
       "seamAllowance": "1",
       "notes": "",
-      "layoutX": 67,
+      "layoutX": 115,
       "layoutY": 1,
       "points": [
         {
@@ -737,9 +883,10 @@
   "instructions": [
     {
       "title": "Krojenie",
-      "body": "1. Canvas i podszewk\u0119 wypierz przed krojeniem.\n2. Wytnij 2 \u015Bcianki z canvasu i 2 z podszewki (z tej samej formy), uchwyty i kiesze\u0144.\n3. Wyci\u0119te naro\u017Cniki dna zostaw \u2013 to z nich powstanie g\u0142\u0119boko\u015B\u0107 torby.",
+      "body": "1. Canvas i podszewk\u0119 wypierz przed krojeniem.\n2. Wytnij 2 \u015Bcianki z canvasu, 2 z podszewki (s\u0105 kr\u00F3tsze u g\u00F3ry), uchwyty i kiesze\u0144.\n3. Wyci\u0119te naro\u017Cniki dna zostaw \u2013 to z nich powstanie g\u0142\u0119boko\u015B\u0107 torby.",
       "pieces": [
         "body",
+        "lining",
         "handle",
         "pocket"
       ],
@@ -798,6 +945,7 @@
       "body": "1. Kiesze\u0144 wewn\u0119trzn\u0105 podwi\u0144 u g\u00F3ry 2 \u00D7 1 cm, reszt\u0119 brzeg\u00F3w zaprasuj na 1 cm, przyszyj do jednej \u015Bcianki podszewki.\n2. Z\u0142\u00F3\u017C \u015Bcianki canvasu prawymi stronami i zszyj boki oraz dno, **bez naro\u017Cnik\u00F3w**. Rozprasuj.\n3. Naro\u017Cniki: roz\u0142\u00F3\u017C r\u00F3g tak, \u017Ceby szew boku le\u017Ca\u0142 na szwie dna, i zszyj w poprzek \u2013 powstaje p\u0142askie dno.\n4. Tak samo zszyj podszewk\u0119, zostawiaj\u0105c w dnie **otw\u00F3r 12 cm** do wywr\u00F3cenia.",
       "pieces": [
         "body",
+        "lining",
         "pocket"
       ],
       "seams": [
@@ -971,9 +1119,10 @@
     },
     {
       "title": "\u0141\u0105czenie z podszewk\u0105",
-      "body": "1. W\u0142\u00F3\u017C torb\u0119 z canvasu (praw\u0105 stron\u0105 na zewn\u0105trz) do podszewki (lew\u0105 stron\u0105 na zewn\u0105trz) \u2013 prawe strony do siebie.\n2. Zszyj g\u00F3rn\u0105 kraw\u0119d\u017A dooko\u0142a, \u0142api\u0105c uchwyty.\n3. Wywr\u00F3\u0107 przez otw\u00F3r w podszewce, zaszyj otw\u00F3r na maszynie przy brzegu.\n4. Wci\u015Bnij podszewk\u0119 do \u015Brodka, zaprasuj g\u00F3r\u0119 i przestebnuj 3 mm oraz 3,5 cm od g\u00F3ry.\n5. Uchwyty dodatkowo przeszyj w kwadrat z krzy\u017Cykiem.",
+      "body": "1. W\u0142\u00F3\u017C torb\u0119 z canvasu (praw\u0105 stron\u0105 na zewn\u0105trz) do podszewki (lew\u0105 stron\u0105 na zewn\u0105trz) \u2013 prawe strony do siebie.\n2. Zszyj g\u00F3rne kraw\u0119dzie na 1 cm, \u0142api\u0105c uchwyty. Ob\u0142o\u017Cenie z canvasu zawinie si\u0119 do \u015Brodka na 3 cm.\n3. Wywr\u00F3\u0107 przez otw\u00F3r w podszewce, zaszyj otw\u00F3r na maszynie przy brzegu.\n4. Wci\u015Bnij podszewk\u0119 do \u015Brodka, zaprasuj g\u00F3r\u0119 i przestebnuj 3 mm oraz 3,5 cm od g\u00F3ry.\n5. Uchwyty dodatkowo przeszyj w kwadrat z krzy\u017Cykiem.",
       "pieces": [
         "body",
+        "lining",
         "handle"
       ],
       "seams": [],

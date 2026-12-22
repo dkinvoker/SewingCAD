@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 2,
   "summary": "Koszulka dla 8-latka z wyhaftowan\u0105 rakiet\u0105, gwiazdkami i imieniem.",
-  "description": "# Koszulka dzieci\u0119ca z haftem\n\nT-shirt dla dziecka (wymiary 8-latka, wzrost 128 cm) z kolorowym **haftem rakiety** z gwiazdkami\ni imieniem na plecach. Imi\u0119 zmienisz w zak\u0142adce *Wykr\u00F3j* (narz\u0119dzie haft) albo przez agenta AI.\n\n## Materia\u0142y\n- jersey 0,6 m, \u015Bci\u0105gacz 10 \u00D7 40 cm, mulina w 4 kolorach, flizelina zrywalna.",
+  "description": "# Koszulka dzieci\u0119ca z haftem\n\nT-shirt dla dziecka (domy\u015Blnie dla 8-latka, wzrost 128 cm; rozmiary 104\u2013140) z kolorowym **haftem rakiety** z gwiazdkami\ni imieniem na plecach. Imi\u0119 zmienisz w zak\u0142adce *Wykr\u00F3j* (narz\u0119dzie haft) albo przez agenta AI.\n\n## Materia\u0142y\n- jersey, \u015Bci\u0105gacz, mulina w 4 kolorach, flizelina zrywalna.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | 104 | 116 | 128 | 140 |\n|---|---|---|---|---|\n| Jersey \u017C\u00F3\u0142ty (150 cm) | 0,5 m | 0,5 m | 0,6 m | 0,6 m |\n| \u015Aci\u0105gacz granatowy (150 cm) | 0,1 m | 0,1 m | 0,1 m | 0,1 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -132,7 +132,88 @@
       "description": "D\u00F3\u0142 r\u0119kawa"
     }
   ],
-  "profiles": [],
+  "profiles": [
+    {
+      "name": "104",
+      "values": {
+        "wzrost": 104,
+        "klatka": 56,
+        "talia": 53,
+        "biodra": 59,
+        "szyja": 26,
+        "rami\u0119": 8,
+        "szeroko\u015B\u0107Plec\u00F3w": 23,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 25,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 35,
+        "obw\u00F3dRamienia": 17.5,
+        "nadgarstek": 12.3,
+        "d\u0142ugo\u015B\u0107Nogi": 43,
+        "udo": 34,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 17,
+        "g\u0142owa": 50.5
+      }
+    },
+    {
+      "name": "116",
+      "values": {
+        "wzrost": 116,
+        "klatka": 60,
+        "talia": 55.5,
+        "biodra": 63,
+        "szyja": 27.5,
+        "rami\u0119": 8.7,
+        "szeroko\u015B\u0107Plec\u00F3w": 25,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 27.5,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 39,
+        "obw\u00F3dRamienia": 18.7,
+        "nadgarstek": 12.9,
+        "d\u0142ugo\u015B\u0107Nogi": 50,
+        "udo": 37,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 18.5,
+        "g\u0142owa": 51.3
+      }
+    },
+    {
+      "name": "128",
+      "values": {
+        "wzrost": 128,
+        "klatka": 64,
+        "talia": 58,
+        "biodra": 68,
+        "szyja": 29,
+        "rami\u0119": 9.5,
+        "szeroko\u015B\u0107Plec\u00F3w": 27,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 30,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 43,
+        "obw\u00F3dRamienia": 20,
+        "nadgarstek": 13.5,
+        "d\u0142ugo\u015B\u0107Nogi": 56,
+        "udo": 40,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 20,
+        "g\u0142owa": 52
+      }
+    },
+    {
+      "name": "140",
+      "values": {
+        "wzrost": 140,
+        "klatka": 70,
+        "talia": 61.5,
+        "biodra": 74,
+        "szyja": 30.5,
+        "rami\u0119": 10.3,
+        "szeroko\u015B\u0107Plec\u00F3w": 29.5,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 33,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 47,
+        "obw\u00F3dRamienia": 21.5,
+        "nadgarstek": 14.2,
+        "d\u0142ugo\u015B\u0107Nogi": 62.5,
+        "udo": 43.5,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 21.5,
+        "g\u0142owa": 53
+      }
+    }
+  ],
   "activeProfile": "",
   "pieces": [
     {
@@ -1238,6 +1319,7 @@
       ],
       "seams": [
         "seam3",
+        "seam4",
         "seam5"
       ],
       "poses": {},

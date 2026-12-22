@@ -143,7 +143,12 @@ public sealed partial class MarkdownView : UserControl
                 var b = Themed(new TextBlock { Text = bullet, Width = 22, FontSize = 14 }, TextBlock.ForegroundProperty, "AccentTextBrush");
                 DockPanel.SetDock(b, Dock.Left);
                 row.Children.Add(b);
-                row.Children.Add(Text(li.Groups[3].Value, 14));
+                // indented lines below the marker continue the item
+                var item = new List<string> { li.Groups[3].Value.Trim() };
+                while (i + 1 < lines.Length && !string.IsNullOrWhiteSpace(lines[i + 1]) && char.IsWhiteSpace(lines[i + 1][0])
+                       && lines[i + 1].TrimStart()[0] is not ('>' or '|' or '`') && !ListItem().IsMatch(lines[i + 1]))
+                    item.Add(lines[++i].Trim());
+                row.Children.Add(Text(string.Join(" ", item), 14));
                 blocks.Add(row);
                 continue;
             }

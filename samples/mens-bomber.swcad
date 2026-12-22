@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 4,
   "summary": "Bomberka z satyny z pr\u0105\u017Ckowanymi \u015Bci\u0105gaczami, zamkiem b\u0142yskawicznym i naszywk\u0105 na r\u0119kawie.",
-  "description": "# Kurtka bomberka\n\nKlasyczna kurtka lotnicza z **satyny poliestrowej** na podszewce, z kontrastowymi \u015Bci\u0105gaczami\nw paski, zamkiem rozdzielczym i naszywk\u0105 na lewym r\u0119kawie.\n\n## Materia\u0142y\n- satyna / nylon 1,6 m, podszewka 1,5 m,\n- \u015Bci\u0105gacz w paski 0,5 m,\n- zamek rozdzielczy metalowy 60 cm, naszywka termo.",
+  "description": "# Kurtka bomberka\n\nKlasyczna kurtka lotnicza z **satyny poliestrowej** na podszewce, z kontrastowymi \u015Bci\u0105gaczami\nw paski, zamkiem rozdzielczym i naszywk\u0105 na lewym r\u0119kawie.\n\n## Materia\u0142y\n- satyna / nylon i podszewka,\n- \u015Bci\u0105gacz w paski,\n- zamek rozdzielczy metalowy 60 cm, naszywka termo.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Satyna oliwkowa (150 cm) | 1,3 m | 1,3 m | 1,3 m | 1,4 m |\n| \u015Aci\u0105gacz w paski (150 cm) | 0,4 m | 0,4 m | 0,4 m | 0,4 m |\n| Podszewka pomara\u0144czowa (150 cm) | 1,3 m | 1,3 m | 1,3 m | 1,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -1080,11 +1080,299 @@
         "G2"
       ],
       "placement": {
-        "region": "front",
+        "region": "flat",
         "top": 0,
         "offset": 0,
         "mirror": false,
-        "hidden": true,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "liningBack",
+      "name": "Podszewka ty\u0142u",
+      "materialId": "lining",
+      "cutCount": 1,
+      "cutOnFold": true,
+      "mirroredPair": false,
+      "seamAllowance": "1",
+      "notes": "",
+      "layoutX": 41,
+      "layoutY": 96.7,
+      "points": [
+        {
+          "name": "CN",
+          "x": "0",
+          "y": "2",
+          "isConstruction": false
+        },
+        {
+          "name": "NS",
+          "x": "szerDekoltu",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "SH",
+          "x": "NS.x \u002B rami\u0119 \u002B 1.5",
+          "y": "4.5",
+          "isConstruction": false
+        },
+        {
+          "name": "AP",
+          "x": "q",
+          "y": "g\u0142\u0119bPachy",
+          "isConstruction": false
+        },
+        {
+          "name": "HS",
+          "x": "q \u002B -1.5",
+          "y": "d\u0142ugo\u015B\u0107",
+          "isConstruction": false
+        },
+        {
+          "name": "CH",
+          "x": "0",
+          "y": "d\u0142ugo\u015B\u0107 \u002B 0",
+          "isConstruction": false
+        },
+        {
+          "name": "nc",
+          "x": "NS.x",
+          "y": "CN.y",
+          "isConstruction": true
+        },
+        {
+          "name": "a1",
+          "x": "SH.x - 0.6",
+          "y": "SH.y \u002B (AP.y - SH.y) * 0.45",
+          "isConstruction": true
+        },
+        {
+          "name": "a2",
+          "x": "AP.x - (AP.x - SH.x) * 0.9 - 0.5",
+          "y": "AP.y",
+          "isConstruction": true
+        },
+        {
+          "name": "hc",
+          "x": "q * 0.55",
+          "y": "d\u0142ugo\u015B\u0107 \u002B 0",
+          "isConstruction": true
+        },
+        {
+          "name": "G1",
+          "x": "q * 0.45",
+          "y": "g\u0142\u0119bPachy",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "q * 0.45",
+          "y": "d\u0142ugo\u015B\u0107 - 8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Quadratic",
+          "from": "CN",
+          "to": "NS",
+          "control1": "nc",
+          "isFold": false,
+          "label": "dekolt"
+        },
+        {
+          "kind": "Line",
+          "from": "NS",
+          "to": "SH",
+          "isFold": false,
+          "label": "rami\u0119"
+        },
+        {
+          "kind": "Cubic",
+          "from": "SH",
+          "to": "AP",
+          "control1": "a1",
+          "control2": "a2",
+          "isFold": false,
+          "label": "pacha"
+        },
+        {
+          "kind": "Line",
+          "from": "AP",
+          "to": "HS",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Quadratic",
+          "from": "HS",
+          "to": "CH",
+          "control1": "hc",
+          "seamAllowance": "2",
+          "isFold": false,
+          "label": "d\u00F3\u0142"
+        },
+        {
+          "kind": "Line",
+          "from": "CH",
+          "to": "CN",
+          "isFold": true,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [
+        "AP"
+      ],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "liningSleeve",
+      "name": "Podszewka r\u0119kawa",
+      "materialId": "lining",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": true,
+      "seamAllowance": "1",
+      "notes": "",
+      "layoutX": 82.2,
+      "layoutY": 96.4,
+      "points": [
+        {
+          "name": "L",
+          "x": "0",
+          "y": "wysG\u0142\u00F3wki",
+          "isConstruction": false
+        },
+        {
+          "name": "CT",
+          "x": "szerR\u0119kawa/2",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "R",
+          "x": "szerR\u0119kawa",
+          "y": "wysG\u0142\u00F3wki",
+          "isConstruction": false
+        },
+        {
+          "name": "WR",
+          "x": "szerR\u0119kawa/2 \u002B szerDo\u0142uR\u0119kawa/2",
+          "y": "d\u0142R\u0119kawa",
+          "isConstruction": false
+        },
+        {
+          "name": "WL",
+          "x": "szerR\u0119kawa/2 - szerDo\u0142uR\u0119kawa/2",
+          "y": "d\u0142R\u0119kawa",
+          "isConstruction": false
+        },
+        {
+          "name": "l1",
+          "x": "szerR\u0119kawa*0.2",
+          "y": "wysG\u0142\u00F3wki*0.8",
+          "isConstruction": true
+        },
+        {
+          "name": "l2",
+          "x": "szerR\u0119kawa*0.3",
+          "y": "0",
+          "isConstruction": true
+        },
+        {
+          "name": "r1",
+          "x": "szerR\u0119kawa*0.7",
+          "y": "0",
+          "isConstruction": true
+        },
+        {
+          "name": "r2",
+          "x": "szerR\u0119kawa*0.8",
+          "y": "wysG\u0142\u00F3wki*0.8",
+          "isConstruction": true
+        },
+        {
+          "name": "G1",
+          "x": "szerR\u0119kawa/2",
+          "y": "wysG\u0142\u00F3wki \u002B 3",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "szerR\u0119kawa/2",
+          "y": "d\u0142R\u0119kawa - 5",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Cubic",
+          "from": "L",
+          "to": "CT",
+          "control1": "l1",
+          "control2": "l2",
+          "isFold": false,
+          "label": "g\u0142\u00F3wka ty\u0142"
+        },
+        {
+          "kind": "Cubic",
+          "from": "CT",
+          "to": "R",
+          "control1": "r1",
+          "control2": "r2",
+          "isFold": false,
+          "label": "g\u0142\u00F3wka prz\u00F3d"
+        },
+        {
+          "kind": "Line",
+          "from": "R",
+          "to": "WR",
+          "isFold": false,
+          "label": "szew r\u0119kawa"
+        },
+        {
+          "kind": "Line",
+          "from": "WR",
+          "to": "WL",
+          "isFold": false,
+          "label": "d\u00F3\u0142"
+        },
+        {
+          "kind": "Line",
+          "from": "WL",
+          "to": "L",
+          "isFold": false,
+          "label": "szew r\u0119kawa"
+        }
+      ],
+      "internalLines": [],
+      "notches": [
+        "CT"
+      ],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
         "folded": false
       }
     }
@@ -1269,7 +1557,7 @@
   "instructions": [
     {
       "title": "Krojenie",
-      "body": "1. Satyna jest \u015Bliska \u2013 tnij na pojedynczej warstwie lub na tkaninie podklejonej papierem.\n   U\u017Cywaj ci\u0119\u017Cark\u00F3w zamiast szpilek (szpilki zostawiaj\u0105 \u015Blady).\n2. Podszewk\u0119 tnij z tych samych form co prz\u00F3d i ty\u0142 kurtki, \u015Bci\u0105gacze w poprzek z pasiastej dzianiny \u2013\n   **paski poziomo**.\n3. Zaznacz naci\u0119cia kred\u0105 krawieck\u0105 lub myd\u0142em \u2013 na satynie nie u\u017Cywaj d\u0142ugopisu.",
+      "body": "1. Satyna jest \u015Bliska \u2013 tnij na pojedynczej warstwie lub na tkaninie podklejonej papierem.\n   U\u017Cywaj ci\u0119\u017Cark\u00F3w zamiast szpilek (szpilki zostawiaj\u0105 \u015Blady).\n2. Podszewk\u0119 (prz\u00F3d, ty\u0142 i r\u0119kaw) tnij z osobnych element\u00F3w wykroju, \u015Bci\u0105gacze w poprzek z pasiastej dzianiny \u2013\n   **paski poziomo**.\n3. Zaznacz naci\u0119cia kred\u0105 krawieck\u0105 lub myd\u0142em \u2013 na satynie nie u\u017Cywaj d\u0142ugopisu.",
       "pieces": [
         "front",
         "back",
@@ -1277,7 +1565,9 @@
         "cuff",
         "band",
         "collar",
-        "liningFront"
+        "liningFront",
+        "liningBack",
+        "liningSleeve"
       ],
       "seams": [],
       "poses": {},
@@ -1481,7 +1771,7 @@
     },
     {
       "title": "\u015Aci\u0105gacze i ko\u0142nierz",
-      "body": "1. Z\u0142\u00F3\u017C \u015Bci\u0105gacze na p\u00F3\u0142 wzd\u0142u\u017C (lewymi stronami do siebie) i sfastryguj surowe brzegi.\n2. Przyszyj ko\u0142nierz do dekoltu i \u015Bci\u0105gacz do do\u0142u, **naci\u0105gaj\u0105c je r\u00F3wnomiernie** \u2013 ko\u0144ce ko\u0144cz\u0105 si\u0119\n   1,5 cm przed kraw\u0119dzi\u0105 przodu (miejsce na zamek).\n3. Mankiety zszyj w obw\u00F3d, z\u0142\u00F3\u017C na p\u00F3\u0142 i wszyj w r\u0119kawy.",
+      "body": "1. Z\u0142\u00F3\u017C \u015Bci\u0105gacze na p\u00F3\u0142 wzd\u0142u\u017C (lewymi stronami do siebie) i sfastryguj surowe brzegi.\n2. Przyszyj ko\u0142nierz do dekoltu i \u015Bci\u0105gacz do do\u0142u, **naci\u0105gaj\u0105c je r\u00F3wnomiernie** \u2013 ko\u0144ce ko\u0144cz\u0105 si\u0119\n   1,5 cm przed kraw\u0119dzi\u0105 przodu (miejsce na zamek).\n3. Mankiety zszyj w obw\u00F3d, z\u0142\u00F3\u017C na p\u00F3\u0142 i wszyj w r\u0119kawy, szew mankietu przy szwie r\u0119kawa.",
       "pieces": [
         "band",
         "collar",
@@ -1586,7 +1876,9 @@
       "body": "1. Przypnij zamek rozdzielczy do kraw\u0119dzi przod\u00F3w, praw\u0105 stron\u0105 zamka do prawej strony kurtki, z\u0105bki do \u015Brodka.\n   Przyszyj stopk\u0105 do zamk\u00F3w.\n2. Zszyj podszewk\u0119 jak kurtk\u0119 (ramiona, r\u0119kawy, boki), w jednym r\u0119kawie zostaw **otw\u00F3r 15 cm**.\n3. Po\u0142\u00F3\u017C podszewk\u0119 na kurtce prawymi stronami do siebie i zszyj wzd\u0142u\u017C zamka, ko\u0142nierza i \u015Bci\u0105gacza do\u0142u.\n4. Wywr\u00F3\u0107 ca\u0142\u0105 kurtk\u0119 przez otw\u00F3r w r\u0119kawie podszewki, po\u0142\u0105cz mankiety z podszewk\u0105 r\u0119kaw\u00F3w.\n5. Zaszyj otw\u00F3r \u015Bciegiem krytym, zaprasuj przez tkanin\u0119.",
       "pieces": [
         "front",
-        "liningFront"
+        "liningFront",
+        "liningBack",
+        "liningSleeve"
       ],
       "seams": [],
       "poses": {

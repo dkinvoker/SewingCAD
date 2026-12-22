@@ -23,7 +23,7 @@ public static partial class Samples
             z owerlokiem albo ściegiem elastycznym.
 
             ## Materiały
-            - jersey bawełniany 160–180 g/m², ok. **1,1 m** przy szerokości 150 cm,
+            - jersey bawełniany 160–180 g/m², szerokość 150 cm,
             - ściągacz (rib) 20 × 50 cm na wykończenie dekoltu,
             - nici poliestrowe w kolorze dzianiny, igła do dzianin (stretch) 80.
 
@@ -36,7 +36,7 @@ public static partial class Samples
         Mat(p, "jersey", "Jersey bawełniany", FabricTypes.Jersey, "#2F4858", 170);
         Mat(p, "rib", "Ściągacz", FabricTypes.Knit, "#2F4858", 220, notes: "Rozciągliwość min. 50%");
         p.ThreadColor = "#2F4858";
-        MenSizes(p, "S", "M", "L", "XL");
+        Sizes(p, "S", "M", "L", "XL");
         Vars(p,
             ("ease", "2.5", "Luz na ćwiartkę obwodu"),
             ("q", "chest/4 + ease", "Ćwiartka obwodu z luzem"),
@@ -105,7 +105,7 @@ public static partial class Samples
             5. Szyj od strony ściągacza, **naciągając tylko ściągacz** – dekolt leży swobodnie.
             6. Naddatki zaprasuj w stronę koszulki i przestebnuj **podwójną igłą** 6 mm od szwu.
 
-            > Jeśli ściągacz po wszyciu odstaje – był za długi. Skróć go o 1–2 cm (zmień zmienną w wykroju).
+            > Jeśli ściągacz po wszyciu odstaje – był za długi. Skróć go o 1–2 cm: zmniejsz mnożnik `0.87` w długości elementu *Ściągacz dekoltu*.
             """, [band, front, back], [s2])
             .Seam(p, s2, "Ściągacz złożony na pół, wszyty w dekolt prawą stroną")
             .Section(SectionTypes.FoldedBand, "Ściągacz złożony – przekrój");
@@ -164,6 +164,28 @@ public static partial class Samples
         return (yoke, back);
     }
 
+    /// <summary>Slit at the back of a shirt sleeve and the bias strip that binds it.</summary>
+    private static PieceBuilder SleevePlacket(Project p, PieceBuilder sleeve, string material)
+    {
+        sleeve.Pt("S1", "WL.x + hemW*0.25", "sleeveLen").Pt("S2", "S1.x", "sleeveLen - 12").Line("S1", "S2", "rozporek mankietu");
+        return Rect(p, "sleeveBinding", "Lamówka rozporka", material, "3.5", "25").Cut(2).Allowance("0")
+            .Note("Pasek na obie krawędzie rozcięcia długości 12 cm.");
+    }
+
+    private static void SleevePlacketStep(Project p, PieceBuilder sleeve, PieceBuilder binding) =>
+        Step(p, "Rozporek rękawa", """
+            Rozporek szyje się **na płasko, zanim rękaw trafi do podkroju** – potem trudno się do niego dostać.
+
+            1. Przeszyj wąskie „V” wokół linii rozporka: 5 mm od niej przy dole, zbiegając do zera na czubku. Rozetnij do czubka.
+            2. Rozłóż rozcięcie w linię prostą i przyłóż lamówkę prawą stroną do **lewej** strony rękawa. Zszyj na 5 mm,
+               na czubku łapiąc tylko 1–2 nitki rękawa.
+            3. Podwiń drugi brzeg lamówki 7 mm, przełóż na prawą stronę, zakryj szew i przestebnuj 1 mm od brzegu.
+            4. Złóż rękaw przy rozcięciu i przeszyj czubek lamówki skośnie – nie będzie się wywijać na wierzch.
+            5. Lamówkę od strony przodu rękawa podwiń do środka, tylną zostaw wystawioną pod guzik.
+            """, [sleeve, binding])
+            .Flat("Rękaw z linią rozporka i lamówka", (sleeve, "wrong"), (binding, "right"))
+            .Section(SectionTypes.Binding, "Lamówka obejmuje brzeg rozcięcia");
+
     private static void ShirtVars(Project p, string ease, string lengthK)
     {
         Vars(p,
@@ -198,11 +220,9 @@ public static partial class Samples
             kołnierz ze stójką, mankiety z rozporkiem oraz kieszeń naszywaną.
 
             ## Materiały
-            | Materiał | Ilość |
-            |---|---|
-            | oxford bawełniany 120–140 g/m² | 1,8 m × 150 cm |
-            | flizelina klejowa średnia | 0,5 m |
-            | guziki 11 mm | 11 szt. |
+            - oxford bawełniany 120–140 g/m²,
+            - flizelina klejowa średnia (kołnierz, stójka, mankiety),
+            - guziki 11 mm – 11 szt. (7 na listwie, 1 w stójce, 2 w mankietach, 1 zapasowy).
 
             ## Parametry
             - `ease` – luz (domyślnie 4 cm na ćwiartkę, czyli 16 cm w obwodzie: *regular fit*),
@@ -214,7 +234,7 @@ public static partial class Samples
         Mat(p, "oxford", "Oxford błękitny", FabricTypes.Oxford, "#A9C3E0", 130);
         Mat(p, "fuse", "Flizelina", FabricTypes.Cotton, "#FFFFFF", 40, notes: "Klejowa, do kołnierza i mankietów");
         p.ThreadColor = "#A9C3E0";
-        MenSizes(p, "S", "M", "L", "XL");
+        Sizes(p, "S", "M", "L", "XL");
         ShirtVars(p, "4", "0.43");
 
         var front = Bodice(p, "front", "Przód", "oxford", new BodiceOptions
@@ -223,7 +243,7 @@ public static partial class Samples
             .Note("Lewy przód: listwa z dziurkami. Prawy przód: guziki.");
         var (yoke, back) = ShirtBack(p, "oxford", "oxford");
         var sleeve = Sleeve(p, "sleeve", "Rękaw", "oxford").Allowance("1");
-        var cuff = Rect(p, "cuff", "Mankiet", "oxford", "cuffW + 3", "cuffH*2", "cuff-right").Cut(4, pair: true).Allowance("1")
+        var cuff = Rect(p, "cuff", "Mankiet", "oxford", "cuffW + 3", "cuffH*2", "cuff-right").Cut(2, pair: true).Allowance("1")
             .Note("Złożony na pół, flizelina na połowę wierzchnią.");
         cuff.Piece.Placement.Folded = true;
         cuff.Pt("M1", "0", "cuffH").Pt("M2", "B.x", "cuffH").Line("M1", "M2", "linia złamania");
@@ -231,6 +251,11 @@ public static partial class Samples
         var stand = Rect(p, "stand", "Stójka", "oxford", $"({Len(("front", "CN"), ("yoke", "CN"))} + stand)*2", "3.5", "collar").Cut(2).Allowance("1");
         var pocket = Rect(p, "pocket", "Kieszeń", "oxford", "12", "13.5", "pocket").Allowance("1").Sa("A", "2.5", "obłożenie");
         pocket.Place("pocket", top: 21, offset: 5);
+
+        var slit = SleevePlacket(p, sleeve, "oxford");
+        var collarFuse = Rect(p, "collarFuse", "Flizelina kołnierza", "fuse", "collar.B.x", "collar.C.y").Allowance("0");
+        var standFuse = Rect(p, "standFuse", "Flizelina stójki", "fuse", "stand.B.x", "stand.C.y").Allowance("0");
+        var cuffFuse = Rect(p, "cuffFuse", "Flizelina mankietu", "fuse", "cuff.B.x", "cuffH").Cut(2).Allowance("0");
 
         var cs = ProjectEditor.AddAccessory(p, AccessoryTypes.Button, front.Id, "0", "CN.y + 6", "0", "length - 6", count: 7, size: 1.1,
             color: "#F4F4F0", finish: "pearl", name: "Guziki listwy");
@@ -252,11 +277,13 @@ public static partial class Samples
             1. Wypierz i wyprasuj oxford – bawełna koszulowa kurczy się 2–3%.
             2. Złóż tkaninę wzdłuż prawą stroną do środka. Tył i karczek przyłóż **do złożenia**, przody i rękawy
                wytnij w parze. Kołnierz, stójkę i mankiety tnij z pojedynczej warstwy.
-            3. Na **wierzchnie** części kołnierza, stójki i mankietów naprasuj flizelinę: żelazko na „wełna”, bez pary,
+            3. Flizelinę tnij **bez naddatków** – szwy będą cieńsze. Naprasuj ją na wierzchnie części kołnierza i stójki
+               oraz na jedną połowę każdego mankietu: żelazko na „wełna”, bez pary,
                docisk 10–12 s w każdym miejscu, nie przesuwaj żelazka.
             4. Zaznacz nacięcia: środek główki rękawa, zakładki na dole rękawa, środek tyłu, linię złamania listwy.
-            """, [front, back, yoke, sleeve, cuff, collar, stand, pocket])
+            """, [front, back, yoke, sleeve, cuff, collar, stand, pocket, slit, collarFuse, standFuse, cuffFuse])
             .Cutting("oxford", "Układ elementów na tkaninie złożonej wzdłuż")
+            .Cutting("fuse", "Flizelina – bez naddatków")
             .Flat("Elementy z flizeliną (kropki)", (collar, "wrong"), (stand, "wrong"), (cuff, "wrong"));
         Step(p, "Ustawienie maszyny", """
             Koszula szyta jest ściegiem prostym o **krótszej długości** niż zwykle – szwy są równiejsze i mocniejsze.
@@ -312,12 +339,12 @@ public static partial class Samples
             .Seam(p, sCollar, "Kołnierz między warstwami stójki")
             .Seam(p, sNeck, "Stójka do dekoltu – środki dopasowane")
             .Pose(collar, rotX: 30, lift: 8).Pose(stand, lift: 4);
+        SleevePlacketStep(p, sleeve, slit);
         Step(p, "Rękawy szwem zakładkowym", """
             1. Rękaw przypnij do podkroju **lewymi stronami** do siebie – szew zakładkowy wychodzi na prawą stronę.
-            2. Zszyj na 1,5 cm. Przytnij naddatek rękawa do 5 mm.
+            2. Zszyj na 1 cm. Przytnij naddatek rękawa do 4 mm.
             3. Szerszy naddatek korpusu zawiń wokół węższego i zaprasuj w stronę korpusu.
             4. Przestebnuj 2 mm od zawiniętego brzegu. Od prawej strony widać dwa równoległe szwy.
-            5. Wykończ rozporek na dole rękawa (listewką lub wąskim podwinięciem) i ułóż zakładki wg nacięć.
             """, [sleeve, front, back], [sCap1, sCap2])
             .Seams(p, "Rękaw do podkroju pachy", sCap1)
             .Section(SectionTypes.FlatFelledSeam, "Szew zakładkowy (flat-felled)")
@@ -333,8 +360,9 @@ public static partial class Samples
         Step(p, "Mankiety", """
             1. Mankiet z flizeliną złóż wzdłuż linii złamania prawymi stronami do siebie i zszyj krótkie boki.
             2. Przytnij rogi, wywróć, zaprasuj. Wolny brzeg wierzchniej części podwiń na 1 cm.
-            3. Spodnią część mankietu przyszyj do **lewej** strony dołu rękawa.
-            4. Wierzchnią część przełóż na prawą stronę, zakryj szew i przestebnuj dookoła 2 mm od brzegu.
+            3. Na dole rękawa ułóż **dwie zakładki** w stronę rozporka, aż dół będzie tak długi jak mankiet. Sfastryguj je.
+            4. Spodnią część mankietu przyszyj do **lewej** strony dołu rękawa.
+            5. Wierzchnią część przełóż na prawą stronę, zakryj szew i przestebnuj dookoła 2 mm od brzegu.
             """, [cuff, sleeve], [sCuff])
             .Seam(p, sCuff, "Mankiet do dołu rękawa")
             .Section(SectionTypes.FoldedBand, "Mankiet złożony, zakrywa szew");
@@ -363,14 +391,14 @@ public static partial class Samples
             Na lewej piersi wyhaftowane jest małe logo – możesz je zmienić w zakładce *Wykrój* narzędziem **Haft**.
 
             ## Materiały
-            - dzianina pique 200 g/m² – 1,2 m,
+            - dzianina pique 200 g/m²,
             - gotowy kołnierz dziany lub ściągacz 10 × 50 cm,
             - 3 guziki 11 mm, flizelina do listwy.
             """);
         Mat(p, "pique", "Pique granatowe", FabricTypes.Knit, "#1F2F4F", 200);
         Mat(p, "rib", "Ściągacz biały", FabricTypes.Knit, "#F4F4F4", 240, "stripes", "#1F2F4F");
         p.ThreadColor = "#1F2F4F";
-        MenSizes(p, "S", "M", "L", "XL");
+        Sizes(p, "S", "M", "L", "XL");
         Vars(p,
             ("q", "chest/4 + 3", "Ćwiartka obwodu z luzem"),
             ("length", "height*0.4", "Długość"),
@@ -462,8 +490,8 @@ public static partial class Samples
             kieszenią kangurką i ściągaczami przy rękawach i dole. Na piersi haftowany napis.
 
             ## Materiały
-            - dresówka 280–320 g/m² – 1,8 m,
-            - ściągacz 1 × 1 – 0,4 m,
+            - dresówka 280–320 g/m²,
+            - ściągacz 1 × 1,
             - sznurek 140 cm, 2 przelotki metalowe.
 
             ## Wskazówki
@@ -472,7 +500,7 @@ public static partial class Samples
         Mat(p, "fleece", "Dresówka szara melanż", FabricTypes.Fleece, "#8C9096", 300);
         Mat(p, "rib", "Ściągacz", FabricTypes.Knit, "#7E8288", 260);
         p.ThreadColor = "#55595F";
-        MenSizes(p, "S", "M", "L", "XL");
+        Sizes(p, "S", "M", "L", "XL");
         Vars(p,
             ("ease", "6", "Luz"),
             ("q", "chest/4 + ease", "Ćwiartka obwodu"),
@@ -549,19 +577,6 @@ public static partial class Samples
             2. Pod haft podłóż flizelinę zrywalną, napnij przód w tamborku bez rozciągania pętelek.
             3. Po haftowaniu oderwij flizelinę i zaprasuj haft od lewej strony przez ręcznik.
             """, [front]);
-        Step(p, "Kaptur", """
-            1. Złóż obie części kaptura prawymi stronami do siebie i zszyj szew środkowy.
-            2. Rozprasuj naddatki, przestebnuj po obu stronach szwu podwójną igłą.
-            3. Wybij **przelotki** na przodzie kaptura (2 cm od brzegu, 3 cm nad dekoltem) – podklej je od lewej flizeliną.
-            4. Podwiń brzeg przodu kaptura 1 cm, potem 3 cm (tunel) i przestebnuj.
-            5. Przypnij kaptur do dekoltu prawymi stronami – szew środkowy kaptura na środku tyłu,
-               krawędzie przodu kaptura zachodzą na siebie 1 cm na środku przodu. Zszyj owerlokiem.
-            6. Przeciągnij sznurek przez tunel agrafką.
-            """, [hood, front, back], [hc, hn])
-            .Seams(p, "Dwie części kaptura – szew środkowy", hc)
-            .Seam(p, hn, "Kaptur do dekoltu")
-            .Section(SectionTypes.DoubleFoldHem, "Tunel na sznurek")
-            .Pose(hood, rotY: -30, lift: 10);
         Step(p, "Ramiona, rękawy, boki", """
             1. Zszyj ramiona prawymi stronami (owerlok), zaprasuj naddatki do tyłu.
             2. Wszyj rękawy na płasko – środek główki do szwu ramienia.
@@ -570,6 +585,19 @@ public static partial class Samples
             .Seam(p, sh, "Ramiona prawymi stronami")
             .Seams(p, "Rękaw do podkroju", sl)
             .Seams(p, "Boki – przód na tyle", sd);
+        Step(p, "Kaptur", """
+            1. Złóż obie części kaptura prawymi stronami do siebie i zszyj szew środkowy.
+            2. Rozprasuj naddatki, przestebnuj po obu stronach szwu podwójną igłą.
+            3. Wybij **przelotki** na przodzie kaptura (2 cm od brzegu, 3 cm nad dekoltem) – podklej je od lewej flizeliną.
+            4. Podwiń brzeg przodu kaptura 1 cm, potem 3 cm (tunel) i przestebnuj.
+            5. Ramiona bluzy są już zszyte, więc dekolt tworzy pełny obwód. Przypnij kaptur do dekoltu prawymi stronami – szew środkowy kaptura na środku tyłu,
+               krawędzie przodu kaptura zachodzą na siebie 1 cm na środku przodu. Zszyj owerlokiem.
+            6. Przeciągnij sznurek przez tunel agrafką.
+            """, [hood, front, back], [hc, hn])
+            .Seams(p, "Dwie części kaptura – szew środkowy", hc)
+            .Seam(p, hn, "Kaptur do dekoltu")
+            .Section(SectionTypes.DoubleFoldHem, "Tunel na sznurek")
+            .Pose(hood, rotY: -30, lift: 10);
         Step(p, "Ściągacze – mankiety i pas", """
             1. Zszyj mankiety i ściągacz dołu w obwód (krótkie boki prawymi stronami), rozprasuj naddatki.
             2. Złóż wzdłuż na pół lewymi stronami do siebie – surowe brzegi razem.
@@ -596,15 +624,15 @@ public static partial class Samples
             w paski, zamkiem rozdzielczym i naszywką na lewym rękawie.
 
             ## Materiały
-            - satyna / nylon 1,6 m, podszewka 1,5 m,
-            - ściągacz w paski 0,5 m,
+            - satyna / nylon i podszewka,
+            - ściągacz w paski,
             - zamek rozdzielczy metalowy 60 cm, naszywka termo.
             """);
         Mat(p, "satin", "Satyna oliwkowa", FabricTypes.Satin, "#4B5A2A", 120);
         Mat(p, "rib", "Ściągacz w paski", FabricTypes.Knit, "#1E1E1E", 280, "stripes", "#E07A1F");
         Mat(p, "lining", "Podszewka pomarańczowa", FabricTypes.Satin, "#E07A1F", 70);
         p.ThreadColor = "#3F4A22";
-        MenSizes(p, "S", "M", "L", "XL");
+        Sizes(p, "S", "M", "L", "XL");
         Vars(p,
             ("q", "chest/4 + 6", "Ćwiartka obwodu"),
             ("length", "height*0.34", "Długość bez ściągacza"),
@@ -626,7 +654,10 @@ public static partial class Samples
         var collar = Rect(p, "collar", "Kołnierz", "rib", $"{Len(("front", "CN"), ("back", "CN"))}*2*0.92", "12").Allowance("0.8").Place("collar");
         collar.Piece.Placement.Folded = true;
         var lining = Bodice(p, "liningFront", "Podszewka przodu", "lining", new BodiceOptions { NeckDepth = "neckW + 2", HemFlare = "-1.5", OpenCentre = true, ShoulderLen = "shoulder + 1.5" });
-        p.FindPiece(lining.Id)!.Placement.Hidden = true;
+        lining.Place("flat");
+        var liningBack = Bodice(p, "liningBack", "Podszewka tyłu", "lining", new BodiceOptions { NeckDepth = "2", HemFlare = "-1.5", ShoulderLen = "shoulder + 1.5", Back = true })
+            .Allowance("1").Place("flat");
+        var liningSleeve = Sleeve(p, "liningSleeve", "Podszewka rękawa", "lining", region: "flat").Allowance("1");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Zipper, front.Id, "0", "CN.y", "0", "length + 12", size: 0.8, color: "#B08D57", finish: "metal", name: "Zamek rozdzielczy");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Patch, sleeve.Id, "sw/2", "capH + 8", size: 7, color: "#C0392B", finish: "fabric", name: "Naszywka", text: "PL");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Zipper, sleeve.Id, "sw/2 - 3", "capH + 4", "sw/2 + 3", "capH + 4", size: 0.6, color: "#B08D57", finish: "metal", name: "Kieszonka na rękawie");
@@ -641,10 +672,10 @@ public static partial class Samples
         Step(p, "Krojenie", """
             1. Satyna jest śliska – tnij na pojedynczej warstwie lub na tkaninie podklejonej papierem.
                Używaj ciężarków zamiast szpilek (szpilki zostawiają ślady).
-            2. Podszewkę tnij z tych samych form co przód i tył kurtki, ściągacze w poprzek z pasiastej dzianiny –
+            2. Podszewkę (przód, tył i rękaw) tnij z osobnych elementów wykroju, ściągacze w poprzek z pasiastej dzianiny –
                **paski poziomo**.
             3. Zaznacz nacięcia kredą krawiecką lub mydłem – na satynie nie używaj długopisu.
-            """, [front, back, sleeve, cuff, band, collar, lining])
+            """, [front, back, sleeve, cuff, band, collar, lining, liningBack, liningSleeve])
             .Cutting("satin", "Układ na satynie")
             .Cutting("lining", "Podszewka");
         Step(p, "Ustawienie maszyny", """
@@ -673,7 +704,7 @@ public static partial class Samples
             1. Złóż ściągacze na pół wzdłuż (lewymi stronami do siebie) i sfastryguj surowe brzegi.
             2. Przyszyj kołnierz do dekoltu i ściągacz do dołu, **naciągając je równomiernie** – końce kończą się
                1,5 cm przed krawędzią przodu (miejsce na zamek).
-            3. Mankiety zszyj w obwód, złóż na pół i wszyj w rękawy.
+            3. Mankiety zszyj w obwód, złóż na pół i wszyj w rękawy, szew mankietu przy szwie rękawa.
             """, [band, collar, cuff, front, back, sleeve], [s4, s5])
             .Seam(p, s4, "Ściągacz dołu złożony na pół")
             .Section(SectionTypes.FoldedBand, "Ściągacz – przekrój")
@@ -685,7 +716,7 @@ public static partial class Samples
             3. Połóż podszewkę na kurtce prawymi stronami do siebie i zszyj wzdłuż zamka, kołnierza i ściągacza dołu.
             4. Wywróć całą kurtkę przez otwór w rękawie podszewki, połącz mankiety z podszewką rękawów.
             5. Zaszyj otwór ściegiem krytym, zaprasuj przez tkaninę.
-            """, [front, lining], [])
+            """, [front, lining, liningBack, liningSleeve], [])
             .Flat("Przód kurtki i podszewka – prawymi stronami do siebie", (front, "right"), (lining, "wrong"))
             .Section(SectionTypes.Enclosed, "Krawędź z zamkiem – kurtka i podszewka")
             .Pose(front, rotY: -25, lift: 4);
@@ -706,17 +737,17 @@ public static partial class Samples
 
             ## Dopasowanie kraty
             Przy krojeniu dopasuj kratę na środku przodu, na kieszeniach i na bokach. Kup o **20% materiału więcej**.
-            Karczek i kieszenie można wykroić po skosie – efekt ukośnej kraty jest bardzo dekoracyjny.
+            Tabela poniżej podaje długość bez tego zapasu. Karczek i kieszenie można wykroić po skosie – efekt ukośnej kraty jest bardzo dekoracyjny.
             """);
         Mat(p, "flannel", "Flanela w kratę", FabricTypes.Flannel, "#9E2B25", 220, "checks", "#1C1C1C");
         p.ThreadColor = "#1C1C1C";
-        MenSizes(p, "M", "L", "XL");
+        Sizes(p, "M", "L", "XL");
         ShirtVars(p, "6", "0.42");
         var front = Bodice(p, "front", "Przód", "flannel", new BodiceOptions { NeckDepth = "neckW + 1", HemFlare = "0", Extension = "2.5", Tail = "2" })
             .Allowance("1").Sa("EH", "4");
         var (yoke, back) = ShirtBack(p, "flannel", "flannel");
         var sleeve = Sleeve(p, "sleeve", "Rękaw", "flannel").Allowance("1");
-        var cuff = Rect(p, "cuff", "Mankiet", "flannel", "cuffW + 3", "cuffH*2", "cuff-right").Cut(4, pair: true).Allowance("1");
+        var cuff = Rect(p, "cuff", "Mankiet", "flannel", "cuffW + 3", "cuffH*2", "cuff-right").Cut(2, pair: true).Allowance("1");
         cuff.Piece.Placement.Folded = true;
         var collar = Rect(p, "collar", "Kołnierz", "flannel", $"{Len(("front", "CN"), ("yoke", "CN"))}*2", "8", "collar").Cut(2).Allowance("1");
         var pocket = Piece(p, "pocket", "Kieszeń", "flannel")
@@ -728,6 +759,7 @@ public static partial class Samples
         ProjectEditor.AddAccessory(p, AccessoryTypes.Button, front.Id, "0", "CN.y + 5", "0", "length - 8", count: 7, size: 1.5, color: "#3B2A1E", finish: "horn", name: "Guziki z rogu");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Button, flap.Id, "7.5", "4", size: 1.3, color: "#3B2A1E", finish: "horn", name: "Guzik patki");
 
+        var slit = SleevePlacket(p, sleeve, "flannel");
         var s1 = Sew(p, yoke, "YA", back, "YC", "Karczek", 1);
         var s2 = Sew(p, yoke, "NS", front, "NS", "Ramiona", 1);
         var s3 = Sew(p, sleeve, "CT", front, "SH", "Rękawy – przód", 2);
@@ -740,7 +772,7 @@ public static partial class Samples
                (najlepiej na linii pach).
             3. Karczek i kieszenie możesz wyciąć **ze skosu** – to klasyczny akcent flaneli i nie trzeba dopasowywać kraty.
             4. Środek przodu (linia guzików) ustaw dokładnie na środku pionowego paska.
-            """, [front, back, yoke, sleeve, cuff, collar, pocket, flap])
+            """, [front, back, yoke, sleeve, cuff, collar, pocket, flap, slit])
             .Cutting("flannel", "Układ elementów – dominujący pasek kraty na linii pach");
         Step(p, "Kieszenie z patkami", """
             1. Górę kieszeni podwiń 1 cm + 2,5 cm i przestebnuj. Pozostałe brzegi (z czubkiem) zaprasuj na 1 cm.
@@ -760,6 +792,7 @@ public static partial class Samples
             """, [yoke, back, front], [s1, s2])
             .Seam(p, s1, "Tył między warstwami karczka")
             .Section(SectionTypes.Enclosed, "Szew zamknięty w karczku");
+        SleevePlacketStep(p, sleeve, slit);
         Step(p, "Rękawy i boki", """
             1. Wszyj rękawy szwem zakładkowym – lewymi stronami do siebie, naddatek rękawa przycięty, szerszy zawinięty.
             2. Przestebnuj **podwójnie**: 2 mm i 6 mm od szwu – to wygląda „roboczo” i wzmacnia gruby materiał.
@@ -794,13 +827,13 @@ public static partial class Samples
             Przody zakończone szpicami, dwie kieszenie wpuszczane z listewką.
 
             ## Materiały
-            - tweed 0,7 m, satyna podszewkowa 1,2 m (tył + podszewka przodów),
+            - tweed na przody, satyna podszewkowa na tył, podszewkę i worki kieszeni,
             - flizelina krawiecka, 5 guzików 15 mm, klamra kamizelkowa 3 cm.
             """);
         Mat(p, "tweed", "Tweed w jodełkę", FabricTypes.Tweed, "#6B5B4B", 380, "herringbone", "#4A3E33");
         Mat(p, "satin", "Satyna tył", FabricTypes.Satin, "#3A2E4A", 90);
         p.ThreadColor = "#4A3E33";
-        MenSizes(p, "S", "M", "L", "XL");
+        Sizes(p, "S", "M", "L", "XL");
         Vars(p,
             ("q", "chest/4 + 1.5", "Ćwiartka obwodu"),
             ("length", "backLength + 15", "Długość do boku"),
@@ -812,7 +845,12 @@ public static partial class Samples
         front.Piece.Outline[front.EdgeFrom("CN")].Kind = SegmentKind.Line;
         front.Pt("W1", "4", "armDepth + 10").Pt("W2", "15", "armDepth + 9").Line("W1", "W2", "kieszeń górna")
             .Pt("W3", "6", "length - 6").Pt("W4", "18", "length - 7").Line("W3", "W4", "kieszeń dolna");
-        var back = Bodice(p, "back", "Tył", "satin", new BodiceOptions { NeckDepth = "2", HemFlare = "-1", Tail = "2", ShoulderLen = "shoulder - 4", WaistIn = "3", Back = true }).Allowance("1");
+        var back = Bodice(p, "back", "Tył", "satin", new BodiceOptions { NeckDepth = "2", HemFlare = "-1", Tail = "2", ShoulderLen = "shoulder - 4", WaistIn = "3", Back = true }).Allowance("1")
+            .Cut(2).Note("Wytnij 2 razy z zagięcia: tył i podszewka tyłu.");
+        var lining = Bodice(p, "frontLining", "Podszewka przodu", "satin", new BodiceOptions
+        { NeckDepth = "vDepth", HemFlare = "-1", Tail = "7", Extension = "1.8", ShoulderLen = "shoulder - 4", WaistIn = "2" }).Allowance("1").Place("flat");
+        lining.Piece.Outline[lining.EdgeFrom("CN")].Kind = SegmentKind.Line;
+        var bag = Rect(p, "pocketBag", "Worek kieszeni", "satin", "14", "20").Cut(4).Allowance("1");
         var welt = Rect(p, "welt", "Listewka kieszeni", "tweed", "12", "5").Cut(4).Allowance("1");
         var strap = Rect(p, "strap", "Pasek regulacji", "satin", "16", "6").Cut(2).Allowance("1");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Button, front.Id, "0", "vDepth + 2", "0", "length + 2", count: 5, size: 1.5, color: "#2A211A", finish: "horn", name: "Guziki");
@@ -826,7 +864,7 @@ public static partial class Samples
             3. Na całe przody naprasuj flizelinę tkaną średniej grubości: żelazko „wełna”, para, docisk 15 s, przez
                mokrą zaparzaczkę. Zostaw do ostygnięcia na płasko.
             4. Wzdłuż krawędzi przodu i dekoltu naprasuj taśmę stabilizującą 1 cm (zapobiega wyciąganiu skosu).
-            """, [front, back, welt, strap])
+            """, [front, back, lining, welt, bag, strap])
             .Cutting("tweed", "Przody i listewki z tweedu")
             .Cutting("satin", "Tył i paski z satyny")
             .Flat("Przód z flizeliną", (front, "wrong"));
@@ -837,7 +875,7 @@ public static partial class Samples
             4. Rozetnij między szwami z jaskółkami w rogach, przełóż worki na lewą stronę.
             5. Postaw listewkę do góry i przyszyj jej boki do przodu ściegiem krytym lub przestebnuj 1 mm.
             6. Zszyj worki kieszeni dookoła.
-            """, [front, welt])
+            """, [front, welt, bag])
             .Flat("Listewka na linii kieszeni", (front, "right"), (welt, "right"))
             .Pose(welt, lift: 4);
         Step(p, "Przód z podszewką", """
@@ -845,7 +883,8 @@ public static partial class Samples
             2. Zszyj wzdłuż **dekoltu, krawędzi przodu, szpica dołu i podkroju pachy** – boki i ramiona zostaw otwarte.
             3. Przytnij naddatki do 5 mm, natnij łuki co 1 cm, rogi skośnie.
             4. Wywróć przez ramię, wypchnij szpic i zaprasuj tak, żeby podszewka cofnęła się 1–2 mm do środka.
-            """, [front])
+            """, [front, lining])
+            .Flat("Przód z tweedu i jego podszewka", (front, "right"), (lining, "wrong"))
             .Section(SectionTypes.Enclosed, "Krawędź przodu – tweed i podszewka")
             .Pose(front, rotY: -20, lift: 5, flipped: true);
         Step(p, "Tył z paskiem regulacji", """
@@ -881,12 +920,12 @@ public static partial class Samples
             Najprostszy projekt w kolekcji: **dwa elementy i lamówki**. Idealny do nauki szycia dzianin.
 
             ## Materiały
-            - jersey lub dzianina wiskozowa 0,8 m,
+            - jersey lub dzianina wiskozowa,
             - lamówka z tej samej dzianiny (pas 4 cm wycięty w poprzek).
             """);
         Mat(p, "jersey", "Jersey melanż", FabricTypes.Jersey, "#D9D4CB", 150);
         p.ThreadColor = "#BDB6AA";
-        MenSizes(p, "S", "M", "L", "XL");
+        Sizes(p, "S", "M", "L", "XL");
         Vars(p,
             ("q", "chest/4 + 1.5", "Ćwiartka obwodu"),
             ("length", "height*0.41", "Długość"),
@@ -894,14 +933,17 @@ public static partial class Samples
             ("armDepth", "chest/8 + 15", "Głęboka pacha"));
         var front = Bodice(p, "front", "Przód", "jersey", new BodiceOptions { NeckDepth = "neckW + 6", ShoulderLen = "4.5", ShoulderSlope = "3", HemFlare = "1" }).Allowance("1").Sa("HS", "2");
         var back = Bodice(p, "back", "Tył", "jersey", new BodiceOptions { NeckDepth = "4", ShoulderLen = "4.5", ShoulderSlope = "3", HemFlare = "1", Back = true }).Allowance("1").Sa("HS", "2");
-        var bind = Rect(p, "binding", "Lamówka", "jersey", "neck*1.6", "4").Cut(3).Allowance("0");
+        var bind = Rect(p, "binding", "Lamówka dekoltu", "jersey", $"{Len(("front", "CN"), ("back", "CN"))}*2*0.9 + 1.2", "4").Allowance("0")
+            .Note("90% obwodu dekoltu i 2 × 6 mm na zszycie w obwód.");
+        var armBind = Rect(p, "armBinding", "Lamówka pachy", "jersey", $"{Len(("front", "SH"), ("back", "SH"))}*0.9", "4").Cut(2).Allowance("0")
+            .Note("90% długości podkroju. Końce zszywa się razem z bokami.");
         var s1 = Sew(p, front, "NS", back, "NS", "Ramiona");
         var s2 = Sew(p, front, "AP", back, "AP", "Boki");
         Step(p, "Krojenie", """
             1. Złóż jersey wzdłuż prawą stroną do środka, przód i tył przyłóż do złożenia.
             2. Lamówki tnij w poprzek kolumienek (największa rozciągliwość wzdłuż lamówki), szerokość 4 cm.
             3. Zaznacz środek przodu i tyłu na dekolcie.
-            """, [front, back, bind])
+            """, [front, back, bind, armBind])
             .Cutting("jersey", "Układ na jerseyu złożonym wzdłuż");
         Step(p, "Ramiona", """
             1. Złóż przód z tyłem prawymi stronami, ramiona do ramion.
@@ -911,12 +953,12 @@ public static partial class Samples
             .Seam(p, s1, "Ramiona prawymi stronami")
             .Machine("overlock", 2.5, 4, "75/11 stretch", "standardowa", "Transport różnicowy 1,3");
         Step(p, "Lamówki dekoltu i pach", """
-            1. Złóż lamówkę wzdłuż na pół lewą stroną do środka i zaprasuj.
+            1. Lamówkę dekoltu zszyj w obwód na 6 mm. Wszystkie lamówki złóż wzdłuż na pół lewą stroną do środka i zaprasuj.
             2. Przyłóż do dekoltu od prawej strony, surowe brzegi razem, i przyszyj owerlokiem na 6 mm,
                **lekko naciągając lamówkę** (ok. 10%) – na zaokrągleniach odrobinę mocniej.
             3. Zaprasuj lamówkę do góry, naddatki do środka i przestebnuj podwójną igłą 3 mm od szwu.
-            4. Tak samo wykończ podkroje pach (przed zszyciem boków – na płasko).
-            """, [front, back, bind])
+            4. Podkroje pach wykończ **otwartymi** lamówkami, na płasko, zanim zszyjesz boki.
+            """, [front, back, bind, armBind])
             .Section(SectionTypes.Binding, "Lamówka – przekrój")
             .Machine("twin-needle", 3, 0, "podwójna stretch 2,5/75", "standardowa");
         Step(p, "Boki i dół", """

@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 3,
   "summary": "Ciep\u0142a bluza z dres\u00F3wki z kapturem, kieszeni\u0105 kangurk\u0105, \u015Bci\u0105gaczami i haftem na piersi.",
-  "description": "# Bluza z kapturem (hoodie)\n\nWygodna bluza z **dres\u00F3wki p\u0119telkowej lub drapanej**, z dwucz\u0119\u015Bciowym kapturem ze sznurkiem,\nkieszeni\u0105 kangurk\u0105 i \u015Bci\u0105gaczami przy r\u0119kawach i dole. Na piersi haftowany napis.\n\n## Materia\u0142y\n- dres\u00F3wka 280\u2013320 g/m\u00B2 \u2013 1,8 m,\n- \u015Bci\u0105gacz 1 \u00D7 1 \u2013 0,4 m,\n- sznurek 140 cm, 2 przelotki metalowe.\n\n## Wskaz\u00F3wki\nDres\u00F3wka ma ograniczon\u0105 rozci\u0105gliwo\u015B\u0107, dlatego luz jest wi\u0119kszy ni\u017C w T-shircie (\u0060luz = 6\u0060).",
+  "description": "# Bluza z kapturem (hoodie)\n\nWygodna bluza z **dres\u00F3wki p\u0119telkowej lub drapanej**, z dwucz\u0119\u015Bciowym kapturem ze sznurkiem,\nkieszeni\u0105 kangurk\u0105 i \u015Bci\u0105gaczami przy r\u0119kawach i dole. Na piersi haftowany napis.\n\n## Materia\u0142y\n- dres\u00F3wka 280\u2013320 g/m\u00B2,\n- \u015Bci\u0105gacz 1 \u00D7 1,\n- sznurek 140 cm, 2 przelotki metalowe.\n\n## Wskaz\u00F3wki\nDres\u00F3wka ma ograniczon\u0105 rozci\u0105gliwo\u015B\u0107, dlatego luz jest wi\u0119kszy ni\u017C w T-shircie (\u0060luz = 6\u0060).\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Dres\u00F3wka szara melan\u017C (150 cm) | 1,6 m | 1,6 m | 1,7 m | 1,7 m |\n| \u015Aci\u0105gacz (150 cm) | 0,4 m | 0,4 m | 0,4 m | 0,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -1612,8 +1612,150 @@
       "figures": []
     },
     {
+      "title": "Ramiona, r\u0119kawy, boki",
+      "body": "1. Zszyj ramiona prawymi stronami (owerlok), zaprasuj naddatki do ty\u0142u.\n2. Wszyj r\u0119kawy na p\u0142asko \u2013 \u015Brodek g\u0142\u00F3wki do szwu ramienia.\n3. Zszyj boki z r\u0119kawami jednym ci\u0105g\u0142ym szwem od mankietu do do\u0142u \u2013 szwy pod pach\u0105 musz\u0105 si\u0119 spotka\u0107.",
+      "pieces": [
+        "front",
+        "back",
+        "sleeve"
+      ],
+      "seams": [
+        "seam1",
+        "seam4",
+        "seam5",
+        "seam6"
+      ],
+      "poses": {},
+      "figures": [
+        {
+          "kind": "diagram",
+          "caption": "Ramiona prawymi stronami",
+          "pieces": [
+            {
+              "pieceId": "back",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "front",
+              "side": "wrong",
+              "alignTo": "back:1",
+              "edge": 1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "front",
+              "edge": 1,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [],
+          "pins": true
+        },
+        {
+          "kind": "diagram",
+          "caption": "R\u0119kaw do podkroju",
+          "pieces": [
+            {
+              "pieceId": "sleeve",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "front",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "sleeve",
+              "edge": 1,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "front",
+              "edge": 2,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [],
+          "pins": false
+        },
+        {
+          "kind": "diagram",
+          "caption": "Boki \u2013 prz\u00F3d na tyle",
+          "pieces": [
+            {
+              "pieceId": "back",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "front",
+              "side": "wrong",
+              "alignTo": "back:3",
+              "edge": 3,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "front",
+              "edge": 3,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [],
+          "pins": true
+        }
+      ]
+    },
+    {
       "title": "Kaptur",
-      "body": "1. Z\u0142\u00F3\u017C obie cz\u0119\u015Bci kaptura prawymi stronami do siebie i zszyj szew \u015Brodkowy.\n2. Rozprasuj naddatki, przestebnuj po obu stronach szwu podw\u00F3jn\u0105 ig\u0142\u0105.\n3. Wybij **przelotki** na przodzie kaptura (2 cm od brzegu, 3 cm nad dekoltem) \u2013 podklej je od lewej flizelin\u0105.\n4. Podwi\u0144 brzeg przodu kaptura 1 cm, potem 3 cm (tunel) i przestebnuj.\n5. Przypnij kaptur do dekoltu prawymi stronami \u2013 szew \u015Brodkowy kaptura na \u015Brodku ty\u0142u,\n   kraw\u0119dzie przodu kaptura zachodz\u0105 na siebie 1 cm na \u015Brodku przodu. Zszyj owerlokiem.\n6. Przeci\u0105gnij sznurek przez tunel agrafk\u0105.",
+      "body": "1. Z\u0142\u00F3\u017C obie cz\u0119\u015Bci kaptura prawymi stronami do siebie i zszyj szew \u015Brodkowy.\n2. Rozprasuj naddatki, przestebnuj po obu stronach szwu podw\u00F3jn\u0105 ig\u0142\u0105.\n3. Wybij **przelotki** na przodzie kaptura (2 cm od brzegu, 3 cm nad dekoltem) \u2013 podklej je od lewej flizelin\u0105.\n4. Podwi\u0144 brzeg przodu kaptura 1 cm, potem 3 cm (tunel) i przestebnuj.\n5. Ramiona bluzy s\u0105 ju\u017C zszyte, wi\u0119c dekolt tworzy pe\u0142ny obw\u00F3d. Przypnij kaptur do dekoltu prawymi stronami \u2013 szew \u015Brodkowy kaptura na \u015Brodku ty\u0142u,\n   kraw\u0119dzie przodu kaptura zachodz\u0105 na siebie 1 cm na \u015Brodku przodu. Zszyj owerlokiem.\n6. Przeci\u0105gnij sznurek przez tunel agrafk\u0105.",
       "pieces": [
         "hood",
         "front",
@@ -1753,148 +1895,6 @@
           "marks": [],
           "pins": false,
           "section": "hem-double"
-        }
-      ]
-    },
-    {
-      "title": "Ramiona, r\u0119kawy, boki",
-      "body": "1. Zszyj ramiona prawymi stronami (owerlok), zaprasuj naddatki do ty\u0142u.\n2. Wszyj r\u0119kawy na p\u0142asko \u2013 \u015Brodek g\u0142\u00F3wki do szwu ramienia.\n3. Zszyj boki z r\u0119kawami jednym ci\u0105g\u0142ym szwem od mankietu do do\u0142u \u2013 szwy pod pach\u0105 musz\u0105 si\u0119 spotka\u0107.",
-      "pieces": [
-        "front",
-        "back",
-        "sleeve"
-      ],
-      "seams": [
-        "seam1",
-        "seam4",
-        "seam5",
-        "seam6"
-      ],
-      "poses": {},
-      "figures": [
-        {
-          "kind": "diagram",
-          "caption": "Ramiona prawymi stronami",
-          "pieces": [
-            {
-              "pieceId": "back",
-              "side": "right",
-              "edge": -1,
-              "rotation": 0,
-              "mirror": false,
-              "interfacing": false,
-              "dx": 0,
-              "dy": 0
-            },
-            {
-              "pieceId": "front",
-              "side": "wrong",
-              "alignTo": "back:1",
-              "edge": 1,
-              "rotation": 0,
-              "mirror": false,
-              "interfacing": false,
-              "dx": 0,
-              "dy": 0
-            }
-          ],
-          "stitches": [
-            {
-              "pieceId": "front",
-              "edge": 1,
-              "offset": -1,
-              "style": "seam",
-              "from": 0,
-              "to": 1
-            }
-          ],
-          "marks": [],
-          "pins": true
-        },
-        {
-          "kind": "diagram",
-          "caption": "R\u0119kaw do podkroju",
-          "pieces": [
-            {
-              "pieceId": "sleeve",
-              "side": "right",
-              "edge": -1,
-              "rotation": 0,
-              "mirror": false,
-              "interfacing": false,
-              "dx": 0,
-              "dy": 0
-            },
-            {
-              "pieceId": "front",
-              "side": "right",
-              "edge": -1,
-              "rotation": 0,
-              "mirror": false,
-              "interfacing": false,
-              "dx": 0,
-              "dy": 0
-            }
-          ],
-          "stitches": [
-            {
-              "pieceId": "sleeve",
-              "edge": 1,
-              "offset": -1,
-              "style": "seam",
-              "from": 0,
-              "to": 1
-            },
-            {
-              "pieceId": "front",
-              "edge": 2,
-              "offset": -1,
-              "style": "seam",
-              "from": 0,
-              "to": 1
-            }
-          ],
-          "marks": [],
-          "pins": false
-        },
-        {
-          "kind": "diagram",
-          "caption": "Boki \u2013 prz\u00F3d na tyle",
-          "pieces": [
-            {
-              "pieceId": "back",
-              "side": "right",
-              "edge": -1,
-              "rotation": 0,
-              "mirror": false,
-              "interfacing": false,
-              "dx": 0,
-              "dy": 0
-            },
-            {
-              "pieceId": "front",
-              "side": "wrong",
-              "alignTo": "back:3",
-              "edge": 3,
-              "rotation": 0,
-              "mirror": false,
-              "interfacing": false,
-              "dx": 0,
-              "dy": 0
-            }
-          ],
-          "stitches": [
-            {
-              "pieceId": "front",
-              "edge": 3,
-              "offset": -1,
-              "style": "seam",
-              "from": 0,
-              "to": 1
-            }
-          ],
-          "marks": [],
-          "pins": true
         }
       ]
     },

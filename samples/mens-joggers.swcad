@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 2,
   "summary": "Wygodne joggery z dres\u00F3wki ze \u015Bci\u0105gaczami na dole nogawek i paskiem z gum\u0105.",
-  "description": "# Joggery\n\nSpodnie dresowe zw\u0119\u017Cane ku do\u0142owi, zako\u0144czone **\u015Bci\u0105gaczami**. Pasek z gum\u0105 i sznurkiem, kieszenie boczne.\n\n## Materia\u0142y\n- dres\u00F3wka 280 g/m\u00B2 \u2013 1,2 m, \u015Bci\u0105gacz 0,3 m, guma 4 cm, sznurek.",
+  "description": "# Joggery\n\nSpodnie dresowe zw\u0119\u017Cane ku do\u0142owi, zako\u0144czone **\u015Bci\u0105gaczami**. Pasek z gum\u0105 i sznurkiem, kieszenie boczne.\n\n## Materia\u0142y\n- dres\u00F3wka 280 g/m\u00B2, \u015Bci\u0105gacz, guma 4 cm (obw\u00F3d talii minus 5 cm), sznurek 130 cm.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Dres\u00F3wka grafitowa (150 cm) | 1,4 m | 1,6 m | 2,1 m | 2,3 m |\n| \u015Aci\u0105gacz (150 cm) | 0,3 m | 0,3 m | 0,3 m | 0,3 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -758,6 +758,108 @@
         "hidden": false,
         "folded": false
       }
+    },
+    {
+      "id": "pocket",
+      "name": "Worek kieszeni",
+      "materialId": "fleece",
+      "cutCount": 4,
+      "cutOnFold": false,
+      "mirroredPair": true,
+      "seamAllowance": "1",
+      "notes": "Wej\u015Bcie 15 cm w szwie bocznym, 6 cm pod paskiem.",
+      "layoutX": 33,
+      "layoutY": 117.4,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "0",
+          "y": "17",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "11",
+          "y": "22",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "16",
+          "y": "10",
+          "isConstruction": false
+        },
+        {
+          "name": "c1",
+          "x": "16",
+          "y": "22",
+          "isConstruction": true
+        },
+        {
+          "name": "G1",
+          "x": "7",
+          "y": "6",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "7",
+          "y": "18",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "seamAllowance": "1",
+          "isFold": false,
+          "label": "wej\u015Bcie"
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Quadratic",
+          "from": "C",
+          "to": "D",
+          "control1": "c1",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
     }
   ],
   "materials": [
@@ -914,7 +1016,8 @@
         "front",
         "back",
         "waistband",
-        "cuff"
+        "cuff",
+        "pocket"
       ],
       "seams": [],
       "poses": {},
@@ -949,10 +1052,11 @@
     },
     {
       "title": "Nogawki z kieszeniami",
-      "body": "1. Przyszyj worki kieszeni do boku przodu i ty\u0142u (jak w szortach), przestebnuj worki.\n2. Zszyj boki owerlokiem, omijaj\u0105c wej\u015Bcia kieszeni.\n3. Zszyj szwy wewn\u0119trzne nogawek od kroku do do\u0142u.",
+      "body": "1. Przy\u0142\u00F3\u017C worek do boku przodu prawymi stronami, 6 cm pod g\u00F3rn\u0105 kraw\u0119dzi\u0105, i przyszyj na 1 cm. Drugi worek\n   przyszyj tak samo do boku ty\u0142u.\n2. Odwi\u0144 worki na zewn\u0105trz, naddatki skieruj do worka i przestebnuj 2 mm od szwu.\n3. Z\u0142\u00F3\u017C prz\u00F3d z ty\u0142em prawymi stronami i zszyj bok jednym szwem: od g\u00F3ry do wej\u015Bcia, dooko\u0142a worka i dalej\n   do do\u0142u nogawki. Ko\u0144ce wej\u015Bcia wzmocnij ryglem.\n4. Zszyj szwy wewn\u0119trzne nogawek od kroku do do\u0142u.",
       "pieces": [
         "front",
-        "back"
+        "back",
+        "pocket"
       ],
       "seams": [
         "seam1",
@@ -960,6 +1064,35 @@
       ],
       "poses": {},
       "figures": [
+        {
+          "kind": "diagram",
+          "caption": "Worek przy\u0142o\u017Cony do boku przodu",
+          "pieces": [
+            {
+              "pieceId": "front",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "pocket",
+              "side": "wrong",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [],
+          "marks": [],
+          "pins": false
+        },
         {
           "kind": "diagram",
           "caption": "Boki \u2013 omijaj\u0105c wej\u015Bcie kieszeni",

@@ -181,6 +181,11 @@ public static class FigureRenderer
             foreach (var e in pl.Piece.Edges.Where(e => e.Source.IsFold))
                 d.Line(e.Points.Select(pl.Xf.Apply).ToList(), false, Ink, 0.4, [4, 1, 1, 1]);
 
+            // darts, pocket and opening lines; embroidery on the right side
+            foreach (var l in pl.Piece.InternalLines)
+                d.Line(l.Points.Select(pl.Xf.Apply).ToList(), false, "#4B5563", 0.22, [2, 1.2]);
+            if (!wrong) DrawEmbroidery(d, ev.Source, pl);
+
             // notches
             foreach (var n in pl.Piece.Source.Notches)
             {
@@ -275,6 +280,27 @@ public static class FigureRenderer
         }
         d.Bounds = d.ComputeBounds().Inflate(P(0.3));
         return d;
+    }
+
+    /// <summary>Embroidery as thin coloured lines; a motif across the fold shows the half that lies on the drawn half.</summary>
+    private static void DrawEmbroidery(Drawing d, Project project, Placed pl)
+    {
+        var fold = pl.Piece.Edges.FirstOrDefault(e => e.Source.IsFold);
+        double? foldX = fold != null && Math.Abs(fold.Points[0].X - fold.Points[^1].X) < 0.01 ? fold.Points[0].X : null;
+        var right = foldX is { } fx && Centroid(pl.Piece.CutLine).X > fx;
+        foreach (var stroke in project.Embroideries.Where(e => e.PieceId == pl.Piece.Source.Id).SelectMany(e => e.Strokes))
+        {
+            var pts = new List<Vec2>();
+            for (var i = 0; i + 1 < stroke.Points.Count; i += 2)
+            {
+                var x = stroke.Points[i];
+                if (foldX is { } f) x = right ? Math.Max(x, f) : Math.Min(x, f);
+                pts.Add(pl.Xf.Apply(new Vec2(x, stroke.Points[i + 1])));
+            }
+            if (pts.Count < 2 || !ColorUtil.IsValid(stroke.Color)) continue;
+            var fill = stroke is { Stitch: "fill", Closed: true } ? stroke.Color : null;
+            d.Line(pts, stroke.Closed, stroke.Color, 0.3, null, fill);
+        }
     }
 
     /// <summary>Transform that lays <paramref name="pl"/> onto the target edge, right sides together (start to start).</summary>

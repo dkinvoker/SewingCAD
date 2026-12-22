@@ -3,6 +3,25 @@
 All notable changes to SewingCAD. Versions are `major.minor.build`; the build number is assigned by CI on every push to `main`.
 The newest section is used as the GitHub release notes.
 
+## [0.20] – 2026-12-22
+
+### Added
+- **Five new sample projects:** a wizard robe with a pointed hood and wide sleeves, a linen shirt with a stand collar,
+  a half-circle skirt, a superhero cape with a mask, and a Christmas stocking.
+- **Fabric to buy.** Every sample now lists the length of each fabric for every size, worked out from its cutting layout.
+- Step pictures show darts, pocket and opening lines, and embroidery.
+
+### Improved
+- **The 20 older samples were reviewed.** Missing pieces were added (linings, facings, pocket bags, fly shields, sleeve
+  plackets, interfacing), the jeans have a real back yoke, the shift dress has bust and waist darts and an all-in-one
+  facing, the hoodie is sewn in the right order, and the bindings of the tank top match its neckline and armholes.
+- Tables in the instruction booklet have real columns.
+
+### Fixed
+- Long items of numbered lists no longer break into a separate paragraph in the instructions and the booklet.
+- 3D preview: capes, robes and wide skirts no longer start with their panels crossed, shorts no longer bunch up at the
+  crotch, and cuffs on objects start at the edge they are sewn to.
+
 ## [0.19] – 2026-12-22
 
 ### Added

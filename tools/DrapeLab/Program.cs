@@ -12,7 +12,7 @@ var output = args.Length > 1 ? args[1] : "/tmp/drapelab.png";
 var sw = Stopwatch.StartNew();
 if (mode == "body")
 {
-    var project = SampleLibrary.Load(args.Length > 2 ? args[2] : "mens-tshirt");
+    var project = LoadProject(args.Length > 2 ? args[2] : "mens-tshirt");
     var ev = ProjectEvaluator.Evaluate(project);
     var body = new BodyModel(ev.Values, project.Audience == "women");
     var man = new Mannequin(body);
@@ -36,7 +36,7 @@ if (mode == "body")
 
 if (mode == "drape")
 {
-    var project = SampleLibrary.Load(args.Length > 2 ? args[2] : "mens-tshirt");
+    var project = LoadProject(args.Length > 2 ? args[2] : "mens-tshirt");
     var frames = args.Length > 3 ? int.Parse(args[3]) : 150;
     var substeps = args.Length > 4 ? int.Parse(args[4]) : 10;
     var result = GarmentDrape.Simulate(project, new DrapeOptions { Frames = frames, Substeps = substeps });
@@ -94,7 +94,7 @@ if (mode == "batch")
     var images = new List<RasterImage>();
     foreach (var id in ids)
     {
-        var project = SampleLibrary.Load(id);
+        var project = LoadProject(id);
         var result = GarmentDrape.Simulate(project, new DrapeOptions());
         Console.WriteLine($"{id}: {result.Milliseconds:0} ms, {result.Particles} particles");
         foreach (var l in result.Log) Console.WriteLine("    " + l);
@@ -105,28 +105,35 @@ if (mode == "batch")
 
 if (mode == "final")
 {
-    // final look through the public renderer: final out [ids] [angle] [width] [height] [zoom]
+    // final look through the public renderer: final out [ids] [angles] [width] [height] [zoom]
     var ids = (args.Length > 2 ? args[2] : "mens-tshirt").Split(',');
-    var angle = args.Length > 3 ? double.Parse(args[3], System.Globalization.CultureInfo.InvariantCulture) : 20;
+    var angles = (args.Length > 3 ? args[3] : "20").Split(',').Select(a => double.Parse(a, System.Globalization.CultureInfo.InvariantCulture)).ToList();
     var w = args.Length > 4 ? int.Parse(args[4]) : 420;
     var h = args.Length > 5 ? int.Parse(args[5]) : 560;
     var zoom = args.Length > 6 ? double.Parse(args[6], System.Globalization.CultureInfo.InvariantCulture) : 1;
     var images = new List<RasterImage>();
     foreach (var id in ids)
     {
-        var project = SampleLibrary.Load(id);
+        var project = LoadProject(id);
         if (Environment.GetEnvironmentVariable("HOODDOWN") == "1") project.Preview.HoodDown = true;
         sw.Restart();
         var drape = GarmentDrape.GetOrSimulate(project);
         var t1 = sw.ElapsedMilliseconds;
         sw.Restart();
-        var opts = new GarmentRenderOptions { Width = w, Height = h, Angle = angle, Zoom = zoom };
-        if (Environment.GetEnvironmentVariable("STEP") is { } st) opts.Step = int.Parse(st);
-        images.Add(GarmentRenderer.Render(project, drape, opts));
+        foreach (var angle in angles)
+        {
+            var opts = new GarmentRenderOptions { Width = w, Height = h, Angle = angle, Zoom = zoom };
+            if (Environment.GetEnvironmentVariable("STEP") is { } st) opts.Step = int.Parse(st);
+            images.Add(GarmentRenderer.Render(project, drape, opts));
+        }
         Console.WriteLine($"{id}: drape {t1} ms, render {sw.ElapsedMilliseconds} ms");
     }
     Save(images, output);
 }
+
+// a sample id, or the path of a .swcad file
+static SewingCAD.Core.Model.Project LoadProject(string id) =>
+    File.Exists(id) ? SewingCAD.Core.IO.ProjectSerializer.Load(id) : SampleLibrary.Load(id);
 
 static RasterImage RenderSimple(SewingCAD.Core.Model.Project project, DrapeResult result, float yaw, int w, int h)
 {
@@ -146,7 +153,7 @@ static RasterImage RenderSimple(SewingCAD.Core.Model.Project project, DrapeResul
 
 if (mode == "probe")
 {
-    var project = SampleLibrary.Load(args[2]);
+    var project = LoadProject(args[2]);
     var ev = ProjectEvaluator.Evaluate(project);
     foreach (var k in new[] { "waist", "hip", "chest", "rise", "inseam", "height" }) Console.WriteLine($"{k} = {(ev.Values.TryGetValue(k, out var v) ? v : double.NaN)}");
     var body = new BodyModel(ev.Values, project.Audience == "women");
@@ -172,7 +179,7 @@ if (mode == "probe")
 if (mode == "collar")
 {
     // collar profile at the centre back: rest height above the neck seam vs. 3D height and depth
-    var project = SampleLibrary.Load(args[2]);
+    var project = LoadProject(args[2]);
     var drape = Environment.GetEnvironmentVariable("FRAMES") is { } fr ? GarmentDrape.Simulate(project, new DrapeOptions { Frames = int.Parse(fr) }) : GarmentDrape.GetOrSimulate(project);
     foreach (var p in drape.Pieces.Where(p => p.Instance.Region == "collar"))
     {

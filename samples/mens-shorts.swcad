@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 2,
   "summary": "Wakacyjne szorty z lnu z paskiem na gumie i sznurkiem oraz kieszeniami w szwach bocznych.",
-  "description": "# Szorty lniane\n\nPrzewiewne szorty z **lnu**, z paskiem na gumie i ozdobnym sznurkiem. Kieszenie ukryte w szwach bocznych.\n\n## Materia\u0142y\n- len 180 g/m\u00B2 \u2013 0,9 m, guma 3,5 cm \u00D7 obw\u00F3d talii, sznurek 120 cm.",
+  "description": "# Szorty lniane\n\nPrzewiewne szorty z **lnu**, z paskiem na gumie i ozdobnym sznurkiem. Kieszenie ukryte w szwach bocznych.\n\n## Materia\u0142y\n- len 180 g/m\u00B2, guma 3,5 cm \u00D7 obw\u00F3d talii, sznurek 120 cm.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Len granatowy (150 cm) | 1,2 m | 1,2 m | 1,2 m | 1,2 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -375,7 +375,7 @@
       ],
       "placement": {
         "region": "leg-front",
-        "top": 45,
+        "top": 41,
         "offset": 0,
         "mirror": false,
         "hidden": false,
@@ -566,7 +566,7 @@
       ],
       "placement": {
         "region": "leg-back",
-        "top": 45,
+        "top": 41,
         "offset": 0,
         "mirror": false,
         "hidden": false,
@@ -693,10 +693,10 @@
       "type": "drawstring",
       "name": "Sznurek",
       "pieceId": "front",
-      "x": "1",
-      "y": "1",
-      "x2": "6",
-      "y2": "12",
+      "x": "0.8",
+      "y": "2",
+      "x2": "0.8",
+      "y2": "13",
       "size": 0.6,
       "color": "#F0EBDD",
       "finish": "fabric",

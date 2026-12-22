@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 4,
   "summary": "Klasyczne chinosy z diagonalu bawe\u0142nianego z kieszeniami sko\u015Bnymi, rozporkiem na zamek i paskiem.",
-  "description": "# Spodnie chinosy\n\nSpodnie o prostym, lekko zw\u0119\u017Canym kroju z **bawe\u0142nianego diagonalu**. Kieszenie sko\u015Bne z przodu,\nkieszenie wpuszczane z ty\u0142u, rozporek na zamek i pasek ze szlufkami.\n\n## Materia\u0142y\n- diagonal (twill) 240 g/m\u00B2 \u2013 1,4 m,\n- podszewka kieszeniowa 0,4 m, zamek spodniowy 18 cm, guzik 15 mm,\n- flizelina do paska.\n\n## Parametry\nD\u0142ugo\u015B\u0107 nogawki to \u0060d\u0142ugo\u015B\u0107Nogi \u002B g\u0142\u0119boko\u015B\u0107Siedzenia\u0060, szeroko\u015B\u0107 do\u0142u \u0060po\u0142Do\u0142u\u0060 (po\u0142owa szeroko\u015Bci jednej cz\u0119\u015Bci nogawki).\nDla kroju *slim* zmniejsz \u0060po\u0142Kolana\u0060 i \u0060po\u0142Do\u0142u\u0060 o 1 cm.",
+  "description": "# Spodnie chinosy\n\nSpodnie o prostym, lekko zw\u0119\u017Canym kroju z **bawe\u0142nianego diagonalu**. Kieszenie sko\u015Bne z przodu,\nkieszenie wpuszczane z ty\u0142u, rozporek na zamek i pasek ze szlufkami.\n\n## Materia\u0142y\n- diagonal (twill) 240 g/m\u00B2,\n- podszewka kieszeniowa, zamek spodniowy 18 cm, guzik 15 mm,\n- flizelina do paska.\n\n## Parametry\nD\u0142ugo\u015B\u0107 nogawki to \u0060d\u0142ugo\u015B\u0107Nogi \u002B g\u0142\u0119boko\u015B\u0107Siedzenia\u0060, szeroko\u015B\u0107 do\u0142u \u0060po\u0142Do\u0142u\u0060 (po\u0142owa szeroko\u015Bci jednej cz\u0119\u015Bci nogawki).\nDla kroju *slim* zmniejsz \u0060po\u0142Kolana\u0060 i \u0060po\u0142Do\u0142u\u0060 o 1 cm.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Diagonal be\u017Cowy (150 cm) | 1,4 m | 1,4 m | 1,5 m | 1,9 m |\n| Podszewka kieszeni (150 cm) | 0,4 m | 0,4 m | 0,4 m | 0,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -857,6 +857,389 @@
       }
     },
     {
+      "id": "flyFacing",
+      "name": "Ob\u0142o\u017Cenie rozporka",
+      "materialId": "twill",
+      "cutCount": 1,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "1",
+      "notes": "Lewa strona zapi\u0119cia: podklej flizelin\u0105.",
+      "layoutX": 130.3,
+      "layoutY": 121.6,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "4.5",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "4.5",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia - 13",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia - 7",
+          "isConstruction": false
+        },
+        {
+          "name": "c",
+          "x": "4.5",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia - 8",
+          "isConstruction": true
+        },
+        {
+          "name": "G1",
+          "x": "2.2",
+          "y": "2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "2.2",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia - 12",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Quadratic",
+          "from": "C",
+          "to": "D",
+          "control1": "c",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "flyShield",
+      "name": "Listewka rozporka",
+      "materialId": "twill",
+      "cutCount": 1,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "1",
+      "notes": "Z\u0142\u00F3\u017C wzd\u0142u\u017C na p\u00F3\u0142 \u2013 os\u0142ania sk\u00F3r\u0119 przed zamkiem.",
+      "layoutX": 144.8,
+      "layoutY": 121.6,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "8",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "B.x",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia - 6",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "B.x/2",
+          "y": "C.y*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "B.x/2",
+          "y": "C.y*0.8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "welt",
+      "name": "Wypustka kieszeni",
+      "materialId": "twill",
+      "cutCount": 4,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "0",
+      "notes": "Po dwie na kiesze\u0144, z flizelin\u0105.",
+      "layoutX": 161.8,
+      "layoutY": 120.6,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "16",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "B.x",
+          "y": "5",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "B.x/2",
+          "y": "C.y*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "B.x/2",
+          "y": "C.y*0.8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "pocketFacing",
+      "name": "Ob\u0142o\u017Cenie kieszeni sko\u015Bnej",
+      "materialId": "twill",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": true,
+      "seamAllowance": "1",
+      "notes": "Naszyte na worek \u2013 wida\u0107 je w wej\u015Bciu kieszeni.",
+      "layoutX": 1.5,
+      "layoutY": 161.6,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "11",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "14",
+          "y": "20",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "8",
+          "y": "20",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "8",
+          "y": "3",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "8",
+          "y": "18",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
       "id": "loops",
       "name": "Szlufki (pas)",
       "materialId": "twill",
@@ -865,8 +1248,8 @@
       "mirroredPair": false,
       "seamAllowance": "0.5",
       "notes": "",
-      "layoutX": 129.8,
-      "layoutY": 121.1,
+      "layoutX": 25.1,
+      "layoutY": 161.1,
       "points": [
         {
           "name": "A",
@@ -1119,7 +1502,11 @@
         "back",
         "waistband",
         "pocketBag",
-        "loops"
+        "loops",
+        "flyFacing",
+        "flyShield",
+        "welt",
+        "pocketFacing"
       ],
       "seams": [],
       "poses": {},
@@ -1193,7 +1580,9 @@
       "title": "Zaszewki i kieszenie tylne",
       "body": "1. Zszyj zaszewki ty\u0142u od szerokiego ko\u0144ca do czubka, ostatnie 1 cm szyj **dok\u0142adnie po kraw\u0119dzi** z\u0142o\u017Cenia.\n   Nie cofaj \u015Bciegu na czubku \u2013 zawi\u0105\u017C nitki.\n2. Zaprasuj zaszewki w stron\u0119 \u015Brodka ty\u0142u na r\u0119kawnicy krawieckiej.\n3. Wykonaj kieszenie wpuszczane z dwiema wypustkami: wypustki 1 cm, worek z podszewki, guzik i dziurka\n   na \u015Brodku g\u00F3rnej wypustki.",
       "pieces": [
-        "back"
+        "back",
+        "welt",
+        "pocketBag"
       ],
       "seams": [],
       "poses": {
@@ -1231,10 +1620,11 @@
     },
     {
       "title": "Kieszenie sko\u015Bne",
-      "body": "1. Przy\u0142\u00F3\u017C worek kieszeni do sko\u015Bnego wej\u015Bcia przodu prawymi stronami i przyszyj.\n2. Przytnij naddatek do 5 mm, podkr\u00F3j (przeszyj worek przy szwie, naddatki do worka), \u017Ceby worek nie wychodzi\u0142 na wierzch.\n3. Wywr\u00F3\u0107 worek na lew\u0105 stron\u0119, zaprasuj wej\u015Bcie i przestebnuj **6 mm** od brzegu.\n4. Do\u0142\u00F3\u017C drug\u0105 cz\u0119\u015B\u0107 worka z ob\u0142o\u017Ceniem (kawa\u0142ek diagonalu), dopasuj naci\u0119cia i zszyj worek dooko\u0142a.\n5. Fastryguj g\u00F3r\u0119 i bok kieszeni do przodu w naddatku.",
+      "body": "1. Przy\u0142\u00F3\u017C worek kieszeni do sko\u015Bnego wej\u015Bcia przodu prawymi stronami i przyszyj.\n2. Przytnij naddatek do 5 mm, podkr\u00F3j (przeszyj worek przy szwie, naddatki do worka), \u017Ceby worek nie wychodzi\u0142 na wierzch.\n3. Wywr\u00F3\u0107 worek na lew\u0105 stron\u0119, zaprasuj wej\u015Bcie i przestebnuj **6 mm** od brzegu.\n4. Na drug\u0105 cz\u0119\u015B\u0107 worka naszyj ob\u0142o\u017Cenie z diagonalu, do\u0142\u00F3\u017C j\u0105 pod wej\u015Bcie i zszyj worek dooko\u0142a.\n5. Fastryguj g\u00F3r\u0119 i bok kieszeni do przodu w naddatku.",
       "pieces": [
         "front",
-        "pocketBag"
+        "pocketBag",
+        "pocketFacing"
       ],
       "seams": [],
       "poses": {
@@ -1291,13 +1681,54 @@
     },
     {
       "title": "Rozporek na zamek",
-      "body": "1. Zszyj szew \u015Brodkowy przod\u00F3w od do\u0142u kroku do znaku ko\u0144ca rozporka.\n2. Do lewego przodu przy\u0142\u00F3\u017C zamek (z\u0105bki przy linii \u015Brodka) i przyszyj stopk\u0105 do zamk\u00F3w.\n3. Listewk\u0119 rozporka (ob\u0142o\u017Cenie) przyszyj do prawego przodu, podkr\u00F3j i wywr\u00F3\u0107.\n4. Prawy prz\u00F3d na\u0142\u00F3\u017C na zamek 3 mm za \u015Brodek, przyszyj drug\u0105 ta\u015Bm\u0119 zamka do ob\u0142o\u017Cenia.\n5. Od prawej strony przestebnuj **charakterystyczny \u0142uk** rozporka 3,5 cm od \u015Brodka, na dole wykonaj rygiel.",
+      "body": "1. Zszyj szew \u015Brodkowy przod\u00F3w od do\u0142u kroku do znaku ko\u0144ca rozporka.\n2. Ob\u0142o\u017Cenie rozporka przyszyj praw\u0105 stron\u0105 do kraw\u0119dzi lewego przodu, podkr\u00F3j naddatki i wywr\u00F3\u0107 do \u015Brodka.\n3. Listewk\u0119 z\u0142\u00F3\u017C wzd\u0142u\u017C na p\u00F3\u0142, obrzu\u0107. Po\u0142\u00F3\u017C na niej zamek (praw\u0105 stron\u0105 do g\u00F3ry) i przyszyj jego praw\u0105 ta\u015Bm\u0119.\n4. Prawy prz\u00F3d podwi\u0144 7 mm i przyszyj tu\u017C przy z\u0105bkach, na zamku i listewce.\n5. Zamknij rozporek tak, \u017Ceby lewy prz\u00F3d zachodzi\u0142 5 mm za z\u0105bki. Od lewej strony przyszyj drug\u0105 ta\u015Bm\u0119 zamka\n   **tylko do ob\u0142o\u017Cenia**.\n6. Odchyl listewk\u0119 i od prawej strony przestebnuj **charakterystyczny \u0142uk** 3,5 cm od \u015Brodka. Na dole zr\u00F3b rygiel\n   przez wszystkie warstwy, ju\u017C z listewk\u0105.",
       "pieces": [
-        "front"
+        "front",
+        "flyFacing",
+        "flyShield"
       ],
       "seams": [],
       "poses": {},
       "figures": [
+        {
+          "kind": "diagram",
+          "caption": "Ob\u0142o\u017Cenie i listewka rozporka",
+          "pieces": [
+            {
+              "pieceId": "front",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "flyFacing",
+              "side": "wrong",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "flyShield",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [],
+          "marks": [],
+          "pins": false
+        },
         {
           "kind": "diagram",
           "caption": "Linia stebnowania rozporka",

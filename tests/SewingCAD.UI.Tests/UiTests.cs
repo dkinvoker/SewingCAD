@@ -578,6 +578,8 @@ public class UiTests
     {
         var blocks = MarkdownView.Parse("# Title\n\nSome **bold** text.\n\n- one\n- two\n\n| a | b |\n|---|---|\n| 1 | 2 |");
         Assert.Equal(5, blocks.Count);
+        // an indented line continues its list item
+        Assert.Equal(2, MarkdownView.Parse("1. Sew the side\n   and press.\n2. Turn.").Count);
     }
 
     [AvaloniaFact]

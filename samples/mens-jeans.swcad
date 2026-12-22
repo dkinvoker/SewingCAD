@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 5,
   "summary": "Jeansy z ci\u0119\u017Ckiego denimu z karczkiem, nitami, sk\u00F3rzan\u0105 naszywk\u0105 i pomara\u0144czowym stebnowaniem.",
-  "description": "# Jeansy pi\u0119ciokieszeniowe\n\nNajtrudniejszy projekt w kolekcji \u2013 klasyczne **jeansy 5 kieszeni** z denimu 13 oz.\nWszystkie szwy s\u0105 stebnowane podw\u00F3jnie pomara\u0144czow\u0105 nici\u0105, kieszenie wzmocnione nitami,\nna pasku sk\u00F3rzana naszywka.\n\n## Materia\u0142y\n- denim 13\u201314 oz (440 g/m\u00B2) \u2013 1,5 m,\n- nici jeansowe nr 30 pomara\u0144czowe, ig\u0142a jeans 100,\n- guzik jeansowy, 6 nit\u00F3w, zamek metalowy 18 cm, naszywka sk\u00F3rzana.\n\n## Kolejno\u015B\u0107 szycia\nJeansy szyje si\u0119 w kolejno\u015Bci *p\u0142askiej*: najpierw kieszenie i karczek, potem szew wewn\u0119trzny,\nkrok i dopiero na ko\u0144cu boki \u2013 to umo\u017Cliwia przestebnowanie szw\u00F3w na p\u0142asko.",
+  "description": "# Jeansy pi\u0119ciokieszeniowe\n\nNajtrudniejszy projekt w kolekcji \u2013 klasyczne **jeansy 5 kieszeni** z denimu 13 oz.\nWszystkie szwy s\u0105 stebnowane podw\u00F3jnie pomara\u0144czow\u0105 nici\u0105, kieszenie wzmocnione nitami,\nna pasku sk\u00F3rzana naszywka.\n\n## Materia\u0142y\n- denim 13\u201314 oz (440 g/m\u00B2), bawe\u0142na na worki kieszeni,\n- nici jeansowe nr 30 pomara\u0144czowe, ig\u0142a jeans 100,\n- guzik jeansowy, 6 nit\u00F3w, zamek metalowy 18 cm, naszywka sk\u00F3rzana.\n\n## Kolejno\u015B\u0107 szycia\nJeansy szyje si\u0119 w kolejno\u015Bci *p\u0142askiej*: najpierw kieszenie i karczek, potem szew wewn\u0119trzny,\nkrok i dopiero na ko\u0144cu boki \u2013 to umo\u017Cliwia przestebnowanie szw\u00F3w na p\u0142asko.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Denim indygo (150 cm) | 1,4 m | 1,4 m | 1,5 m | 1,7 m |\n| Podszewka kieszeni (150 cm) | 0,4 m | 0,4 m | 0,4 m | 0,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -103,7 +103,7 @@
     },
     {
       "name": "szerPaska",
-      "formula": "(front.W0.len \u002B back.W0.len)*2 \u002B 4",
+      "formula": "(front.W0.len \u002B yoke.W0.len)*2 \u002B 4",
       "description": "D\u0142ugo\u015B\u0107 paska: talia spodni i 4 cm zak\u0142adki"
     }
   ],
@@ -417,19 +417,19 @@
       "seamAllowance": "1",
       "notes": "",
       "layoutX": 58.9,
-      "layoutY": 3.6,
+      "layoutY": -2.7,
       "points": [
         {
           "name": "W0",
           "x": "2",
           "y": "-2.5",
-          "isConstruction": false
+          "isConstruction": true
         },
         {
           "name": "WS",
           "x": "talia/4 \u002B 3.5",
           "y": "0",
-          "isConstruction": false
+          "isConstruction": true
         },
         {
           "name": "H",
@@ -508,21 +508,39 @@
           "x": "CR.x",
           "y": "d\u0142Spodni - 10",
           "isConstruction": true
+        },
+        {
+          "name": "YC",
+          "x": "W0.x \u002B (C0.x - W0.x)*7/(C0.y - W0.y)",
+          "y": "W0.y \u002B 7",
+          "isConstruction": false
+        },
+        {
+          "name": "YS",
+          "x": "WS.x*0.64 \u002B hs.x*0.32 \u002B H.x*0.04",
+          "y": "WS.y*0.64 \u002B hs.y*0.32 \u002B H.y*0.04",
+          "isConstruction": false
+        },
+        {
+          "name": "ys",
+          "x": "hs.x*0.8 \u002B H.x*0.2",
+          "y": "hs.y*0.8 \u002B H.y*0.2",
+          "isConstruction": true
         }
       ],
       "outline": [
         {
           "kind": "Line",
-          "from": "W0",
-          "to": "WS",
+          "from": "YC",
+          "to": "YS",
           "isFold": false,
-          "label": "talia"
+          "label": "szew karczka"
         },
         {
           "kind": "Quadratic",
-          "from": "WS",
+          "from": "YS",
           "to": "H",
-          "control1": "hs",
+          "control1": "ys",
           "isFold": false,
           "label": "bok"
         },
@@ -553,7 +571,7 @@
           "from": "HI",
           "to": "KI",
           "isFold": false,
-          "label": "szew wewn."
+          "label": "szew wewn\u0119trzny"
         },
         {
           "kind": "Quadratic",
@@ -561,7 +579,7 @@
           "to": "CX",
           "control1": "ki",
           "isFold": false,
-          "label": "szew wewn."
+          "label": "szew wewn\u0119trzny"
         },
         {
           "kind": "Quadratic",
@@ -569,12 +587,12 @@
           "to": "C0",
           "control1": "cc",
           "isFold": false,
-          "label": "krok ty\u0142"
+          "label": "krok ty\u0142u"
         },
         {
           "kind": "Line",
           "from": "C0",
-          "to": "W0",
+          "to": "YC",
           "isFold": false,
           "label": "\u015Brodek ty\u0142u"
         }
@@ -590,7 +608,7 @@
       ],
       "placement": {
         "region": "leg-back",
-        "top": 45,
+        "top": 51,
         "offset": 0,
         "mirror": false,
         "hidden": false,
@@ -606,74 +624,81 @@
       "mirroredPair": true,
       "seamAllowance": "1",
       "notes": "",
-      "layoutX": 95,
+      "layoutX": 94.9,
       "layoutY": 3.6,
       "points": [
         {
-          "name": "A",
-          "x": "2",
-          "y": "-2.5",
+          "name": "W0",
+          "x": "back.W0.x",
+          "y": "back.W0.y",
           "isConstruction": false
         },
         {
-          "name": "B",
-          "x": "talia/4 \u002B 3.5",
-          "y": "0",
+          "name": "WS",
+          "x": "back.WS.x",
+          "y": "back.WS.y",
           "isConstruction": false
         },
         {
-          "name": "C",
-          "x": "talia/4 \u002B 4",
-          "y": "4",
+          "name": "YS",
+          "x": "back.YS.x",
+          "y": "back.YS.y",
           "isConstruction": false
         },
         {
-          "name": "D",
-          "x": "1.5",
-          "y": "8",
+          "name": "YC",
+          "x": "back.YC.x",
+          "y": "back.YC.y",
           "isConstruction": false
+        },
+        {
+          "name": "ws",
+          "x": "back.WS.x*0.8 \u002B back.hs.x*0.2",
+          "y": "back.WS.y*0.8 \u002B back.hs.y*0.2",
+          "isConstruction": true
         },
         {
           "name": "G1",
           "x": "talia/8",
-          "y": "1",
+          "y": "-0.5",
           "isConstruction": true
         },
         {
           "name": "G2",
           "x": "talia/8",
-          "y": "5",
+          "y": "3",
           "isConstruction": true
         }
       ],
       "outline": [
         {
           "kind": "Line",
-          "from": "A",
-          "to": "B",
+          "from": "W0",
+          "to": "WS",
           "isFold": false,
-          "label": ""
+          "label": "talia"
+        },
+        {
+          "kind": "Quadratic",
+          "from": "WS",
+          "to": "YS",
+          "control1": "ws",
+          "isFold": false,
+          "label": "bok"
         },
         {
           "kind": "Line",
-          "from": "B",
-          "to": "C",
+          "from": "YS",
+          "to": "YC",
           "isFold": false,
-          "label": ""
+          "label": "szew karczka"
         },
         {
           "kind": "Line",
-          "from": "C",
-          "to": "D",
+          "from": "YC",
+          "to": "W0",
           "isFold": false,
-          "label": ""
-        },
-        {
-          "kind": "Line",
-          "from": "D",
-          "to": "A",
-          "isFold": false,
-          "label": ""
+          "label": "\u015Brodek ty\u0142u"
         }
       ],
       "internalLines": [],
@@ -687,7 +712,7 @@
         "top": 45,
         "offset": 0,
         "mirror": false,
-        "hidden": true,
+        "hidden": false,
         "folded": false
       }
     },
@@ -700,7 +725,7 @@
       "mirroredPair": true,
       "seamAllowance": "1",
       "notes": "",
-      "layoutX": 130.6,
+      "layoutX": 131.2,
       "layoutY": 2.5,
       "points": [
         {
@@ -808,7 +833,7 @@
       "mirroredPair": false,
       "seamAllowance": "1",
       "notes": "",
-      "layoutX": 155.6,
+      "layoutX": 156.2,
       "layoutY": 1,
       "points": [
         {
@@ -903,7 +928,7 @@
       "seamAllowance": "1",
       "notes": "",
       "layoutX": 1,
-      "layoutY": 122.6,
+      "layoutY": 120,
       "points": [
         {
           "name": "A",
@@ -986,6 +1011,389 @@
         "hidden": false,
         "folded": true
       }
+    },
+    {
+      "id": "pocketBag",
+      "name": "Worek kieszeni",
+      "materialId": "pocketing",
+      "cutCount": 4,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "1",
+      "notes": "",
+      "layoutX": 106.3,
+      "layoutY": 120,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "17",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "B.x",
+          "y": "28",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "B.x/2",
+          "y": "C.y*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "B.x/2",
+          "y": "C.y*0.8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "flyFacing",
+      "name": "Ob\u0142o\u017Cenie rozporka",
+      "materialId": "denim",
+      "cutCount": 1,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "1",
+      "notes": "Lewa strona zapi\u0119cia: podklej flizelin\u0105.",
+      "layoutX": 133.3,
+      "layoutY": 120,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "4.5",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "4.5",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia - 13",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia - 7",
+          "isConstruction": false
+        },
+        {
+          "name": "c",
+          "x": "4.5",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia - 8",
+          "isConstruction": true
+        },
+        {
+          "name": "G1",
+          "x": "2.2",
+          "y": "2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "2.2",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia - 12",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Quadratic",
+          "from": "C",
+          "to": "D",
+          "control1": "c",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "flyShield",
+      "name": "Listewka rozporka",
+      "materialId": "denim",
+      "cutCount": 1,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "1",
+      "notes": "Z\u0142\u00F3\u017C wzd\u0142u\u017C na p\u00F3\u0142 \u2013 os\u0142ania sk\u00F3r\u0119 przed zamkiem.",
+      "layoutX": 147.8,
+      "layoutY": 120,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "8",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "B.x",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia - 6",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "B.x/2",
+          "y": "C.y*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "B.x/2",
+          "y": "C.y*0.8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "loops",
+      "name": "Szlufki (pas)",
+      "materialId": "denim",
+      "cutCount": 1,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "0",
+      "notes": "Potnij na 5 szlufek po 9 cm.",
+      "layoutX": 164.8,
+      "layoutY": 119,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "3.5",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "B.x",
+          "y": "45",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "B.x/2",
+          "y": "C.y*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "B.x/2",
+          "y": "C.y*0.8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
     }
   ],
   "materials": [
@@ -1055,7 +1463,7 @@
       "type": "patch",
       "name": "Naszywka sk\u00F3rzana",
       "pieceId": "waistband",
-      "x": "szerPaska/2 \u002B 5",
+      "x": "B.x/2 \u002B 5",
       "y": "2",
       "size": 6,
       "color": "#8B5A2B",
@@ -1181,7 +1589,7 @@
       "name": "Boki",
       "pieceA": "front",
       "edgeA": 1,
-      "pieceB": "back",
+      "pieceB": "yoke",
       "edgeB": 1,
       "moreA": [
         {
@@ -1194,6 +1602,10 @@
         }
       ],
       "moreB": [
+        {
+          "piece": "back",
+          "edge": 1
+        },
         {
           "piece": "back",
           "edge": 2
@@ -1218,13 +1630,41 @@
       "moreA": [],
       "moreB": [
         {
-          "piece": "back",
+          "piece": "yoke",
           "edge": 0
         }
       ],
       "ease": "4",
       "threadColor": "#D98E04",
       "topstitchRows": 1,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam6",
+      "name": "Karczek",
+      "pieceA": "yoke",
+      "edgeA": 2,
+      "pieceB": "back",
+      "edgeB": 0,
+      "moreA": [],
+      "moreB": [],
+      "threadColor": "#D98E04",
+      "topstitchRows": 2,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam7",
+      "name": "\u015Arodek karczka",
+      "pieceA": "yoke",
+      "edgeA": 3,
+      "pieceB": "yoke",
+      "edgeB": 3,
+      "moreA": [],
+      "moreB": [],
+      "threadColor": "#D98E04",
+      "topstitchRows": 2,
       "topstitchDistance": 0.6,
       "stitchLength": 2.5
     }
@@ -1239,7 +1679,11 @@
         "yoke",
         "backPocket",
         "coin",
-        "waistband"
+        "waistband",
+        "pocketBag",
+        "flyFacing",
+        "flyShield",
+        "loops"
       ],
       "seams": [],
       "poses": {},
@@ -1295,7 +1739,7 @@
             "needle": "100/16 topstitch",
             "foot": "jeans",
             "thread": "",
-            "notes": "Ni\u0107 30\u201340 miodowa; napi\u0119cie g\u00F3rnej nici \u2191"
+            "notes": "Ni\u0107 30\u201340 miodowa; napi\u0119cie g\u00F3rnej nici wi\u0119ksze o 1"
           }
         },
         {
@@ -1322,7 +1766,8 @@
       "body": "1. Kieszonk\u0119 na monety podwi\u0144 u g\u00F3ry 2 \u00D7 1 cm i przestebnuj, boki zaprasuj na 1 cm.\n2. Przyszyj kieszonk\u0119 do ob\u0142o\u017Cenia kieszeni (prz\u00F3d worka) dwoma \u015Bciegami 2 mm i 6 mm.\n3. Worek przyszyj do wej\u015Bcia kieszeni przodu, podkr\u00F3j, wywr\u00F3\u0107 i przestebnuj **podw\u00F3jnie** (2 mm i 8 mm).\n4. Do\u0142\u00F3\u017C drug\u0105 cz\u0119\u015B\u0107 worka z ob\u0142o\u017Ceniem, zszyj worek dooko\u0142a szwem francuskim.\n5. Wbij nity w rogach wej\u015Bcia kieszeni.",
       "pieces": [
         "front",
-        "coin"
+        "coin",
+        "pocketBag"
       ],
       "seams": [],
       "poses": {
@@ -1379,13 +1824,16 @@
     },
     {
       "title": "Ty\u0142: karczek i kieszenie",
-      "body": "1. Przestebnuj ozdobny wz\u00F3r na kieszeniach tylnych **przed ich przyszyciem** \u2013 po kredowej linii.\n2. Podwi\u0144 g\u00F3r\u0119 kieszeni 1 \u002B 1,5 cm i przestebnuj, reszt\u0119 brzeg\u00F3w zaprasuj na 1 cm (czubek \u2013 idealnie symetryczny).\n3. Przyszyj karczek do ty\u0142u **szwem zak\u0142adkowym**, naddatki w d\u00F3\u0142, przestebnuj podw\u00F3jnie.\n4. Zszyj szew \u015Brodkowy ty\u0142u szwem zak\u0142adkowym (przez karczki).\n5. Przypnij kieszenie wg oznacze\u0144, przyszyj podw\u00F3jnym \u015Bciegiem i wzmocnij g\u00F3rne rogi ryglem.",
+      "body": "1. Przestebnuj ozdobny wz\u00F3r na kieszeniach tylnych **przed ich przyszyciem** \u2013 po kredowej linii.\n2. Podwi\u0144 g\u00F3r\u0119 kieszeni 1 \u002B 1,5 cm i przestebnuj, reszt\u0119 brzeg\u00F3w zaprasuj na 1 cm (czubek \u2013 idealnie symetryczny).\n3. Przyszyj karczek do ty\u0142u **szwem zak\u0142adkowym**, naddatki w d\u00F3\u0142, przestebnuj podw\u00F3jnie.\n4. Karczki \u0142\u0105cz\u0105 si\u0119 na \u015Brodku ty\u0142u dopiero w szwie kroku \u2013 sprawd\u017A, czy szwy karczka trafiaj\u0105 na siebie.\n5. Przypnij kieszenie wg oznacze\u0144, przyszyj podw\u00F3jnym \u015Bciegiem i wzmocnij g\u00F3rne rogi ryglem.",
       "pieces": [
         "back",
         "yoke",
         "backPocket"
       ],
-      "seams": [],
+      "seams": [
+        "seam6",
+        "seam7"
+      ],
       "poses": {
         "back": {
           "x": 0,
@@ -1416,6 +1864,45 @@
         }
       },
       "figures": [
+        {
+          "kind": "diagram",
+          "caption": "Karczek do ty\u0142u nogawki",
+          "pieces": [
+            {
+              "pieceId": "back",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "yoke",
+              "side": "wrong",
+              "alignTo": "back:0",
+              "edge": 2,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "yoke",
+              "edge": 2,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [],
+          "pins": true
+        },
         {
           "kind": "diagram",
           "caption": "Kiesze\u0144 tylna \u2013 podw\u00F3jne przeszycie",
@@ -1481,9 +1968,11 @@
     },
     {
       "title": "Rozporek z zamkiem",
-      "body": "1. Wszyj zamek mi\u0119dzy lewym przodem a listewk\u0105, jak w chinosach.\n2. Od prawej strony przestebnuj **\u0142uk rozporka podw\u00F3jnie** nici\u0105 ozdobn\u0105.\n3. Na dole \u0142uku wykonaj rygiel, kt\u00F3ry przechodzi przez wszystkie warstwy.",
+      "body": "1. Przyszyj ob\u0142o\u017Cenie do lewego przodu, a zamek do listewki i prawego przodu. Drug\u0105 ta\u015Bm\u0119 zamka przyszyj do ob\u0142o\u017Cenia.\n2. Od prawej strony przestebnuj **\u0142uk rozporka podw\u00F3jnie** nici\u0105 ozdobn\u0105.\n3. Na dole \u0142uku wykonaj rygiel, kt\u00F3ry przechodzi przez wszystkie warstwy.",
       "pieces": [
-        "front"
+        "front",
+        "flyFacing",
+        "flyShield"
       ],
       "seams": [],
       "poses": {},
@@ -1681,7 +2170,8 @@
       "body": "1. Zszyj boki prawymi stronami, przymierz spodnie \u2013 to ostatni moment na zw\u0119\u017Cenie.\n2. Obrzu\u0107 naddatki razem owerlokiem i zaprasuj do ty\u0142u.\n3. Przestebnuj pojedynczo 6 mm od szwu, **tylko od paska do do\u0142u kieszeni** \u2013 reszta zostaje p\u0142aska.",
       "pieces": [
         "front",
-        "back"
+        "back",
+        "yoke"
       ],
       "seams": [
         "seam4"
@@ -1694,6 +2184,16 @@
           "pieces": [
             {
               "pieceId": "front",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "yoke",
               "side": "right",
               "edge": -1,
               "rotation": 0,
@@ -1733,6 +2233,14 @@
             {
               "pieceId": "front",
               "edge": 3,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "yoke",
+              "edge": 1,
               "offset": -1,
               "style": "seam",
               "from": 0,
@@ -1779,11 +2287,13 @@
     },
     {
       "title": "Pasek, nity, guzik",
-      "body": "1. Pasek przyszyj praw\u0105 stron\u0105 do lewej strony spodni, z\u0142\u00F3\u017C, zakryj szew od prawej i przestebnuj dooko\u0142a.\n2. Szlufki (5 szt.) przyszyj ryglem u do\u0142u i u g\u00F3ry paska.\n3. Wybij dziurk\u0119 z oczkiem i zamocuj guzik jeansowy (m\u0142otkiem przez podk\u0142adk\u0119).\n4. Wbij nity, przyszyj naszywk\u0119 sk\u00F3rzan\u0105 na tyle paska.\n5. Pod\u0142\u00F3\u017C nogawki **2 \u00D7 1,5 cm** i przestebnuj nici\u0105 ozdobn\u0105.",
+      "body": "1. Ze szlufkowego pasa zr\u00F3b rurk\u0119 1 cm, przestebnuj po obu stronach i potnij na 5 szlufek.\n2. Pasek przyszyj praw\u0105 stron\u0105 do lewej strony spodni, z\u0142\u00F3\u017C, zakryj szew od prawej i przestebnuj dooko\u0142a.\n3. Szlufki (5 szt.) przyszyj ryglem u do\u0142u i u g\u00F3ry paska.\n4. Wybij dziurk\u0119 z oczkiem i zamocuj guzik jeansowy (m\u0142otkiem przez podk\u0142adk\u0119).\n5. Wbij nity, przyszyj naszywk\u0119 sk\u00F3rzan\u0105 na tyle paska.\n6. Pod\u0142\u00F3\u017C nogawki **2 \u00D7 1,5 cm** i przestebnuj nici\u0105 ozdobn\u0105.",
       "pieces": [
         "waistband",
         "front",
-        "back"
+        "back",
+        "yoke",
+        "loops"
       ],
       "seams": [
         "seam5"
@@ -1815,7 +2325,7 @@
               "dy": 0
             },
             {
-              "pieceId": "back",
+              "pieceId": "yoke",
               "side": "right",
               "edge": -1,
               "rotation": 0,
@@ -1843,7 +2353,7 @@
               "to": 1
             },
             {
-              "pieceId": "back",
+              "pieceId": "yoke",
               "edge": 0,
               "offset": -1,
               "style": "seam",

@@ -20,7 +20,7 @@ public static partial class Samples
         for (var i = 0; i < p.Embroideries.Count; i++) p.Embroideries[i].Id = $"emb{i + 1}";
     }
 
-    /// <summary>All sample projects: 14 menswear (70%), 3 womenswear, 1 kids, 2 accessories.</summary>
+    /// <summary>All sample projects: 16 menswear, 4 womenswear, 2 kids, 3 accessories.</summary>
     public static IEnumerable<(string Id, Project Project)> All()
     {
         (string, Func<Project>)[] list =
@@ -31,10 +31,13 @@ public static partial class Samples
             ("mens-pajama-pants", PajamaPants), ("workshop-apron", Apron),
             ("womens-a-line-skirt", Skirt), ("womens-silk-blouse", Blouse), ("womens-shift-dress", ShiftDress),
             ("kids-rocket-tee", KidsTee), ("tote-bag", ToteBag), ("fringed-scarf", Scarf),
+            ("wizard-robe", WizardRobe), ("mens-linen-kurta", Kurta), ("womens-half-circle-skirt", HalfCircleSkirt),
+            ("kids-superhero-cape", SuperheroCape), ("christmas-stocking", ChristmasStocking),
         ];
         foreach (var (id, make) in list)
         {
             var p = make();
+            Kit.FabricTable(p);
             Kit.Layout(p);
             StableIds(p);
             // samples are written in Polish, so their measurement and variable names are Polish too

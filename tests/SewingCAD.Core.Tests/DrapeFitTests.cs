@@ -47,6 +47,14 @@ public class DrapeFitTests
     }
 
     [Fact]
+    public void CapeHangsEvenlyOnBothSides()
+    {
+        var d = GarmentDrape.Simulate(SampleLibrary.Load("kids-superhero-cape"), new DrapeOptions { Frames = 40 });
+        var x = d.Pieces.SelectMany(q => q.Positions).Select(q => (double)q.X).ToList();
+        Assert.InRange(x.Max() + x.Min(), -4, 4);
+    }
+
+    [Fact]
     public void HoodCanBeShownDown()
     {
         var p = SampleLibrary.Load("mens-hoodie");

@@ -75,6 +75,30 @@ public class LocalizationAndFigureTests
     }
 
     [Fact]
+    public void BookletKeepsWrappedListItemsTogetherAndAlignsTables()
+    {
+        var lines = BookletExporter.MarkdownLines("1. Sew the side\n   and press.\n2. Turn.\n\n> Tip one\n> goes on.\n\n| a | b |\n|---|---|\n| long cell | 2 |\nAfter");
+        Assert.Equal(["Sew the side and press.", "Turn.", "Tip one goes on.", "", "", "After"], lines.Select(l => l.Text));
+        Assert.Equal(["long cell", "2"], lines[4].Cells!);
+        Assert.Equal(lines[3].Columns, lines[4].Columns);
+        Assert.True(lines[4].Columns![1] > PdfText.MeasureWidth("long cell", lines[4].Size));
+    }
+
+    [Fact]
+    public void DiagramsShowDartsAndEmbroidery()
+    {
+        var p = SampleLibrary.Load("womens-shift-dress");
+        var front = p.Pieces.First(x => x.InternalLines.Count > 0);
+        int Items() => FigureRenderer.Render(ProjectEvaluator.Evaluate(p), FigureFactory.ForPieces(p, [front.Id])).Items.Count;
+        p.Embroideries.Clear();
+        var before = Items();
+        front.InternalLines.RemoveAt(0);
+        Assert.Equal(before - 1, Items());
+        p.Embroideries.Add(new Embroidery { PieceId = front.Id, Strokes = [new EmbroideryStroke { Points = [5, 40, 8, 44], Color = "#FF0000" }] });
+        Assert.Equal(before, Items());
+    }
+
+    [Fact]
     public void RejectsNonImageData()
     {
         var p = TestProjects.Skirt();

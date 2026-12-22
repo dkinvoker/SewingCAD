@@ -6,7 +6,7 @@
 
 ![Start page](images/en-start.png)
 
-Create a **new project**, open a `.swcad` file or one of the **20 sample projects** (dots show the difficulty).
+Create a **new project**, open a `.swcad` file or one of the **25 sample projects** (dots show the difficulty).
 On the right: language (English/Polish), **appearance** (system, light or dark – the ◐ button in the editor flips
 it too), updates, `.swcad` file association (for the portable version) and the **MCP** configuration for AI agents.
 If SewingCAD was closed before a project was saved (crash, power cut), *Unsaved work found* appears at the top – a

@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 4,
   "summary": "Koszula z oxfordu z karczkiem, ko\u0142nierzem na st\u00F3jce, mankietami i kieszonk\u0105.",
-  "description": "# Koszula m\u0119ska klasyczna\n\nPonadczasowa koszula z **bawe\u0142nianego oxfordu**. Projekt pokazuje karczek, listw\u0119 guzikow\u0105,\nko\u0142nierz ze st\u00F3jk\u0105, mankiety z rozporkiem oraz kiesze\u0144 naszywan\u0105.\n\n## Materia\u0142y\n| Materia\u0142 | Ilo\u015B\u0107 |\n|---|---|\n| oxford bawe\u0142niany 120\u2013140 g/m\u00B2 | 1,8 m \u00D7 150 cm |\n| flizelina klejowa \u015Brednia | 0,5 m |\n| guziki 11 mm | 11 szt. |\n\n## Parametry\n- \u0060luz\u0060 \u2013 luz (domy\u015Blnie 4 cm na \u0107wiartk\u0119, czyli 16 cm w obwodzie: *regular fit*),\n- \u0060wyd\u0142u\u017CenieTy\u0142u\u0060 \u2013 o ile po\u0142y s\u0105 d\u0142u\u017Csze na \u015Brodku,\n- \u0060szerMankietu\u0060 \u2013 d\u0142ugo\u015B\u0107 mankietu liczona z obwodu nadgarstka.\n\nWymiary dobierzesz z listy rozmiar\u00F3w S\u2013XL albo wpiszesz w\u0142asne.",
+  "description": "# Koszula m\u0119ska klasyczna\n\nPonadczasowa koszula z **bawe\u0142nianego oxfordu**. Projekt pokazuje karczek, listw\u0119 guzikow\u0105,\nko\u0142nierz ze st\u00F3jk\u0105, mankiety z rozporkiem oraz kiesze\u0144 naszywan\u0105.\n\n## Materia\u0142y\n- oxford bawe\u0142niany 120\u2013140 g/m\u00B2,\n- flizelina klejowa \u015Brednia (ko\u0142nierz, st\u00F3jka, mankiety),\n- guziki 11 mm \u2013 11 szt. (7 na listwie, 1 w st\u00F3jce, 2 w mankietach, 1 zapasowy).\n\n## Parametry\n- \u0060luz\u0060 \u2013 luz (domy\u015Blnie 4 cm na \u0107wiartk\u0119, czyli 16 cm w obwodzie: *regular fit*),\n- \u0060wyd\u0142u\u017CenieTy\u0142u\u0060 \u2013 o ile po\u0142y s\u0105 d\u0142u\u017Csze na \u015Brodku,\n- \u0060szerMankietu\u0060 \u2013 d\u0142ugo\u015B\u0107 mankietu liczona z obwodu nadgarstka.\n\nWymiary dobierzesz z listy rozmiar\u00F3w S\u2013XL albo wpiszesz w\u0142asne.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Oxford b\u0142\u0119kitny (150 cm) | 1,6 m | 1,7 m | 1,8 m | 1,8 m |\n| Flizelina (150 cm) | 0,1 m | 0,2 m | 0,2 m | 0,2 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -751,6 +751,18 @@
           "x": "szerR\u0119kawa/2",
           "y": "d\u0142R\u0119kawa - 5",
           "isConstruction": true
+        },
+        {
+          "name": "S1",
+          "x": "WL.x \u002B szerDo\u0142uR\u0119kawa*0.25",
+          "y": "d\u0142R\u0119kawa",
+          "isConstruction": false
+        },
+        {
+          "name": "S2",
+          "x": "S1.x",
+          "y": "d\u0142R\u0119kawa - 12",
+          "isConstruction": false
         }
       ],
       "outline": [
@@ -794,7 +806,15 @@
           "label": "szew r\u0119kawa"
         }
       ],
-      "internalLines": [],
+      "internalLines": [
+        {
+          "kind": "Line",
+          "from": "S1",
+          "to": "S2",
+          "isFold": false,
+          "label": "rozporek mankietu"
+        }
+      ],
       "notches": [
         "CT"
       ],
@@ -815,7 +835,7 @@
       "id": "cuff",
       "name": "Mankiet",
       "materialId": "oxford",
-      "cutCount": 4,
+      "cutCount": 2,
       "cutOnFold": false,
       "mirroredPair": true,
       "seamAllowance": "1",
@@ -1207,6 +1227,382 @@
         "hidden": false,
         "folded": false
       }
+    },
+    {
+      "id": "sleeveBinding",
+      "name": "Lam\u00F3wka rozporka",
+      "materialId": "oxford",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "0",
+      "notes": "Pasek na obie kraw\u0119dzie rozci\u0119cia d\u0142ugo\u015Bci 12 cm.",
+      "layoutX": 169.3,
+      "layoutY": 92.1,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "3.5",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "B.x",
+          "y": "25",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "B.x/2",
+          "y": "C.y*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "B.x/2",
+          "y": "C.y*0.8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "collarFuse",
+      "name": "Flizelina ko\u0142nierza",
+      "materialId": "fuse",
+      "cutCount": 1,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "0",
+      "notes": "",
+      "layoutX": 0,
+      "layoutY": 125.1,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "collar.B.x",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "B.x",
+          "y": "collar.C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "B.x/2",
+          "y": "C.y*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "B.x/2",
+          "y": "C.y*0.8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "standFuse",
+      "name": "Flizelina st\u00F3jki",
+      "materialId": "fuse",
+      "cutCount": 1,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "0",
+      "notes": "",
+      "layoutX": 51.3,
+      "layoutY": 125.1,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "stand.B.x",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "B.x",
+          "y": "stand.C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "B.x/2",
+          "y": "C.y*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "B.x/2",
+          "y": "C.y*0.8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "cuffFuse",
+      "name": "Flizelina mankietu",
+      "materialId": "fuse",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "0",
+      "notes": "",
+      "layoutX": 106.3,
+      "layoutY": 125.1,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "cuff.B.x",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "B.x",
+          "y": "wysMankietu",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "B.x/2",
+          "y": "C.y*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "B.x/2",
+          "y": "C.y*0.8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
     }
   ],
   "materials": [
@@ -1408,7 +1804,7 @@
   "instructions": [
     {
       "title": "Przygotowanie i krojenie",
-      "body": "1. Wypierz i wyprasuj oxford \u2013 bawe\u0142na koszulowa kurczy si\u0119 2\u20133%.\n2. Z\u0142\u00F3\u017C tkanin\u0119 wzd\u0142u\u017C praw\u0105 stron\u0105 do \u015Brodka. Ty\u0142 i karczek przy\u0142\u00F3\u017C **do z\u0142o\u017Cenia**, przody i r\u0119kawy\n   wytnij w parze. Ko\u0142nierz, st\u00F3jk\u0119 i mankiety tnij z pojedynczej warstwy.\n3. Na **wierzchnie** cz\u0119\u015Bci ko\u0142nierza, st\u00F3jki i mankiet\u00F3w naprasuj flizelin\u0119: \u017Celazko na \u201Ewe\u0142na\u201D, bez pary,\n   docisk 10\u201312 s w ka\u017Cdym miejscu, nie przesuwaj \u017Celazka.\n4. Zaznacz naci\u0119cia: \u015Brodek g\u0142\u00F3wki r\u0119kawa, zak\u0142adki na dole r\u0119kawa, \u015Brodek ty\u0142u, lini\u0119 z\u0142amania listwy.",
+      "body": "1. Wypierz i wyprasuj oxford \u2013 bawe\u0142na koszulowa kurczy si\u0119 2\u20133%.\n2. Z\u0142\u00F3\u017C tkanin\u0119 wzd\u0142u\u017C praw\u0105 stron\u0105 do \u015Brodka. Ty\u0142 i karczek przy\u0142\u00F3\u017C **do z\u0142o\u017Cenia**, przody i r\u0119kawy\n   wytnij w parze. Ko\u0142nierz, st\u00F3jk\u0119 i mankiety tnij z pojedynczej warstwy.\n3. Flizelin\u0119 tnij **bez naddatk\u00F3w** \u2013 szwy b\u0119d\u0105 cie\u0144sze. Naprasuj j\u0105 na wierzchnie cz\u0119\u015Bci ko\u0142nierza i st\u00F3jki\n   oraz na jedn\u0105 po\u0142ow\u0119 ka\u017Cdego mankietu: \u017Celazko na \u201Ewe\u0142na\u201D, bez pary,\n   docisk 10\u201312 s w ka\u017Cdym miejscu, nie przesuwaj \u017Celazka.\n4. Zaznacz naci\u0119cia: \u015Brodek g\u0142\u00F3wki r\u0119kawa, zak\u0142adki na dole r\u0119kawa, \u015Brodek ty\u0142u, lini\u0119 z\u0142amania listwy.",
       "pieces": [
         "front",
         "back",
@@ -1417,7 +1813,11 @@
         "cuff",
         "collar",
         "stand",
-        "pocket"
+        "pocket",
+        "sleeveBinding",
+        "collarFuse",
+        "standFuse",
+        "cuffFuse"
       ],
       "seams": [],
       "poses": {},
@@ -1430,6 +1830,15 @@
           "marks": [],
           "pins": false,
           "materialId": "oxford"
+        },
+        {
+          "kind": "cutting",
+          "caption": "Flizelina \u2013 bez naddatk\u00F3w",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "materialId": "fuse"
         },
         {
           "kind": "diagram",
@@ -1956,8 +2365,58 @@
       ]
     },
     {
+      "title": "Rozporek r\u0119kawa",
+      "body": "Rozporek szyje si\u0119 **na p\u0142asko, zanim r\u0119kaw trafi do podkroju** \u2013 potem trudno si\u0119 do niego dosta\u0107.\n\n1. Przeszyj w\u0105skie \u201EV\u201D wok\u00F3\u0142 linii rozporka: 5 mm od niej przy dole, zbiegaj\u0105c do zera na czubku. Rozetnij do czubka.\n2. Roz\u0142\u00F3\u017C rozci\u0119cie w lini\u0119 prost\u0105 i przy\u0142\u00F3\u017C lam\u00F3wk\u0119 praw\u0105 stron\u0105 do **lewej** strony r\u0119kawa. Zszyj na 5 mm,\n   na czubku \u0142api\u0105c tylko 1\u20132 nitki r\u0119kawa.\n3. Podwi\u0144 drugi brzeg lam\u00F3wki 7 mm, prze\u0142\u00F3\u017C na praw\u0105 stron\u0119, zakryj szew i przestebnuj 1 mm od brzegu.\n4. Z\u0142\u00F3\u017C r\u0119kaw przy rozci\u0119ciu i przeszyj czubek lam\u00F3wki sko\u015Bnie \u2013 nie b\u0119dzie si\u0119 wywija\u0107 na wierzch.\n5. Lam\u00F3wk\u0119 od strony przodu r\u0119kawa podwi\u0144 do \u015Brodka, tyln\u0105 zostaw wystawion\u0105 pod guzik.",
+      "pieces": [
+        "sleeve",
+        "sleeveBinding"
+      ],
+      "seams": [],
+      "poses": {},
+      "figures": [
+        {
+          "kind": "diagram",
+          "caption": "R\u0119kaw z lini\u0105 rozporka i lam\u00F3wka",
+          "pieces": [
+            {
+              "pieceId": "sleeve",
+              "side": "wrong",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "sleeveBinding",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [],
+          "marks": [],
+          "pins": false
+        },
+        {
+          "kind": "section",
+          "caption": "Lam\u00F3wka obejmuje brzeg rozci\u0119cia",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "section": "binding"
+        }
+      ]
+    },
+    {
       "title": "R\u0119kawy szwem zak\u0142adkowym",
-      "body": "1. R\u0119kaw przypnij do podkroju **lewymi stronami** do siebie \u2013 szew zak\u0142adkowy wychodzi na praw\u0105 stron\u0119.\n2. Zszyj na 1,5 cm. Przytnij naddatek r\u0119kawa do 5 mm.\n3. Szerszy naddatek korpusu zawi\u0144 wok\u00F3\u0142 w\u0119\u017Cszego i zaprasuj w stron\u0119 korpusu.\n4. Przestebnuj 2 mm od zawini\u0119tego brzegu. Od prawej strony wida\u0107 dwa r\u00F3wnoleg\u0142e szwy.\n5. Wyko\u0144cz rozporek na dole r\u0119kawa (listewk\u0105 lub w\u0105skim podwini\u0119ciem) i u\u0142\u00F3\u017C zak\u0142adki wg naci\u0119\u0107.",
+      "body": "1. R\u0119kaw przypnij do podkroju **lewymi stronami** do siebie \u2013 szew zak\u0142adkowy wychodzi na praw\u0105 stron\u0119.\n2. Zszyj na 1 cm. Przytnij naddatek r\u0119kawa do 4 mm.\n3. Szerszy naddatek korpusu zawi\u0144 wok\u00F3\u0142 w\u0119\u017Cszego i zaprasuj w stron\u0119 korpusu.\n4. Przestebnuj 2 mm od zawini\u0119tego brzegu. Od prawej strony wida\u0107 dwa r\u00F3wnoleg\u0142e szwy.",
       "pieces": [
         "sleeve",
         "front",
@@ -2101,7 +2560,7 @@
     },
     {
       "title": "Mankiety",
-      "body": "1. Mankiet z flizelin\u0105 z\u0142\u00F3\u017C wzd\u0142u\u017C linii z\u0142amania prawymi stronami do siebie i zszyj kr\u00F3tkie boki.\n2. Przytnij rogi, wywr\u00F3\u0107, zaprasuj. Wolny brzeg wierzchniej cz\u0119\u015Bci podwi\u0144 na 1 cm.\n3. Spodni\u0105 cz\u0119\u015B\u0107 mankietu przyszyj do **lewej** strony do\u0142u r\u0119kawa.\n4. Wierzchni\u0105 cz\u0119\u015B\u0107 prze\u0142\u00F3\u017C na praw\u0105 stron\u0119, zakryj szew i przestebnuj dooko\u0142a 2 mm od brzegu.",
+      "body": "1. Mankiet z flizelin\u0105 z\u0142\u00F3\u017C wzd\u0142u\u017C linii z\u0142amania prawymi stronami do siebie i zszyj kr\u00F3tkie boki.\n2. Przytnij rogi, wywr\u00F3\u0107, zaprasuj. Wolny brzeg wierzchniej cz\u0119\u015Bci podwi\u0144 na 1 cm.\n3. Na dole r\u0119kawa u\u0142\u00F3\u017C **dwie zak\u0142adki** w stron\u0119 rozporka, a\u017C d\u00F3\u0142 b\u0119dzie tak d\u0142ugi jak mankiet. Sfastryguj je.\n4. Spodni\u0105 cz\u0119\u015B\u0107 mankietu przyszyj do **lewej** strony do\u0142u r\u0119kawa.\n5. Wierzchni\u0105 cz\u0119\u015B\u0107 prze\u0142\u00F3\u017C na praw\u0105 stron\u0119, zakryj szew i przestebnuj dooko\u0142a 2 mm od brzegu.",
       "pieces": [
         "cuff",
         "sleeve"
