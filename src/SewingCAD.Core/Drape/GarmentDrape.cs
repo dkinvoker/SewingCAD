@@ -38,7 +38,8 @@ public sealed class DrapedPiece
     public TriMesh ToMesh()
     {
         var m = new TriMesh { Positions = (Vector3[])Positions.Clone(), Uvs = Mesh.Uv, Indices = Indices };
-        m.ComputeNormals();
+        if (Normals.Length == Positions.Length) m.Normals = (Vector3[])Normals.Clone();
+        else m.ComputeNormals();
         return m;
     }
 }
@@ -64,7 +65,7 @@ public sealed class DrapeResult
 /// body. Position based dynamics (XPBD, small steps): stretch resistance, soft compression (so cloth wrinkles instead
 /// of shrinking), bending, seams that close gradually, friction against the body.
 /// </summary>
-public sealed class GarmentDrape
+public sealed partial class GarmentDrape
 {
     private readonly Project _project;
     private readonly DrapeOptions _o;
@@ -86,8 +87,6 @@ public sealed class GarmentDrape
     // constraints
     private (int I, int J, float L, float Compliance)[] _stretch = [];
     private (int I, int J, float L, float Compliance)[] _bend = [];
-    /// <summary>Bending pairs of pressed (rolled) collars: their rest length is taken from the placed, folded shape.</summary>
-    private readonly List<int> _pressedBends = [];
     private readonly List<Attach> _attach = [];
 
     private struct Attach
@@ -233,11 +232,6 @@ public sealed class GarmentDrape
         BuildSeams();
         _phase.Add(("seams", sw.Elapsed.TotalMilliseconds));
         if (!_object) PlaceSewnOnPieces();
-        foreach (var k in _pressedBends)
-        {
-            var (i, j, l, c) = _bend[k];
-            _bend[k] = (i, j, Math.Min(l, Vector3.Distance(_x[i], _x[j])), c);
-        }
         _phase.Add(("place", sw.Elapsed.TotalMilliseconds));
         BuildCollisionFlags();
         for (var i = 0; i < _x.Length && !_object; i++)
@@ -259,10 +253,12 @@ public sealed class GarmentDrape
         {
             // close the remaining gaps along seams
             for (var it = 0; it < 12; it++) SolveSeams(0);
+            if (!_object) SmoothSeamLines();
             if (_object) SetOnFloor();
+            LayPlackets();
+            ShapeCollars(final: true);
             WriteBack();
-            UpdatePockets(pockets);
-            foreach (var p in _pieces) p.Normals = ComputeNormals(p);
+            UpdateNormals(pockets);
             if (_object) result.Straps.AddRange(ObjectStraps.Build(_project, _ev, _pieces, _o.Spacing));
             result.Complete = true;
             double Ms(long t) => t * 1000.0 / Stopwatch.Frequency;
@@ -371,10 +367,6 @@ public sealed class GarmentDrape
                 var area = MathF.Abs((b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X)) / 2;
                 for (var k = 0; k < 3; k++) mass[o + idx[t + k]] += area * density / 3;
             }
-            // a shirt / polo collar is pressed along its roll line: it keeps the folded shape the layout gave it
-            // instead of springing back flat (and standing up like a mandarin collar)
-            var pressed = piece.Instance.Region == "collar" && !piece.Instance.Piece.Source.Placement.Folded
-                          && mesh.Rest.Max(r => r.Y) - mesh.Rest.Min(r => r.Y) > 5;
             // unique edges, and opposite vertex pairs across each interior edge for bending
             var edgeOwner = new Dictionary<long, int>();
             for (var t = 0; t < idx.Length; t += 3)
@@ -387,8 +379,7 @@ public sealed class GarmentDrape
                     if (edgeOwner.TryGetValue(key, out var other))
                     {
                         var r = Vector2.Distance(mesh.Rest[opp], mesh.Rest[other]);
-                        if (pressed) _pressedBends.Add(bend.Count);
-                        bend.Add((o + opp, o + other, r, pressed ? bendC * 0.001f : bendC));
+                        bend.Add((o + opp, o + other, r, bendC));
                         edgeOwner[key] = -1;
                     }
                     else
@@ -512,6 +503,7 @@ public sealed class GarmentDrape
             else if (!rolls) piece.Layer = partnerLayer;
             var roll = onStand ? 0.9f : 2.6f;
             var rest = ids.Select(i => piece.Mesh.Rest[i - piece.Offset]).ToList();
+            var shape = piece.Instance.Region == "collar" && !piece.Instance.Piece.Source.Placement.Folded ? new CollarPlace[piece.Mesh.VertexCount] : null;
             for (var v = 0; v < piece.Mesh.VertexCount; v++)
             {
                 var q = piece.Mesh.Rest[v];
@@ -533,6 +525,13 @@ public sealed class GarmentDrape
                 var u = bestS / la;
                 var ub = swap ? InverseU(u, best.Rev, best.Off, best.Closed) : MapU(u, best.Rev, best.Off, best.Closed);
                 var (b0, b1, tt) = Locate(oIds, oArc, ub * lb);
+                if (shape != null) 
+                {
+                    var inner = u + (u < 0.5f ? 0.01f : -0.01f);
+                    var step = (swap ? InverseU(inner, best.Rev, best.Off, best.Closed) : MapU(inner, best.Rev, best.Off, best.Closed)) - ub;
+                    if (MathF.Abs(step) > 0.5f) step = -step; // round the start of a closed neckline
+                    shape[v] = new CollarPlace(ub * lb, bestD, Math.Min(bestS, la - bestS), MathF.Sign(step));
+                }
                 var basePos = Vector3.Lerp(_x[b0], _x[b1], tt);
                 var tangent = _x[b1] - _x[b0];
                 var dir = Outward(b0, adj) * (1 - tt) + Outward(b1, adj) * tt;
@@ -550,6 +549,7 @@ public sealed class GarmentDrape
                 }
                 else _x[piece.Offset + v] = basePos + dir * bestD;
             }
+            if (shape != null) AddCollar(new CollarShape(piece, oIds, oArc, shape, rolls, onStand));
             placed.Add(piece);
             _log.Add($"placed {Name(piece)} along its seam");
         }
@@ -1021,6 +1021,8 @@ public sealed class GarmentDrape
             var (b0, b1, t) = Locate(ib, ab, MapU(aa[k] / la, best.Rev, best.Off, closed) * lb);
             AddAttach(ia[k], b0, b1, t);
         }
+        if (name == "fold" && ia.Count == ib.Count)
+            for (var k = 0; k < ia.Count; k++) _foldPairs.Add((ia[k], best.Rev ? ib[^(k + 1)] : ib[k]));
         for (var k = 0; k < ib.Count; k++)
         {
             var (b0, b1, t) = Locate(ia, aa, InverseU(ab[k] / lb, best.Rev, best.Off, closed) * la);
@@ -1131,10 +1133,15 @@ public sealed class GarmentDrape
                 var bottom = top == plus ? minus : plus;
                 _attach.Add(new Attach { A = top.Offset + v, B0 = bottom.Offset + v, B1 = bottom.Offset + v, T = 0, Initial = Vector3.Distance(_x[top.Offset + v], _x[bottom.Offset + v]), Rest = 0.5f });
             }
+            _plackets.Add((top, top == plus ? minus : plus, (float)-b.X - AllowanceAt(plus.Instance.Piece)));
             _overlapping.Add(plus.Instance.Piece.Source.Id);
             _log.Add($"overlap: {Name(top)} over {Name(top == plus ? minus : plus)}");
         }
     }
+
+    /// <summary>Seam allowance of the front edge (the bounds of a piece include it, its mesh does not).</summary>
+    private static float AllowanceAt(EvaluatedPiece piece) =>
+        (float)(piece.SeamLine.Min(q => q.X) - piece.Bounds.X);
 
     private static Vector3 VertexNormal(DrapedPiece p, int v)
     {
@@ -1299,62 +1306,6 @@ public sealed class GarmentDrape
         _attach.Add(new Attach { A = a, B0 = b0, B1 = b1, T = t, Initial = Vector3.Distance(_x[a], target) });
     }
 
-    // ================================================================== pockets (sewn flat on top of another piece)
-
-    private sealed record PocketBinding(DrapedPiece Pocket, int Vertex, DrapedPiece Host, int Tri, Vector3 Bary, float Lift);
-
-    private List<PocketBinding> BindPockets()
-    {
-        var result = new List<PocketBinding>();
-        var hosts = _pieces.Where(p => p.Simulated && p.Layer == 0).ToList();
-        var placed = new List<(Vector3 Min, Vector3 Max)>();
-        foreach (var pocket in _pieces.Where(p => !p.Simulated))
-        {
-            var bmin = new Vector3(float.MaxValue);
-            var bmax = new Vector3(float.MinValue);
-            foreach (var q in pocket.Positions)
-            {
-                bmin = Vector3.Min(bmin, q);
-                bmax = Vector3.Max(bmax, q);
-            }
-            for (var v = 0; v < pocket.Mesh.VertexCount; v++)
-            {
-                var p = pocket.Positions[v];
-                // a flap lies on its pocket: one more layer for each pocket piece already under this point
-                var under = placed.Count(b => p.X > b.Min.X - 0.5f && p.X < b.Max.X + 0.5f && p.Y > b.Min.Y - 0.5f && p.Y < b.Max.Y + 0.5f && p.Z > b.Min.Z - 3 && p.Z < b.Max.Z + 3);
-                var lift = 0.8f + 0.5f * under;
-                (DrapedPiece Host, int Tri, Vector3 Bary, float D)? best = null;
-                foreach (var h in hosts)
-                {
-                    var idx = h.Indices;
-                    for (var t = 0; t < idx.Length; t += 3)
-                    {
-                        var (q, bary) = ClosestOnTriangle(p, h.Positions[idx[t]], h.Positions[idx[t + 1]], h.Positions[idx[t + 2]]);
-                        var d = Vector3.DistanceSquared(p, q);
-                        if (best == null || d < best.Value.D) best = (h, t, bary, d);
-                    }
-                }
-                if (best is { } b && b.D < 15 * 15)
-                    result.Add(new PocketBinding(pocket, v, b.Host, b.Tri, b.Bary, lift));
-            }
-            placed.Add((bmin, bmax));
-        }
-        return result;
-    }
-
-    private void UpdatePockets(List<PocketBinding> bindings)
-    {
-        foreach (var b in bindings)
-        {
-            var idx = b.Host.Indices;
-            var p0 = b.Host.Positions[idx[b.Tri]];
-            var p1 = b.Host.Positions[idx[b.Tri + 1]];
-            var p2 = b.Host.Positions[idx[b.Tri + 2]];
-            var n = Vector3.Normalize(Vector3.Cross(p1 - p0, p2 - p0));
-            b.Pocket.Positions[b.Vertex] = p0 * b.Bary.X + p1 * b.Bary.Y + p2 * b.Bary.Z + n * b.Lift;
-        }
-    }
-
     public static (Vector3 P, Vector3 Bary) ClosestOnTriangle(Vector3 p, Vector3 a, Vector3 b, Vector3 c)
     {
         var ab = b - a;
@@ -1449,9 +1400,9 @@ public sealed class GarmentDrape
             if (_o.Progress != null && lastProgress.Elapsed >= _o.ProgressInterval)
             {
                 lastProgress.Restart();
+                ShapeCollars(final: false);
                 WriteBack();
-                UpdatePockets(pockets);
-                foreach (var p in _pieces) p.Normals = ComputeNormals(p);
+                UpdateNormals(pockets);
                 _o.Progress(result, (frame + 1) / (float)_o.Frames);
             }
         }
@@ -1708,7 +1659,7 @@ public sealed class GarmentDrape
     private void WriteBack()
     {
         foreach (var p in _pieces)
-            if (p.Simulated)
+            if (p.Simulated || _collars.Any(c => c.Piece == p))
                 Array.Copy(_x, p.Offset, p.Positions, 0, p.Mesh.VertexCount);
     }
 

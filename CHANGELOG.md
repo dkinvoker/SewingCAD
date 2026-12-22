@@ -3,6 +3,18 @@
 All notable changes to SewingCAD. Versions are `major.minor.build`; the build number is assigned by CI on every push to `main`.
 The newest section is used as the GitHub release notes.
 
+## [0.18] – 2026-12-22
+
+### Improved
+- **Collars look pressed.** In the 3D preview a collar rises to its roll line, turns over it and lies on the shoulders with
+  its points spread at the front. The flannel shirt's collar no longer stands up and a classic collar sits on its stand.
+- **Plackets** of buttoned fronts lie flat on each other, and **patch pockets** and flaps lie flat on their piece.
+- Armhole and shoulder seams run in a more even line, and there is no shading line down the middle of pieces cut on the fold.
+
+### Fixed
+- Embroidery and labels that cross the fold are shown whole instead of cut in half, and text on a back piece cut on the
+  fold is no longer mirrored.
+
 ## [0.17] – 2026-12-22
 
 ### Added

@@ -1,0 +1,411 @@
+using System.Numerics;
+
+namespace SewingCAD.Core.Drape;
+
+/// <summary>
+/// Parts of a garment whose shape is given by how they are made rather than by how the cloth falls: pressed collars and
+/// stands, button plackets lying on each other, pockets sewn flat on their piece, and smooth shading across folds.
+/// </summary>
+public sealed partial class GarmentDrape
+{
+    // ================================================================== collars
+
+    /// <summary>A collar or stand shaped after the edge it is sewn to: every vertex has its place along that edge and its
+    /// distance from it in the flat piece.</summary>
+    private sealed record CollarShape(DrapedPiece Piece, List<int> Ids, List<float> Arc, CollarPlace[] At, bool Rolls, bool OnStand);
+
+    /// <param name="S">Position along the edge it is sewn to.</param>
+    /// <param name="H">Distance from that edge in the flat piece.</param>
+    /// <param name="End">Distance to the nearer end of the collar.</param>
+    /// <param name="Away">Direction along the edge that leads away from that end (+1 or -1).</param>
+    private readonly record struct CollarPlace(float S, float H, float End, float Away);
+
+    private readonly List<CollarShape> _collars = [];
+
+    /// <summary>Takes a collar out of the simulation; <see cref="ShapeCollars"/> puts it on the finished neckline.</summary>
+    private void AddCollar(CollarShape shape)
+    {
+        var p = shape.Piece;
+        p.Simulated = false;
+        _collars.Add(shape);
+        bool Mine(int i) => i >= p.Offset && i < p.Offset + p.Mesh.VertexCount;
+        for (var i = 0; i < p.Mesh.VertexCount; i++) _w[p.Offset + i] = 0;
+        _attach.RemoveAll(a => Mine(a.A) || Mine(a.B0) || Mine(a.B1));
+    }
+
+    /// <summary>
+    /// A stand rises from the neckline. A collar rises to its roll line, turns over it and falls until it meets the
+    /// shoulders or the chest, then lies on them, as a pressed collar does.
+    /// </summary>
+    private void ShapeCollars(bool final)
+    {
+        foreach (var c in _collars)
+        {
+            var length = c.Arc[^1];
+            Vector3 Line(float s) => PointOn(c.Ids, c.Arc, Math.Clamp(s, 0, length));
+            // the edge without its small waves
+            Vector3 Smooth(float s)
+            {
+                var reach = Math.Min(3f, Math.Min(s, length - s));
+                var sum = Vector3.Zero;
+                for (var k = -4; k <= 4; k++) sum += Line(s + k / 4f * reach);
+                return sum / 9;
+            }
+            var centre = Vector3.Zero;
+            for (var k = 0; k <= 24; k++) centre += Line(k / 24f * length) / 25;
+
+            var o = c.Piece.Offset;
+            for (var v = 0; v < c.Piece.Mesh.VertexCount; v++)
+            {
+                var (s, h, end, away) = c.At[v];
+                var smooth = Smooth(s);
+                var start = Vector3.Lerp(Line(s), smooth, Math.Min(1, h / 1.5f));
+                var outward = new Vector3(smooth.X - centre.X, 0, smooth.Z - centre.Z);
+                outward = outward.LengthSquared() > 1e-6f ? Vector3.Normalize(outward) : Vector3.UnitZ;
+                // the points of a collar spread apart at the front
+                var along = Smooth(Math.Clamp(s + away * 1.5f, 0, length)) - smooth;
+                var spread = along.LengthSquared() > 1e-6f ? Vector3.Normalize(along) * (0.75f * Math.Clamp(1 - end / 9, 0, 1)) : Vector3.Zero;
+                _x[o + v] = CollarPoint(start, outward, spread, h, c.Rolls, c.OnStand);
+            }
+            if (final && c.Rolls) LiftOffCloth(c);
+        }
+    }
+
+    private Vector3 CollarPoint(Vector3 start, Vector3 outward, Vector3 spread, float h, bool rolls, bool onStand)
+    {
+        var up = Vector3.Normalize(Vector3.UnitY - outward * 0.12f);
+        // the stand is highest at the back and disappears towards the front opening
+        var front = Math.Max(0, outward.Z);
+        var stand = !rolls ? float.MaxValue : onStand ? 0.4f : 2.9f - 1.7f * front;
+        var rise = Math.Min(h, stand);
+        var p = KeepOff(start + up * rise, 0.6f, h);
+        if (h <= stand) return p;
+
+        const float radius = 0.4f;
+        var left = h - stand;
+        var angle = Math.Min(MathF.PI, left / radius);
+        p += outward * (radius * (1 - MathF.Cos(angle))) + up * (radius * MathF.Sin(angle));
+        left -= MathF.PI * radius;
+        const float step = 0.25f;
+        while (left > 0)
+        {
+            var ds = Math.Min(step, left);
+            var next = KeepOff(p + Vector3.Normalize(outward * 0.22f - Vector3.UnitY + spread) * ds, 1.5f, 10);
+            var d = next - p;
+            if (d.LengthSquared() < 1e-8f) break;
+            p += Vector3.Normalize(d) * ds;
+            left -= ds;
+        }
+        return p;
+    }
+
+    /// <summary>Moves a place out of the body to a clearance that grows in over the first centimetres of the piece.</summary>
+    private Vector3 KeepOff(Vector3 p, float clearance, float h)
+    {
+        var d = _man.Sample(p, out var n);
+        var wanted = clearance * Math.Min(1, h / 1.5f);
+        return d < wanted ? p + n * (wanted - d) : p;
+    }
+
+    /// <summary>The falling part of a collar lies on the garment, not in it: looks up the cloth below and moves out of it.</summary>
+    private void LiftOffCloth(CollarShape c)
+    {
+        const float gap = 0.45f;
+        const float reach = 5;
+        var o = c.Piece.Offset;
+        var min = new Vector3(float.MaxValue);
+        var max = new Vector3(float.MinValue);
+        for (var v = 0; v < c.At.Length; v++)
+        {
+            min = Vector3.Min(min, _x[o + v]);
+            max = Vector3.Max(max, _x[o + v]);
+        }
+        min -= new Vector3(reach);
+        max += new Vector3(reach);
+        var cloth = new List<(Vector3 A, Vector3 B, Vector3 C, Vector3 N)>();
+        foreach (var p in _pieces.Where(p => p.Simulated && p.Layer == 0))
+            for (var t = 0; t < p.Indices.Length; t += 3)
+            {
+                Vector3 a = _x[p.Offset + p.Indices[t]], b = _x[p.Offset + p.Indices[t + 1]], d = _x[p.Offset + p.Indices[t + 2]];
+                if (Vector3.Min(a, Vector3.Min(b, d)) is var lo && Vector3.Max(a, Vector3.Max(b, d)) is var hi &&
+                    (lo.X > max.X || lo.Y > max.Y || lo.Z > max.Z || hi.X < min.X || hi.Y < min.Y || hi.Z < min.Z)) continue;
+                var n = Vector3.Cross(b - a, d - a);
+                if (n.LengthSquared() > 1e-10f) cloth.Add((a, b, d, Vector3.Normalize(n)));
+            }
+        var lift = new Vector3[c.At.Length];
+        var falling = 2.9f + 1.4f;
+        Parallel.For(0, c.At.Length, v =>
+        {
+            if (c.At[v].H < (c.OnStand ? 1.7f : falling - 1.5f)) return;
+            var q = _x[o + v];
+            var best = reach * reach;
+            foreach (var (a, b, d, n) in cloth)
+            {
+                var (near, _) = ClosestOnTriangle(q, a, b, d);
+                var dist = Vector3.DistanceSquared(q, near);
+                if (dist >= best) continue;
+                best = dist;
+                var above = Vector3.Dot(q - near, n);
+                lift[v] = above < gap ? n * (gap - above) : Vector3.Zero;
+            }
+        });
+        // neighbours share the lift so that the collar stays smooth
+        for (var pass = 0; pass < 6; pass++)
+        {
+            var sum = new Vector3[lift.Length];
+            var count = new int[lift.Length];
+            var idx = c.Piece.Indices;
+            for (var t = 0; t < idx.Length; t += 3)
+                for (var k = 0; k < 3; k++)
+                {
+                    sum[idx[t + k]] += lift[idx[t + (k + 1) % 3]];
+                    count[idx[t + k]]++;
+                }
+            for (var v = 0; v < lift.Length; v++)
+                if (count[v] > 0 && sum[v] / count[v] is var mean && mean.LengthSquared() > lift[v].LengthSquared()) lift[v] = mean;
+        }
+        for (var v = 0; v < lift.Length; v++) _x[o + v] += lift[v] * Math.Clamp((c.At[v].H - 1) / 2, 0, 1);
+    }
+
+    // ================================================================== seam lines
+
+    /// <summary>A sewn edge runs in an even line: takes out the zigzag left by the triangles on its two sides.</summary>
+    private void SmoothSeamLines()
+    {
+        for (var pass = 0; pass < 3; pass++)
+        {
+            foreach (var ids in _records.SelectMany(r => new[] { r.IdsA, r.IdsB }))
+            {
+                var line = ids.Where(i => _w[i] > 0).Select(i => _x[i]).ToArray();
+                var free = ids.Where(i => _w[i] > 0).ToList();
+                for (var k = 1; k + 1 < free.Count; k++)
+                    if (Vector3.DistanceSquared(line[k - 1], line[k]) < 16 && Vector3.DistanceSquared(line[k + 1], line[k]) < 16)
+                        _x[free[k]] = line[k] * 0.4f + (line[k - 1] + line[k + 1]) * 0.3f;
+            }
+            for (var it = 0; it < 6; it++) SolveSeams(0);
+        }
+        for (var i = 0; i < _x.Length; i++)
+            if (_w[i] > 0 && _man.Sample(_x[i], out var n) is var d && d < _thickness[i]) _x[i] += n * (_thickness[i] - d);
+    }
+
+    // ================================================================== plackets
+
+    private readonly List<(DrapedPiece Top, DrapedPiece Bottom, float Extension)> _plackets = [];
+
+    /// <summary>Buttoned fronts: the upper one lies flat on the lower one across the button stand.</summary>
+    private void LayPlackets()
+    {
+        const float gap = 0.35f;
+        const float fade = 8;
+        foreach (var (top, bottom, ext) in _plackets)
+        {
+            var topCloth = new Cloth(top, _x);
+            var bottomCloth = new Cloth(bottom, _x);
+            // the stretch of the front edge that overlaps the other front
+            var closed = top.Mesh.Uv.Where(u => u.X <= ext).Select(u => u.Y).DefaultIfEmpty(0).ToList();
+            var (from, to) = (closed.Min(), closed.Max());
+
+            // a place x beyond the centre of one front lies on the place -x of the other; both meet halfway, the upper one just outside the lower one
+            Vector3 Meeting(Cloth own, Cloth other, float x, float y, float side)
+            {
+                var (a, na) = own.At(new Vector2(x, y));
+                var (b, nb) = other.At(new Vector2(-x, y));
+                var n = na + nb;
+                n = n.LengthSquared() > 1e-12f ? Vector3.Normalize(n) : Vector3.UnitZ;
+                return (a + b) / 2 + n * (gap / 2 * side);
+            }
+            void Lay(DrapedPiece piece, Cloth own, Cloth other, float side)
+            {
+                var uv = piece.Mesh.Uv;
+                for (var i = 0; i < uv.Length; i++)
+                {
+                    var (x, y) = (uv[i].X, uv[i].Y);
+                    if (x > ext + fade) continue;
+                    if (x <= ext)
+                    {
+                        _x[piece.Offset + i] = Meeting(own, other, x, y, side);
+                        continue;
+                    }
+                    // above the closed part (a V neckline) the front follows its end only for a short way
+                    var level = Math.Clamp(y, from, to);
+                    var k = 1 - MathF.Sqrt((x - ext) * (x - ext) + (y - level) * (y - level)) / fade;
+                    if (k <= 0) continue;
+                    k = k * k * (3 - 2 * k);
+                    _x[piece.Offset + i] += (Meeting(own, other, ext, level, side) - own.At(new Vector2(ext, level)).Point) * k;
+                }
+            }
+            Lay(top, topCloth, bottomCloth, 1);
+            Lay(bottom, bottomCloth, topCloth, -1);
+        }
+    }
+
+    /// <summary>A piece as it hangs now: finds the place and the outward normal of any point of its flat shape.</summary>
+    private sealed class Cloth
+    {
+        private readonly DrapedPiece _piece;
+        private readonly Vector3[] _at;
+        private readonly Vector3[] _normals;
+
+        public Cloth(DrapedPiece piece, Vector3[] x)
+        {
+            _piece = piece;
+            _at = x.AsSpan(piece.Offset, piece.Mesh.VertexCount).ToArray();
+            _normals = new Vector3[_at.Length];
+            for (var t = 0; t < piece.Indices.Length; t += 3)
+            {
+                int a = piece.Indices[t], b = piece.Indices[t + 1], c = piece.Indices[t + 2];
+                var n = Vector3.Cross(_at[b] - _at[a], _at[c] - _at[a]);
+                _normals[a] += n;
+                _normals[b] += n;
+                _normals[c] += n;
+            }
+        }
+
+        public (Vector3 Point, Vector3 Normal) At(Vector2 uv)
+        {
+            var (tri, bary) = Find(_piece.Mesh.Uv, _piece.Indices, uv);
+            int a = _piece.Indices[tri], b = _piece.Indices[tri + 1], c = _piece.Indices[tri + 2];
+            var n = _normals[a] * bary.X + _normals[b] * bary.Y + _normals[c] * bary.Z;
+            return (_at[a] * bary.X + _at[b] * bary.Y + _at[c] * bary.Z, n.LengthSquared() > 1e-12f ? Vector3.Normalize(n) : Vector3.UnitZ);
+        }
+    }
+
+    /// <summary>Triangle of a flat mesh under a place (the closest one outside the mesh) and the barycentric coordinates there.</summary>
+    private static (int Tri, Vector3 Bary) Find(Vector2[] uv, int[] indices, Vector2 at)
+    {
+        var p = new Vector3(at, 0);
+        var best = (Tri: 0, Bary: Vector3.UnitX);
+        var bestD = float.MaxValue;
+        for (var t = 0; t < indices.Length; t += 3)
+        {
+            var (q, bary) = ClosestOnTriangle(p, new Vector3(uv[indices[t]], 0), new Vector3(uv[indices[t + 1]], 0), new Vector3(uv[indices[t + 2]], 0));
+            var d = Vector3.DistanceSquared(p, q);
+            if (d >= bestD) continue;
+            bestD = d;
+            best = (t, bary);
+            if (d < 1e-8f) break;
+        }
+        return best;
+    }
+
+    // ================================================================== pockets (sewn flat on top of another piece)
+
+    private sealed record PocketBinding(DrapedPiece Pocket, int Vertex, DrapedPiece Host, int Tri, Vector3 Bary, float Lift);
+
+    /// <summary>
+    /// Finds where every pocket vertex lies on the piece below. The placement on the body only tells the piece and the
+    /// position; within the piece the pocket is laid flat, without the stretching of the wrap around the body.
+    /// </summary>
+    private List<PocketBinding> BindPockets()
+    {
+        var result = new List<PocketBinding>();
+        var hosts = _pieces.Where(p => p.Simulated && p.Layer == 0 && !p.Instance.Region.StartsWith("sleeve", StringComparison.Ordinal)).ToList();
+        if (hosts.Count == 0) hosts = _pieces.Where(p => p.Simulated && p.Layer == 0).ToList();
+        var placed = new List<(Vector3 Min, Vector3 Max)>();
+        foreach (var pocket in _pieces.Where(p => p.Instance.Region == "pocket"))
+        {
+            var bmin = new Vector3(float.MaxValue);
+            var bmax = new Vector3(float.MinValue);
+            foreach (var q in pocket.Positions)
+            {
+                bmin = Vector3.Min(bmin, q);
+                bmax = Vector3.Max(bmax, q);
+            }
+            var votes = new List<(int Vertex, DrapedPiece Host, Vector2 At)>();
+            for (var v = 0; v < pocket.Mesh.VertexCount; v++)
+            {
+                var p = pocket.Positions[v];
+                (DrapedPiece Host, int Tri, Vector3 Bary, float D)? best = null;
+                foreach (var h in hosts)
+                {
+                    var idx = h.Indices;
+                    for (var t = 0; t < idx.Length; t += 3)
+                    {
+                        var (q, bary) = ClosestOnTriangle(p, h.Positions[idx[t]], h.Positions[idx[t + 1]], h.Positions[idx[t + 2]]);
+                        var d = Vector3.DistanceSquared(p, q);
+                        if (best == null || d < best.Value.D) best = (h, t, bary, d);
+                    }
+                }
+                if (best is not { } b || b.D >= 15 * 15) continue;
+                var uv = b.Host.Mesh.Uv;
+                votes.Add((v, b.Host, uv[b.Host.Indices[b.Tri]] * b.Bary.X + uv[b.Host.Indices[b.Tri + 1]] * b.Bary.Y + uv[b.Host.Indices[b.Tri + 2]] * b.Bary.Z));
+            }
+            if (votes.Count == 0) continue;
+            var groups = votes.GroupBy(x => x.Host).OrderByDescending(g => g.Count()).ToList();
+            var fits = groups.Where(g => g == groups[0] || g.Count() >= Math.Max(6, votes.Count / 5))
+                .ToDictionary(g => g.Key, g => FitRigid(g.Select(x => (pocket.Mesh.Uv[x.Vertex], x.At)).ToList()));
+            foreach (var (v, voted, _) in votes)
+            {
+                var host = fits.ContainsKey(voted) ? voted : groups[0].Key;
+                var p = pocket.Positions[v];
+                // a flap lies on its pocket: one more layer for each pocket piece already under this point
+                var under = placed.Count(b => p.X > b.Min.X - 0.5f && p.X < b.Max.X + 0.5f && p.Y > b.Min.Y - 0.5f && p.Y < b.Max.Y + 0.5f && p.Z > b.Min.Z - 3 && p.Z < b.Max.Z + 3);
+                var (tri, bary) = Find(host.Mesh.Uv, host.Indices, fits[host](pocket.Mesh.Uv[v]));
+                result.Add(new PocketBinding(pocket, v, host, tri, bary, 0.45f + 0.4f * under));
+            }
+            placed.Add((bmin, bmax));
+        }
+        return result;
+    }
+
+    /// <summary>Rotation (with a mirror image if that fits better) and shift that bring the first points onto the second.</summary>
+    private static Func<Vector2, Vector2> FitRigid(List<(Vector2 From, Vector2 To)> pairs)
+    {
+        var from = pairs.Aggregate(Vector2.Zero, (s, x) => s + x.From) / pairs.Count;
+        var to = pairs.Aggregate(Vector2.Zero, (s, x) => s + x.To) / pairs.Count;
+        (Vector2 R, bool Mirror, float Score) best = (Vector2.UnitX, false, float.MinValue);
+        foreach (var mirror in new[] { false, true })
+        {
+            float dot = 0, cross = 0;
+            foreach (var (f, t) in pairs)
+            {
+                var a = f - from;
+                if (mirror) a.X = -a.X;
+                var b = t - to;
+                dot += Vector2.Dot(a, b);
+                cross += a.X * b.Y - a.Y * b.X;
+            }
+            var l = MathF.Sqrt(dot * dot + cross * cross);
+            if (l > best.Score && l > 1e-6f) best = (new Vector2(dot, cross) / l, mirror, l);
+        }
+        var (r, flip, _) = best;
+        return p =>
+        {
+            var a = p - from;
+            if (flip) a.X = -a.X;
+            return to + new Vector2(a.X * r.X - a.Y * r.Y, a.X * r.Y + a.Y * r.X);
+        };
+    }
+
+    private void UpdatePockets(List<PocketBinding> bindings)
+    {
+        var normals = bindings.Select(b => b.Host).Distinct().ToDictionary(h => h, h => h.Normals);
+        foreach (var b in bindings)
+        {
+            int i0 = b.Host.Indices[b.Tri], i1 = b.Host.Indices[b.Tri + 1], i2 = b.Host.Indices[b.Tri + 2];
+            var (p, n) = (b.Host.Positions, normals[b.Host]);
+            var normal = n[i0] * b.Bary.X + n[i1] * b.Bary.Y + n[i2] * b.Bary.Z;
+            normal = normal.LengthSquared() > 1e-12f ? Vector3.Normalize(normal) : Vector3.UnitZ;
+            b.Pocket.Positions[b.Vertex] = p[i0] * b.Bary.X + p[i1] * b.Bary.Y + p[i2] * b.Bary.Z + normal * b.Lift;
+        }
+    }
+
+    // ================================================================== shading
+
+    /// <summary>Pairs of vertices on both sides of a fabric fold line: the cloth is one piece there.</summary>
+    private readonly List<(int A, int B)> _foldPairs = [];
+
+    private void UpdateNormals(List<PocketBinding> pockets)
+    {
+        foreach (var p in _pieces) p.Normals = ComputeNormals(p);
+        foreach (var (a, b) in _foldPairs)
+        {
+            var (pa, pb) = (_pieces[_particlePiece[a]], _pieces[_particlePiece[b]]);
+            var n = pa.Normals[a - pa.Offset] + pb.Normals[b - pb.Offset];
+            if (n.LengthSquared() < 1e-8f) continue;
+            pa.Normals[a - pa.Offset] = pb.Normals[b - pb.Offset] = Vector3.Normalize(n);
+        }
+        UpdatePockets(pockets);
+        foreach (var p in pockets.Select(b => b.Pocket).Distinct()) p.Normals = ComputeNormals(p);
+    }
+}

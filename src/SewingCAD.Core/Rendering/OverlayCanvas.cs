@@ -31,7 +31,10 @@ public sealed class OverlayCanvas
         _height = new float[Width * Height];
     }
 
-    private Vector2 ToPx(Vector2 cm) => new((cm.X - Rect.X) * PxPerCm, (cm.Y - Rect.Y) * PxPerCm);
+    /// <summary>Paints everything as seen from the other side of the vertical line at this x (cm); null paints it as given.</summary>
+    public float? MirrorAt { get; set; }
+
+    private Vector2 ToPx(Vector2 cm) => new(((MirrorAt is { } at ? 2 * at - cm.X : cm.X) - Rect.X) * PxPerCm, (cm.Y - Rect.Y) * PxPerCm);
 
     private void Put(int x, int y, Vector3 c, float a, float h)
     {

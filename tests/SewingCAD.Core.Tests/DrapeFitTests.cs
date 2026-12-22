@@ -63,4 +63,56 @@ public class DrapeFitTests
         Assert.True(down < body.NeckBaseY + 8, $"hood down top {down}");
         Assert.NotEqual(GarmentDrape.CacheKey(p), GarmentDrape.CacheKey(SampleLibrary.Load("mens-hoodie")));
     }
+
+    [Fact]
+    public void PressedCollarFallsOverItsRollLineAndEvenlyOnBothSides()
+    {
+        foreach (var id in new[] { "mens-flannel-overshirt", "mens-polo" })
+        {
+            var d = GarmentDrape.Simulate(SampleLibrary.Load(id), new DrapeOptions { Frames = 20 });
+            var collar = d.Pieces.First(x => x.Instance.Region == "collar").Positions;
+            var top = collar.Max(q => q.Y);
+            // the points at the front lie well below the roll line, one on each side of the centre
+            var front = collar.OrderByDescending(q => q.Z).Take(collar.Length / 10).ToList();
+            Assert.True(front.Average(q => q.Y) < top - 4, $"{id}: front {front.Average(q => q.Y)}, top {top}");
+            Assert.Contains(front, q => q.X > 1);
+            Assert.Contains(front, q => q.X < -1);
+        }
+    }
+
+    [Fact]
+    public void PatchPocketLiesFlatOnTheFrontAndTheFrontsOverlap()
+    {
+        var d = GarmentDrape.Simulate(SampleLibrary.Load("mens-shirt"), new DrapeOptions { Frames = 20 });
+        var fronts = d.Pieces.Where(x => x.Instance.Region == "front").ToList();
+        var cloth = fronts.SelectMany(x => x.Positions).ToList();
+        var pocket = d.Pieces.First(x => x.Instance.Region == "pocket");
+        Assert.All(pocket.Positions, q => Assert.True(cloth.Min(c => System.Numerics.Vector3.Distance(c, q)) < 2.5f));
+
+        // the button stand of one front lies on the other: same place, a cloth's thickness apart
+        Assert.Equal(2, fronts.Count);
+        var other = fronts[1].Positions;
+        var uv = fronts[0].Mesh.Uv;
+        var edge = uv.Min(u => u.X);
+        for (var i = 0; i < uv.Length; i++)
+            if (uv[i].X < edge + 0.1f)
+                Assert.True(other.Min(c => System.Numerics.Vector3.Distance(c, fronts[0].Positions[i])) < 2.5f, $"front edge at {uv[i]}");
+    }
+
+    [Fact]
+    public void MirroredPaintLandsOnTheOtherSideOfTheFold()
+    {
+        static float[] Row(float? mirror)
+        {
+            var c = new OverlayCanvas(-5, 0, 10, 2, 10) { MirrorAt = mirror };
+            c.FillCircle(new System.Numerics.Vector2(3, 1), 0.5f, System.Numerics.Vector3.One, 1);
+            var pixels = c.ToTextures().Color;
+            return [Alpha(pixels, 20), Alpha(pixels, 80)];
+        }
+        static float Alpha(Texture2D t, int x) => t.Levels[0].Data[(10 * t.Width + x) * 4 + 3];
+        var plain = Row(null);
+        var mirrored = Row(0);
+        Assert.True(plain[0] == 0 && plain[1] > 0);
+        Assert.True(mirrored[0] > 0 && mirrored[1] == 0);
+    }
 }

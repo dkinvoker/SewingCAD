@@ -40,7 +40,7 @@ file after each change; the editor watches the open file and reloads it, so an a
 3. **Sewing** – `GarmentDrape.BuildSeams` sews fold edges, the project's seams (one-to-one or spread over mirrored
    copies, grown along continuing edges), then infers missing seams: `Zip` (free edges whose corners already meet),
    orphan bands/collars/cuffs (best matching free opening) and `Touch` (edges lying on each other). Bands, cuffs and
-   collars are then re-placed as a continuation of the edge they are sewn to; collars roll over.
+   collars are then re-placed as a continuation of the edge they are sewn to.
 4. **Simulation** – XPBD with 10 substeps per frame, 150 frames: edge stretch (woven: inextensible, knits/ribbing
    compliant and anisotropic), compression-only bending, seams closing during the first third while gravity fades in,
    cloth–cloth contacts by layer (spatial hash), SDF body collisions with Coulomb friction, floor, waist hold for lower
@@ -51,6 +51,9 @@ file after each change; the editor watches the open file and reloads it, so an a
    openings stay open), gravity is off, every substep pushes the cloth along its normals (inflation, mean push
    removed) and the rigid linear/angular momentum is taken out, so the shape fills out in place; it is then set down
    on the floor. `ObjectStraps` builds handle loops (region `strap`) from the final top edge.
+   **Finish** (`GarmentDrape.Finish.cs`): collars and stands are not simulated but shaped on the finished neckline (rise,
+   roll line, fall onto the shoulders), overlapping fronts are laid on each other across the button stand, pockets follow
+   their host piece rigidly in its flat coordinates, seam lines are evened out and normals welded across folds.
 5. **Scene** – `GarmentScene` turns the drape into a `Scene`: fabric materials (`FabricLibrary`: CC0 scans → detail
    (albedo ratio, roughness, AO) + normal map, procedural prints), a decal texture per piece painted in piece
    coordinates by `OverlayCanvas` (seams, topstitching, embroidery, labels, zippers…) and accessory meshes.
