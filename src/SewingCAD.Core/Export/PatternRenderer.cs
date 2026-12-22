@@ -104,11 +104,7 @@ public static class PatternRenderer
         // notches: short line perpendicular to the cut line at the point
         foreach (var n in piece.Source.Notches)
         {
-            if (!piece.Points.TryGetValue(n, out var p)) continue;
-            var (closest, normal) = ClosestOnPolygon(piece.SeamLine, p);
-            // notch: a short cut from the cutting line into the seam allowance
-            var outPt = closest + normal * MaxAllowance(piece) + offset;
-            d.Line([outPt, outPt - normal * 0.6], false, CutColor, 0.5);
+            if (NotchLine(piece, n) is var (from, to)) d.Line([from + offset, to + offset], false, CutColor, 0.5);
         }
 
         if (piece.Source.Grainline.Count == 2 &&
@@ -146,8 +142,15 @@ public static class PatternRenderer
         }
     }
 
-    private static double MaxAllowance(EvaluatedPiece piece) =>
-        piece.Edges.Count == 0 ? 1 : piece.Edges.Max(e => e.SeamAllowance);
+    /// <summary>A notch: a short cut (6 mm) from the cutting line towards its point on the seam line; null when the point is missing.</summary>
+    public static (Vec2 From, Vec2 To)? NotchLine(EvaluatedPiece piece, string point)
+    {
+        if (!piece.Points.TryGetValue(point, out var p) || piece.SeamLine.Count < 3 || piece.CutLine.Count < 3) return null;
+        var (onSeam, normal) = ClosestOnPolygon(piece.SeamLine, p);
+        var (onCut, _) = ClosestOnPolygon(piece.CutLine, onSeam);
+        var inward = Vec2.Distance(onCut, onSeam) > 0.05 ? (onSeam - onCut).Normalized : normal * -1;
+        return (onCut, onCut + inward * 0.6);
+    }
 
     private static void Arrow(Drawing d, Vec2 from, Vec2 tip)
     {

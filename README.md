@@ -29,7 +29,8 @@
 - **Measurements and sizes** – a standard set of body measurements (PL/EN descriptions), your own variables and any
   number of *profiles* (people or sizes S–XL / 36–42) to switch between.
 - **Print for a person's measurements** – 1:1 tiled PDF (A4, A3, Letter) with a cover page, assembly map and a 5 cm test
-  square, or a single plotter page; SVG export. All sizes can be printed **nested** on one sheet, each in its own
+  square, or a single plotter page; a **projector file** (whole layout on the fabric, calibration grid), **DXF** for plotters and
+  cutting machines, SVG. All sizes can be printed **nested** on one sheet, each in its own
   colour and line style.
 - **3D preview on a mannequin** built from the measurements: the pieces are sewn together and draped by a **cloth
   simulation**, shown in an OpenGL view with soft shadows; photographed fabric textures (cotton, denim, linen, wool,
@@ -44,7 +45,7 @@
   nested by the real piece outlines**.
 - **Polish and English** user interface, **light and dark theme** (or follow the system), undo/redo everywhere and
   **crash recovery** of unsaved work.
-- **MCP server** – every feature is available to AI agents (Claude, etc.) through 66 tools; the open editor reloads
+- **MCP server** – every feature is available to AI agents (Claude, etc.) through 68 tools; the open editor reloads
   the file live while an agent edits it.
 - **20 sample projects** of varying difficulty (14 menswear): shirts, jeans, chinos, hoodie, bomber, waistcoat, …
 

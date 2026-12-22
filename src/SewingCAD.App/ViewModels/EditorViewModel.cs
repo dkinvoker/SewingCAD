@@ -616,6 +616,8 @@ public sealed partial class EditorViewModel : ViewModelBase
     [ObservableProperty] private bool _landscape;
     /// <summary>Print and SVG export with every size (measurement profile) nested on one pattern.</summary>
     [ObservableProperty] private bool _nestSizes;
+    /// <summary>Projector file with light lines on black.</summary>
+    [ObservableProperty] private bool _projectorDark;
     public bool CanNestSizes => Project.Profiles.Count >= 2;
     public static IReadOnlyList<PaperSize> PaperSizes { get; } = Enum.GetValues<PaperSize>();
 
@@ -651,6 +653,39 @@ public sealed partial class EditorViewModel : ViewModelBase
         if (path == null) return;
         var render = new RenderOptions { Title = Project.Name };
         SvgExporter.Save(NestSizes && CanNestSizes ? NestedSizes.Render(NestedSizes.Evaluate(Project), render) : PatternRenderer.Render(Evaluated, render), path);
+        Status = Loc.Instance.Format("ExportedTo", path);
+    }
+
+    [RelayCommand]
+    private async Task ExportProjector()
+    {
+        var path = await Main.Dialogs.SaveFileAsync(L["ExportProjector"], SafeFileName(Project.Name) + "-projektor.pdf", ".pdf", "PDF");
+        if (path == null) return;
+        ExportProjectorTo(path);
+    }
+
+    public void ExportProjectorTo(string path)
+    {
+        ProjectorExporter.Save(Evaluated, path, new ProjectorOptions
+        {
+            Dark = ProjectorDark,
+            Language = Loc.Instance.Language,
+            ProfileName = string.IsNullOrEmpty(Project.ActiveProfile) ? null : Project.ActiveProfile,
+        });
+        Status = Loc.Instance.Format("ExportedTo", path);
+    }
+
+    [RelayCommand]
+    private async Task ExportDxf()
+    {
+        var path = await Main.Dialogs.SaveFileAsync(L["ExportDxf"], SafeFileName(Project.Name) + ".dxf", ".dxf", "DXF");
+        if (path == null) return;
+        ExportDxfTo(path);
+    }
+
+    public void ExportDxfTo(string path)
+    {
+        DxfExporter.Save(NestSizes && CanNestSizes ? NestedSizes.Evaluate(Project) : [new SizeVariant(Project.ActiveProfile, Evaluated)], path);
         Status = Loc.Instance.Format("ExportedTo", path);
     }
 

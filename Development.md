@@ -105,11 +105,11 @@ Status: ✅ done · 🔜 planned · 💭 maybe later
 | ✅ | **Live reload for agents** | the editor follows changes an MCP agent writes to the open file (v0.2) |
 | ✅ | **Folded bands** | rib bands, cuffs and waistbands folded lengthwise are shown at half height (v0.3) |
 | ✅ | **Nested size print** | all profiles (S–XL) on top of each other in different colours/dashes, the classic multi-size sheet: ⚙ → *All sizes nested on one pattern*, MCP `export_pdf nested=true` (`Core/Export/NestedSizes.cs`, v0.9) |
-| 🔜 | **Dart and slash-and-spread tools** | rotate a dart, add fullness by cutting and spreading a piece; tools that write formulas, not numbers |
+| ✅ | **Dart and slash-and-spread tools** | `ProjectEditor.Slash.cs`; the tools write formulas, not numbers (v0.17) |
 | 🔜 | **Faster drape** | parallel constraint solving (graph colouring), mesh caching, GPU simulation |
 | ✅ | **Pattern check** | seam lengths, outlines, measurements in every size (`Core/Evaluation/PatternCheck.cs`, `SeamCheck.cs`, v0.15); outline edits go through `ProjectEditor.EditOutline` so that seams follow their edges |
 | 🔜 | **Seam walking** | walk two edges against each other to check notches and lengths visually |
 | 🔜 | **Measurement import** | CSV / JSON import of measurement sets, a "how to measure" picture guide |
-| 💭 | **Industry export** | DXF-AAMA / ASTM export for cutting tables and plotters |
+| ✅ | **Projector and DXF export** | `ProjectorExporter` (calibration grid + 1:1 cutting layout per fabric), `DxfExporter` (R12, AAMA/ASTM layer numbers); both use `WholePiece`, which opens pieces drawn on the fold (v0.19) |
 | 💭 | **macOS / Linux builds** | Core and UI are cross-platform already; needs packaging, file association and signing per OS |
 | 💭 | **Plugin API** | scripted pattern blocks (C# scripts) and custom notions |

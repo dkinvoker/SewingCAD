@@ -690,4 +690,31 @@ public class UiTests
         ed.IsDirty = false;
         window.Close();
     }
+
+    [AvaloniaFact]
+    public async Task ExportsProjectorFileAndDxf()
+    {
+        var (window, vm, dialogs) = Open();
+        vm.OpenSample("mens-tshirt");
+        Dispatcher.UIThread.RunJobs();
+        var editor = Assert.IsType<EditorViewModel>(vm.Content);
+        var dir = Directory.CreateTempSubdirectory("sewingcad-export").FullName;
+
+        dialogs.NextSave = Path.Combine(dir, "p.pdf");
+        editor.ProjectorDark = true;
+        await editor.ExportProjectorCommand.ExecuteAsync(null);
+        Assert.StartsWith("%PDF", File.ReadAllText(dialogs.NextSave));
+
+        dialogs.NextSave = Path.Combine(dir, "one.dxf");
+        await editor.ExportDxfCommand.ExecuteAsync(null);
+        var one = File.ReadAllText(dialogs.NextSave);
+        Assert.Contains("AC1009", one);
+        dialogs.NextSave = Path.Combine(dir, "all.dxf");
+        editor.NestSizes = true;
+        await editor.ExportDxfCommand.ExecuteAsync(null);
+        Assert.True(File.ReadAllText(dialogs.NextSave).Length > one.Length * 1.5);
+        Assert.Contains("all.dxf", editor.Status);
+        Directory.Delete(dir, true);
+        window.Close();
+    }
 }

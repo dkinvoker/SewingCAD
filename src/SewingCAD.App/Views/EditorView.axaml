@@ -37,6 +37,8 @@
               <MenuFlyout>
                 <MenuItem Header="{l:T ExportPdf}" Command="{Binding ExportPdfCommand}" />
                 <MenuItem Header="{l:T ExportSvg}" Command="{Binding ExportSvgCommand}" />
+                <MenuItem Name="ExportProjectorItem" Header="{l:T ExportProjector}" Command="{Binding ExportProjectorCommand}" />
+                <MenuItem Name="ExportDxfItem" Header="{l:T ExportDxf}" Command="{Binding ExportDxfCommand}" />
                 <MenuItem Header="{l:T ExportBooklet}" Command="{Binding ExportBookletCommand}" />
               </MenuFlyout>
             </Button.Flyout>
@@ -53,6 +55,10 @@
                     <TextBlock Text="{l:T NestSizes}" TextWrapping="Wrap" />
                   </CheckBox>
                   <TextBlock Classes="muted" Text="{l:T NestSizesHelp}" TextWrapping="Wrap" />
+                  <CheckBox Name="ProjectorDarkCheck" IsChecked="{Binding ProjectorDark}">
+                    <TextBlock Text="{l:T ProjectorDark}" TextWrapping="Wrap" />
+                  </CheckBox>
+                  <TextBlock Classes="muted" Text="{l:T ProjectorDarkHelp}" TextWrapping="Wrap" />
                   <TextBlock Classes="h3" Text="{l:T LanguageLabel}" />
                   <StackPanel Orientation="Horizontal" Spacing="10">
                     <RadioButton GroupName="EditorLanguage" Content="Polski" IsChecked="{Binding Main.IsPolish}" />

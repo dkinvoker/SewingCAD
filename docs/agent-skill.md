@@ -42,7 +42,7 @@ Use this skill when the user asks to design, draft, grade, modify or document a 
    Fill the project description (`set_project_info`) with materials, quantities and fitting notes.
 8. **Check visually**: `render_preview(path, view="pattern")` and `render_preview(path, view="3d", angle=20 / 200)` and look at
    the PNG images; fix gaps, overlaps or wrong placements before finishing. `evaluate` must report no problems.
-9. **Deliver**: `save_project`; `export_pdf` (1:1 tiled pattern for the chosen profile, or `nested=true` for all sizes on one sheet), `export_booklet_pdf`
+9. **Deliver**: `save_project`; `export_pdf` (1:1 tiled pattern for the chosen profile, or `nested=true` for all sizes on one sheet), `export_projector_pdf` (cutting with a projector), `export_dxf` (plotters, cutting machines), `export_booklet_pdf`
    (illustrated booklet with cutting plan and shopping list) and `get_shopping_list` when the user wants to buy
    materials. Tell the user where the files are and which measurements/profile were used.
 

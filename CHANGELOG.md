@@ -3,6 +3,18 @@
 All notable changes to SewingCAD. Versions are `major.minor.build`; the build number is assigned by CI on every push to `main`.
 The newest section is used as the GitHub release notes.
 
+## [0.19] – 2026-12-22
+
+### Added
+- **Projector file.** *Export → Projector file* makes a PDF for cutting without paper: a calibration grid, then one 1:1
+  page per fabric with every piece laid out on the open fabric, in bold lines. Pieces cut on the fold are shown whole.
+  For dark fabric turn on light lines on black in the print settings. MCP: `export_projector_pdf`.
+- **DXF for plotters and cutting machines** (R12, millimetres): one block per piece with separate layers for cutting
+  lines, stitching lines, notches, grain and texts; with *All sizes nested* on, every size is written. MCP: `export_dxf`.
+
+### Fixed
+- Notches on pieces with different seam allowances start on the cutting line instead of floating beside it.
+
 ## [0.18] – 2026-12-22
 
 ### Improved

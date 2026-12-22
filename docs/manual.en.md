@@ -120,11 +120,20 @@ column previews the page as it prints in the sewing booklet.
 
 ## 7. Printing
 
-*Print* creates a 1:1 PDF and opens it in your PDF viewer (print at **100 %** scale). *Export* saves PDF or SVG.
+*Print* creates a 1:1 PDF and opens it in your PDF viewer (print at **100 %** scale). *Export* saves PDF, SVG, DXF or a projector file.
 The PDF has a cover page with the measurements, a piece list, a sheet assembly map and a **5 cm test square** – measure
 it after printing. Sheets have alignment marks; A4, A3, Letter and a single plotter sheet are available.
 In the print settings (⚙), *All sizes nested on one pattern* prints every measurement profile (e.g. S–XL) at once,
 each in its own colour and line style – like a magazine pattern sheet.
+
+**Cutting with a projector.** *Export → Projector file* saves a PDF without tiling. Hang the projector straight above the
+table, open page 1 and change the zoom until every square measures 10 × 10 cm and both diagonals are equal. Then, at the
+same zoom, go to the page of your fabric: every piece copy is laid out on the fabric opened in a single layer, and pieces
+cut on the fold are whole. On dark fabric use *light lines on black* (⚙).
+
+**Plotter or cutting machine.** *Export → DXF* saves the pieces at 1:1 in millimetres (choose mm if the program asks).
+Layers: 1 cutting line, 4 notches, 7 grain, 8 internal lines, 14 stitching line, 15 texts – turn off those that should
+not be cut. With *All sizes nested* on, the file has every size, one block per piece and size.
 
 ## 8. AI agents (MCP)
 
