@@ -146,7 +146,8 @@ not be cut. With *All sizes nested* on, the file has every size, one block per p
 
 Copy the configuration from the start page into your agent's MCP settings (e.g. Claude Desktop). The agent can create and
 edit projects, render previews and export PDFs. If the same file is open in SewingCAD, the editor picks up the agent's
-changes automatically.
+changes automatically, and the agent reads what you save in the editor before its next step. It can undo its own edits
+and does not replace an existing file unless told to.
 
 ## Shortcuts
 

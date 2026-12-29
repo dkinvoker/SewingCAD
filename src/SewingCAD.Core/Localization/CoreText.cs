@@ -56,6 +56,9 @@ public static class CoreText
         ["seams"] = "szwy",
         ["images"] = "obrazki",
         ["Two {0} have the same id '{1}'"] = "Dwa obiekty z listy „{0}” mają ten sam identyfikator „{1}”",
+        ["{0}: edge {1} of {2} is already sewn by the seam {3}"] = "{0}: krawędź {1} elementu {2} jest już zszyta szwem {3}",
+        ["Edge {0} of {1} is already sewn by the seam '{2}'"] = "Krawędź {0} elementu {1} jest już zszyta szwem „{2}”",
+        ["{0} is not sewn to anything (add its seams)"] = "{0} nie jest z niczym zszyty (dodaj szwy tego elementu)",
         ["{0} has no grain line"] = "{0} nie ma nitki prostej",
 
         // editing
@@ -144,6 +147,7 @@ public static class CoreText
             "Krawędź {0} kończy się w „{1}”, a następna zaczyna w „{2}” (obrys musi być zamknięty)",
 
         // expressions
+        ["Unknown identifier '{0}' – did you mean '{1}'?"] = "Nieznana nazwa „{0}” – może chodzi o „{1}”?",
         ["Unknown identifier '{0}'"] = "Nieznana nazwa „{0}” (nie ma takiego wymiaru, zmiennej ani punktu)",
         ["Division by zero"] = "Dzielenie przez zero",
         ["Unknown operator '{0}'"] = "Nieznany operator „{0}”",

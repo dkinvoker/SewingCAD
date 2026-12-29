@@ -6,7 +6,7 @@ using SewingCAD.Core.Model;
 
 namespace SewingCAD.Core.Evaluation;
 
-public enum IssueKind { Formula, SeamLength, SeamEdge, Outline, FabricWidth, SizeMeasurements, Grainline, MeasurementValue, MeasurementRange }
+public enum IssueKind { Formula, SeamLength, SeamEdge, Outline, FabricWidth, SizeMeasurements, Grainline, MeasurementValue, MeasurementRange, Unsewn }
 
 /// <summary>One problem of the pattern, with every size (measurement profile) it occurs in.</summary>
 public sealed record PatternIssue(IssueKind Kind, string Message, string? PieceId, string? SeamId, IReadOnlyList<string> Sizes, bool AllSizes)
@@ -59,6 +59,8 @@ public static class PatternCheck
                 }
             }
         }
+
+        CheckSewing(project, all.Select(a => a.Name).ToList(), Add);
 
         var used = UsedMeasurements(project);
         foreach (var profile in project.Profiles)
@@ -120,6 +122,27 @@ public static class PatternCheck
         }
         if (src.Grainline.Count < 2)
             add("g:" + src.Id, IssueKind.Grainline, CoreText.F("{0} has no grain line", src.Name), src.Id, null, size, 0);
+    }
+
+    /// <summary>Edges sewn twice and garment parts that no seam holds. Neither depends on the size.</summary>
+    private static void CheckSewing(Project project, List<string> sizes, Action<string, IssueKind, string, string?, string?, string, double> add)
+    {
+        void AddAll(string key, IssueKind kind, string message, string? piece, string? seam)
+        {
+            foreach (var size in sizes) add(key, kind, message, piece, seam, size, 0);
+        }
+
+        foreach (var (first, second, pieceId, edge) in ProjectEditor.EdgesSewnTwice(project))
+            AddAll($"d:{first.Id}:{second.Id}", IssueKind.SeamEdge,
+                CoreText.F("{0}: edge {1} of {2} is already sewn by the seam {3}", second.Name, edge + 1, project.FindPiece(pieceId)?.Name, first.Name), pieceId, second.Id);
+
+        // small parts (pockets, cuffs, linings) may be described in the instructions only; the body of the garment may not
+        var body = project.Pieces.Where(p => p.Outline.Count > 0 && !p.Placement.Hidden
+            && (project.IsObject ? p.Placement.Region is not ("flat" or "strap") : p.Placement.Region is "front" or "back" or "sleeve-left" or "sleeve-right" or "leg-front" or "leg-back" or "hood")).ToList();
+        if (body.Count < 2) return;
+        var sewn = project.Seams.SelectMany(s => s.AllEdges()).Select(e => e.Piece).ToHashSet();
+        foreach (var piece in body.Where(p => !sewn.Contains(p.Id)))
+            AddAll("n:" + piece.Id, IssueKind.Unsewn, CoreText.F("{0} is not sewn to anything (add its seams)", piece.Name), piece.Id, null);
     }
 
     /// <summary>Measurements the pattern depends on, directly or through variables.</summary>

@@ -681,8 +681,12 @@ public sealed partial class GarmentDrape
         Touch(allEdges, 0);
         foreach (var (a, b, side, name) in spread)
         {
-            var (ga, gb) = Grow(a.Where(e => !_sewn.Contains(e)).ToList(), b.Where(e => !_sewn.Contains(e)).ToList(), allEdges, side);
-            if (ga.Count > 0 && gb.Count > 0) SewChains(ga, gb, name);
+            var freeA = a.Where(e => !_sewn.Contains(e)).ToList();
+            var freeB = b.Where(e => !_sewn.Contains(e)).ToList();
+            // the same seam entered twice: nothing is left to sew
+            if (freeA.Count == 0 || freeB.Count == 0) continue;
+            var (ga, gb) = Grow(freeA, freeB, allEdges, side);
+            SewChains(ga, gb, name);
         }
         Zip(allEdges);
         SewOrphans(allEdges);

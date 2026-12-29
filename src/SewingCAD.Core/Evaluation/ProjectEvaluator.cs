@@ -112,6 +112,9 @@ public static class ProjectEvaluator
         foreach (var piece in project.Pieces)
             result.Pieces.Add(EvaluatePiece(piece, scope));
 
+        foreach (var acc in project.Accessories)
+            if (project.FindPiece(acc.PieceId) is { } owner) CheckAccessory(acc, owner, scope, result.Errors);
+
         return result;
     }
 
@@ -123,6 +126,23 @@ public static class ProjectEvaluator
 
     private static void Report(EvaluatedPiece ev, string location, ExpressionException ex, string key) =>
         (IsCause(ex, key) ? ev.Errors : ev.DerivedErrors).Add(Error(location, ex, key));
+    /// <summary>A notion with a broken position is simply not drawn, so its formulas are reported.</summary>
+    private static void CheckAccessory(Accessory acc, Piece owner, Scope scope, List<EvaluationError> errors)
+    {
+        foreach (var (axis, formula) in new[] { ("x", acc.X), ("y", acc.Y), ("x2", acc.X2), ("y2", acc.Y2) })
+        {
+            if (formula == null) continue;
+            try
+            {
+                scope.Eval(formula, owner);
+            }
+            catch (ExpressionException ex)
+            {
+                var location = $"{owner.Name}, {(acc.Name.Length > 0 ? acc.Name : acc.Type)}.{axis}";
+                if (IsCause(ex, location)) errors.Add(Error(location, ex, location));
+            }
+        }
+    }
 
     private static EvaluatedPiece EvaluatePiece(Piece piece, Scope scope)
     {
@@ -382,8 +402,28 @@ public static class ProjectEvaluator
                     var other = scope.FindPiece(parts[0]);
                     if (other != null) return TryPoint(other, parts[1], parts[2], out value);
                 }
+                if (Suggest(parts) is { } hint)
+                    throw new ExpressionException(CoreText.F("Unknown identifier '{0}' – did you mean '{1}'?", identifier, hint));
                 value = 0;
                 return false;
+            }
+
+            /// <summary>The known name closest to an unknown one ("waist" in a project that calls it "talia").</summary>
+            private string? Suggest(string[] parts)
+            {
+                if (parts.Length == 1)
+                    return parts[0].Equals("pi", StringComparison.OrdinalIgnoreCase) ? null : NameHint.Nearest(parts[0], scope._measurements.Keys.Concat(scope._variables.Keys));
+                if (parts.Length > 3 || !(IsAxis(parts[^1]) || parts[^1] == "len")) return null;
+                var prefix = "";
+                var owner = piece;
+                if (parts.Length == 3)
+                {
+                    owner = scope.FindPiece(parts[0]);
+                    if (owner == null)
+                        return NameHint.Nearest(parts[0], scope._project.Pieces.Select(x => x.Id)) is { } id ? $"{id}.{parts[1]}.{parts[2]}" : null;
+                    prefix = parts[0] + ".";
+                }
+                return owner != null && NameHint.Nearest(parts[^2], owner.Points.Select(x => x.Name)) is { } point ? $"{prefix}{point}.{parts[^1]}" : null;
             }
 
             private static bool IsAxis(string s) => s is "x" or "y" or "X" or "Y";

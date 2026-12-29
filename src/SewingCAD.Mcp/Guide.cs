@@ -1,22 +1,39 @@
+using SewingCAD.Core.Editing;
+
 namespace SewingCAD.Mcp;
 
 public static class Guide
 {
     public const string Short =
         "SewingCAD: parametric sewing pattern CAD. Call get_guide first. Typical flow: new_project -> set_variable (ease etc.) -> " +
-        "add_material -> add_piece + set_points + set_outline/add_segment/set_edge -> set_markings -> add_seam -> add_accessory / " +
-        "add_embroidery_stroke -> add_instruction_step -> evaluate -> render_preview -> export_pdf. Units: cm, y grows downward.";
+        "add_material -> insert_block, or add_piece + set_points + set_outline/set_edge -> set_markings -> add_seam -> add_accessory -> " +
+        "add_instruction_step -> check_pattern -> render_preview -> export_pdf. Group edits with batch. Units: cm, y grows downward.";
 
-    public const string Text = """
+    public static string Text => Body.Replace("{names}", Names);
+
+    /// <summary>English and Polish names of what blocks and standard measurements bring into a project.</summary>
+    private static string Names { get; } = string.Join(", ", NameLocalizer.Pairs
+        .Where(p => ProjectTemplates.Standard.Any(m => m.Name == p.En) || p.En is "ease" or "length" or "neckW" or "armDepth" or "sleeveLen" or "pantLen" or "skirtLen" or "flare" or "dart")
+        .Select(p => $"{p.En}={p.Pl}"));
+
+    private const string Body = """
 # SewingCAD for agents
 
 ## Model
 - A **project** (.swcad, JSON) holds measurements, variables, profiles, materials, pieces, seams, notions (accessories),
   embroidery and step-by-step instructions. Mutating tools auto-save to the current file; the desktop app reloads it live.
 - **Units are centimetres.** The drafting coordinate system is **y-down** (x to the right, y towards the hem).
-- **Measurements** are body inputs (chest, waist, hip, neck, shoulder, backWidth, backLength, armLength, upperArm, wrist,
-  inseam, thigh, rise, head, height). **Variables** are formulas (ease, derived widths).
-- **Profiles** store measurement values for a person/size. The active profile drives evaluation and printing.
+- **Measurements** are body inputs. **Variables** are formulas (ease, derived widths).
+- **Names follow the project's language** (`language` in get_project). Formula examples below are English; in a Polish
+  project – `new_project(language: "pl")` and all samples – use the Polish names: {names}.
+- **Profiles** store measurement values for a person/size. The active profile drives evaluation and printing and wins
+  over `set_measurement`, which sets the default.
+- The user may edit the same file in the app: a note on a tool result says when it was reloaded.
+- `undo` takes back edits; `batch` runs many edits in one call, all or nothing. A failed call changes nothing.
+
+## Fast start
+`list_blocks`, then `insert_block` front and back before `sleeve`: complete pieces with numbered, labelled edges.
+Join them with `add_seam`, change ease and lengths with `set_variable`, reshape with set_point / set_edge.
 
 ## Formulas
 Numbers, + - * / ^ %, parentheses, measurement/variable names, point coordinates `A.x`, `A.y` (same piece) or
@@ -35,7 +52,7 @@ ceil pow clamp; constant `pi`. Example: x = `chest/4 + ease/4`, y = `backLength 
 6. `set_piece_properties` – cutCount, cutOnFold, mirroredPair, material, seam allowance (default 1 cm), and 3D placement:
    region (front, back, sleeve-left, sleeve-right, collar, cuff-left, cuff-right, waistband, hood, leg-front, leg-back,
    pocket, flat), `top` = cm below the neck base where the piece top sits (waist ≈ `backLength`, so trousers and
-   waistbands use top ≈ 45 for men / 41 for women), `offset` (pockets: arc length in cm from centre front to the pocket's
+   waistbands use top ≈ 45 for men / 41 for women; blocks set it themselves), `offset` (pockets: arc length in cm from centre front to the pocket's
    left edge; ≈ hip/2 − 16 puts a pocket on the back), `mirror`, `folded` (rib bands and cuffs folded lengthwise).
 
 Drafting conventions the 3D preview relies on: bodices and trouser halves have the **centre line at x = 0** and the side
@@ -49,7 +66,8 @@ The 3D preview mirrors fold/pair pieces automatically.
 - `add_dart`, `transfer_dart`, `slash_and_spread` – darts, moving fullness, flare, pleats; the pattern stays parametric.
 - `add_seam(pieceA, edgeA, pieceB, edgeB, threadColor, topstitchRows)` – joins two edges; `moreA` / `moreB`
   (["back:0"]) continue a side on further edges (waistband to front + back). `ease` is the intended difference
-  (cm or "-15%"). Give one seam per real seam; a mirrored pair is sewn left and right automatically.
+  (cm or "-15%"). Give one seam per real seam, each edge in one seam only; a mirrored pair is sewn left and right
+  automatically. The answer compares both lengths. Wrong edge? `update_seam` or `remove_seam`.
 - Formulas can use edge lengths: `front.SH.len` is the length of the edge of piece `front` that starts at point SH.
   Draft bands and sleeve caps from them (`(front.CN.len + back.CN.len)*2*0.87`) so that every size fits.
 - `add_accessory` – buttons (count + x2,y2 to space them), zipper, ribbon, patch (with text), snap, clip, fringe, rivet,
@@ -61,7 +79,7 @@ The 3D preview mirrors fold/pair pieces automatically.
 seams, collar, sleeves, side seams, hems, buttonholes, pressing. `set_step_pose` positions pieces in 3D for a step.
 
 ## Checking
-`check_pattern` (all sizes: seam lengths, outlines, missing measurements), `evaluate` (sizes, edge lengths), `render_preview(view="pattern"|"3d")` then read the PNG,
+`check_pattern` (all sizes: seam lengths, parts without seams, outlines, missing measurements), `evaluate` (sizes, edge lengths), `get_piece` (one piece), `render_preview(view="pattern"|"3d")` then read the PNG,
 `export_pdf` for printing, `export_projector_pdf` for cutting with a projector, `export_dxf` for plotters and cutting machines, `export_booklet_pdf` for an illustrated sewing booklet, `get_shopping_list` for fabric lengths and notions. Study `list_samples` / `open_sample` (e.g. men's shirt) to copy proven drafting.
 """;
 }

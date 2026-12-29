@@ -1,8 +1,9 @@
 using System.ComponentModel;
 using System.Globalization;
-using System.Text;
 using System.Text.Json;
+using System.Text.Encodings.Web;
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 using ModelContextProtocol.Server;
 using SewingCAD.Core.Editing;
 using SewingCAD.Core.Evaluation;
@@ -13,55 +14,44 @@ using SewingCAD.Core.Rendering;
 
 namespace SewingCAD.Mcp;
 
-/// <summary>State shared by all tool calls of one MCP session: the open project and its file.</summary>
-public sealed class McpSession
-{
-    public Project? Project { get; set; }
-    public string? Path { get; set; }
-    public bool AutoSave { get; set; } = true;
-
-    public Project Require() =>
-        Project ?? throw new EditException("No project is open. Call new_project, open_project or open_sample first.");
-}
-
 /// <summary>
 /// MCP tools exposing every SewingCAD feature to AI agents. All lengths are in centimetres; coordinates are y-down.
 /// Mutating tools auto-save to the project file (so the desktop app, which watches the file, refreshes live).
 /// </summary>
 [McpServerToolType]
-public sealed class SewingTools(McpSession session)
+public sealed partial class SewingTools(McpSession session)
 {
-    private static readonly JsonSerializerOptions Json = new() { WriteIndented = false };
+    /// <summary>Compact answers: camelCase, no nulls, no \u escapes (Polish text costs an agent three times as much with them).</summary>
+    private static readonly JsonSerializerOptions Json = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    };
+
+    private const int MaxProblems = 12;
 
     // ------------------------------------------------------------------ helpers
 
     private string Mutate(Action<Project> action, Func<Project, object?>? result = null)
     {
-        var p = session.Require();
-        var backup = ProjectSerializer.Serialize(p);
-        try
+        if (_batch != null)
         {
-            action(p);
+            // Batch() holds the snapshot, saves and evaluates once
+            action(session.Require());
+            _batch.Add(result?.Invoke(session.Require()));
+            return "";
         }
-        catch (Exception ex) when (ex is EditException or Core.Expressions.ExpressionException or ArgumentException)
-        {
-            session.Project = ProjectSerializer.Deserialize(backup);
-            return Error(ex.Message);
-        }
-        if (session.AutoSave && session.Path != null) ProjectSerializer.Save(p, session.Path);
-        var ev = ProjectEvaluator.Evaluate(p);
-        var obj = new JsonObject
-        {
-            ["ok"] = true,
-            ["saved"] = session.AutoSave && session.Path != null,
-        };
-        if (result?.Invoke(p) is { } r) obj["result"] = JsonSerializer.SerializeToNode(r, r.GetType(), Json);
-        var errors = ev.AllErrors.Select(e => e.ToString()).ToList();
-        if (errors.Count > 0) obj["problems"] = new JsonArray(errors.Select(e => (JsonNode)e!).ToArray());
-        return obj.ToJsonString();
+        var (ev, saved) = session.Commit(() => action(session.Require()));
+        return Ok(new { ok = true, saved, result = result?.Invoke(session.Require()), problems = Problems(ev) });
     }
 
-    private static string Error(string message) => new JsonObject { ["ok"] = false, ["error"] = message }.ToJsonString();
+    private static List<string>? Problems(EvaluatedProject ev)
+    {
+        var all = ev.AllErrors.Select(e => e.ToString()).ToList();
+        if (all.Count == 0) return null;
+        return all.Count <= MaxProblems ? all : [.. all.Take(MaxProblems), $"… and {all.Count - MaxProblems} more"];
+    }
 
     private static string Ok(object value) => JsonSerializer.Serialize(value, value.GetType(), Json);
 
@@ -78,62 +68,45 @@ public sealed class SewingTools(McpSession session)
     public static string ListSamples() => Ok(SampleLibrary.List());
 
     [McpServerTool(Name = "open_sample")]
-    [Description("Opens a built-in sample as the current project. If savePath is given, it is saved there and further edits auto-save.")]
-    public string OpenSample([Description("Sample id from list_samples")] string id, [Description("Optional .swcad path to save a copy to")] string? savePath = null)
+    [Description("Opens a copy of a built-in sample as the current project. With savePath it is saved there and further edits auto-save.")]
+    public string OpenSample([Description("Sample id from list_samples")] string id, [Description("Optional .swcad path")] string? savePath = null,
+        [Description("Replace an existing file")] bool overwrite = false)
     {
-        try
-        {
-            session.Project = SampleLibrary.Load(id);
-            session.Path = savePath;
-            if (savePath != null) ProjectSerializer.Save(session.Project, savePath);
-            return GetProject();
-        }
-        catch (FileNotFoundException ex)
-        {
-            return Error(ex.Message);
-        }
+        var samples = SampleLibrary.List();
+        if (samples.All(s => s.Id != id)) throw new EditException($"No sample '{id}'. Known: {string.Join(", ", samples.Select(s => s.Id))}");
+        session.Start(SampleLibrary.Load(id), savePath, overwrite);
+        return Summary();
     }
 
     [McpServerTool(Name = "new_project")]
-    [Description("Creates a new project and makes it current. Standard body measurements (height, chest, waist, hip, neck, shoulder, backWidth, backLength, armLength, upperArm, wrist, inseam, thigh, rise, head) are added with average adult values.")]
+    [Description("Creates a new project file and makes it current. The standard body measurements are added with average adult values.")]
     public string NewProject(
-        [Description("Path of the .swcad file to create (auto-saved on every change). Use an absolute path.")] string path,
+        [Description("Absolute path of the .swcad file (auto-saved on every change)")] string path,
         [Description("Project name")] string name,
         [Description("men, women, unisex or kids")] string audience = "men",
-        [Description("Language of descriptions: pl or en")] string language = "en")
+        [Description("pl or en: language of names (chest / klatka), descriptions, block names and exports")] string language = "en",
+        [Description("Replace an existing file")] bool overwrite = false)
     {
-        var p = ProjectTemplates.Blank(language == "pl", audience);
+        var p = ProjectTemplates.Blank(OneOf(language, "language", ["pl", "en"]) == "pl", OneOf(audience, "audience", Audiences));
         p.Name = name;
         p.Description = "";
-        session.Project = p;
-        session.Path = path;
-        ProjectSerializer.Save(p, path);
-        return GetProject();
+        session.Start(p, path, overwrite);
+        return Summary();
     }
 
     [McpServerTool(Name = "open_project")]
     [Description("Opens an existing .swcad file and makes it current.")]
     public string OpenProject([Description("Absolute path of the .swcad file")] string path)
     {
-        try
-        {
-            session.Project = ProjectSerializer.Load(path);
-            session.Path = path;
-            return GetProject();
-        }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or JsonException or UnauthorizedAccessException)
-        {
-            return Error(ex.Message);
-        }
+        session.Open(path);
+        return Summary();
     }
 
     [McpServerTool(Name = "save_project")]
     [Description("Saves the current project (optionally to a new path, which becomes the current file).")]
-    public string SaveProject([Description("Optional new path")] string? path = null)
+    public string SaveProject([Description("Optional new path")] string? path = null, [Description("Replace an existing or meanwhile changed file")] bool overwrite = false)
     {
-        var p = session.Require();
-        session.Path = path ?? session.Path ?? throw new EditException("No path: pass a path");
-        ProjectSerializer.Save(p, session.Path);
+        session.Save(path, overwrite);
         return Ok(new { ok = true, path = session.Path });
     }
 
@@ -146,66 +119,100 @@ public sealed class SewingTools(McpSession session)
     }
 
     [McpServerTool(Name = "get_project", ReadOnly = true)]
-    [Description("Returns a compact overview of the current project with evaluated values: measurements, variables, pieces (points with formulas and evaluated coordinates, edges with lengths), materials, seams, notions and problems.")]
-    public string GetProject()
+    [Description("Overview of the project: measurements, variables, pieces, materials, seams, notions, steps and problems. detail=full adds the points and edges of every piece (long; get_piece returns one piece).")]
+    public string GetProject([Description("summary or full")] string detail = "summary") =>
+        OneOf(detail, "detail", ["summary", "full"]) == "full" ? Overview(true) : Summary();
+
+    [McpServerTool(Name = "get_piece", ReadOnly = true)]
+    [Description("One piece in full: points (formulas and evaluated coordinates), numbered edges with lengths, internal lines, darts, notches, placement and its seams.")]
+    public string GetPiece(string piece)
     {
         var p = session.Require();
         var ev = ProjectEvaluator.Evaluate(p);
-        var obj = new
+        return Ok(PieceDetails(p, ev.Piece(ProjectEditor.GetPiece(p, piece).Id)!));
+    }
+
+    private string Summary() => Overview(false);
+
+    private string Overview(bool full)
+    {
+        var p = session.Require();
+        var ev = ProjectEvaluator.Evaluate(p);
+        return Ok(new
         {
             file = session.Path,
-            p.Name, p.Summary, p.Category, p.Audience, p.Difficulty, p.ActiveProfile,
-            measurements = p.Measurements.Select(m => new { m.Name, value = ev.Values.GetValueOrDefault(m.Name, m.Value), m.Description }),
-            variables = p.Variables.Select(v => new { v.Name, v.Formula, value = ev.Values.TryGetValue(v.Name, out var x) ? N(x) : "error" }),
+            p.Name, p.Summary, p.Category, p.Audience, p.Kind, p.Difficulty, p.ActiveProfile, session.Language,
+            measurements = p.Measurements.ToDictionary(m => m.Name, m => Math.Round(ev.Values.GetValueOrDefault(m.Name, m.Value), 2)),
+            variables = p.Variables.Select(v => $"{v.Name} = {v.Formula}" + (ev.Values.TryGetValue(v.Name, out var x) ? $" → {N(x)}" : " → error") + (full && v.Description.Length > 0 ? $" ({v.Description})" : "")),
             profiles = p.Profiles.Select(x => x.Name),
-            materials = p.Materials.Select(m => new { m.Id, m.Name, m.Fabric, m.Color, m.Gsm, m.Pattern }),
-            pieces = ev.Pieces.Select(ep => new
+            materials = p.Materials.Select(m => new { m.Id, m.Name, m.Fabric, m.Color, m.Gsm, m.Pattern, m.Width }),
+            pieces = ev.Pieces.Select(ep => full ? PieceDetails(p, ep) : new
             {
-                ep.Source.Id, ep.Source.Name, ep.Source.MaterialId, ep.Source.CutCount, ep.Source.CutOnFold, ep.Source.SeamAllowance,
-                placement = ep.Source.Placement,
-                size = $"{N(ep.Bounds.Width)} x {N(ep.Bounds.Height)} cm",
-                points = ep.Source.Points.Select(pt => new
-                {
-                    pt.Name, pt.X, pt.Y, construction = pt.IsConstruction, hidden = pt.IsHidden,
-                    at = ep.Points.TryGetValue(pt.Name, out var v) ? $"{N(v.X)}, {N(v.Y)}" : "error",
-                }),
-                outline = ep.Source.Outline.Select((s, i) => new
-                {
-                    index = i, s.From, s.To, kind = s.Kind.ToString(), s.Control1, s.Control2, s.SeamAllowance, fold = s.IsFold, s.Label,
-                    length = ep.Edges.FirstOrDefault(e => e.Source == s) is { } e ? N(e.Length) : "error",
-                }),
-                internalLines = ep.Source.InternalLines.Select((s, i) => new { index = i, s.From, s.To, kind = s.Kind.ToString(), s.Control1, s.Control2, s.Label }),
-                darts = Darts.Find(ep).Select(d => new { tip = d.Tip, edge = d.Edge, width = N(d.Width), depth = N(d.Depth) }),
-                ep.Source.Notches, ep.Source.Grainline,
+                ep.Source.Id, ep.Source.Name, material = ep.Source.MaterialId, cut = CutText(ep.Source), ep.Source.Placement.Region, size = SizeText(ep), edges = ep.Source.Outline.Count,
             }),
-            seams = p.Seams.Select(s => new { s.Id, s.Name, s.PieceA, s.EdgeA, s.PieceB, s.EdgeB, s.MoreA, s.MoreB, s.Ease, s.ThreadColor, s.TopstitchRows }),
-            accessories = p.Accessories.Select(a => new { a.Id, a.Type, a.Name, a.PieceId, a.X, a.Y, a.X2, a.Y2, a.Count, a.Size, a.Color, a.Finish }),
-            embroideries = p.Embroideries.Select(e => new { e.Id, e.Name, e.PieceId, strokes = e.Strokes.Count }),
-            instructions = p.Instructions.Select((s, i) => new { index = i, s.Title, s.Pieces }),
-            problems = ev.AllErrors.Select(e => e.ToString()),
+            seams = p.Seams.Select(SeamInfo),
+            accessories = p.Accessories.Select(a => new { a.Id, a.Type, a.Name, piece = a.PieceId, a.X, a.Y, a.X2, a.Y2, a.Count, a.Size, a.Color, a.Finish }),
+            embroideries = p.Embroideries.Select(e => new { e.Id, e.Name, piece = e.PieceId, strokes = e.Strokes.Count }),
+            instructions = p.Instructions.Select((s, i) => $"{i}: {s.Title}"),
+            problems = Problems(ev),
+        });
+    }
+
+    private static string CutText(Piece piece) => $"{piece.CutCount}×" + (piece.CutOnFold ? " on fold" : "") + (piece.MirroredPair ? " mirrored" : "");
+
+    private static string SizeText(EvaluatedPiece piece) => $"{N(piece.Bounds.Width)} x {N(piece.Bounds.Height)} cm";
+
+    /// <summary>Sides as the lists of pieceId:edgeIndex that add_seam and update_seam take.</summary>
+    private static object SeamInfo(Seam s) => new
+    {
+        s.Id, s.Name, a = s.SideA().Select(e => $"{e.Piece}:{e.Edge}"), b = s.SideB().Select(e => $"{e.Piece}:{e.Edge}"), s.Ease,
+        threadColor = s.ThreadColor.Length > 0 ? s.ThreadColor : null, topstitchRows = s.TopstitchRows > 0 ? s.TopstitchRows : (int?)null,
+    };
+
+    private static IEnumerable<object> EdgeInfo(EvaluatedPiece piece) => piece.Source.Outline.Select((s, i) => new
+    {
+        index = i, s.From, s.To, kind = s.Kind == SegmentKind.Line ? null : s.Kind.ToString(), s.Control1, s.Control2, s.SeamAllowance, fold = s.IsFold ? true : (bool?)null,
+        label = s.Label.Length > 0 ? s.Label : null, length = piece.Edges.FirstOrDefault(e => e.Source == s) is { } e ? N(e.Length) : "error",
+    });
+
+    private static object PieceDetails(Project p, EvaluatedPiece ep)
+    {
+        var src = ep.Source;
+        return new
+        {
+            src.Id, src.Name, material = src.MaterialId, src.CutCount, src.CutOnFold, src.MirroredPair, src.SeamAllowance, notes = src.Notes.Length > 0 ? src.Notes : null,
+            src.Placement, size = SizeText(ep),
+            points = src.Points.Where(pt => !pt.IsHidden).Select(pt => new
+            {
+                pt.Name, pt.X, pt.Y, at = ep.Points.TryGetValue(pt.Name, out var v) ? $"{N(v.X)}, {N(v.Y)}" : "error", construction = pt.IsConstruction ? true : (bool?)null,
+            }),
+            outline = EdgeInfo(ep),
+            internalLines = src.InternalLines.Select((s, i) => new { index = i, s.From, s.To, kind = s.Kind == SegmentKind.Line ? null : s.Kind.ToString(), s.Control1, s.Control2, label = s.Label.Length > 0 ? s.Label : null }),
+            darts = Darts.Find(ep).Select(d => new { tip = d.Tip, edge = d.Edge, width = N(d.Width), depth = N(d.Depth) }),
+            src.Notches, src.Grainline,
+            seams = p.Seams.Where(s => s.AllEdges().Any(e => e.Piece == src.Id)).Select(SeamInfo),
         };
-        return Ok(obj);
     }
 
     [McpServerTool(Name = "get_project_json", ReadOnly = true)]
-    [Description("Returns the complete project file content (JSON).")]
-    public string GetProjectJson() => ProjectSerializer.Serialize(session.Require());
+    [Description("The complete project file (long JSON; photos are left out and kept by replace_project_json).")]
+    public string GetProjectJson()
+    {
+        var node = JsonNode.Parse(ProjectSerializer.Serialize(session.Require()))!;
+        foreach (var image in node["images"] as JsonArray ?? []) image!["data"] = "";
+        return node.ToJsonString(Json);
+    }
 
     [McpServerTool(Name = "replace_project_json")]
-    [Description("Replaces the whole current project with the given JSON (same format as get_project_json). Useful for bulk edits.")]
+    [Description("Replaces the whole current project with the given JSON (same format as get_project_json). Can be undone.")]
     public string ReplaceProjectJson(string json)
     {
-        try
-        {
-            var p = ProjectSerializer.Deserialize(json);
-            session.Project = p;
-            if (session.AutoSave && session.Path != null) ProjectSerializer.Save(p, session.Path);
-            return Evaluate();
-        }
-        catch (Exception ex) when (ex is JsonException or InvalidDataException)
-        {
-            return Error(ex.Message);
-        }
+        var old = session.Require();
+        var p = McpSession.Parse(json);
+        foreach (var image in (p.Images ?? []).Where(i => i is { Data: "" or null }))
+            image.Data = old.FindImage(image.Id)?.Data ?? throw new EditException($"Image '{image.Id}' has no data");
+        session.Replace(p);
+        return Evaluate();
     }
 
     [McpServerTool(Name = "set_project_info")]
@@ -222,21 +229,13 @@ public sealed class SewingTools(McpSession session)
             if (name != null) p.Name = name;
             if (summary != null) p.Summary = summary;
             if (category != null) p.Category = category;
-            if (audience != null) p.Audience = audience;
-            if (difficulty != null) p.Difficulty = Math.Clamp(difficulty.Value, 1, 5);
+            if (audience != null) p.Audience = OneOf(audience, "audience", Audiences);
+            if (difficulty != null) p.Difficulty = InRange(difficulty.Value, "difficulty", 1, 5);
             if (description != null) p.Description = description;
-            if (threadColor != null)
-            {
-                if (!ColorUtil.IsValid(threadColor)) throw new EditException("Invalid colour");
-                p.ThreadColor = ColorUtil.Normalize(threadColor);
-            }
-            if (mannequin != null) p.Preview.Mannequin = mannequin;
+            if (threadColor != null) p.ThreadColor = Colour(threadColor, "threadColor");
+            if (mannequin != null) p.Preview.Mannequin = OneOf(mannequin, "mannequin", ["male", "female"]);
             if (hoodDown != null) p.Preview.HoodDown = hoodDown.Value;
-            if (kind != null)
-            {
-                if (!ProjectKinds.All.Contains(kind)) throw new EditException("kind must be garment or object");
-                p.Kind = kind;
-            }
+            if (kind != null) p.Kind = OneOf(kind, "kind", ProjectKinds.All);
         });
 
     // ------------------------------------------------------------------ measurements
@@ -244,7 +243,13 @@ public sealed class SewingTools(McpSession session)
     [McpServerTool(Name = "set_measurement")]
     [Description("Adds or updates a body measurement (cm). Names must be identifiers (letters, digits, _).")]
     public string SetMeasurement(string name, double value, string? description = null) =>
-        Mutate(p => ProjectEditor.SetMeasurement(p, name, value, description));
+        Mutate(p =>
+        {
+            RefuseTwin(p, name);
+            CheckMeasurement(name, value);
+            ProjectEditor.SetMeasurement(p, name, value, description);
+        }, p => p.FindProfile(p.ActiveProfile) is { } active && active.Values.ContainsKey(name)
+            ? $"Default changed, but the active profile '{active.Name}' has its own {name}: change it with set_profile" : null);
 
     [McpServerTool(Name = "remove_measurement")]
     [Description("Removes a measurement.")]
@@ -253,7 +258,11 @@ public sealed class SewingTools(McpSession session)
     [McpServerTool(Name = "set_variable")]
     [Description("Adds or updates a derived variable defined by a formula, e.g. name='ease' formula='8', or name='frontWidth' formula='chest/4 + ease/4'.")]
     public string SetVariable(string name, string formula, string? description = null) =>
-        Mutate(p => ProjectEditor.SetVariable(p, name, formula, description));
+        Mutate(p =>
+        {
+            RefuseTwin(p, name);
+            ProjectEditor.SetVariable(p, name, formula, description);
+        });
 
     [McpServerTool(Name = "remove_variable")]
     [Description("Removes a variable.")]
@@ -262,7 +271,20 @@ public sealed class SewingTools(McpSession session)
     [McpServerTool(Name = "set_profile")]
     [Description("Creates/updates a named measurement profile (a person or size) with values for some measurements, optionally making it active so the pattern is evaluated/printed for it.")]
     public string SetProfile(string name, [Description("Measurement values, e.g. {\"chest\": 104, \"waist\": 90}")] Dictionary<string, double> values, bool activate = true) =>
-        Mutate(p => ProjectEditor.SetProfile(p, name, values, activate));
+        Mutate(p =>
+        {
+            foreach (var (measurement, value) in values) CheckMeasurement(measurement, value);
+            ProjectEditor.SetProfile(p, name, values, activate);
+        });
+
+    [McpServerTool(Name = "remove_profile")]
+    [Description("Removes a measurement profile (size).")]
+    public string RemoveProfile(string name) =>
+        Mutate(p =>
+        {
+            if (p.Profiles.RemoveAll(x => x.Name == name) == 0) throw new EditException($"No profile '{name}'");
+            if (p.ActiveProfile == name) p.ActiveProfile = "";
+        });
 
     [McpServerTool(Name = "set_active_profile")]
     [Description("Selects which profile is used for evaluation and printing. Empty string = default values.")]
@@ -273,15 +295,8 @@ public sealed class SewingTools(McpSession session)
     public string EvaluateFormula(string formula, string? piece = null)
     {
         var p = session.Require();
-        try
-        {
-            var pc = piece == null ? null : ProjectEditor.GetPiece(p, piece);
-            return Ok(new { ok = true, value = ProjectEvaluator.EvaluateFormula(p, formula, pc) });
-        }
-        catch (Exception ex) when (ex is EditException or Core.Expressions.ExpressionException)
-        {
-            return Error(ex.Message);
-        }
+        var pc = piece == null ? null : ProjectEditor.GetPiece(p, piece);
+        return Ok(new { ok = true, value = ProjectEvaluator.EvaluateFormula(p, formula, pc) });
     }
 
     // ------------------------------------------------------------------ pieces
@@ -322,24 +337,18 @@ public sealed class SewingTools(McpSession session)
             var pc = ProjectEditor.GetPiece(p, piece);
             if (name != null) pc.Name = name;
             if (materialId != null) ProjectEditor.AssignMaterial(p, pc.Id, materialId);
-            if (cutCount != null) pc.CutCount = Math.Max(1, cutCount.Value);
+            if (cutCount != null) pc.CutCount = InRange(cutCount.Value, "cutCount", 1, 100);
             if (cutOnFold != null) pc.CutOnFold = cutOnFold.Value;
             if (mirroredPair != null) pc.MirroredPair = mirroredPair.Value;
-            if (seamAllowance != null)
-            {
-                if (!Core.Expressions.Expression.TryParse(seamAllowance, out _, out var err)) throw new EditException(err!);
-                pc.SeamAllowance = seamAllowance;
-            }
+            if (seamAllowance != null) pc.SeamAllowance = Formula(seamAllowance, "seamAllowance");
             if (notes != null) pc.Notes = notes;
             if (layoutX != null) pc.LayoutX = layoutX.Value;
             if (layoutY != null) pc.LayoutY = layoutY.Value;
-            if (region != null) pc.Placement.Region = region;
+            if (region != null) pc.Placement.Region = OneOf(region, "region", Core.Rendering.GarmentRenderer.Regions);
             if (top != null) pc.Placement.Top = top.Value;
             if (offset != null) pc.Placement.Offset = offset.Value;
             if (mirror != null) pc.Placement.Mirror = mirror.Value;
             if (hidden3D != null) pc.Placement.Hidden = hidden3D.Value;
-            if (region != null && !Core.Rendering.GarmentRenderer.Regions.Contains(region))
-                throw new EditException($"Unknown region '{region}'. Known: {string.Join(", ", Core.Rendering.GarmentRenderer.Regions)}");
             if (folded != null) pc.Placement.Folded = folded.Value;
         });
 
@@ -369,20 +378,13 @@ public sealed class SewingTools(McpSession session)
     [Description("Measures between two points of a piece in cm: straight, horizontal (dx) and vertical (dy) distance and, when both lie on the outline, along the edges both ways round.")]
     public string Measure(string piece, string from, string to)
     {
-        try
-        {
-            var source = ProjectEditor.GetPiece(session.Require(), piece);
-            var ev = ProjectEvaluator.Evaluate(session.Require()).Piece(source.Id)!;
-            if (!ev.Points.TryGetValue(from, out var a)) return Error($"No point '{from}' in {source.Name}");
-            if (!ev.Points.TryGetValue(to, out var b)) return Error($"No point '{to}' in {source.Name}");
-            var m = PatternMeasure.Between(ev, a, b);
-            double? R(double? v) => v is { } x ? Math.Round(x, 2) : null;
-            return Ok(new { ok = true, straight = R(m.Straight), dx = R(m.Dx), dy = R(m.Dy), along = R(m.Along), alongOtherWay = R(m.AlongOther) });
-        }
-        catch (EditException ex)
-        {
-            return Error(ex.Message);
-        }
+        var source = ProjectEditor.GetPiece(session.Require(), piece);
+        var ev = ProjectEvaluator.Evaluate(session.Require()).Piece(source.Id)!;
+        if (!ev.Points.TryGetValue(from, out var a)) throw new EditException($"No point '{from}' in {source.Name}");
+        if (!ev.Points.TryGetValue(to, out var b)) throw new EditException($"No point '{to}' in {source.Name}");
+        var m = PatternMeasure.Between(ev, a, b);
+        double? R(double? v) => v is { } x ? Math.Round(x, 2) : null;
+        return Ok(new { ok = true, straight = R(m.Straight), dx = R(m.Dx), dy = R(m.Dy), along = R(m.Along), alongOtherWay = R(m.AlongOther) });
     }
 
     [McpServerTool(Name = "remove_point")]
@@ -405,16 +407,21 @@ public sealed class SewingTools(McpSession session)
         Mutate(p => ProjectEditor.AddSegment(p, piece, from, to, ParseKind(kind), control1, control2, @internal, seamAllowance, fold, label));
 
     [McpServerTool(Name = "list_blocks", ReadOnly = true)]
-    [Description("Lists ready parametric blocks (bodice, sleeve, trousers, skirt, rectangle, circle) that insert_block can add.")]
+    [Description("Lists ready parametric blocks (bodice, sleeve, trousers, skirt, …) for insert_block.")]
     public static string ListBlocks() =>
         string.Join("\n", BlockLibrary.All.Select(b => $"{b.Id}: {b.NameEn} – {b.DescriptionEn}"));
 
     [McpServerTool(Name = "insert_block")]
-    [Description("Inserts a parametric block from list_blocks as a new piece drafted from the project's measurements. Missing measurements and block variables (ease, lengths…) are added; Polish projects get Polish names. Returns the new piece id.")]
+    [Description("Inserts a block from list_blocks as a new piece drafted from the project's measurements; missing measurements and variables (ease, lengths…) are added, named in the project's language. Returns the piece id and its numbered edges, ready for add_seam. Insert bodice blocks before the sleeve so that its cap fits.")]
     public string InsertBlock(string blockId, string? name = null, string? materialId = null)
     {
-        string? id = null;
-        return Mutate(p => id = BlockLibrary.Insert(p, blockId, name, materialId).Id, _ => id);
+        Piece? piece = null;
+        return Mutate(p =>
+        {
+            OneOf(blockId, "block", BlockLibrary.All.Select(b => b.Id));
+            if (materialId != null && p.FindMaterial(materialId) == null) throw new EditException($"No material '{materialId}'");
+            piece = BlockLibrary.Insert(p, blockId, name, materialId);
+        }, p => new { piece!.Id, piece.Name, edges = EdgeInfo(ProjectEvaluator.Evaluate(p).Piece(piece.Id)!) });
     }
 
     [McpServerTool(Name = "split_edge")]
@@ -470,14 +477,17 @@ public sealed class SewingTools(McpSession session)
         {
             var pc = ProjectEditor.GetPiece(p, piece);
             if (index < 0 || index >= pc.Outline.Count) throw new EditException($"Edge {index} out of range (0..{pc.Outline.Count - 1})");
-            if (kind != null) ProjectEditor.SetEdgeCurve(p, pc.Id, index, ParseKind(kind), control1 ?? pc.Outline[index].Control1, control2 ?? pc.Outline[index].Control2);
-            var s = pc.Outline[index];
-            if (seamAllowance != null)
+            if (kind != null || control1 != null || control2 != null)
             {
-                if (seamAllowance.Length == 0) s.SeamAllowance = null;
-                else if (Core.Expressions.Expression.TryParse(seamAllowance, out _, out var err)) s.SeamAllowance = seamAllowance;
-                else throw new EditException(err!);
+                var k = kind != null ? ParseKind(kind) : pc.Outline[index].Kind;
+                var (c1, c2) = (control1 ?? pc.Outline[index].Control1, control2 ?? pc.Outline[index].Control2);
+                if (k == SegmentKind.Quadratic && c1 == null) throw new EditException("Quadratic needs control1");
+                if (k == SegmentKind.Cubic && (c1 == null || c2 == null)) throw new EditException("Cubic needs control1 and control2 (curve_edge creates them for you)");
+                if (k == SegmentKind.Line && (control1 ?? control2) != null) throw new EditException("Line has no control points: pass kind Quadratic or Cubic");
+                ProjectEditor.SetEdgeCurve(p, pc.Id, index, k, c1, c2);
             }
+            var s = pc.Outline[index];
+            if (seamAllowance != null) s.SeamAllowance = seamAllowance.Length == 0 ? null : Formula(seamAllowance, "seamAllowance");
             if (fold != null) s.IsFold = fold.Value;
             if (label != null) s.Label = label;
         });
@@ -516,7 +526,7 @@ public sealed class SewingTools(McpSession session)
         });
 
     private static SegmentKind ParseKind(string kind) =>
-        Enum.TryParse<SegmentKind>(kind, true, out var k) ? k : throw new EditException($"Unknown segment kind '{kind}' (Line, Quadratic, Cubic)");
+        Enum.Parse<SegmentKind>(OneOf(kind, "segment kind", Enum.GetNames<SegmentKind>()));
 
     // ------------------------------------------------------------------ materials, seams, notions, embroidery, instructions
 
@@ -527,10 +537,16 @@ public sealed class SewingTools(McpSession session)
         Mutate(p =>
         {
             var m = ProjectEditor.AddMaterial(p, name, fabric, color, gsm, id);
-            if (pattern != null) m.Pattern = pattern;
-            if (patternColor != null) m.PatternColor = ColorUtil.Normalize(patternColor);
-            if (width != null) m.Width = width.Value;
+            MaterialLook(m, pattern, patternColor, gsm, width);
         }, p => new { id = p.Materials[^1].Id });
+
+    private static void MaterialLook(Material m, string? pattern, string? patternColor, double? gsm, double? width)
+    {
+        if (pattern != null) m.Pattern = OneOf(pattern, "pattern", Patterns);
+        if (patternColor != null) m.PatternColor = Colour(patternColor, "patternColor");
+        if (gsm != null) m.Gsm = InRange(gsm.Value, "gsm", 5, 2000);
+        if (width != null) m.Width = InRange(width.Value, "width", 10, 500);
+    }
 
     [McpServerTool(Name = "update_material")]
     [Description("Changes material properties; only given values change.")]
@@ -540,20 +556,9 @@ public sealed class SewingTools(McpSession session)
         {
             var m = p.FindMaterial(id) ?? throw new EditException($"No material '{id}'");
             if (name != null) m.Name = name;
-            if (fabric != null)
-            {
-                if (!FabricTypes.All.Contains(fabric)) throw new EditException($"Unknown fabric '{fabric}'");
-                m.Fabric = fabric;
-            }
-            if (color != null)
-            {
-                if (!ColorUtil.IsValid(color)) throw new EditException("Invalid colour");
-                m.Color = ColorUtil.Normalize(color);
-            }
-            if (gsm != null) m.Gsm = gsm;
-            if (pattern != null) m.Pattern = pattern;
-            if (patternColor != null) m.PatternColor = ColorUtil.Normalize(patternColor);
-            if (width != null) m.Width = width.Value;
+            if (fabric != null) m.Fabric = OneOf(fabric, "fabric", FabricTypes.All);
+            if (color != null) m.Color = Colour(color, "color");
+            MaterialLook(m, pattern, patternColor, gsm, width);
         });
 
     [McpServerTool(Name = "remove_material")]
@@ -561,27 +566,93 @@ public sealed class SewingTools(McpSession session)
     public string RemoveMaterial(string id) => Mutate(p => ProjectEditor.RemoveMaterial(p, id));
 
     [McpServerTool(Name = "add_seam")]
-    [Description("Declares that outline edge edgeA of pieceA is sewn to edge edgeB of pieceB (0-based indexes). Thread colour and topstitch rows (0-3) appear in the 3D preview; check_pattern verifies the lengths in every size. A side made of several edges (waistband to front + back, sleeve to back + yoke): list the rest in moreA / moreB as pieceId:edgeIndex. ease = intended difference A - B: cm formula (3) or percent of B (-15% for stretched ribbing).")]
-    public string AddSeam(string pieceA, int edgeA, string pieceB, int edgeB, string? threadColor = null, int topstitchRows = 0, string? name = null,
+    [Description("Sews outline edge edgeA of pieceA to edgeB of pieceB (0-based). One seam per real seam; an edge can be sewn once. A side made of several edges (waistband to front + back): the rest in moreA / moreB as pieceId:edgeIndex. ease = intended difference A - B in cm (3) or percent of B (-15% for stretched ribbing). check_pattern compares the lengths.")]
+    public string AddSeam(string pieceA, int edgeA, string pieceB, int edgeB, string? threadColor = null, [Description("0-3")] int topstitchRows = 0, string? name = null,
         List<string>? moreA = null, List<string>? moreB = null, string? ease = null) =>
         Mutate(p =>
         {
-            var seam = ProjectEditor.AddSeam(p, pieceA, edgeA, pieceB, edgeB, threadColor, topstitchRows, name);
+            var seam = ProjectEditor.AddSeam(p, pieceA, edgeA, pieceB, edgeB, null, 0, name);
             foreach (var (list, sideA) in new[] { (moreA, true), (moreB, false) })
-            foreach (var item in list ?? [])
-            {
-                var colon = item.LastIndexOf(':');
-                if (colon <= 0 || !int.TryParse(item[(colon + 1)..], out var edge)) throw new EditException($"'{item}' is not pieceId:edgeIndex");
-                ProjectEditor.AddSeamEdge(p, seam.Id, sideA, item[..colon], edge);
-            }
-            ProjectEditor.SetSeamEase(p, seam.Id, ease);
-        }, p => new { id = p.Seams[^1].Id });
+            foreach (var (piece, edge) in Edges(p, list ?? []))
+                ProjectEditor.AddSeamEdge(p, seam.Id, sideA, piece, edge);
+            SeamLook(p, seam, threadColor, topstitchRows, ease);
+        }, p => SeamResult(p, p.Seams[^1]));
+
+    [McpServerTool(Name = "update_seam")]
+    [Description("Corrects a seam (id or name); only given values change. a and b replace the whole side, e.g. [\"front:0\",\"back:0\"]. ease \"\" = none.")]
+    public string UpdateSeam(string id, List<string>? a = null, List<string>? b = null, string? ease = null, string? name = null, string? threadColor = null,
+        [Description("0-3")] int? topstitchRows = null)
+    {
+        Seam? seam = null;
+        return Mutate(p =>
+        {
+            seam = ProjectEditor.GetSeam(p, id);
+            if (!seam.SetEdges(a == null ? seam.SideA().ToList() : Edges(p, a), b == null ? seam.SideB().ToList() : Edges(p, b)))
+                throw new EditException("A side of a seam needs at least one edge");
+            if (name != null) seam.Name = name;
+            SeamLook(p, seam, threadColor, topstitchRows, ease ?? seam.Ease);
+        }, p => SeamResult(p, seam!));
+    }
+
+    [McpServerTool(Name = "remove_seam")]
+    [Description("Removes a seam (id or name).")]
+    public string RemoveSeam(string id) => Mutate(p => ProjectEditor.RemoveSeam(p, ProjectEditor.GetSeam(p, id)));
+
+    private static List<(string Piece, int Edge)> Edges(Project p, List<string> items) => items.Select(item =>
+    {
+        var colon = item.LastIndexOf(':');
+        if (colon <= 0 || !int.TryParse(item[(colon + 1)..], out var edge)) throw new EditException($"'{item}' is not pieceId:edgeIndex");
+        var piece = ProjectEditor.GetPiece(p, item[..colon]);
+        if (edge < 0 || edge >= piece.Outline.Count) throw new EditException($"{piece.Name} has edges 0..{piece.Outline.Count - 1}, not {edge}");
+        return (piece.Id, edge);
+    }).ToList();
+
+    private static void SeamLook(Project p, Seam seam, string? threadColor, int? topstitchRows, string? ease)
+    {
+        if (threadColor != null) seam.ThreadColor = threadColor.Length == 0 ? "" : Colour(threadColor, "threadColor");
+        if (topstitchRows != null) seam.TopstitchRows = InRange(topstitchRows.Value, "topstitchRows", 0, 3);
+        ProjectEditor.SetSeamEase(p, seam.Id, ease);
+        ProjectEditor.RequireUnsewnEdges(p, seam);
+    }
+
+    /// <summary>The compared lengths come back at once, so a wrong edge is noticed when the seam is made.</summary>
+    private static object SeamResult(Project p, Seam seam)
+    {
+        var m = SeamCheck.Measure(ProjectEvaluator.Evaluate(p), seam);
+        return new { seam.Id, lengthA = N(m.A), lengthB = N(m.B), fits = m.Ok, m.Error };
+    }
 
     [McpServerTool(Name = "add_accessory")]
-    [Description("Adds a notion on a piece. type: button, zipper, ribbon, patch, snap, clip, fringe, rivet, buckle, drawstring, lace, label. Position x,y are formulas in piece coordinates; linear types (zipper, ribbon, fringe, lace, drawstring) also need x2,y2; count>1 repeats evenly from (x,y) to (x2,y2) (e.g. buttons on a placket). finish: plastic, metal, wood, horn, pearl, fabric, leather.")]
+    [Description("Adds a notion on a piece. type: button, zipper, ribbon, patch, snap, clip, fringe, rivet, buckle, drawstring, lace, label. x,y are formulas in piece coordinates; zipper, ribbon, fringe, lace and drawstring also need x2,y2; count>1 repeats evenly from (x,y) to (x2,y2). finish: plastic, metal, wood, horn, pearl, fabric, leather.")]
     public string AddAccessory(string type, string piece, string x, string y, string? x2 = null, string? y2 = null, int count = 1,
         [Description("Diameter / width in cm")] double size = 1.2, string color = "#F2F2F2", string finish = "plastic", string? name = null, string? text = null) =>
-        Mutate(p => ProjectEditor.AddAccessory(p, type, piece, x, y, x2, y2, count, size, color, finish, name, text), p => new { id = p.Accessories[^1].Id });
+        Mutate(p =>
+        {
+            InRange(count, "count", 1, 500);
+            CheckAccessory(ProjectEditor.AddAccessory(p, type, piece, x, y, x2, y2, count, size, color, finish, name, text));
+        }, p => new { id = p.Accessories[^1].Id });
+
+    [McpServerTool(Name = "update_accessory")]
+    [Description("Changes a notion by id; only given values change.")]
+    public string UpdateAccessory(string id, string? type = null, string? piece = null, string? x = null, string? y = null, string? x2 = null, string? y2 = null, int? count = null,
+        double? size = null, string? color = null, string? finish = null, string? name = null, string? text = null) =>
+        Mutate(p =>
+        {
+            var a = p.Accessories.FirstOrDefault(z => z.Id == id) ?? throw new EditException($"No accessory '{id}'");
+            if (type != null) a.Type = OneOf(type, "type", AccessoryTypes.All);
+            if (piece != null) a.PieceId = ProjectEditor.GetPiece(p, piece).Id;
+            if (x != null) a.X = Formula(x, "x");
+            if (y != null) a.Y = Formula(y, "y");
+            if (x2 != null) a.X2 = Formula(x2, "x2");
+            if (y2 != null) a.Y2 = Formula(y2, "y2");
+            if (count != null) a.Count = count.Value;
+            if (size != null) a.Size = size.Value;
+            if (color != null) a.Color = Colour(color, "color");
+            if (finish != null) a.Finish = finish;
+            if (name != null) a.Name = name;
+            if (text != null) a.Text = text;
+            CheckAccessory(a);
+        });
 
     [McpServerTool(Name = "remove_accessory")]
     [Description("Removes a notion by id.")]
@@ -594,13 +665,16 @@ public sealed class SewingTools(McpSession session)
     [McpServerTool(Name = "add_embroidery_stroke")]
     [Description("Adds a free-hand embroidery stroke on a piece. points: flat list x0,y0,x1,y1,... in piece cm. stitch: running, backstitch, satin, chain, stem, cross, french-knot, fill (closed shapes). width in mm.")]
     public string AddEmbroideryStroke(string piece, List<double> points, string color, string stitch = "satin", double width = 2, bool closed = false, string? embroideryName = null) =>
-        Mutate(p => ProjectEditor.AddEmbroideryStroke(p, piece, points, color, stitch, width, closed, embroideryName));
+        Mutate(p => ProjectEditor.AddEmbroideryStroke(p, piece, points, color, OneOf(stitch, "stitch", Stitches), InRange(width, "width (mm)", 0.1, 100), closed, embroideryName));
 
     [McpServerTool(Name = "add_text_embroidery")]
     [Description("Embroiders text (monogram / lettering) on a piece using a built-in single-stroke font. x,y = top-left in piece cm, height in cm.")]
     public string AddTextEmbroidery(string piece, string text, double x, double y, double height, string color, string stitch = "satin", double width = 1.5) =>
         Mutate(p =>
         {
+            InRange(height, "height", 0.2, 100);
+            OneOf(stitch, "stitch", Stitches);
+            InRange(width, "width (mm)", 0.1, 100);
             foreach (var stroke in StrokeFont.Layout(text, x, y, height))
                 ProjectEditor.AddEmbroideryStroke(p, piece, stroke, color, stitch, width, false, "Text: " + text);
         });
@@ -617,19 +691,22 @@ public sealed class SewingTools(McpSession session)
     [McpServerTool(Name = "add_instruction_step")]
     [Description("Adds a sewing instruction step (Markdown body). pieces/seams list ids involved (shown in the 3D step view). index inserts at a position.")]
     public string AddInstructionStep(string title, string body, List<string>? pieces = null, List<string>? seams = null, int? index = null) =>
-        Mutate(p => ProjectEditor.AddInstruction(p, title, body, pieces, seams, index));
+        Mutate(p =>
+        {
+            if (index != null) InRange(index.Value, "index", 0, p.Instructions.Count);
+            ProjectEditor.AddInstruction(p, title, body, pieces, seams == null ? null : SeamIds(p, seams), index);
+        });
 
     [McpServerTool(Name = "update_instruction_step")]
     [Description("Edits instruction step `index` (0-based). Only given values change.")]
     public string UpdateInstructionStep(int index, string? title = null, string? body = null, List<string>? pieces = null, List<string>? seams = null) =>
         Mutate(p =>
         {
-            if (index < 0 || index >= p.Instructions.Count) throw new EditException("Index out of range");
-            var s = p.Instructions[index];
+            var s = Step(p, index);
             if (title != null) s.Title = title;
             if (body != null) s.Body = body;
             if (pieces != null) s.Pieces = pieces.Select(x => ProjectEditor.GetPiece(p, x).Id).ToList();
-            if (seams != null) s.Seams = [.. seams];
+            if (seams != null) s.Seams = SeamIds(p, seams);
         });
 
     [McpServerTool(Name = "add_step_figure")]
@@ -639,25 +716,22 @@ public sealed class SewingTools(McpSession session)
         string? notes = null, string? materialId = null) =>
         Mutate(p =>
         {
-            if (index < 0 || index >= p.Instructions.Count) throw new EditException("Index out of range");
-            var step = p.Instructions[index];
-            var ev = ProjectEvaluator.Evaluate(p);
+            var step = Step(p, index);
             List<StepFigure> figs = kind switch
             {
                 "auto" => FigureFactory.ForStep(p, step),
-                "seam" => [FigureFactory.ForSeam(p, p.Seams.FirstOrDefault(x => x.Id == seamId) ?? throw new EditException($"No seam '{seamId}'"))],
-                "pieces" => [FigureFactory.ForPieces(p, (pieceIds ?? step.Pieces).Select(x => ProjectEditor.GetPiece(p, x).Id), side)],
-                "section" => [FigureFactory.Section(sectionType ?? throw new EditException("sectionType is required"))],
-                "machine" => [FigureFactory.Machine(stitch ?? "straight", length, width, needle ?? "", foot ?? "", notes: notes ?? "")],
-                "cutting" => [FigureFactory.Cutting(materialId)],
-                _ => throw new EditException($"Unknown figure kind '{kind}'"),
+                "seam" => [FigureFactory.ForSeam(p, ProjectEditor.GetSeam(p, seamId ?? throw new EditException("seamId is required")))],
+                "pieces" => [FigureFactory.ForPieces(p, (pieceIds ?? step.Pieces).Select(x => ProjectEditor.GetPiece(p, x).Id), OneOf(side, "side", ["right", "wrong"]))],
+                "section" => [FigureFactory.Section(OneOf(sectionType ?? "", "sectionType", SectionTypes.All))],
+                "machine" => [FigureFactory.Machine(OneOf(stitch ?? "straight", "stitch", MachineStitches.All), InRange(length, "length (mm)", 0, 20), InRange(width, "width (mm)", 0, 20), needle ?? "", foot ?? "", notes: notes ?? "")],
+                "cutting" => [FigureFactory.Cutting(materialId == null || p.FindMaterial(materialId) != null ? materialId : throw new EditException($"No material '{materialId}'"))],
+                _ => throw new EditException($"Unknown figure kind '{kind}'. Use one of: auto, seam, pieces, section, machine, cutting"),
             };
             foreach (var f in figs)
             {
                 if (caption != null) f.Caption = caption;
                 ProjectEditor.AddFigure(p, index, f);
             }
-            _ = ev;
         });
 
     [McpServerTool(Name = "add_step_image")]
@@ -665,6 +739,7 @@ public sealed class SewingTools(McpSession session)
     public string AddStepImage(int index, [Description("Absolute path of a .jpg or .png file")] string path, string? caption = null) =>
         Mutate(p =>
         {
+            Step(p, index);
             var img = ProjectEditor.AddImage(p, File.ReadAllBytes(path), Path.GetFileName(path));
             ProjectEditor.AddFigure(p, index, new StepFigure { Kind = FigureKinds.Image, ImageId = img.Id, Caption = caption ?? "" });
         });
@@ -674,8 +749,7 @@ public sealed class SewingTools(McpSession session)
     public string RemoveStepFigure(int index, int figure) =>
         Mutate(p =>
         {
-            if (index < 0 || index >= p.Instructions.Count) throw new EditException("Index out of range");
-            var figs = p.Instructions[index].Figures;
+            var figs = Step(p, index).Figures;
             if (figure < 0 || figure >= figs.Count) throw new EditException("Figure out of range");
             figs.RemoveAt(figure);
             ProjectEditor.RemoveUnusedImages(p);
@@ -686,9 +760,8 @@ public sealed class SewingTools(McpSession session)
     public string SetStepPose(int index, string piece, double x = 0, double y = 0, double z = 0, double rotX = 0, double rotY = 0, double rotZ = 0, bool flipped = false) =>
         Mutate(p =>
         {
-            if (index < 0 || index >= p.Instructions.Count) throw new EditException("Index out of range");
             var pc = ProjectEditor.GetPiece(p, piece);
-            p.Instructions[index].Poses[pc.Id] = new PieceTransform { X = x, Y = y, Z = z, RotX = rotX, RotY = rotY, RotZ = rotZ, Flipped = flipped };
+            Step(p, index).Poses[pc.Id] = new PieceTransform { X = x, Y = y, Z = z, RotX = rotX, RotY = rotY, RotZ = rotZ, Flipped = flipped };
         });
 
     [McpServerTool(Name = "remove_instruction_step")]
@@ -696,8 +769,7 @@ public sealed class SewingTools(McpSession session)
     public string RemoveInstructionStep(int index) =>
         Mutate(p =>
         {
-            if (index < 0 || index >= p.Instructions.Count) throw new EditException("Index out of range");
-            p.Instructions.RemoveAt(index);
+            p.Instructions.Remove(Step(p, index));
         });
 
     // ------------------------------------------------------------------ evaluation & export
@@ -707,11 +779,16 @@ public sealed class SewingTools(McpSession session)
     public string Evaluate([Description("Optional measurement overrides")] Dictionary<string, double>? measurements = null)
     {
         var p = session.Require();
+        foreach (var (name, value) in measurements ?? [])
+        {
+            if (p.Measurements.All(m => m.Name != name)) throw new EditException($"Unknown measurement '{name}'");
+            CheckMeasurement(name, value);
+        }
         var ev = ProjectEvaluator.Evaluate(p, measurements);
         return Ok(new
         {
             ok = !ev.AllErrors.Any(),
-            problems = ev.AllErrors.Select(e => e.ToString()),
+            problems = Problems(ev),
             pieces = ev.Pieces.Select(x => new
             {
                 x.Source.Id, x.Source.Name, valid = x.IsValid,
@@ -721,24 +798,26 @@ public sealed class SewingTools(McpSession session)
             seams = p.Seams.Select(s =>
             {
                 var m = SeamCheck.Measure(ev, s);
-                return new { s.Name, lengthA = N(m.A), lengthB = N(m.B), ease = N(m.Ease), ok = m.Ok, error = m.Error };
+                return new { s.Id, s.Name, lengthA = N(m.A), lengthB = N(m.B), ease = N(m.Ease), ok = m.Ok, error = m.Error };
             }),
             fabricCm2 = ev.FabricAreaByMaterial().ToDictionary(kv => kv.Key, kv => N(kv.Value)),
         });
     }
 
     [McpServerTool(Name = "check_pattern", ReadOnly = true)]
-    [Description("Checks the pattern in the default measurements and in every size: formulas, closed outlines, seam lengths (several edges, darts and intended ease included), pieces wider than the fabric, missing grain lines, sizes lacking a measurement the pattern uses. Run it before exporting.")]
+    [Description("Checks the pattern in the default measurements and in every size: formulas, closed outlines, seam lengths (several edges, darts and intended ease included), pieces wider than the fabric, missing grain lines, parts without seams, edges sewn twice, sizes lacking a measurement the pattern uses. Run it before exporting.")]
     public string CheckPattern()
     {
         var issues = PatternCheck.Run(session.Require());
         return Ok(new { ok = issues.Count == 0, issues = issues.Select(i => new { kind = i.Kind.ToString(), i.Message, i.PieceId, i.SeamId, sizes = i.AllSizes ? "all" : string.Join(", ", i.Sizes) }) });
     }
 
+    private string ExportLanguage(string? language) => language == null ? session.Language : OneOf(language, "language", ["pl", "en"]);
+
     [McpServerTool(Name = "export_pdf")]
     [Description("Exports the pattern as a printable 1:1 PDF (tiled on A4/A3/Letter sheets with an assembly map and a 5 cm test square, or one large Plotter page). Uses the active profile unless `profile` is given; with `nested` every measurement profile (size) is drawn on one nested pattern, each in its own colour and line style.")]
     public string ExportPdf(string path, [Description("A4, A3, Letter or Plotter")] string paper = "A4", bool landscape = false,
-        string? profile = null, [Description("pl or en")] string language = "en",
+        string? profile = null, [Description("pl or en (default: the project's)")] string? language = null,
         [Description("Print all sizes (measurement profiles) nested on one pattern")] bool nested = false)
     {
         var p = session.Require();
@@ -747,11 +826,12 @@ public sealed class SewingTools(McpSession session)
         var ev = ProjectEvaluator.Evaluate(clone);
         var doc = PrintExporter.Export(ev, new PrintOptions
         {
-            Paper = Enum.TryParse<PaperSize>(paper, true, out var ps) ? ps : PaperSize.A4,
-            Landscape = landscape, Language = language,
+            Paper = Enum.Parse<PaperSize>(OneOf(paper, "paper", Enum.GetNames<PaperSize>())),
+            Landscape = landscape, Language = ExportLanguage(language),
             ProfileName = nested ? string.Join(", ", clone.Profiles.Select(x => x.Name)) : string.IsNullOrEmpty(clone.ActiveProfile) ? null : clone.ActiveProfile,
             NestedSizes = nested ? (clone.Profiles.Count >= 2 ? NestedSizes.Evaluate(clone) : throw new EditException("Nested printing needs at least two measurement profiles.")) : null,
         });
+        path = Out(path);
         doc.Save(path);
         return Ok(new { ok = true, path, pages = doc.Pages.Count });
     }
@@ -759,14 +839,15 @@ public sealed class SewingTools(McpSession session)
     [McpServerTool(Name = "export_projector_pdf")]
     [Description("Exports a PDF for cutting with a projector: a calibration grid, then one untiled 1:1 page per fabric with the cutting layout of every piece copy on the open fabric, in bold lines (pieces cut on the fold are shown whole).")]
     public string ExportProjectorPdf(string path, string? profile = null, [Description("Light lines on black, for dark fabric")] bool dark = false,
-        [Description("Show stitching lines as well as cutting lines")] bool seamLines = true, [Description("pl or en")] string language = "en")
+        [Description("Show stitching lines as well as cutting lines")] bool seamLines = true, [Description("pl or en (default: the project's)")] string? language = null)
     {
         var clone = ProjectSerializer.Clone(session.Require());
         if (profile != null) ProjectEditor.SetActiveProfile(clone, profile);
         var doc = ProjectorExporter.Export(ProjectEvaluator.Evaluate(clone), new ProjectorOptions
         {
-            Dark = dark, ShowSeamLine = seamLines, Language = language, ProfileName = string.IsNullOrEmpty(clone.ActiveProfile) ? null : clone.ActiveProfile,
+            Dark = dark, ShowSeamLine = seamLines, Language = ExportLanguage(language), ProfileName = string.IsNullOrEmpty(clone.ActiveProfile) ? null : clone.ActiveProfile,
         });
+        path = Out(path);
         doc.Save(path);
         return Ok(new { ok = true, path, pages = doc.Pages.Count });
     }
@@ -779,26 +860,28 @@ public sealed class SewingTools(McpSession session)
         if (profile != null) ProjectEditor.SetActiveProfile(clone, profile);
         if (allSizes && clone.Profiles.Count == 0) throw new EditException("The project has no measurement profiles.");
         var sizes = allSizes ? NestedSizes.Evaluate(clone) : [new SizeVariant(clone.ActiveProfile, ProjectEvaluator.Evaluate(clone))];
+        path = Out(path);
         DxfExporter.Save(sizes, path);
         return Ok(new { ok = true, path, sizes = sizes.Select(s => s.Name) });
     }
 
     [McpServerTool(Name = "export_booklet_pdf")]
     [Description("Exports an A4 sewing booklet PDF: cover with 3D renders, shopping list (fabric lengths from a cutting layout, notions, threads), measurements, cutting plan, the project description and every instruction step illustrated in 3D.")]
-    public string ExportBookletPdf(string path, string? profile = null, [Description("pl or en")] string language = "en")
+    public string ExportBookletPdf(string path, string? profile = null, [Description("pl or en (default: the project's)")] string? language = null)
     {
         var p = session.Require();
         var clone = ProjectSerializer.Clone(p);
         if (profile != null) ProjectEditor.SetActiveProfile(clone, profile);
         var doc = BookletExporter.Export(ProjectEvaluator.Evaluate(clone), new BookletOptions
         {
-            Language = language, ProfileName = string.IsNullOrEmpty(clone.ActiveProfile) ? null : clone.ActiveProfile,
+            Language = ExportLanguage(language), ProfileName = string.IsNullOrEmpty(clone.ActiveProfile) ? null : clone.ActiveProfile,
         });
+        path = Out(path);
         doc.Save(path);
         return Ok(new { ok = true, path, pages = doc.Pages.Count });
     }
 
-    [McpServerTool(Name = "get_shopping_list")]
+    [McpServerTool(Name = "get_shopping_list", ReadOnly = true)]
     [Description("Bill of materials: fabric needed per material (length to buy from a cutting layout on the fabric width, area), notions with quantities and thread colours.")]
     public string GetShoppingList(string? profile = null)
     {
@@ -820,6 +903,7 @@ public sealed class SewingTools(McpSession session)
     public string ExportSvg(string path, bool showPointNames = false)
     {
         var ev = ProjectEvaluator.Evaluate(session.Require());
+        path = Out(path);
         SvgExporter.Save(PatternRenderer.Render(ev, new RenderOptions { Title = ev.Source.Name, ShowPointNames = showPointNames, ShowConstruction = showPointNames }), path);
         return Ok(new { ok = true, path });
     }
@@ -829,18 +913,15 @@ public sealed class SewingTools(McpSession session)
     public string RenderPreview(string path, string view = "3d", double angle = 20, int width = 900, int height = 1100, int? step = null)
     {
         var p = session.Require();
-        try
-        {
-            var png = view == "pattern"
-                ? Core.Rendering.PatternImage.RenderPng(ProjectEvaluator.Evaluate(p), width, height)
-                : Core.Rendering.GarmentRenderer.RenderPng(p, width, height, angle, step);
-            File.WriteAllBytes(path, png);
-            return Ok(new { ok = true, path });
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            return Error(ex.Message);
-        }
+        InRange(width, "width", 100, 4000);
+        InRange(height, "height", 100, 4000);
+        if (step != null) Step(p, step.Value);
+        path = Out(path);
+        var png = OneOf(view, "view", ["pattern", "3d"]) == "pattern"
+            ? Core.Rendering.PatternImage.RenderPng(ProjectEvaluator.Evaluate(p), width, height)
+            : Core.Rendering.GarmentRenderer.RenderPng(p, width, height, angle, step);
+        File.WriteAllBytes(path, png);
+        return Ok(new { ok = true, path });
     }
 }
 

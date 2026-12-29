@@ -158,7 +158,8 @@ mają być cięte. Przy włączonej opcji *Wszystkie rozmiary* plik zawiera każ
 
 Skopiuj konfigurację ze strony startowej do ustawień MCP swojego agenta (np. Claude Desktop). Agent może tworzyć
 i edytować projekty, renderować podgląd i eksportować PDF. Jeśli ten sam plik jest otwarty w SewingCAD, zmiany
-agenta pojawiają się w edytorze automatycznie.
+agenta pojawiają się w edytorze automatycznie, a agent przed każdym krokiem wczytuje to, co zapiszesz w edytorze. Swoje
+zmiany potrafi cofnąć i nie zastąpi istniejącego pliku bez wyraźnego polecenia.
 
 ## Skróty
 

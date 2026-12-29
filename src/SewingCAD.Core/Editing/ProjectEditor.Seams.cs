@@ -18,6 +18,26 @@ public static partial class ProjectEditor
         (sideA ? seam.MoreA : seam.MoreB).Add(new SeamEdge { Piece = piece.Id, Edge = edge });
     }
 
+    /// <summary>
+    /// Refuses edges that another seam already sews. The editor lets a duplicate exist while the user is still picking edges
+    /// (the pattern check lists it), so <see cref="AddSeam"/> itself does not call this.
+    /// </summary>
+    public static void RequireUnsewnEdges(Project p, Seam seam)
+    {
+        foreach (var (first, second, pieceId, edge) in EdgesSewnTwice(p))
+            if (first == seam || second == seam)
+                throw new EditException(CoreText.F("Edge {0} of {1} is already sewn by the seam '{2}'", edge, GetPiece(p, pieceId).Name, (first == seam ? second : first).Name));
+    }
+
+    /// <summary>Pairs of seams that sew the same edge.</summary>
+    public static IEnumerable<(Seam First, Seam Second, string Piece, int Edge)> EdgesSewnTwice(Project p)
+    {
+        var owner = new Dictionary<(string Piece, int Edge), Seam>();
+        foreach (var seam in p.Seams)
+        foreach (var edge in seam.AllEdges().Distinct())
+            if (!owner.TryAdd(edge, seam)) yield return (owner[edge], seam, edge.Piece, edge.Edge);
+    }
+
     /// <summary>Sets the intended length difference of a seam ("3", "stand*2", "-15%"; empty = none).</summary>
     public static void SetSeamEase(Project p, string seamId, string? ease)
     {
