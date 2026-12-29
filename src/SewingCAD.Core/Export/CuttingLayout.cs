@@ -141,7 +141,7 @@ public static class CuttingLayout
     }
 
     /// <summary>Raster of one outline: per grid row the occupied cells as a bit set.</summary>
-    private sealed class Mask
+    internal sealed class Mask
     {
         public required ulong[][] Rows;
         public int Width;
@@ -199,7 +199,7 @@ public static class CuttingLayout
     }
 
     /// <summary>The fabric as rows of occupied cells, growing in length as pieces are added.</summary>
-    private sealed class FabricGrid(int columns)
+    internal sealed class FabricGrid(int columns)
     {
         private readonly List<ulong[]> _rows = [];
         private readonly int _words = (columns + 63) / 64 + 8; // slack for pieces wider than the fabric
@@ -221,7 +221,7 @@ public static class CuttingLayout
             }
         }
 
-        private bool Fits(Mask m, int x, int y)
+        public bool Fits(Mask m, int x, int y)
         {
             for (var r = 0; r < m.Height; r++)
             {

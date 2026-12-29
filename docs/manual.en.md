@@ -122,7 +122,9 @@ column previews the page as it prints in the sewing booklet.
 
 *Print* creates a 1:1 PDF and opens it in your PDF viewer (print at **100 %** scale). *Export* saves PDF, SVG, DXF or a projector file.
 The PDF has a cover page with the measurements, a piece list, a sheet assembly map and a **5 cm test square** – measure
-it after printing. Sheets have alignment marks; A4, A3, Letter and a single plotter sheet are available.
+it after printing. Pieces are arranged to use as few sheets as possible (some may be turned a quarter), blank sheets are
+left out (grey on the map), and diamonds with the neighbour's number show how to join them. A4, A3, Letter and a single
+plotter sheet are available.
 In the print settings (⚙), *All sizes nested on one pattern* prints every measurement profile (e.g. S–XL) at once,
 each in its own colour and line style – like a magazine pattern sheet.
 

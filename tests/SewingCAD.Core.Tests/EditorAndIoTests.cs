@@ -119,8 +119,8 @@ public class EditorAndIoTests
         p.Pieces[0].Notches.Add("B");
         var ev = ProjectEvaluator.Evaluate(p);
         var doc = PrintExporter.Export(ev, new PrintOptions { Language = "pl", ProfileName = "Łukasz" });
-        // 24 x 62 cm cut piece (+label/margins) on A4 (19 x 27.7 usable) => 2 columns x 3 rows + cover
-        Assert.Equal(1 + 2 * 3, doc.Pages.Count);
+        // 24 x 62 cm cut piece on A4 (19 x 27.7 usable): turned a quarter it needs 4 x 1 sheets instead of 2 x 3, + cover
+        Assert.Equal(1 + 4, doc.Pages.Count);
         var bytes = doc.ToBytes();
         var text = Encoding.Latin1.GetString(bytes);
         Assert.StartsWith("%PDF-1.4", text);

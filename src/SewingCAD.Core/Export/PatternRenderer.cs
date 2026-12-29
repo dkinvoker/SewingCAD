@@ -1,5 +1,6 @@
 using SewingCAD.Core.Evaluation;
 using SewingCAD.Core.Geometry;
+using SewingCAD.Core.Localization;
 using SewingCAD.Core.Model;
 
 namespace SewingCAD.Core.Export;
@@ -22,6 +23,8 @@ public sealed class RenderOptions
     public bool ExpandCutCount { get; set; }
     public string? Title { get; set; }
     public string? Subtitle { get; set; }
+    /// <summary>"pl" or "en" for the texts written on the pieces; null = the language of the application.</summary>
+    public string? Language { get; set; }
 }
 
 /// <summary>Turns an evaluated project into a 1:1 vector drawing of all pattern pieces.</summary>
@@ -91,11 +94,11 @@ public static class PatternRenderer
         if (options.ShowSeamLine && piece.SeamLine.Count >= 3)
             d.Line(Tr(piece.SeamLine), true, SeamColor, 0.25, [3, 1.5]);
 
-        foreach (var e in piece.Edges.Where(e => e.Source.IsFold))
+        var pl = (options.Language ?? CoreText.Language) == "pl";
+        foreach (var e in piece.Edges.Where(e => e.Source.IsFold && e.Points.Count > 1))
         {
             d.Line(Tr(e.Points), false, CutColor, 0.6, [8, 2, 1, 2]);
-            var mid = e.Points[e.Points.Count / 2] + offset;
-            d.Text(mid + new Vec2(0.3, -0.3), "FOLD / ZAGIĘCIE", 0.35, CutColor);
+            FoldText(d, piece, e, offset, pl);
         }
 
         foreach (var line in piece.InternalLines)
@@ -129,17 +132,86 @@ public static class PatternRenderer
             }
         }
 
-        if (options.ShowLabels && piece.SeamLine.Count >= 3)
+        if (options.ShowLabels && piece.SeamLine.Count >= 3) Label(d, project, piece, offset, pl);
+    }
+
+    /// <summary>"Cut 2 (mirrored pair)" – how many times and how a piece is cut.</summary>
+    public static string CutText(Piece piece, bool pl)
+    {
+        var n = Math.Max(1, piece.CutCount);
+        var text = pl ? $"Wytnij {n} szt." : $"Cut {n}";
+        if (piece.CutOnFold) text += pl ? " na złożeniu" : " on the fold";
+        if (piece.MirroredPair) text += pl ? (n > 2 ? " (lustrzane pary)" : " (lustrzane)") : (n > 2 ? " (mirrored pairs)" : " (mirrored pair)");
+        return text;
+    }
+
+    private static void FoldText(Drawing d, EvaluatedPiece piece, EvaluatedSegment edge, Vec2 offset, bool pl)
+    {
+        var mid = edge.Points.Count == 2 ? Vec2.Lerp(edge.Points[0], edge.Points[1], 0.5) : edge.Points[edge.Points.Count / 2];
+        var along = (edge.Points[^1] - edge.Points[0]).Normalized;
+        // written along the fold, read from the left or from the bottom
+        if (along.X < -1e-6 || Math.Abs(along.X) <= 1e-6 && along.Y > 0) along *= -1;
+        var up = new Vec2(along.Y, -along.X);
+        var inward = Polygon.Contains(piece.SeamLine, mid + up * 0.3) ? up : up * -1;
+        var at = mid + inward * (inward == up ? 0.2 : 0.55);
+        d.Text(at + offset, pl ? "NA ZŁOŻENIU" : "PLACE ON FOLD", 0.4, CutColor, TextAnchor.Middle,
+            Math.Atan2(along.Y, along.X) * 180 / Math.PI);
+    }
+
+    /// <summary>Name, how to cut and material, sized to fit the piece; written along a narrow upright piece.</summary>
+    private static void Label(Drawing d, Project project, EvaluatedPiece piece, Vec2 offset, bool pl)
+    {
+        var at = LabelPoint(piece) + offset;
+        var box = piece.Bounds;
+        var upright = box.Height > box.Width * 2 && box.Width < 12;
+        var (length, across) = upright ? (box.Height, box.Width) : (box.Width, box.Height);
+        var material = project.FindMaterial(piece.Source.MaterialId)?.Name;
+        var lines = new List<(string Text, double Scale, string Color)>
         {
-            var c = LabelPoint(piece) + offset;
-            var material = project.FindMaterial(piece.Source.MaterialId);
-            var cut = $"{piece.Source.CutCount}x" + (piece.Source.CutOnFold ? " (fold)" : "") + (piece.Source.MirroredPair ? " (pair)" : "");
-            var size = Math.Clamp(Math.Min(piece.Bounds.Width, piece.Bounds.Height) / 12, 0.35, 1.0);
-            d.Text(c, piece.Source.Name, size, "#000000", TextAnchor.Middle);
-            d.Text(c + new Vec2(0, size * 1.1), $"{project.Name} • {cut}", size * 0.55, "#333333", TextAnchor.Middle);
-            if (material != null)
-                d.Text(c + new Vec2(0, size * 1.9), material.Name, size * 0.55, "#333333", TextAnchor.Middle);
+            (piece.Source.Name, 1, "#000000"),
+            (CutText(piece.Source, pl), 0.65, "#000000"),
+        };
+        if (!string.IsNullOrEmpty(material)) lines.Add((material, 0.55, "#333333"));
+        lines.Add((project.Name, 0.45, "#555555"));
+        // a strip has room for one line only
+        if (across < 6) lines = [(string.Join(" · ", lines.Take(2).Select(l => l.Text)), 0.65, "#000000")];
+
+        var widest = lines.Max(l => PdfText.MeasureWidth(l.Text, l.Scale));
+        var size = Math.Clamp(Math.Min(across / 12, length * 0.85 / widest), 0.35, 1.0);
+        at = BesideGrain(piece, offset, at, widest * size, lines.Count * size * 0.9, upright);
+        var (sin, cos) = upright ? (-1.0, 0.0) : (0.0, 1.0);
+        var down = lines.Count == 1 ? size * 0.2 : 0.0;
+        foreach (var (text, scale, color) in lines)
+        {
+            // never smaller than what can be read
+            var s = Math.Max(0.28, size * scale);
+            d.Text(at + new Vec2(-sin * down, cos * down), text, s, color, TextAnchor.Middle, upright ? -90 : 0);
+            down += size * (scale == 1 ? 1.1 : 0.8);
         }
+    }
+
+    /// <summary>Moves the label off the grain line when the line would run through it and the piece has room.</summary>
+    private static Vec2 BesideGrain(EvaluatedPiece piece, Vec2 offset, Vec2 at, double length, double height, bool upright)
+    {
+        if (piece.Source.Grainline.Count != 2 || !piece.Points.TryGetValue(piece.Source.Grainline[0], out var a) ||
+            !piece.Points.TryGetValue(piece.Source.Grainline[1], out var b)) return at;
+        a += offset;
+        b += offset;
+        // across and down the text block, around its first baseline
+        var (w, h) = upright ? (height, length) : (length, height);
+        var middle = upright ? new Vec2(height * 0.3, 0) : new Vec2(0, height * 0.3);
+        var centre = at + middle;
+        var grain = Rect.FromPoints([a, b]);
+        if (grain.X > centre.X + w / 2 || grain.Right < centre.X - w / 2 || grain.Y > centre.Y + h / 2 || grain.Bottom < centre.Y - h / 2) return at;
+        var sideways = grain.Width < grain.Height;
+        foreach (var side in new[] { 1, -1 })
+        {
+            var moved = sideways ? new Vec2((grain.X + grain.Right) / 2 + side * (w / 2 + 0.6), centre.Y) : new Vec2(centre.X, (grain.Y + grain.Bottom) / 2 + side * (h / 2 + 0.6));
+            var fits = new[] { new Vec2(-w / 2, 0), new Vec2(w / 2, 0), new Vec2(0, -h / 2), new Vec2(0, h / 2) }
+                .All(d => Polygon.Contains(piece.SeamLine, moved + d - offset));
+            if (fits) return moved - middle;
+        }
+        return at;
     }
 
     /// <summary>A notch: a short cut (6 mm) from the cutting line towards its point on the seam line; null when the point is missing.</summary>

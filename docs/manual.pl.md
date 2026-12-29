@@ -133,7 +133,9 @@ projekty mają takie instrukcje.
 
 *Drukuj* tworzy PDF 1:1 i otwiera go w przeglądarce PDF (drukuj w skali **100%**). *Eksport* zapisuje PDF, SVG, DXF albo plik do projektora.
 PDF ma stronę tytułową z wymiarami, listę elementów, mapę sklejania kartek i **kwadrat kontrolny 5 cm** – zmierz go
-po wydruku. Arkusze mają znaczniki do sklejania; dostępne formaty A4, A3, Letter i jeden arkusz ploterowy.
+po wydruku. Elementy są układane tak, by zużyć jak najmniej kartek (niektóre
+bywają obrócone o ćwierć obrotu), puste arkusze są pomijane (na mapie szare), a romby z numerem sąsiada pokazują,
+jak je skleić. Dostępne formaty: A4, A3, Letter i jeden arkusz ploterowy.
 W ustawieniach wydruku (⚙) opcja *Wszystkie rozmiary na jednym wykroju* drukuje wszystkie zestawy wymiarów (np. S–XL)
 naraz, każdy inną linią i kolorem – jak arkusz z wykrojami w gazecie.
 

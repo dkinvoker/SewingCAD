@@ -1,3 +1,4 @@
+using SewingCAD.Core.Export;
 using SewingCAD.Core.Expressions;
 using SewingCAD.Core.Geometry;
 using SewingCAD.Core.Localization;
@@ -93,9 +94,7 @@ public static class PatternCheck
             add("o:" + src.Id, IssueKind.Outline, CoreText.F("{0}: the outline crosses itself", src.Name), src.Id, null, size, 0);
         if (project.FindMaterial(src.MaterialId) is { Width: > 0 } mat)
         {
-            // pieces may be turned across the fabric only by hand, so compare the smaller dimension
-            var fold = src.CutOnFold || src.Outline.Any(s => s.IsFold);
-            var narrow = Math.Min(piece.Bounds.Width * (fold ? 2 : 1), piece.Bounds.Height);
+            var narrow = AcrossGrain(piece);
             if (narrow > mat.Width)
                 add("w:" + src.Id, IssueKind.FabricWidth, CoreText.F("{0} is wider ({1:0} cm) than the fabric {2} ({3:0} cm)", src.Name, narrow, mat.Name, mat.Width), src.Id, null, size, narrow);
         }
@@ -103,8 +102,23 @@ public static class PatternCheck
             add("g:" + src.Id, IssueKind.Grainline, CoreText.F("{0} has no grain line", src.Name), src.Id, null, size, 0);
     }
 
+    /// <summary>
+    /// How much of the fabric width the piece needs: its extent across the grain line (opened up when cut on the fold).
+    /// A piece without a grain line may be turned, so then the smaller side counts.
+    /// </summary>
+    private static double AcrossGrain(EvaluatedPiece piece)
+    {
+        var fold = piece.Source.CutOnFold || piece.Source.Outline.Any(s => s.IsFold);
+        var whole = WholePiece.Of(piece, fold);
+        if (whole.Grainline is not { } g || Vec2.Distance(g.From, g.To) < 1e-6)
+            return Math.Min(whole.Bounds.Width, whole.Bounds.Height);
+        var across = (g.To - g.From).Normalized.Perp;
+        var at = whole.Cut.SelectMany(o => o).Select(q => Vec2.Dot(q, across)).ToList();
+        return at.Count == 0 ? 0 : at.Max() - at.Min();
+    }
+
     /// <summary>Measurements the pattern depends on, directly or through variables.</summary>
-    private static List<string> UsedMeasurements(Project p)
+    internal static List<string> UsedMeasurements(Project p)
     {
         var used = new HashSet<string>();
         var variables = p.Variables.GroupBy(v => v.Name).ToDictionary(g => g.Key, g => g.Last().Formula);
@@ -117,6 +131,9 @@ public static class PatternCheck
         foreach (var piece in p.Pieces)
         {
             Visit(piece.SeamAllowance);
+            // accessory positions count too (they are placed by formulas)
+            foreach (var a in p.Accessories.Where(a => a.PieceId == piece.Id))
+                foreach (var formula in new[] { a.X, a.Y, a.X2, a.Y2 }) Visit(formula);
             foreach (var pt in piece.Points)
             {
                 Visit(pt.X);
