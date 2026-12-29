@@ -82,13 +82,15 @@ public static class GarmentRenderer
             min = new Vector3(-30, 0, -20);
             max = new Vector3(30, headTop, 20);
         }
-        var top = o.Step != null || drape.IsObject ? max.Y + 6 : Math.Max(max.Y, headTop);
+        // trousers and skirts are framed from the waist, everything else with the head
+        var fromWaist = !drape.IsObject && max.Y < body.WaistY + 12;
+        var top = o.Step != null || drape.IsObject ? max.Y + 6 : fromWaist ? max.Y + 9 : Math.Max(max.Y, headTop);
         var bottom = drape.IsObject ? Math.Min(min.Y, 0) - 3 : Math.Max(-2, min.Y - 10);
         // a sewn object is framed on its own, a garment together with the mannequin
         var minHalf = drape.IsObject ? 12f : 30f;
         var halfH = Math.Max(minHalf, (top - bottom) / 2) * 1.06f;
         if (drape.IsObject) halfH = Math.Max(halfH, (max.Z - min.Z) / 2 * 0.9f); // depth shows when seen from above
-        var halfW = Math.Max(Math.Max(Math.Abs(min.X), Math.Abs(max.X)) + (drape.IsObject ? 6 : 8), drape.IsObject ? 15 : 40);
+        var halfW = Math.Max(Math.Max(Math.Abs(min.X), Math.Abs(max.X)) + (drape.IsObject ? 6 : 8), drape.IsObject ? 15 : fromWaist ? 26 : 40);
         var aspect = o.Width / (float)Math.Max(1, o.Height);
         var cam = new OrbitCamera
         {

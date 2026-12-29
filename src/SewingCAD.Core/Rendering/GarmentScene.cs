@@ -46,13 +46,15 @@ public static class GarmentScene
 
         var step = o.Step is { } si && si >= 0 && si < project.Instructions.Count ? project.Instructions[si] : null;
         var pieces = drape.Pieces.Concat(drape.Straps).Where(p => step is not { Pieces.Count: > 0 } || step.Pieces.Contains(p.Instance.Piece.Source.Id)).ToList();
+        var cords = new GarmentCords(project, drape);
         foreach (var dp in pieces)
         {
             var mesh = dp.ToMesh();
-            if (step != null && step.Poses.TryGetValue(dp.Instance.Piece.Source.Id, out var pose)) ApplyPose(mesh, pose);
+            var posed = step != null && step.Poses.ContainsKey(dp.Instance.Piece.Source.Id);
+            if (posed) ApplyPose(mesh, step!.Poses[dp.Instance.Piece.Source.Id]);
             var src = dp.Instance.Piece.Source;
             var mat = FabricLibrary.For(project.FindMaterial(src.MaterialId));
-            var canvas = PaintOverlay(project, dp, o);
+            var canvas = PaintOverlay(project, dp, o, SeenMirrored(dp, drape));
             if (canvas != null && !canvas.IsEmpty)
             {
                 var (c, h) = canvas.ToTextures();
@@ -63,8 +65,11 @@ public static class GarmentScene
             var obj = new SceneObject { Name = src.Name, Mesh = mesh, Material = mat, Ao = drape.IsObject ? null : BakeAo(mesh, drape.Mannequin, 0) };
             obj.ComputeTangents();
             scene.Objects.Add(obj);
-            if (o.ShowAccessories && dp.Instance.Primary) AddAccessories(scene, project, dp, mesh);
+            if (!o.ShowAccessories) continue;
+            AddAccessories(scene, project, dp, mesh);
+            cords.Add(scene, dp, mesh, posed);
         }
+        cords.AddStraps(scene);
         return scene;
     }
 
@@ -110,7 +115,37 @@ public static class GarmentScene
 
     private static Vector2 V(Vec2 p) => new((float)p.X, (float)p.Y);
 
-    private static OverlayCanvas? PaintOverlay(Project project, DrapedPiece dp, GarmentSceneOptions o)
+    /// <summary>
+    /// True when the pattern drawing of a piece appears mirrored on the garment, seen from outside: the other copy of a
+    /// pair, a back whose drawn half is the wearer's left, a sleeve. Text painted as drawn would read backwards there.
+    /// </summary>
+    internal static bool SeenMirrored(DrapedPiece dp, DrapeResult drape)
+    {
+        double sum = 0;
+        var (idx, uv, pos) = (dp.Indices, dp.Mesh.Uv, dp.Positions);
+        for (var t = 0; t < idx.Length; t += 3)
+        {
+            int a = idx[t], b = idx[t + 1], c = idx[t + 2];
+            var n = Vector3.Cross(pos[b] - pos[a], pos[c] - pos[a]);
+            var facing = 1f;
+            // the winding was chosen before the piece was sewn on (a band may have been turned round since)
+            if (!drape.IsObject)
+            {
+                drape.Mannequin.Sample((pos[a] + pos[b] + pos[c]) / 3, out var outward);
+                facing = Vector3.Dot(n, outward) >= 0 ? 1 : -1;
+            }
+            Vector2 d1 = uv[b] - uv[a], d2 = uv[c] - uv[a];
+            // y points down on the drawing: an unmirrored triangle that runs anticlockwise on the garment has a negative area
+            sum += (d1.X * d2.Y - d2.X * d1.Y) * facing;
+        }
+        return sum > 0;
+    }
+
+    /// <summary>A decoration that runs across most of a pair's piece (the stitching of jeans pockets) is sewn on both copies.</summary>
+    private static bool OnBothCopies(EvaluatedPiece piece, (float Min, float Max) extent) =>
+        piece.Source.MirroredPair && !piece.Source.Placement.Region.StartsWith("sleeve", StringComparison.Ordinal) && extent.Max - extent.Min > 0.6 * piece.Bounds.Width;
+
+    private static OverlayCanvas? PaintOverlay(Project project, DrapedPiece dp, GarmentSceneOptions o, bool mirrored)
     {
         var piece = dp.Instance.Piece;
         var src = piece.Source;
@@ -152,17 +187,29 @@ public static class GarmentScene
         float? fold = null;
         if (piece.Edges.FirstOrDefault(e => e.Source.IsFold) is { } foldEdge && Math.Abs(foldEdge.Points[0].X - foldEdge.Points[^1].X) < 0.1)
             fold = (float)foldEdge.Points[0].X;
-        if (!primary && fold == null) return canvas;
-        var mirror = primary == (src.Placement.Region == "back") ? fold : null;
-        canvas.MirrorAt = mirror;
-        if (o.ShowEmbroidery)
-            foreach (var emb in project.Embroideries.Where(e => e.PieceId == src.Id))
-                PaintEmbroidery(canvas, emb);
+        var embroideries = o.ShowEmbroidery ? project.Embroideries.Where(e => e.PieceId == src.Id && e.Strokes.Any(q => q.Points.Count > 1)).ToList() : [];
+        if (embroideries.Count > 0)
+        {
+            var xs = embroideries.SelectMany(e => e.Strokes).SelectMany(q => q.Points.Where((_, i) => i % 2 == 0)).ToList();
+            var extent = ((float)xs.Min(), (float)xs.Max());
+            var both = OnBothCopies(piece, extent);
+            if (primary || fold != null || both)
+            {
+                // a single motif is turned round its own middle, so that it stays in place and still reads the right way
+                canvas.MirrorAt = !mirrored || both ? null : fold ?? (extent.Item1 + extent.Item2) / 2;
+                foreach (var emb in embroideries) PaintEmbroidery(canvas, emb);
+            }
+        }
 
         if (o.ShowAccessories)
-            foreach (var acc in project.Accessories.Where(a => a.PieceId == src.Id && (primary || a.Type is AccessoryTypes.Label or AccessoryTypes.Patch)))
+            foreach (var acc in project.Accessories.Where(a => a.PieceId == src.Id && !GarmentCords.IsHanging(project, piece, a)))
             {
-                canvas.MirrorAt = acc.Type is AccessoryTypes.Label or AccessoryTypes.Patch ? mirror : null;
+                var text = acc.Type is AccessoryTypes.Label or AccessoryTypes.Patch;
+                var trim = acc.Type is AccessoryTypes.Ribbon or AccessoryTypes.Lace;
+                if (!primary && !(text && fold != null) && !trim) continue;
+                canvas.MirrorAt = null;
+                if (text && mirrored && AccessoryGeometry.Positions(project, acc) is { Count: > 0 } at)
+                    canvas.MirrorAt = fold ?? (float)at.Average(p => p.X);
                 PaintAccessory(canvas, project, acc, baseColor, project.Pieces.Any(q => q.Placement.Region.StartsWith("leg", StringComparison.Ordinal)));
             }
         canvas.MirrorAt = null;
@@ -353,7 +400,7 @@ public static class GarmentScene
                 canvas.FillPolygon(RoundedRect(pa + dir * 1.2f, 0.8f, 2.2f, 0.3f), metal ? new Vector3(0.6f) : color * 0.7f, 1, 1.2f);
                 break;
             }
-            case AccessoryTypes.Ribbon or AccessoryTypes.Lace or AccessoryTypes.Fringe or AccessoryTypes.Drawstring
+            case AccessoryTypes.Ribbon or AccessoryTypes.Lace
                 when AccessoryGeometry.Line(project, acc) is var (a, b):
             {
                 var pa = V(a);
@@ -376,19 +423,6 @@ public static class GarmentScene
                             canvas.FillCircle(p, size * 0.25f, color, 0.95f, 0.4f);
                             canvas.FillCircle(p, size * 0.1f, fabric, 0.9f, 0);
                         }
-                        break;
-                    case AccessoryTypes.Fringe:
-                        canvas.Segment(pa, pb, 0.3f, color, 1, 0.5f);
-                        for (var s = 0f; s < len; s += 0.25f)
-                        {
-                            var p = pa + dir * s;
-                            canvas.Segment(p, p + nrm * size + dir * 0.05f, 0.08f, color * (0.85f + 0.15f * MathF.Sin(s * 17)), 1, 0.6f);
-                        }
-                        break;
-                    default: // drawstring: a round cord
-                        canvas.Segment(pa, pb, Math.Max(0.4f, size * 0.5f), color, 1, 1.2f);
-                        for (var s = 0f; s < len; s += 0.3f)
-                            canvas.Segment(pa + dir * s - nrm * 0.15f, pa + dir * (s + 0.2f) + nrm * 0.15f, 0.04f, color * 0.75f, 1, 1.3f);
                         break;
                 }
                 break;
@@ -470,6 +504,9 @@ public static class GarmentScene
         foreach (var acc in project.Accessories.Where(a => a.PieceId == dp.Instance.Piece.Source.Id))
         {
             if (acc.Type is not (AccessoryTypes.Button or AccessoryTypes.Snap or AccessoryTypes.Rivet or AccessoryTypes.Buckle or AccessoryTypes.Clip)) continue;
+            // fastenings of a front opening sit on one copy; rivets, and buttons of cuffs or pockets, on both
+            if (!dp.Instance.Primary && !(dp.Instance.Piece.Source.MirroredPair && (acc.Type == AccessoryTypes.Rivet || dp.Instance.Region is not ("front" or "back" or "leg-front" or "leg-back"))) &&
+                !(dp.Instance.Region.StartsWith("cuff", StringComparison.Ordinal) || dp.Instance.Region == "hood")) continue;
             var color = ColorSpace.HexToLinear(acc.Color);
             var metal = acc.Finish == "metal" || acc.Type is AccessoryTypes.Snap or AccessoryTypes.Rivet;
             var mat = new SceneMaterial
@@ -509,7 +546,7 @@ public static class GarmentScene
         }
     }
 
-    private static TriMesh Merge(List<TriMesh> list)
+    internal static TriMesh Merge(List<TriMesh> list)
     {
         var pos = new List<Vector3>();
         var nor = new List<Vector3>();

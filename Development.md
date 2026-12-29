@@ -40,7 +40,9 @@ file after each change; the editor watches the open file and reloads it, so an a
 3. **Sewing** – `GarmentDrape.BuildSeams` sews fold edges, the project's seams (one-to-one or spread over mirrored
    copies, grown along continuing edges), then infers missing seams: `Zip` (free edges whose corners already meet),
    orphan bands/collars/cuffs (best matching free opening) and `Touch` (edges lying on each other). Bands, cuffs and
-   collars are then re-placed as a continuation of the edge they are sewn to.
+   collars are then re-placed as a continuation of the edge they are sewn to. `ClosesOpening` keeps inferred seams off
+   openings (sleeveless armholes, slits); `CloseBands` joins the short ends of bands round a closed opening. Flared skirts
+   start as a cone (`ConeOf`), waist edges start level (`WaistCurve`), and the mannequin lifts its arms clear of them.
 4. **Simulation** – XPBD with 10 substeps per frame, 150 frames: edge stretch (woven: inextensible, knits/ribbing
    compliant and anisotropic), compression-only bending, seams closing during the first third while gravity fades in,
    cloth–cloth contacts by layer (spatial hash), SDF body collisions with Coulomb friction, floor, waist hold for lower
@@ -57,6 +59,7 @@ file after each change; the editor watches the open file and reloads it, so an a
 5. **Scene** – `GarmentScene` turns the drape into a `Scene`: fabric materials (`FabricLibrary`: CC0 scans → detail
    (albedo ratio, roughness, AO) + normal map, procedural prints), a decal texture per piece painted in piece
    coordinates by `OverlayCanvas` (seams, topstitching, embroidery, labels, zippers…) and accessory meshes.
+   `GarmentCords` builds what hangs free as geometry: drawstrings, fringe, bows, neck straps and ties.
 6. **Rendering** – `SoftwareRenderer` (visibility buffer, shadow map, SSAO, 2×2 supersampling) for PDF/MCP/tests and as
    a fallback; `GlSceneRenderer` in the app (OpenGL 3.3 / ES 3.0, same shading in GLSL, PCF shadows, baked AO, MSAA).
    Instruction steps show only their pieces from the finished drape, with their poses applied.
