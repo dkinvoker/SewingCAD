@@ -66,5 +66,6 @@ public static class Screenshots
         frame?.Save(Path.Combine(dir, name + ".png"));
     }
 
-    public static string TempSettings() => Path.Combine(Path.GetTempPath(), "sewingcad-tests", Guid.NewGuid() + ".json");
+    /// <summary>A folder of its own per test: settings, people and recovery copies live next to each other.</summary>
+    public static string TempSettings() => Path.Combine(Path.GetTempPath(), "sewingcad-tests", Guid.NewGuid().ToString("N"), "settings.json");
 }

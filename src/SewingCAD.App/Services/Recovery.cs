@@ -9,11 +9,47 @@ public sealed record RecoveredProject(string File, string Name, string? Original
 /// <summary>
 /// Crash recovery: while a project has unsaved changes, a copy is written to the recovery folder every minute. The copy
 /// is removed when the project is saved or deliberately closed, so whatever is left there at start-up was lost by
-/// accident and is offered on the start page.
+/// accident and is offered on the start page. A running copy of the app keeps a lock file open for every copy it writes,
+/// so that another running copy does not offer work that is not lost.
 /// </summary>
 public sealed class Recovery(string directory)
 {
     public string Directory { get; } = directory;
+
+    private readonly Dictionary<string, FileStream> _held = [];
+
+    private string LockFile(string id) => Path.Combine(Directory, id + ".lock");
+
+    private void Hold(string id)
+    {
+        if (!_held.ContainsKey(id)) _held[id] = new FileStream(LockFile(id), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+    }
+
+    private void Release(string id)
+    {
+        if (_held.Remove(id, out var stream)) stream.Dispose();
+    }
+
+    /// <summary>Lets go of all locks, as the end of the process does.</summary>
+    public void ReleaseAll()
+    {
+        foreach (var id in _held.Keys.ToList()) Release(id);
+    }
+
+    /// <summary>Another running copy is working on this entry.</summary>
+    private bool InUseElsewhere(string id)
+    {
+        if (_held.ContainsKey(id) || !File.Exists(LockFile(id))) return false;
+        try
+        {
+            using var _ = new FileStream(LockFile(id), FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+            return false;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return true;
+        }
+    }
 
     private string ProjectFile(string id) => Path.Combine(Directory, id + Project.FileExtension);
     private string InfoFile(string id) => Path.Combine(Directory, id + ".info");
@@ -24,6 +60,7 @@ public sealed class Recovery(string directory)
         try
         {
             System.IO.Directory.CreateDirectory(Directory);
+            Hold(id);
             ProjectSerializer.Save(project, ProjectFile(id));
             File.WriteAllLines(InfoFile(id), [originalPath ?? "", project.Name]);
         }
@@ -37,12 +74,13 @@ public sealed class Recovery(string directory)
     {
         TryDelete(ProjectFile(id));
         TryDelete(InfoFile(id));
+        Release(id);
+        TryDelete(LockFile(id));
     }
 
     public void Delete(RecoveredProject item)
     {
-        TryDelete(item.File);
-        TryDelete(Path.ChangeExtension(item.File, ".info"));
+        Delete(Path.GetFileNameWithoutExtension(item.File));
     }
 
     public List<RecoveredProject> List()
@@ -51,6 +89,7 @@ public sealed class Recovery(string directory)
         if (!System.IO.Directory.Exists(Directory)) return result;
         foreach (var file in System.IO.Directory.GetFiles(Directory, "*" + Project.FileExtension))
         {
+            if (InUseElsewhere(Path.GetFileNameWithoutExtension(file))) continue;
             try
             {
                 var info = Path.ChangeExtension(file, ".info");

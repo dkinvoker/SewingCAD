@@ -31,6 +31,7 @@ public static class CoreText
     private static readonly Dictionary<string, string> Polish = new(StringComparer.Ordinal)
     {
         ["This project is not clothing, so body measurements do not change it"] = "Ten projekt nie jest ubraniem, więc wymiary ciała go nie zmieniają",
+        ["{0} (person)"] = "{0} (osoba)",
         ["'{0}' has none of the measurements this pattern uses"] = "Osoba „{0}” nie ma żadnego z wymiarów, których używa ten wykrój",
 
         // name kinds (used inside other messages, genitive in Polish)

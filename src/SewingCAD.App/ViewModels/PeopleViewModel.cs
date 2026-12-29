@@ -20,6 +20,8 @@ public sealed partial class PeopleViewModel : ViewModelBase
     {
         _main = main;
         _sew = sew;
+        Library.Refresh();
+        if (Library.DamagedCopy is { } copy) Error = Loc.Instance.Format("PeopleDamaged", copy);
         foreach (var p in Library.People) People.Add(new PersonItem(p));
         Fields = [.. ProjectTemplates.Standard.Select(m => new PersonFieldRow(this, m))];
         // sewing for somebody with nobody saved: go straight to the form
@@ -89,7 +91,11 @@ public sealed partial class PeopleViewModel : ViewModelBase
         try
         {
             Library.Save();
-            Error = "";
+            Error = Library.DamagedCopy is { } copy ? Loc.Instance.Format("PeopleDamaged", copy) : "";
+            // another running copy may have added or removed somebody
+            foreach (var gone in People.Where(i => !Library.People.Contains(i.Person) && i != Selected).ToList()) People.Remove(gone);
+            foreach (var added in Library.People.Where(p => People.All(i => i.Person != p)).ToList()) People.Add(new PersonItem(added));
+            foreach (var item in People) item.Refresh();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

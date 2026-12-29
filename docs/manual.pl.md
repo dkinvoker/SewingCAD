@@ -23,6 +23,10 @@ zrobić; wartość nietypowa dla ludzkiego ciała jest zaznaczona na czerwono. Z
 wpisuje wymiary do otwartego projektu jako profil o imieniu tej osoby (można to cofnąć). Lista zostaje na Twoim
 komputerze (plik `people.json` obok ustawień programu) i nie trafia do żadnego projektu, dopóki sam jej nie użyjesz.
 Pamiętaj, że przekazując taki projekt komuś, przekazujesz też wpisane w nim wymiary.
+Rozmiar o takim samym imieniu (np. „M”) zostaje bez zmian, a profil osoby nazywa się wtedy „M (osoba)”. Wymiary
+o własnych, niestandardowych nazwach nie są wypełniane – pasek stanu je wymienia. Gdy plik z osobami jest uszkodzony,
+program mówi o tym i zachowuje jego kopię z datą. Kilka otwartych okien programu może działać naraz: listy osób
+i ostatnich projektów łączą się, a niezapisana praca działającego okna nie jest pokazywana jako odnaleziona.
 
 ## 2. Wykrój
 
@@ -171,6 +175,7 @@ bywają obrócone o ćwierć obrotu), puste arkusze są pomijane (na mapie szare
 jak je skleić. Nazwa elementu mieści się na jednej kartce, jeśli tylko element zostawia na nią miejsce. Dostępne formaty: A4, A3, Letter i jeden arkusz ploterowy.
 W ustawieniach wydruku (⚙) opcja *Wszystkie rozmiary na jednym wykroju* drukuje wszystkie zestawy wymiarów (np. S–XL)
 naraz, każdy inną linią i kolorem – jak arkusz z wykrojami w gazecie.
+Jeśli po obróceniu papieru wyjdzie mniej arkuszy, pasek stanu o tym powie (⚙ → *Poziomo*).
 
 **Krojenie z projektorem.** *Eksport → Plik do projektora* zapisuje PDF bez dzielenia na kartki. Zawieś projektor prosto
 nad stołem, otwórz stronę 1 i zmieniaj powiększenie, aż każda kratka będzie miała 10 × 10 cm, a obie przekątne będą równe.
