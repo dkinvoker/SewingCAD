@@ -32,6 +32,21 @@ public sealed class Loc : INotifyPropertyChanged
 
     public bool IsPolish => _language == "pl";
 
+    private static readonly CultureInfo PolishNumbers = WithDecimalComma();
+
+    private static CultureInfo WithDecimalComma()
+    {
+        var culture = (CultureInfo)CultureInfo.InvariantCulture.Clone();
+        culture.NumberFormat.NumberDecimalSeparator = ",";
+        return CultureInfo.ReadOnly(culture);
+    }
+
+    /// <summary>How numbers are shown: with a decimal comma in the Polish UI, whatever the system is set to.</summary>
+    public CultureInfo Culture => IsPolish ? PolishNumbers : CultureInfo.InvariantCulture;
+
+    /// <summary>An interpolated text with numbers written the way of the UI language.</summary>
+    public static string Numbers(FormattableString text) => text.ToString(Instance.Culture);
+
     public string this[string key] => Get(key);
 
     public string Get(string key)
@@ -41,7 +56,7 @@ public sealed class Loc : INotifyPropertyChanged
         return key;
     }
 
-    public string Format(string key, params object[] args) => string.Format(CultureInfo.CurrentCulture, Get(key), args);
+    public string Format(string key, params object[] args) => string.Format(Culture, Get(key), args);
 
     public static string DetectSystemLanguage() =>
         CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "pl" ? "pl" : "en";

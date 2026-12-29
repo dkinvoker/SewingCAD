@@ -221,8 +221,8 @@ public partial class EditorViewModel
         if (!seam.SetEdges(_seamDraft.Count > 0 ? _seamDraft : [(pieceId, edge)], [(pieceId, edge)])) return null;
         var m = SeamCheck.Measure(Evaluated, seam);
         if (m.Error != null) return m.Error;
-        if (_seamDraft.Count == 0) return $"{m.A:0.0} cm";
-        return $"{m.A:0.0} : {m.B:0.0} cm  " + (m.Ok ? "✓" : $"⚠ {m.Excess:+0.0;-0.0} cm");
+        if (_seamDraft.Count == 0) return Loc.Numbers($"{m.A:0.0} cm");
+        return Loc.Numbers($"{m.A:0.0} : {m.B:0.0} cm  ") + (m.Ok ? "✓" : Loc.Numbers($"⚠ {m.Excess:+0.0;-0.0} cm"));
     }
 
     // ------------------------------------------------------------------ darts, slash and spread

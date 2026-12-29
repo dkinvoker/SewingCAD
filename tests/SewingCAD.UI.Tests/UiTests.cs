@@ -32,6 +32,8 @@ public class UiTests
         root.GetVisualDescendants().OfType<T>().FirstOrDefault(c => c.Name == name)
         ?? throw new InvalidOperationException($"Control '{name}' not found");
 
+    private static void OpenSettings(MainWindow window) => Click(Find<Button>(window, "StartSettingsButton"));
+
     private static void Check(RadioButton b)
     {
         b.IsChecked = true;
@@ -59,6 +61,7 @@ public class UiTests
     public void LanguageSwitchUpdatesUi()
     {
         var (window, vm, _) = Open();
+        OpenSettings(window);
         Check(Find<RadioButton>(window, "LangPl"));
         Assert.Equal("pl", Loc.Instance.Language);
         Assert.Equal("Nowy projekt", Find<Button>(window, "NewButton").Content);
@@ -76,6 +79,7 @@ public class UiTests
         var (window, vm, _) = Open();
         try
         {
+            OpenSettings(window);
             Check(Find<RadioButton>(window, "ThemeDark"));
             Assert.Equal("Dark", vm.Settings.Theme);
             Assert.Equal(Avalonia.Styling.ThemeVariant.Dark, Avalonia.Application.Current!.ActualThemeVariant);

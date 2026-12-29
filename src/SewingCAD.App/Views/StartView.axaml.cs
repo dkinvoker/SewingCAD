@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using SewingCAD.App.ViewModels;
 
@@ -9,8 +10,12 @@ public partial class StartView : UserControl
     public StartView()
     {
         InitializeComponent();
-        // the settings column gives way on a narrow window
-        SizeChanged += (_, e) => StartGrid.ColumnDefinitions[1].Width = new GridLength(e.NewSize.Width < 1150 ? 300 : 380);
+        KeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Escape || DataContext is not StartViewModel { ShowSettings: true } vm) return;
+            vm.ShowSettings = false;
+            e.Handled = true;
+        };
     }
 
     /// <summary>With several people saved, "Sew for me" asks for whom.</summary>

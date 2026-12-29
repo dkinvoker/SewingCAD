@@ -105,10 +105,10 @@
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="vm:FigurePieceRow">
                             <Grid ColumnDefinitions="*,76,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="4" RowSpacing="3" Margin="0,3">
-                              <ComboBox Grid.ColumnSpan="2" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding $parent[ItemsControl].((vm:FigureRow)DataContext).AllPieces}" SelectedItem="{Binding Piece}">
+                              <ComboBox Grid.ColumnSpan="2" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding $parent[ItemsControl].((vm:FigureRow)DataContext).AllPieces}" SelectedItem="{Binding Piece}" ToolTip.Tip="{Binding Piece.Name}">
                                 <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:PieceRow"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
                               </ComboBox>
-                              <ComboBox Grid.Row="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:FigurePieceRow.Sides}" SelectedItem="{Binding Side}">
+                              <ComboBox Grid.Row="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:FigurePieceRow.Sides}" SelectedItem="{Binding Side}" ToolTip.Tip="{Binding Side, Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=Side_}">
                                 <ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=Side_}" /></DataTemplate></ComboBox.ItemTemplate>
                               </ComboBox>
                               <ComboBox Grid.Row="1" Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:FigurePieceRow.Rotations}" SelectedItem="{Binding RotationText}" ToolTip.Tip="{l:T RotationDeg}" />
@@ -123,11 +123,11 @@
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="vm:FigureStitchRow">
                             <Grid ColumnDefinitions="*,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="4" RowSpacing="3" Margin="0,3">
-                              <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding Pieces}" SelectedItem="{Binding Piece}">
+                              <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding Pieces}" SelectedItem="{Binding Piece}" ToolTip.Tip="{Binding Piece.Name}">
                                 <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:PieceRow"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
                               </ComboBox>
-                              <ComboBox Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding Edges}" SelectedItem="{Binding Edge}" />
-                              <ComboBox Grid.Row="1" Grid.ColumnSpan="2" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:FigureStitchRow.Styles}" SelectedItem="{Binding Style}">
+                              <ComboBox Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding Edges}" SelectedItem="{Binding Edge}" ToolTip.Tip="{Binding Edge}" />
+                              <ComboBox Grid.Row="1" Grid.ColumnSpan="2" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:FigureStitchRow.Styles}" SelectedItem="{Binding Style}" ToolTip.Tip="{Binding Style, Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=Sty_}">
                                 <ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=Sty_}" /></DataTemplate></ComboBox.ItemTemplate>
                               </ComboBox>
                               <Button Grid.Column="2" Classes="toolbar remove" Content="✕" ToolTip.Tip="{l:T Remove}" AutomationProperties.Name="{l:T Remove}" Command="{Binding RemoveCommand}" />
@@ -143,14 +143,14 @@
                     </StackPanel>
 
                     <!-- section -->
-                    <ComboBox Classes="small" HorizontalAlignment="Stretch" IsVisible="{Binding IsSection}" ItemsSource="{x:Static vm:FigureRow.SectionList}" SelectedItem="{Binding Section}">
+                    <ComboBox Classes="small" HorizontalAlignment="Stretch" IsVisible="{Binding IsSection}" ItemsSource="{x:Static vm:FigureRow.SectionList}" SelectedItem="{Binding Section}" ToolTip.Tip="{Binding Section, Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=Sec_}">
                       <ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=Sec_}" /></DataTemplate></ComboBox.ItemTemplate>
                     </ComboBox>
 
                     <!-- machine -->
                     <Grid IsVisible="{Binding IsMachine}" ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="6" RowSpacing="4">
                       <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T MachineStitch}" />
-                      <ComboBox Grid.Column="1" Grid.ColumnSpan="3" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:FigureRow.MachineStitchList}" SelectedItem="{Binding MachineStitch}">
+                      <ComboBox Grid.Column="1" Grid.ColumnSpan="3" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:FigureRow.MachineStitchList}" SelectedItem="{Binding MachineStitch}" ToolTip.Tip="{Binding MachineStitch, Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=MSt_}">
                         <ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=MSt_}" /></DataTemplate></ComboBox.ItemTemplate>
                       </ComboBox>
                       <TextBlock Grid.Row="1" Classes="muted" VerticalAlignment="Center" Text="{l:T StitchLengthMm}" />
@@ -165,7 +165,7 @@
                     </Grid>
 
                     <!-- cutting plan -->
-                    <ComboBox Classes="small" HorizontalAlignment="Stretch" IsVisible="{Binding IsCutting}" ItemsSource="{Binding $parent[UserControl].((vm:EditorViewModel)DataContext).Materials}" SelectedItem="{Binding CuttingMaterial}">
+                    <ComboBox Classes="small" HorizontalAlignment="Stretch" IsVisible="{Binding IsCutting}" ItemsSource="{Binding $parent[UserControl].((vm:EditorViewModel)DataContext).Materials}" SelectedItem="{Binding CuttingMaterial}" ToolTip.Tip="{Binding CuttingMaterial.Name}">
                       <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:MaterialRow"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
                     </ComboBox>
 

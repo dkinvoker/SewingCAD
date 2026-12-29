@@ -35,6 +35,16 @@ public class LayoutScreenshots
                 }
                 Pump();
                 Shot("start");
+                vm.Start.ShowSettings = true;
+                Shot("start-settings");
+                vm.Start.ShowSettings = false;
+                var recent = Path.Combine(Path.GetTempPath(), "moja-koszula-" + Guid.NewGuid().ToString("N")[..6] + ".swcad");
+                SewingCAD.Core.IO.ProjectSerializer.Save(SewingCAD.Core.IO.SampleLibrary.Load("mens-shirt"), recent);
+                vm.Settings.AddRecent(recent, "Koszula dla Tomka");
+                vm.Start.Refresh();
+                Shot("start-recent");
+                File.Delete(recent);
+                vm.Settings.RecentProjects.Clear();
                 vm.ShowPeople();
                 vm.PeoplePage!.AddCommand.Execute(null);
                 vm.PeoplePage!.Fields.Single(f => f.Key == "waist").Text = "960";
@@ -54,6 +64,9 @@ public class LayoutScreenshots
                 ed.SelectedPiece = ed.Pieces.First();
                 for (var i = 0; i < 5; i++) { ed.SideTabIndex = i; Shot($"side{i}"); }
                 ed.SideTabIndex = 0;
+                ed.HasDiskConflict = true;
+                Shot("conflict");
+                ed.HasDiskConflict = false;
                 ed.SelectedTabIndex = 1;
                 Shot("preview");
                 ed.SelectedTabIndex = 2;

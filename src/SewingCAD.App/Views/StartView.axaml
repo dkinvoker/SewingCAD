@@ -1,25 +1,71 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:SewingCAD.App.ViewModels"
+             xmlns:c="using:SewingCAD.App.Controls"
              xmlns:l="using:SewingCAD.App.Localization"
              x:Class="SewingCAD.App.Views.StartView"
              x:DataType="vm:StartViewModel">
-  <Grid Name="StartGrid" ColumnDefinitions="*,380">
-    <ScrollViewer Grid.Column="0">
-      <StackPanel Margin="40,32,24,32" Spacing="22">
-        <StackPanel Orientation="Horizontal" Spacing="16">
-          <Image Source="avares://SewingCAD/Assets/logo256.png" Width="64" Height="64" />
-          <StackPanel VerticalAlignment="Center">
-            <TextBlock Classes="h1" Text="SewingCAD" />
-            <TextBlock Classes="muted" FontSize="14" Text="{l:T Tagline}" />
-          </StackPanel>
-        </StackPanel>
-
-        <WrapPanel ItemSpacing="10" LineSpacing="8">
+  <DockPanel>
+    <!-- ======================= header ======================= -->
+    <Border DockPanel.Dock="Top" Classes="panel" BorderThickness="0,0,0,1" Padding="24,10">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button Classes="primary" Name="HeaderUpdateButton" Content="{l:T InstallUpdate}" Command="{Binding Main.Updates.InstallCommand}" IsVisible="{Binding Main.Updates.UpdateAvailable}" />
           <Button Classes="primary" Name="NewButton" Command="{Binding Main.NewProjectCommand}" Content="{l:T NewProject}" />
           <Button Classes="secondary" Name="OpenButton" Command="{Binding Main.OpenProjectCommand}" Content="{l:T OpenProject}" />
           <Button Classes="secondary" Name="PeopleButton" Command="{Binding Main.ShowPeopleCommand}" Content="{l:T MyMeasurements}" />
-        </WrapPanel>
+          <Button Classes="toolbar icon" Name="StartThemeToggle" Content="◐" Command="{Binding Main.ToggleThemeCommand}" AutomationProperties.Name="{l:T ToggleTheme}" ToolTip.Tip="{l:T ToggleTheme}" />
+          <Button Classes="toolbar icon" Name="StartSettingsButton" Content="⚙" FontSize="16" Command="{Binding ToggleSettingsCommand}" AutomationProperties.Name="{l:T SettingsMenu}" ToolTip.Tip="{l:T SettingsMenu}" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <Image Source="avares://SewingCAD/Assets/logo256.png" Width="36" Height="36" />
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Classes="h2" Text="SewingCAD" />
+            <TextBlock Classes="muted" Text="{l:T Tagline}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- ======================= settings drawer ======================= -->
+    <Border DockPanel.Dock="Right" Name="SettingsPanel" Classes="panel" BorderThickness="1,0,0,0" Width="320" IsVisible="{Binding ShowSettings}">
+      <ScrollViewer>
+        <StackPanel Margin="20,16" Spacing="12">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Classes="toolbar remove" Name="CloseSettingsButton" Content="✕" Command="{Binding ToggleSettingsCommand}" AutomationProperties.Name="{l:T Close}" ToolTip.Tip="{l:T Close}" />
+            <TextBlock Classes="h2" VerticalAlignment="Center" Text="{l:T Settings}" />
+          </DockPanel>
+          <TextBlock Classes="h3" Text="{l:T LanguageLabel}" />
+          <WrapPanel ItemSpacing="14">
+            <RadioButton Name="LangPl" GroupName="Language" Content="Polski" IsChecked="{Binding Main.IsPolish}" />
+            <RadioButton Name="LangEn" GroupName="Language" Content="English" IsChecked="{Binding Main.IsEnglish}" />
+          </WrapPanel>
+          <TextBlock Classes="h3" Text="{l:T ThemeLabel}" />
+          <WrapPanel ItemSpacing="14">
+            <RadioButton GroupName="Theme" Name="ThemeSystem" Content="{l:T ThemeSystem}" IsChecked="{Binding Main.IsThemeSystem}" />
+            <RadioButton GroupName="Theme" Name="ThemeLight" Content="{l:T ThemeLight}" IsChecked="{Binding Main.IsThemeLight}" />
+            <RadioButton GroupName="Theme" Name="ThemeDark" Content="{l:T ThemeDark}" IsChecked="{Binding Main.IsThemeDark}" />
+          </WrapPanel>
+          <TextBlock Classes="h3" Text="{l:T Updates}" />
+          <TextBlock Classes="muted" Text="{Binding Version}" />
+          <Button Classes="secondary" Content="{l:T CheckForUpdates}" Command="{Binding Main.Updates.CheckCommand}" />
+          <Button Classes="primary" Content="{l:T InstallUpdate}" Command="{Binding Main.Updates.InstallCommand}" IsVisible="{Binding Main.Updates.UpdateAvailable}" />
+          <TextBlock Classes="muted" Text="{Binding Main.Updates.Status}" TextWrapping="Wrap" />
+          <TextBlock Classes="h3" Text="{l:T FileAssociationLabel}" />
+          <TextBlock Classes="muted" Text="{l:T FileAssociationHelp}" TextWrapping="Wrap" />
+          <Button Classes="secondary" Command="{Binding RegisterFileTypeCommand}">
+            <TextBlock Text="{l:T RegisterFileType}" TextWrapping="Wrap" />
+          </Button>
+          <TextBlock Classes="muted" Text="{Binding AssociationStatus}" TextWrapping="Wrap" />
+          <TextBlock Classes="h3" Text="MCP" />
+          <TextBlock Classes="muted" Text="{l:T McpHelp}" TextWrapping="Wrap" />
+          <SelectableTextBlock FontFamily="Cascadia Mono, Consolas, monospace" FontSize="11" Text="{Binding McpCommand}" TextWrapping="Wrap" />
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+
+    <ScrollViewer Name="StartScroll">
+      <StackPanel Margin="24,16,24,24" Spacing="12">
         <TextBlock Classes="error" Text="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" TextWrapping="Wrap" />
 
         <Border Classes="hint" Name="RecoveredPanel" IsVisible="{Binding HasRecovered}">
@@ -46,50 +92,85 @@
           </StackPanel>
         </Border>
 
-        <TextBlock Classes="h2" Text="{l:T RecentProjects}" />
+        <!-- ================= recent ================= -->
+        <DockPanel IsVisible="{Binding HasRecent}">
+          <Button DockPanel.Dock="Right" Classes="link small" Name="MoreRecentButton" Content="{Binding MoreRecentText}" Command="{Binding ToggleRecentCommand}" IsVisible="{Binding HasMoreRecent}" />
+          <TextBlock Classes="h2" Text="{l:T RecentProjects}" />
+        </DockPanel>
         <TextBlock Classes="muted" Text="{l:T NoRecent}" IsVisible="{Binding !HasRecent}" />
-        <ItemsControl Name="RecentList" ItemsSource="{Binding Recent}">
+        <ItemsControl Name="RecentList" ItemsSource="{Binding VisibleRecent}" IsVisible="{Binding HasRecent}">
           <ItemsControl.ItemsPanel>
-            <ItemsPanelTemplate><StackPanel Spacing="6" /></ItemsPanelTemplate>
+            <ItemsPanelTemplate><WrapPanel ItemSpacing="10" LineSpacing="10" /></ItemsPanelTemplate>
           </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:StartViewModel+RecentItem">
-              <Border Classes="card" Padding="10">
-                <Grid ColumnDefinitions="*,Auto,Auto">
-                  <Button Classes="link" Command="{Binding OpenCommand}" IsEnabled="{Binding Exists}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left">
-                    <StackPanel>
-                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource TextStrongBrush}" />
-                      <TextBlock Classes="muted" Text="{Binding Path}" TextTrimming="CharacterEllipsis" />
-                    </StackPanel>
+              <Border Classes="card" Padding="6" Width="288">
+                <Grid ColumnDefinitions="*,Auto">
+                  <Button Classes="toolbar" Padding="2" Command="{Binding OpenCommand}" IsEnabled="{Binding Exists}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" ToolTip.Tip="{Binding Path}" AutomationProperties.Name="{Binding Name}">
+                    <Grid ColumnDefinitions="56,*" ColumnSpacing="8">
+                      <Border Classes="picture" Width="56" Height="48">
+                        <c:OutlineView Margin="3" Outlines="{Binding Outlines}" Stroke="{DynamicResource AccentTextBrush}" />
+                      </Border>
+                      <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextStrongBrush}" />
+                        <TextBlock Classes="muted" Text="{Binding Folder}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="muted" Text="{Binding OpenedAt}" />
+                      </StackPanel>
+                    </Grid>
                   </Button>
-                  <TextBlock Grid.Column="1" Classes="muted" VerticalAlignment="Center" Margin="12,0" Text="{Binding OpenedAt}" />
-                  <Button Grid.Column="2" Classes="toolbar remove" Content="✕" Command="{Binding RemoveCommand}" ToolTip.Tip="{l:T RemoveFromList}" AutomationProperties.Name="{l:T RemoveFromList}" />
+                  <Button Grid.Column="1" Classes="toolbar remove" VerticalAlignment="Top" Content="✕" Command="{Binding RemoveCommand}" ToolTip.Tip="{l:T RemoveFromList}" AutomationProperties.Name="{l:T RemoveFromList}" />
                 </Grid>
               </Border>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
 
-        <TextBlock Classes="h2" Text="{l:T SampleProjects}" Margin="0,10,0,0" />
-        <ItemsControl Name="SampleList" ItemsSource="{Binding Samples}">
+        <!-- ================= gallery ================= -->
+        <DockPanel Margin="0,6,0,0">
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+            <TextBox Name="SampleSearch" Width="220" PlaceholderText="{l:T SearchSamples}" AutomationProperties.Name="{l:T SearchSamples}" Text="{Binding Search}" />
+            <ComboBox Name="DifficultyFilter" Width="170" ItemsSource="{Binding Difficulties}" SelectedIndex="{Binding DifficultyIndex}" AutomationProperties.Name="{l:T Difficulty}" />
+          </StackPanel>
+          <TextBlock Classes="h2" VerticalAlignment="Center" Text="{l:T SampleProjects}" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+        <ItemsControl Name="ChipList" ItemsSource="{Binding Categories}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><WrapPanel ItemSpacing="6" LineSpacing="6" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:StartViewModel+CategoryChip">
+              <ToggleButton Classes="chip" IsChecked="{Binding IsSelected, Mode=OneWay}" Command="{Binding SelectCommand}" Content="{Binding Label}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding NoMatches}" Name="NoMatchesPanel">
+          <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T NoSamplesMatch}" />
+          <Button Classes="link" Content="{l:T ClearFilters}" Command="{Binding ClearFiltersCommand}" />
+        </StackPanel>
+        <ItemsControl Name="SampleList" ItemsSource="{Binding VisibleSamples}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
           </ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:StartViewModel+SampleItem">
-              <Border Classes="card" Width="250" Height="160" Margin="0,0,10,10" Padding="0">
+              <Border Classes="card" Width="220" Height="336" Margin="0,0,10,10" Padding="0" ClipToBounds="True">
                 <DockPanel>
                   <Button DockPanel.Dock="Bottom" Classes="link small" Name="SewForMeButton" Margin="10,0,10,6" HorizontalAlignment="Left"
                           Content="{l:T SewForMe}" IsVisible="{Binding Fits}" Click="OnSewForMe" />
-                  <Button Classes="toolbar" Padding="14,12" Command="{Binding OpenCommand}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
-                          HorizontalContentAlignment="Stretch" VerticalContentAlignment="Top" AutomationProperties.Name="{Binding Name}">
-                    <StackPanel Spacing="4">
-                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" />
-                      <StackPanel Orientation="Horizontal" Spacing="8">
-                        <TextBlock Classes="muted" Text="{Binding Category}" />
-                        <TextBlock Classes="muted" Text="{Binding Stars}" Foreground="{DynamicResource AccentTextBrush}" />
+                  <Button Classes="toolbar" Padding="0" Command="{Binding OpenCommand}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                          HorizontalContentAlignment="Stretch" VerticalContentAlignment="Top" AutomationProperties.Name="{Binding Name}" ToolTip.Tip="{Binding Summary}">
+                    <StackPanel>
+                      <Border Classes="picture" Height="220" CornerRadius="9,9,0,0">
+                        <Image Source="{Binding Thumbnail}" Margin="0,6,0,0" Stretch="Uniform" />
+                      </Border>
+                      <StackPanel Margin="10,6,10,0" Spacing="3">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextStrongBrush}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <TextBlock Classes="muted" Text="{Binding Category}" />
+                          <TextBlock Classes="muted" Text="{Binding Stars}" Foreground="{DynamicResource AccentTextBrush}" ToolTip.Tip="{Binding DifficultyText}" />
+                        </StackPanel>
+                        <TextBlock Classes="muted" Text="{Binding Summary}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
                       </StackPanel>
-                      <TextBlock Classes="muted" Text="{Binding Summary}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
                     </StackPanel>
                   </Button>
                 </DockPanel>
@@ -99,38 +180,5 @@
         </ItemsControl>
       </StackPanel>
     </ScrollViewer>
-
-    <Border Grid.Column="1" Classes="panel" BorderThickness="1,0,0,0">
-      <ScrollViewer>
-      <StackPanel Margin="24,32" Spacing="14">
-        <TextBlock Classes="h2" Text="{l:T Settings}" />
-        <TextBlock Classes="h3" Text="{l:T LanguageLabel}" />
-        <WrapPanel ItemSpacing="14">
-          <RadioButton Name="LangPl" GroupName="Language" Content="Polski" IsChecked="{Binding Main.IsPolish}" />
-          <RadioButton Name="LangEn" GroupName="Language" Content="English" IsChecked="{Binding Main.IsEnglish}" />
-        </WrapPanel>
-<TextBlock Classes="h3" Text="{l:T ThemeLabel}" />
-        <WrapPanel ItemSpacing="14">
-          <RadioButton GroupName="Theme" Name="ThemeSystem" Content="{l:T ThemeSystem}" IsChecked="{Binding Main.IsThemeSystem}" />
-          <RadioButton GroupName="Theme" Name="ThemeLight" Content="{l:T ThemeLight}" IsChecked="{Binding Main.IsThemeLight}" />
-          <RadioButton GroupName="Theme" Name="ThemeDark" Content="{l:T ThemeDark}" IsChecked="{Binding Main.IsThemeDark}" />
-        </WrapPanel>
-        <TextBlock Classes="h3" Text="{l:T Updates}" />
-        <TextBlock Classes="muted" Text="{Binding Version}" />
-        <Button Classes="secondary" Content="{l:T CheckForUpdates}" Command="{Binding Main.Updates.CheckCommand}" />
-        <Button Classes="primary" Content="{l:T InstallUpdate}" Command="{Binding Main.Updates.InstallCommand}" IsVisible="{Binding Main.Updates.UpdateAvailable}" />
-        <TextBlock Classes="muted" Text="{Binding Main.Updates.Status}" TextWrapping="Wrap" />
-        <TextBlock Classes="h3" Text="{l:T FileAssociationLabel}" />
-        <TextBlock Classes="muted" Text="{l:T FileAssociationHelp}" TextWrapping="Wrap" />
-        <Button Classes="secondary" Command="{Binding RegisterFileTypeCommand}">
-          <TextBlock Text="{l:T RegisterFileType}" TextWrapping="Wrap" />
-        </Button>
-        <TextBlock Classes="muted" Text="{Binding AssociationStatus}" TextWrapping="Wrap" />
-        <TextBlock Classes="h3" Text="MCP" />
-        <TextBlock Classes="muted" Text="{l:T McpHelp}" TextWrapping="Wrap" />
-        <SelectableTextBlock FontFamily="Cascadia Mono, Consolas, monospace" FontSize="11" Text="{Binding McpCommand}" TextWrapping="Wrap" />
-      </StackPanel>
-      </ScrollViewer>
-    </Border>
-  </Grid>
+  </DockPanel>
 </UserControl>

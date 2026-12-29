@@ -6,10 +6,12 @@
 
 ![Strona startowa](images/pl-start.png)
 
-Na stronie startowej utworzysz **nowy projekt**, otworzysz plik `.swcad` albo jeden z **25 przykładowych projektów**
-(kropki oznaczają trudność). **Uszyj dla mnie** na karcie przykładu otwiera go od razu w Twoich wymiarach
-(przy kilku osobach pyta, dla kogo). Po prawej: język (polski/angielski), **wygląd** (systemowy, jasny lub ciemny – w edytorze
-przełącza go też przycisk ◐), aktualizacje, skojarzenie plików `.swcad` (w wersji przenośnej) i konfiguracja **MCP**
+U góry strony startowej utworzysz **nowy projekt**, otworzysz plik `.swcad` i **Moje wymiary**. Niżej są *Ostatnie
+projekty* z miniaturami wykrojów, a pod nimi **25 przykładowych projektów** pokazanych w 3D (kropki oznaczają
+trudność). Przykłady zawęzisz kategorią, trudnością albo wyszukiwarką (polskich znaków nie trzeba pisać: „spodnica”
+znajdzie spódnice). **Uszyj dla mnie** na karcie przykładu otwiera go od razu w Twoich wymiarach (przy kilku osobach
+pyta, dla kogo). Przycisk ⚙ otwiera *Ustawienia*: język (polski/angielski), **wygląd** (systemowy, jasny lub ciemny –
+przełącza go też przycisk ◐), aktualizacje, skojarzenie plików `.swcad` (w wersji przenośnej) i konfigurację **MCP**
 dla agentów AI. Jeśli program zamknął się przed zapisaniem projektu (awaria, brak prądu), na górze strony pojawi się
 *Odnaleziona niezapisana praca* – kopia robiona co minutę – z przyciskami *Przywróć* i *Odrzuć*.
 
@@ -34,7 +36,7 @@ Pamiętaj, że przekazując taki projekt komuś, przekazujesz też wpisane w nim
   punktów, naddatki, linie pomocnicze i dodatki, a przycisk obok chowa prawy panel, żeby zrobić więcej miejsca.
   Narzędzia: **Zaznacz** (V – przeciąganie punktów, uchwytów krzywych i elementów; dwuklik na krawędzi dodaje punkt),
   **Pióro** (P – rysowanie konturu), **Punkt**, **Linia**, **Krzywa**, **Haft** (rysowanie ściegu myszą).
-- **Prawy panel** – właściwości wybranego elementu: materiał, liczba sztuk, na złożeniu / para lustrzana, naddatek
+- **Prawy panel** – właściwości wybranego elementu: materiał, liczba sztuk (*Sztuk ×*), na złożeniu / para lustrzana, naddatek
   na szew, **punkty** i **krawędzie**, umiejscowienie w 3D.
 
 ### Najszybszy start: bloki i pióro
@@ -145,7 +147,7 @@ Zakładka **Opis** to dłuższy, sformatowany opis projektu.
 - *Przekrój* – 12 przekrojów szwów i wykończeń (szew francuski, zakładkowy, podwinięcie podwójne, lamówka…),
 - *Ustawienia maszyny* – ścieg, długość, szerokość, igła, stopka, uwagi,
 - *Układ krojenia* i *Zdjęcie / obrazek* (JPEG, PNG – np. zdjęcie zszywania).
-Prawa kolumna pokazuje krok tak, jak wydrukuje się w broszurze (*Eksport → Broszura szycia*). Wszystkie przykładowe
+Prawa kolumna pokazuje krok tak, jak wydrukuje się w książeczce (*Eksport → Książeczka PDF*). Wszystkie przykładowe
 projekty mają takie instrukcje.
 
 ## 7. Druk
@@ -172,10 +174,12 @@ mają być cięte. Przy włączonej opcji *Wszystkie rozmiary* plik zawiera każ
 
 ## 8. Agent AI (MCP)
 
-Skopiuj konfigurację ze strony startowej do ustawień MCP swojego agenta (np. Claude Desktop). Agent może tworzyć
+Skopiuj konfigurację ze strony startowej (⚙ *Ustawienia*) do ustawień MCP swojego agenta (np. Claude Desktop). Agent może tworzyć
 i edytować projekty, renderować podgląd i eksportować PDF. Jeśli ten sam plik jest otwarty w SewingCAD, zmiany
 agenta pojawiają się w edytorze automatycznie, a agent przed każdym krokiem wczytuje to, co zapiszesz w edytorze. Swoje
-zmiany potrafi cofnąć i nie zastąpi istniejącego pliku bez wyraźnego polecenia.
+zmiany potrafi cofnąć i nie zastąpi istniejącego pliku bez wyraźnego polecenia. Jeśli plik zmieni się na dysku,
+gdy masz w programie niezapisane zmiany, nic nie zostanie nadpisane po cichu: na górze pojawi się pasek
+*Wczytaj z dysku* / *Zachowaj moje* / *Zapisz jako…*.
 
 ## Skróty
 

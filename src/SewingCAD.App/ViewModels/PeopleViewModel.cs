@@ -185,7 +185,7 @@ public sealed partial class PersonFieldRow(PeopleViewModel owner, ProjectTemplat
 
     public void Load()
     {
-        _text = owner.Person is { } p && p.Values.TryGetValue(Key, out var v) ? v.ToString("0.##", CultureInfo.CurrentCulture) : "";
+        _text = owner.Person is { } p && p.Values.TryGetValue(Key, out var v) ? v.ToString("0.##", SewingCAD.App.Localization.Loc.Instance.Culture) : "";
         OnPropertyChanged(nameof(Text));
         OnPropertyChanged(nameof(Typical));
         Validate();

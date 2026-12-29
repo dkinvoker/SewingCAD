@@ -6,9 +6,11 @@
 
 ![Start page](images/en-start.png)
 
-Create a **new project**, open a `.swcad` file or one of the **25 sample projects** (dots show the difficulty).
-On the right: language (English/Polish), **appearance** (system, light or dark – the ◐ button in the editor flips
-it too), updates, `.swcad` file association (for the portable version) and the **MCP** configuration for AI agents.
+The top of the start page has **New project**, **Open project…** and **My measurements**. Below are your *Recent
+projects* with small pictures of their pieces, and the **25 sample projects** shown in 3D (dots show the difficulty).
+Narrow the samples down by category, difficulty or the search box (Polish letters need no accents). The ⚙ button opens
+*Settings*: language (English/Polish), **appearance** (system, light or dark – the ◐ button flips it too), updates,
+`.swcad` file association (for the portable version) and the **MCP** configuration for AI agents.
 If SewingCAD was closed before a project was saved (crash, power cut), *Unsaved work found* appears at the top – a
 copy is kept every minute – with *Restore* and *Discard*.
 
@@ -28,7 +30,7 @@ settings) and is never part of a project until you use it. A project you hand on
 - **Left panel** – tabs *Pieces, Measurements, Materials, Notions, Seams*.
 - **Centre** – the drafting canvas. Mouse wheel zooms, middle or right button (or Alt + drag) pans, *Fit* shows everything.
   Tools: **Select** (drag points and pieces), **Point**, **Line**, **Curve**, **Embroidery** (draw stitches with the mouse).
-- **Right panel** – properties of the selected piece: material, cut count, cut on fold / mirrored pair, seam allowance,
+- **Right panel** – properties of the selected piece: material, cut count (*Cut ×*), cut on fold / mirrored pair, seam allowance,
   **points** and **edges**, 3D placement.
 
 ### Formulas
@@ -156,10 +158,11 @@ not be cut. With *All sizes nested* on, the file has every size, one block per p
 
 ## 8. AI agents (MCP)
 
-Copy the configuration from the start page into your agent's MCP settings (e.g. Claude Desktop). The agent can create and
+Copy the configuration from the start page (⚙ *Settings*) into your agent's MCP settings (e.g. Claude Desktop). The agent can create and
 edit projects, render previews and export PDFs. If the same file is open in SewingCAD, the editor picks up the agent's
 changes automatically, and the agent reads what you save in the editor before its next step. It can undo its own edits
-and does not replace an existing file unless told to.
+and does not replace an existing file unless told to. If the file changes on disk while you have unsaved edits, nothing
+is overwritten silently: a bar at the top offers *Load from disk*, *Keep mine* and *Save as…*.
 
 ## Shortcuts
 

@@ -34,7 +34,7 @@ public abstract class RowBase(EditorViewModel editor) : ObservableObject
         else if (Editor.Apply(_ => set(text))) Editor.HintFormula(text);
     }
 
-    protected static string Num(double v) => v.ToString("0.##", CultureInfo.InvariantCulture);
+    protected static string Num(double v) => v.ToString("0.##", Loc.Instance.Culture);
 }
 
 public sealed partial class MeasurementRow(EditorViewModel editor, Measurement model) : RowBase(editor)
@@ -251,7 +251,7 @@ public sealed partial class PieceRow(EditorViewModel editor, Piece model) : RowB
         {
             var ev = Editor.Evaluated.Piece(Model.Id);
             if (ev == null || !ev.IsValid) return "⚠";
-            return $"{ev.Bounds.Width:0.#} × {ev.Bounds.Height:0.#} cm • {Model.CutCount}×";
+            return Loc.Numbers($"{ev.Bounds.Width:0.#} × {ev.Bounds.Height:0.#} cm • {Model.CutCount}×");
         }
     }
 
@@ -299,6 +299,9 @@ public sealed partial class PointRow(EditorViewModel editor, Piece piece, Patter
     public bool HasXError => XError != null;
     public string? YError => Editor.Evaluated.ErrorAt(FormulaKey.Point(Piece.Id, Model.Name, 'y'));
     public bool HasYError => YError != null;
+    // a long formula does not fit in its box: the tooltip shows it whole (or what is wrong with it)
+    public string XTip => XError ?? X;
+    public string YTip => YError ?? Y;
 
     /// <summary>Points that only serve formulas are listed faintly.</summary>
     public double Opacity => Model.IsHidden ? 0.55 : 1;
@@ -437,7 +440,7 @@ public sealed partial class SegmentRow(EditorViewModel editor, Piece piece, Segm
             var ev = Editor.Evaluated.Piece(Piece.Id);
             var list = IsInternal ? ev?.InternalLines : ev?.Edges;
             var seg = list?.FirstOrDefault(e => e.Source == Model);
-            return seg == null ? "⚠" : $"{seg.Length:0.0} cm";
+            return seg == null ? "⚠" : Loc.Numbers($"{seg.Length:0.0} cm");
         }
     }
 
@@ -727,7 +730,7 @@ public sealed partial class SeamRow(EditorViewModel editor, Seam model) : RowBas
         {
             var m = Lengths;
             if (m.Error != null) return "⚠";
-            return m.Ok ? $"✓ {m.A:0.0} cm" : $"⚠ {m.Excess:+0.0;-0.0} cm";
+            return m.Ok ? Loc.Numbers($"✓ {m.A:0.0} cm") : Loc.Numbers($"⚠ {m.Excess:+0.0;-0.0} cm");
         }
     }
 
@@ -738,7 +741,7 @@ public sealed partial class SeamRow(EditorViewModel editor, Seam model) : RowBas
         get
         {
             var m = Lengths;
-            return m.Error ?? Loc.Instance.Format(m.Whole ? "SeamLengthsWhole" : "SeamLengthsHalf", $"{m.A:0.0}", $"{m.B:0.0}", $"{m.Ease:0.0}");
+            return m.Error ?? Loc.Instance.Format(m.Whole ? "SeamLengthsWhole" : "SeamLengthsHalf", Loc.Numbers($"{m.A:0.0}"), Loc.Numbers($"{m.B:0.0}"), Loc.Numbers($"{m.Ease:0.0}"));
         }
     }
 

@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SewingCAD.App.Localization;
@@ -181,6 +180,7 @@ public sealed partial class MainViewModel : ViewModelBase
             OnPropertyChanged(nameof(IsPolish));
             OnPropertyChanged(nameof(IsEnglish));
             (Content as EditorViewModel)?.OnLanguageChanged();
+            Start.OnLanguageChanged();
         }
     }
 
@@ -323,96 +323,5 @@ public sealed partial class MainViewModel : ViewModelBase
         Settings.RecentProjects.RemoveAll(r => r.Path == path);
         SaveSettings();
         Start.Refresh();
-    }
-}
-
-public sealed partial class StartViewModel(MainViewModel main) : ViewModelBase
-{
-    public MainViewModel Main { get; } = main;
-    public ObservableCollection<RecentItem> Recent { get; } = [];
-    public ObservableCollection<SampleItem> Samples { get; } = [];
-    public ObservableCollection<RecoveredItem> Recovered { get; } = [];
-    public bool HasRecovered => Recovered.Count > 0;
-
-    [ObservableProperty] private string _error = "";
-    [ObservableProperty] private string _associationStatus = "";
-
-    public string Version => "SewingCAD " + UpdateService.CurrentVersion;
-
-    /// <summary>Snippet for configuring SewingCAD as an MCP server in Claude / other agents.</summary>
-    public string McpCommand =>
-        "{ \"mcpServers\": { \"sewingcad\": { \"command\": " +
-        System.Text.Json.JsonSerializer.Serialize(FileAssociation.LauncherPath, Core.IO.SewingJsonContext.Default.String) +
-        ", \"args\": [\"--mcp\"] } } }";
-
-    [RelayCommand]
-    private void RegisterFileType()
-    {
-        AssociationStatus = FileAssociation.Register() ? Loc.T("FileTypeRegistered") : Loc.T("FileTypeWindowsOnly");
-        Main.Settings.FileAssociationRegistered = true;
-        Main.SaveSettings();
-    }
-
-    public bool HasRecent => Recent.Count > 0;
-
-    public void Refresh()
-    {
-        Recent.Clear();
-        foreach (var r in Main.Settings.RecentProjects)
-            Recent.Add(new RecentItem(this, r.Path, r.Name, r.OpenedAt.ToLocalTime(), File.Exists(r.Path)));
-        if (Samples.Count == 0)
-            foreach (var s in SampleLibrary.List())
-                Samples.Add(new SampleItem(this, s));
-        OnPropertyChanged(nameof(HasRecent));
-        Recovered.Clear();
-        foreach (var r in Main.Recovery.List())
-            Recovered.Add(new RecoveredItem(this, r));
-        OnPropertyChanged(nameof(HasRecovered));
-    }
-
-    public sealed partial class RecoveredItem(StartViewModel owner, RecoveredProject item)
-    {
-        public RecoveredProject Item { get; } = item;
-        public string Name => Item.Name;
-        public string Details => (Item.OriginalPath ?? Loc.T("NotSavedYet")) + " · " + Item.SavedAt.ToString("g");
-
-        [RelayCommand]
-        private void Restore() => owner.Main.RestoreRecovered(Item);
-
-        [RelayCommand]
-        private void Discard() => owner.Main.DiscardRecovered(Item);
-    }
-
-    public sealed partial class RecentItem(StartViewModel owner, string path, string name, DateTime openedAt, bool exists)
-    {
-        public string Path { get; } = path;
-        public string Name { get; } = name;
-        public string Folder { get; } = System.IO.Path.GetDirectoryName(path) ?? "";
-        public string OpenedAt { get; } = openedAt.ToString("g");
-        public bool Exists { get; } = exists;
-
-        [RelayCommand]
-        private void Open() => owner.Main.OpenFile(Path);
-
-        [RelayCommand]
-        private void Remove() => owner.Main.RemoveRecent(Path);
-    }
-
-    public sealed partial class SampleItem(StartViewModel owner, SampleLibrary.SampleInfo info)
-    {
-        public SampleLibrary.SampleInfo Info { get; } = info;
-        public string Name => Info.Name;
-        public string Summary => Info.Summary;
-        public string Category => Info.Category;
-        public string Stars => new string('●', Info.Difficulty) + new string('○', Math.Max(0, 5 - Info.Difficulty));
-        public string Audience => Info.Audience;
-        /// <summary>Has body measurements, so "Sew for me" makes sense.</summary>
-        public bool Fits => Info.Fits;
-
-        [RelayCommand]
-        private void SewForMe() => owner.Main.SewSample(Info.Id, null);
-
-        [RelayCommand]
-        private void Open() => owner.Main.OpenSample(Info.Id);
     }
 }
