@@ -453,7 +453,9 @@ public sealed class GarmentLayout
                 const double a0 = 65 * Math.PI / 180;
                 var arcLen = r * (2 * Math.PI - 2 * a0);
                 var hang = Math.Max(0, (len - arcLen) / 2);
-                const double hx = 10;
+                // the ends hang nearly at their full width, side by side in front
+                const double spread = 0.75;
+                var hx = wid * spread / 2 + 2;
                 return (x, y) =>
                 {
                     var sPos = len - (along ? y - b.Y : x - b.X);
@@ -463,7 +465,7 @@ public sealed class GarmentLayout
                         var left = sPos < hang;
                         var down = left ? hang - sPos : sPos - hang - arcLen;
                         var yy = yn - down;
-                        var xs = (hx + w * wid * 0.3) * (left ? 1 : -1);
+                        var xs = (hx + w * wid * spread) * (left ? 1 : -1);
                         var ang = _body.ArcToAngle(Math.Min(yy, _body.ShoulderY), xs, 1);
                         return TorsoWrap(yy, ang, 1, 1.2);
                     }
