@@ -41,19 +41,20 @@ public static partial class Samples
             ("ease", "2.5", "Luz na ćwiartkę obwodu"),
             ("q", "chest/4 + ease", "Ćwiartka obwodu z luzem"),
             ("length", "height*0.4", "Długość od podstawy szyi"),
-            ("neckW", "neck/6 + 1.5", "Połowa szerokości dekoltu"),
+            ("neckW", "neck/6 + 2", "Połowa szerokości dekoltu"),
             ("armDepth", "chest/8 + 13.5", "Głębokość pachy"),
             ("sw", "upperArm + 5", "Szerokość rękawa"),
-            ("armhole", "(front.SH.len + back.SH.len)/2", "Podkrój pachy (średnia przodu i tyłu)"),
-            ("capH", Blocks.CapHeight("sw", "armhole"), "Wysokość główki dopasowana do podkroju"),
+            ("capX", Blocks.CapTop("sw", "front.SH.len", "back.SH.len"), "Szczyt główki od tylnej pachy"),
+            ("capH", Blocks.CapHeight("back.SH.len"), "Wysokość główki dopasowana do podkroju"),
             ("sleeveLen", "capH + 11", "Długość rękawa"),
             ("hemW", "sw - 5", "Szerokość dołu rękawa"));
 
-        var front = Bodice(p, "front", "Przód", "jersey", new BodiceOptions { NeckDepth = "neckW + 2", ShoulderLen = "shoulder + 1", HemFlare = "0.5" })
-            .Allowance("1").Sa("HS", "2.5");
-        var back = Bodice(p, "back", "Tył", "jersey", new BodiceOptions { NeckDepth = "2", ShoulderLen = "shoulder + 1", HemFlare = "0.5", Back = true })
-            .Allowance("1").Sa("HS", "2.5");
+        var front = Bodice(p, "front", "Przód", "jersey", new BodiceOptions { NeckDepth = "neckW + 3", ShoulderLen = "shoulder + 0.5", HemFlare = "0.5" })
+            .Allowance("1").Sa("CN", "0.7").Sa("HS", "2.5");
+        var back = Bodice(p, "back", "Tył", "jersey", new BodiceOptions { NeckDepth = "2", ShoulderLen = "shoulder + 0.5", HemFlare = "0.5", Back = true })
+            .Allowance("1").Sa("CN", "0.7").Sa("HS", "2.5");
         var sleeve = Sleeve(p, "sleeve", "Rękaw", "jersey").Allowance("1").Sa("WR", "2.5");
+        ArmholeNotches(p, front, back, sleeve);
         var band = Rect(p, "band", "Ściągacz dekoltu", "rib", $"{Len(("front", "CN"), ("back", "CN"))}*2*0.87", "5", "collar").Allowance("0.7")
             .Note("Złóż wzdłuż na pół (prawą stroną na zewnątrz). Wszywaj lekko naciągając.");
         band.Piece.Placement.Folded = true;
@@ -72,7 +73,8 @@ public static partial class Samples
                Kolumienki (oczka) muszą biec prosto, równolegle do złożenia.
             3. Przód i tył przyłóż **krawędzią środka do złożenia**, rękawy ułóż obok – nitka prosta wzdłuż kolumienek.
             4. Ściągacz wytnij tak, żeby **największa rozciągliwość szła wzdłuż** paska.
-            5. Zaznacz nacięcia: środek główki rękawa, środek przodu i tyłu na dekolcie (małe nacięcie 3 mm w naddatku).
+            5. Zaznacz nacięcia (3 mm w naddatku): środek główki rękawa, środek przodu i tyłu na dekolcie oraz znaki na
+               podkrojach pach i główce – **jedno nacięcie to przód, dwa to tył**.
 
             > Tnij nożem krążkowym na macie – nożyczki ciągną dzianinę i krawędzie wychodzą faliste.
             """, [front, back, sleeve, band])
@@ -102,7 +104,7 @@ public static partial class Samples
             2. Złóż ściągacz wzdłuż na pół, **prawą stroną na zewnątrz**, i zaprasuj na parze bez naciągania.
             3. Podziel na ćwiartki ściągacz i dekolt, zaznacz szpilkami. Szew ściągacza ustaw na lewym ramieniu.
             4. Przypnij ściągacz do **prawej strony** dekoltu, surowe brzegi razem, dopasowując ćwiartki.
-            5. Szyj od strony ściągacza, **naciągając tylko ściągacz** – dekolt leży swobodnie.
+            5. Szyj na 0,7 cm od strony ściągacza, **naciągając tylko ściągacz** – dekolt leży swobodnie.
             6. Naddatki zaprasuj w stronę koszulki i przestebnuj **podwójną igłą** 6 mm od szwu.
 
             > Jeśli ściągacz po wszyciu odstaje – był za długi. Skróć go o 1–2 cm: zmniejsz mnożnik `0.87` w długości elementu *Ściągacz dekoltu*.
@@ -111,8 +113,8 @@ public static partial class Samples
             .Section(SectionTypes.FoldedBand, "Ściągacz złożony – przekrój");
         Step(p, "Wszyj rękawy na płasko", """
             1. Rozłóż korpus prawą stroną do góry. Rękaw połóż **prawą stroną w dół**.
-            2. Nacięcie na środku główki przypnij do szwu ramienia, potem końce główki do końców podkroju pachy.
-            3. Rozłóż luz równomiernie między szpilkami – główka T-shirtu ma mały luz i nie wymaga marszczenia.
+            2. Nacięcie na szczycie główki przypnij do szwu ramienia, potem końce główki do końców podkroju pachy.
+            3. Dopasuj nacięcia: pojedyncze do przodu, podwójne do tyłu. Główka jest tak długa jak podkrój, nie trzeba jej marszczyć.
             4. Zszyj owerlokiem od strony rękawa. Naddatki zaprasuj w stronę rękawa.
 
             Wszywanie *na płasko* (przed zszyciem boków) jest dużo łatwiejsze niż wszywanie w okrągło.
@@ -146,18 +148,19 @@ public static partial class Samples
     private static (PieceBuilder Yoke, PieceBuilder Back) ShirtBack(Project p, string material, string yokeMaterial)
     {
         var yoke = Piece(p, "yoke", "Karczek", yokeMaterial)
-            .Pt("CN", "0", "2").Pt("NS", "neckW", "0").Pt("SH", "NS.x + shoulder", "4.5")
-            .Pt("YA", "SH.x - 0.8", "yokeD").Pt("YC", "0", "yokeD").Pt("nc", "NS.x", "CN.y", true)
-            .Outline("CN", "NS", "SH", "YA", "YC").Q("CN", "nc").Fold("YC")
+            .Pt("CN", "0", "2").Pt("NS", "neckW", "0").Pt("SH", $"NS.x + shoulder*cos({BackShoulderAngle})", $"shoulder*sin({BackShoulderAngle})")
+            .Pt("YA", "SH.x - 0.8", "yokeD").Pt("YC", "0", "yokeD")
+            .Outline("CN", "NS", "SH", "YA", "YC").Neckline(BackShoulderAngle).Fold("YC")
             .Label("CN", "dekolt").Label("NS", "ramię").Label("SH", "pacha").Label("YA", "szew karczka")
             .Grain("NS.x + 3", "2", "yokeD - 2").Cut(2).Place("back")
-            .Note("Wytnij 2 razy z zagięcia: wierzch i podszewka karczka.");
+            .Note("Wytnij 2 razy na złożeniu: wierzch i podszewka karczka.");
+        // the armhole of the back goes on in the direction of the yoke's
         var back = Piece(p, "back", "Tył", material)
-            .Pt("YC", "0", "yokeD").Pt("YA", "SH0 - 0.8", "yokeD").Pt("AP", "q", "armDepth").Pt("HS", "q + 0.5", "length")
+            .Pt("YC", "0", "yokeD").Pt("YA", "yoke.YA.x", "yokeD").Pt("AP", "q", "armDepth").Pt("HS", "q + 0.5", "length")
             .Pt("CH", "0", "length + tail")
-            .Pt("a1", "YA.x - 0.2", "YA.y + (AP.y - YA.y)*0.55", true).Pt("a2", "AP.x - 2.2", "AP.y", true)
-            .Pt("hc", "q*0.55", "length + tail", true)
-            .Outline("YC", "YA", "AP", "HS", "CH").C("YA", "a1", "a2").Q("HS", "hc").Fold("CH")
+            .Pt("a1", "YA.x + (YA.x - yoke.SH.x)*(a1.y - YA.y)/(YA.y - yoke.SH.y)", "YA.y + (AP.y - YA.y)*0.25", true)
+            .Pt("a2", "AP.x - (AP.y - YA.y)*0.25", "AP.y", true)
+            .Outline("YC", "YA", "AP", "HS", "CH").C("YA", "a1", "a2").Hem("HS", "AP", "CH").Fold("CH")
             .Label("YC", "szew karczka").Label("YA", "pacha").Label("AP", "bok").Label("HS", "dół")
             .Sa("HS", "1.2", "dół").Notch("AP").Grain("q*0.45", "yokeD + 5", "length - 8")
             .Place("back", top: 0);
@@ -196,11 +199,10 @@ public static partial class Samples
             ("neckW", "neck/6 + 1", "Połowa szerokości dekoltu"),
             ("armDepth", "chest/8 + 13", "Głębokość pachy"),
             ("yokeD", "9", "Głębokość karczka"),
-            ("SH0", "neckW + shoulder", "Szerokość do barku"),
             ("stand", "1.8", "Szerokość listwy (od środka)"),
             ("sw", "upperArm + 8", "Szerokość rękawa"),
-            ("armhole", "(front.SH.len + yoke.SH.len + back.YA.len)/2", "Podkrój pachy (średnia przodu i tyłu)"),
-            ("capH", Blocks.CapHeight("sw", "armhole"), "Wysokość główki dopasowana do podkroju"),
+            ("capX", Blocks.CapTop("sw", "front.SH.len", "(yoke.SH.len + back.YA.len)"), "Szczyt główki od tylnej pachy"),
+            ("capH", Blocks.CapHeight("(yoke.SH.len + back.YA.len)"), "Wysokość główki dopasowana do podkroju"),
             ("cuffH", "6.5", "Wysokość mankietu"),
             ("sleeveLen", "armLength - cuffH + 2", "Długość rękawa bez mankietu"),
             ("hemW", "wrist + 12", "Szerokość dołu rękawa (2 zakładki)"),
@@ -243,6 +245,7 @@ public static partial class Samples
             .Note("Lewy przód: listwa z dziurkami. Prawy przód: guziki.");
         var (yoke, back) = ShirtBack(p, "oxford", "oxford");
         var sleeve = Sleeve(p, "sleeve", "Rękaw", "oxford").Allowance("1");
+        ArmholeNotches(p, front, back, sleeve, "YA");
         var cuff = Rect(p, "cuff", "Mankiet", "oxford", "cuffW + 3", "cuffH*2", "cuff-right").Cut(2, pair: true).Allowance("1")
             .Note("Złożony na pół, flizelina na połowę wierzchnią.");
         cuff.Piece.Placement.Folded = true;
@@ -280,7 +283,8 @@ public static partial class Samples
             3. Flizelinę tnij **bez naddatków** – szwy będą cieńsze. Naprasuj ją na wierzchnie części kołnierza i stójki
                oraz na jedną połowę każdego mankietu: żelazko na „wełna”, bez pary,
                docisk 10–12 s w każdym miejscu, nie przesuwaj żelazka.
-            4. Zaznacz nacięcia: środek główki rękawa, zakładki na dole rękawa, środek tyłu, linię złamania listwy.
+            4. Zaznacz nacięcia: szczyt główki, znaki na podkrojach pach i główce (jedno to przód, dwa to tył), zakładki na dole
+               rękawa, środek tyłu, linię złamania listwy.
             """, [front, back, yoke, sleeve, cuff, collar, stand, pocket, slit, collarFuse, standFuse, cuffFuse])
             .Cutting("oxford", "Układ elementów na tkaninie złożonej wzdłuż")
             .Cutting("fuse", "Flizelina – bez naddatków")
@@ -405,16 +409,18 @@ public static partial class Samples
             ("neckW", "neck/6 + 1", "Połowa szer. dekoltu"),
             ("armDepth", "chest/8 + 13", "Głębokość pachy"),
             ("sw", "upperArm + 6", "Szerokość rękawa"),
-            ("armhole", "(front.SH.len + back.SH.len)/2", "Podkrój pachy (średnia przodu i tyłu)"),
-            ("capH", Blocks.CapHeight("sw", "armhole"), "Wysokość główki dopasowana do podkroju"),
+            ("capX", Blocks.CapTop("sw", "front.SH.len", "back.SH.len"), "Szczyt główki od tylnej pachy"),
+            ("capH", Blocks.CapHeight("back.SH.len"), "Wysokość główki dopasowana do podkroju"),
             ("sleeveLen", "capH + 10", "Długość rękawa"),
             ("hemW", "sw - 4", "Dół rękawa"));
         var front = Bodice(p, "front", "Przód", "pique", new BodiceOptions { NeckDepth = "neckW + 1.5", HemFlare = "0.5" }).Allowance("1").Sa("HS", "2.5")
-            .Pt("P1", "0", "CN.y").Pt("P2", "0", "CN.y + 14").Line("P1", "P2", "rozcięcie listwy");
+            .Pt("P1", "0", "CN.y").Pt("P2", "0", "CN.y + 14").Line("P1", "P2", "rozcięcie listwy")
+            .Pt("P3", "1.5", "CN.y").Pt("P4", "1.5", "P2.y").Line("P3", "P4", "szew listwy");
         var back = Bodice(p, "back", "Tył", "pique", new BodiceOptions { NeckDepth = "2", HemFlare = "0.5", Tail = "3", Back = true }).Allowance("1").Sa("HS", "2.5");
         var sleeve = Sleeve(p, "sleeve", "Rękaw", "pique").Allowance("1").Sa("WR", "2");
-        var collar = Rect(p, "collar", "Kołnierz dziany", "rib", $"{Len(("front", "CN"), ("back", "CN"))}*2*0.96", "8", "collar").Allowance("0.8");
-        var placket = Rect(p, "placket", "Listwa", "pique", "3", "15").Cut(2).Allowance("1");
+        ArmholeNotches(p, front, back, sleeve);
+        var collar = Rect(p, "collar", "Kołnierz dziany", "rib", $"{Len(("front", "CN"), ("back", "CN"))}*2*0.96", "8", "collar").Allowance("1");
+        var placket = Rect(p, "placket", "Listwa", "pique", "6", "15").Cut(2).Allowance("1").Note("Złożona wzdłuż ma 3 cm szerokości, tyle co okienko w przodzie.");
 
         ProjectEditor.AddAccessory(p, AccessoryTypes.Button, front.Id, "0", "CN.y + 2", "0", "CN.y + 12", count: 3, size: 1.1, color: "#F2F2EE", finish: "pearl", name: "Guziki listwy");
         Stroke(p, front, "Logo", "#D4A72C", "satin", 1.2, true, Star(10, 24, 2.2));
@@ -428,19 +434,22 @@ public static partial class Samples
 
         Step(p, "Krojenie i flizelina", """
             1. Pique ma wyraźny prążek – ułóż wszystkie elementy tak, żeby **nitka prosta biegła wzdłuż prążka**.
-            2. Przód i tył tnij z zagięcia, rękawy w parze. Kołnierz dziany jest gotowym elementem – przytnij go na długość.
+            2. Przód i tył tnij na złożeniu, rękawy w parze. Kołnierz dziany jest gotowym elementem – przytnij go na długość.
             3. Na listwy naprasuj flizelinę do dzianin (elastyczną), także na linię rozcięcia przodu (pasek 4 cm).
             4. Zaznacz kredą linię rozcięcia listwy na przodzie – **jeszcze nie tnij**.
             """, [front, back, sleeve, placket, collar])
             .Cutting("pique", "Układ na pique złożonym wzdłuż")
             .Flat("Listwy z flizeliną", (placket, "wrong"));
         Step(p, "Listwa polo", """
-            1. Obie listwy złóż wzdłuż na pół, lewą stroną do środka, i zaprasuj. Jeden brzeg podwiń na 1 cm.
-            2. Przyłóż listwy prawą stroną do prawej strony przodu, surowymi brzegami do linii rozcięcia, i przyszyj
-               na 1 cm – szwy kończą się **dokładnie na tej samej wysokości**.
-            3. Rozetnij przód między szwami, a na dole natnij „jaskółkę” (litera Y) do samego końca szwów.
-            4. Przełóż listwy na lewą stronę, zakryj szew podwiniętym brzegiem i przestebnuj 2 mm.
-            5. Prawą listwę połóż na lewej i przeszyj dół listew w prostokąt (z krzyżykiem dla wzmocnienia).
+            1. Obie listwy złóż wzdłuż na pół, lewą stroną do środka, i zaprasuj. Jeden długi brzeg podwiń na 1 cm.
+            2. Narysuj na przodzie linie szwów listwy: po obu stronach rozcięcia, **1,5 cm od niego**, długości 14 cm.
+            3. Przyłóż listwy prawą stroną do prawej strony przodu, surowy brzeg 0,5 cm od linii rozcięcia, i przyszyj na 1 cm,
+               dokładnie po narysowanych liniach. Oba szwy kończą się **na tej samej wysokości**.
+            4. Rozetnij przód wzdłuż linii, 1 cm przed końcem szwów skręć nożyczkami do ich ostatnich ściegów (litera Y).
+               Powstaje okienko szerokie na 3 cm, czyli na jedną listwę.
+            5. Odwróć listwy w stronę okienka, zakryj szwy podwiniętym brzegiem i przestebnuj 2 mm od krawędzi.
+            6. Lewą listwę połóż na prawej – obie wypełniają teraz całe okienko. Wsuń ich dolne końce i trójkąt z nacięcia
+               pod przód i przeszyj w prostokąt z krzyżykiem.
             """, [front, placket])
             .Flat("Listwa przyłożona do linii rozcięcia", (front, "right"), (placket, "wrong"))
             .Section(SectionTypes.FoldedBand, "Listwa złożona, zakrywa szew")
@@ -452,7 +461,7 @@ public static partial class Samples
         Step(p, "Ramiona i kołnierz", """
             1. Zszyj ramiona prawymi stronami owerlokiem, wszywając taśmę stabilizującą.
             2. Przypnij kołnierz do dekoltu od prawej strony – środek kołnierza na środku tyłu, końce **w połowie
-               szerokości listew**. Zszyj.
+               szerokości listew**, czyli na linii środka przodu. Zszyj.
             3. Szew na tyle zakryj tasiemką karkową (odcinek od ramienia do ramienia) i przestebnuj obie jej krawędzie.
             """, [front, back, collar], [s2, s3])
             .Seam(p, s2, "Ramiona prawymi stronami")
@@ -508,15 +517,16 @@ public static partial class Samples
             ("neckW", "neck/6 + 2", "Dekolt"),
             ("armDepth", "chest/8 + 14.5", "Pacha"),
             ("sw", "upperArm + 10", "Szerokość rękawa"),
-            ("armhole", "(front.SH.len + back.SH.len)/2", "Podkrój pachy (średnia przodu i tyłu)"),
-            ("capH", Blocks.CapHeight("sw", "armhole"), "Wysokość główki dopasowana do podkroju"),
+            ("capX", Blocks.CapTop("sw", "front.SH.len", "back.SH.len"), "Szczyt główki od tylnej pachy"),
+            ("capH", Blocks.CapHeight("back.SH.len"), "Wysokość główki dopasowana do podkroju"),
             ("sleeveLen", "armLength - 4", "Długość rękawa"),
             ("hemW", "wrist + 8", "Dół rękawa"),
             ("hoodH", "head*0.62", "Wysokość kaptura"),
             ("hoodW", "(front.CN.len + back.CN.len) + 3", "Głębokość kaptura: dół równy połowie dekoltu"));
-        var front = Bodice(p, "front", "Przód", "fleece", new BodiceOptions { NeckDepth = "neckW + 2.5", HemFlare = "-1", ShoulderLen = "shoulder + 2" }).Allowance("1");
-        var back = Bodice(p, "back", "Tył", "fleece", new BodiceOptions { NeckDepth = "2", HemFlare = "-1", ShoulderLen = "shoulder + 2", Back = true }).Allowance("1");
+        var front = Bodice(p, "front", "Przód", "fleece", new BodiceOptions { NeckDepth = "neckW + 2.5", HemFlare = "-1", ShoulderLen = "shoulder + 2" }).Allowance("1").Sa("HS", "1");
+        var back = Bodice(p, "back", "Tył", "fleece", new BodiceOptions { NeckDepth = "2", HemFlare = "-1", ShoulderLen = "shoulder + 2", Back = true }).Allowance("1").Sa("HS", "1");
         var sleeve = Sleeve(p, "sleeve", "Rękaw", "fleece").Allowance("1");
+        ArmholeNotches(p, front, back, sleeve);
         var hood = Piece(p, "hood", "Kaptur", "fleece")
             .Pt("FT", "0", "0").Pt("FN", "0", "hoodH").Pt("BN", "hoodW - 3", "hoodH - 1").Pt("BT", "hoodW", "hoodH*0.3")
             .Pt("n1", "hoodW*0.5", "hoodH + 1", true).Pt("b1", "hoodW + 1", "hoodH*0.7", true)
@@ -525,12 +535,13 @@ public static partial class Samples
             .Label("FT", "przód kaptura").Label("FN", "dekolt").Label("BT", "szew środkowy")
             .Sa("FT", "4", "tunel").Grain("hoodW*0.45", "5", "hoodH - 5").Cut(2, pair: true).Place("hood").Allowance("1");
         var pocket = Piece(p, "pocket", "Kieszeń kangurka", "fleece")
-            .Pt("A", "4", "0").Pt("B", "q*1.5 - 4", "0").Pt("C", "q*1.5", "8").Pt("D", "q*1.5", "22").Pt("E", "0", "22").Pt("F", "0", "8")
+            .Pt("A", "6", "0").Pt("B", "q*1.1 - 6", "0").Pt("C", "q*1.1", "14.5").Pt("D", "q*1.1", "22").Pt("E", "0", "22").Pt("F", "0", "14.5")
             .Outline("A", "B", "C", "D", "E", "F").Sa("B", "2", "wejście").Sa("F", "2", "wejście")
-            .Grain("q*0.75", "4", "18").Place("pocket", top: 44, offset: -18).Allowance("1");
-        var cuff = Rect(p, "cuff", "Mankiet", "rib", "wrist + 3", "16", "cuff-right").Cut(2).Allowance("0.8");
+            .Grain("q*0.55", "4", "18").Place("pocket", top: 44, offset: -17).Allowance("1")
+            .Note("Skośne wejścia mają ponad 15 cm, żeby zmieściła się dłoń.");
+        var cuff = Rect(p, "cuff", "Mankiet", "rib", "wrist + 3", "16", "cuff-right").Cut(2).Allowance("1");
         cuff.Piece.Placement.Folded = true;
-        var band = Rect(p, "band", "Ściągacz dołu", "rib", $"{Len(("front", "HS"), ("back", "HS"))}*2*0.88", "16", "waistband").Allowance("0.8");
+        var band = Rect(p, "band", "Ściągacz dołu", "rib", $"{Len(("front", "HS"), ("back", "HS"))}*2*0.88", "16", "waistband").Allowance("1");
         band.Piece.Placement.Folded = true;
         band.Place("waistband", top: 0);
         ProjectEditor.AddAccessory(p, AccessoryTypes.Drawstring, hood.Id, "1.5", "hoodH - 2", "1.5", "hoodH + 18", size: 0.8, color: "#F2F2F2", finish: "fabric", name: "Sznurek");
@@ -545,15 +556,18 @@ public static partial class Samples
         var slb = Sew(p, sleeve, "L", back, "SH", "Rękawy – tył");
         var sd = Sew(p, front, "AP", back, "AP", "Boki");
         var cf = SewMany(p, "Mankiety", [(cuff, "A")], [(sleeve, "WR")], "wrist + 3 - hemW");
+        var cuffRing = Sew(p, cuff, "B", cuff, "D", "Mankiet w obwód");
+        var bandRing = Sew(p, band, "B", band, "D", "Ściągacz dołu w obwód");
         var bd = SewMany(p, "Ściągacz dołu", [(band, "A")], [(front, "HS"), (back, "HS")], "-12%");
 
         // place the hem band at the bottom of the body: after the bodice length
         band.Place("waistband", top: 66);
         Step(p, "Krojenie", """
             1. Dresówka pętelkowa ma prawą stronę gładką, lewą – pętelki lub meszek. Kroimy zawsze **lewą stroną do góry**.
-            2. Przód, tył i kieszeń tnij z zagięcia, rękawy i kaptur w parze.
+            2. Przód i tył tnij na złożeniu, rękawy i kaptur w parze, kieszeń z pojedynczej warstwy.
             3. Ściągacz (rib) tnij tak, by **rozciągliwość biegła wzdłuż** mankietów i pasa.
-            4. Zaznacz nacięcia: środek główki, środek przodu i tyłu, położenie kieszeni (kredą od prawej strony).
+            4. Zaznacz nacięcia: szczyt główki, znaki na pachach i główce (jedno to przód, dwa to tył), środek przodu i tyłu,
+               położenie kieszeni (kredą od prawej strony).
             """, [front, back, sleeve, hood, pocket, cuff, band])
             .Cutting("fleece", "Układ na dresówce złożonej wzdłuż")
             .Cutting("rib", "Ściągacz – mankiety i pas");
@@ -605,7 +619,7 @@ public static partial class Samples
             4. Przypnij ściągacz do **prawej strony** bluzy, szew ściągacza przy szwie bocznym.
             5. Szyj owerlokiem od strony ściągacza, **naciągając go** do długości otworu.
                Pamiętaj, żeby złapać dół kieszeni kangurka.
-            """, [cuff, band, sleeve, front, back], [cf, bd])
+            """, [cuff, band, sleeve, front, back], [cuffRing, bandRing, cf, bd])
             .Seam(p, bd, "Ściągacz dołu złożony na pół, do dołu bluzy")
             .Section(SectionTypes.FoldedBand, "Ściągacz – przekrój");
         return p;
@@ -639,13 +653,14 @@ public static partial class Samples
             ("neckW", "neck/6 + 1.5", "Dekolt"),
             ("armDepth", "chest/8 + 15.5", "Pacha"),
             ("sw", "upperArm + 12", "Rękaw"),
-            ("armhole", "(front.SH.len + back.SH.len)/2", "Podkrój pachy (średnia przodu i tyłu)"),
-            ("capH", Blocks.CapHeight("sw", "armhole"), "Wysokość główki dopasowana do podkroju"),
+            ("capX", Blocks.CapTop("sw", "front.SH.len", "back.SH.len"), "Szczyt główki od tylnej pachy"),
+            ("capH", Blocks.CapHeight("back.SH.len"), "Wysokość główki dopasowana do podkroju"),
             ("sleeveLen", "armLength - 5", "Długość rękawa"),
             ("hemW", "wrist + 12", "Dół rękawa"));
-        var front = Bodice(p, "front", "Przód", "satin", new BodiceOptions { NeckDepth = "neckW + 2", HemFlare = "-1.5", OpenCentre = true, ShoulderLen = "shoulder + 1.5" }).Allowance("1");
-        var back = Bodice(p, "back", "Tył", "satin", new BodiceOptions { NeckDepth = "2", HemFlare = "-1.5", ShoulderLen = "shoulder + 1.5", Back = true }).Allowance("1");
-        var sleeve = Sleeve(p, "sleeve", "Rękaw", "satin").Allowance("1");
+        var front = Bodice(p, "front", "Przód", "satin", new BodiceOptions { NeckDepth = "neckW + 2", HemFlare = "-1.5", OpenCentre = true, ShoulderLen = "shoulder + 1.5" }).Allowance("1").Sa("CN", "0.8").Sa("HS", "0.8");
+        var back = Bodice(p, "back", "Tył", "satin", new BodiceOptions { NeckDepth = "2", HemFlare = "-1.5", ShoulderLen = "shoulder + 1.5", Back = true }).Allowance("1").Sa("CN", "0.8").Sa("HS", "0.8");
+        var sleeve = Sleeve(p, "sleeve", "Rękaw", "satin").Allowance("1").Sa("WR", "0.8");
+        ArmholeNotches(p, front, back, sleeve);
         var cuff = Rect(p, "cuff", "Mankiet", "rib", "wrist + 2", "14", "cuff-right").Cut(2).Allowance("0.8");
         cuff.Piece.Placement.Folded = true;
         var band = Rect(p, "band", "Ściągacz dołu", "rib", $"{Len(("front", "HS"), ("back", "HS"))}*2*0.85", "14", "waistband").Allowance("0.8");
@@ -654,10 +669,11 @@ public static partial class Samples
         var collar = Rect(p, "collar", "Kołnierz", "rib", $"{Len(("front", "CN"), ("back", "CN"))}*2*0.92", "12").Allowance("0.8").Place("collar");
         collar.Piece.Placement.Folded = true;
         var lining = Bodice(p, "liningFront", "Podszewka przodu", "lining", new BodiceOptions { NeckDepth = "neckW + 2", HemFlare = "-1.5", OpenCentre = true, ShoulderLen = "shoulder + 1.5" });
-        lining.Place("flat");
+        lining.Allowance("1").Sa("CN", "0.8").Sa("HS", "0.8").Place("flat");
         var liningBack = Bodice(p, "liningBack", "Podszewka tyłu", "lining", new BodiceOptions { NeckDepth = "2", HemFlare = "-1.5", ShoulderLen = "shoulder + 1.5", Back = true })
-            .Allowance("1").Place("flat");
-        var liningSleeve = Sleeve(p, "liningSleeve", "Podszewka rękawa", "lining", region: "flat").Allowance("1");
+            .Allowance("1").Sa("CN", "0.8").Sa("HS", "0.8").Place("flat");
+        var liningSleeve = Sleeve(p, "liningSleeve", "Podszewka rękawa", "lining", region: "flat").Allowance("1").Sa("WR", "0.8");
+        ArmholeNotches(p, lining, liningBack, liningSleeve);
         ProjectEditor.AddAccessory(p, AccessoryTypes.Zipper, front.Id, "0", "CN.y", "0", "length + 12", size: 0.8, color: "#B08D57", finish: "metal", name: "Zamek rozdzielczy");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Patch, sleeve.Id, "sw/2", "capH + 8", size: 7, color: "#C0392B", finish: "fabric", name: "Naszywka", text: "PL");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Zipper, sleeve.Id, "sw/2 - 3", "capH + 4", "sw/2 + 3", "capH + 4", size: 0.6, color: "#B08D57", finish: "metal", name: "Kieszonka na rękawie");
@@ -666,6 +682,8 @@ public static partial class Samples
         var s2 = Sew(p, sleeve, "CT", front, "SH", "Rękawy – przód", 1);
         var s2b = Sew(p, sleeve, "L", back, "SH", "Rękawy – tył", 1);
         var s3 = Sew(p, front, "AP", back, "AP", "Boki");
+        var s7 = Sew(p, cuff, "B", cuff, "D", "Mankiet w obwód");
+        var s6 = SewMany(p, "Mankiety", [(cuff, "A")], [(sleeve, "WR")], "wrist + 2 - hemW");
         var s4 = SewMany(p, "Ściągacz dołu", [(band, "A")], [(front, "HS"), (back, "HS")], "-15%");
         var s5 = SewMany(p, "Kołnierz", [(collar, "A")], [(front, "CN"), (back, "CN")], "-8%");
 
@@ -702,10 +720,10 @@ public static partial class Samples
             .Section(SectionTypes.TopstitchedSeam, "Szew przestebnowany 6 mm");
         Step(p, "Ściągacze i kołnierz", """
             1. Złóż ściągacze na pół wzdłuż (lewymi stronami do siebie) i sfastryguj surowe brzegi.
-            2. Przyszyj kołnierz do dekoltu i ściągacz do dołu, **naciągając je równomiernie** – końce kończą się
+            2. Przyszyj na 0,8 cm kołnierz do dekoltu i ściągacz do dołu, **naciągając je równomiernie** – końce kończą się
                1,5 cm przed krawędzią przodu (miejsce na zamek).
             3. Mankiety zszyj w obwód, złóż na pół i wszyj w rękawy, szew mankietu przy szwie rękawa.
-            """, [band, collar, cuff, front, back, sleeve], [s4, s5])
+            """, [band, collar, cuff, front, back, sleeve], [s4, s5, s7, s6])
             .Seam(p, s4, "Ściągacz dołu złożony na pół")
             .Section(SectionTypes.FoldedBand, "Ściągacz – przekrój")
             .Pose(collar, rotX: 20, lift: 6);
@@ -737,16 +755,28 @@ public static partial class Samples
 
             ## Dopasowanie kraty
             Przy krojeniu dopasuj kratę na środku przodu, na kieszeniach i na bokach. Kup o **20% materiału więcej**.
-            Tabela poniżej podaje długość bez tego zapasu. Karczek i kieszenie można wykroić po skosie – efekt ukośnej kraty jest bardzo dekoracyjny.
+            Tabela poniżej podaje długość bez tej rezerwy. Karczek i kieszenie można wykroić po skosie – efekt ukośnej kraty jest bardzo dekoracyjny.
             """);
         Mat(p, "flannel", "Flanela w kratę", FabricTypes.Flannel, "#9E2B25", 220, "checks", "#1C1C1C");
         p.ThreadColor = "#1C1C1C";
         Sizes(p, "M", "L", "XL");
         ShirtVars(p, "6", "0.42");
         var front = Bodice(p, "front", "Przód", "flannel", new BodiceOptions { NeckDepth = "neckW + 1", HemFlare = "0", Extension = "2.5", Tail = "2" })
-            .Allowance("1").Sa("EH", "4");
+            .Allowance("1").Sa("HS", "1.4");
         var (yoke, back) = ShirtBack(p, "flannel", "flannel");
+        back.Sa("HS", "1.4");
+        // the facing repeats the front edge, the neckline and the first 4 cm of the shoulder
+        var facing = Piece(p, "facing", "Odszycie przodu", "flannel")
+            .Pt("EN", "front.EN.x", "front.EN.y").Pt("CN", "0", "front.CN.y").Pt("NS", "front.NS.x", "0")
+            .Pt("SF", $"NS.x + 4*cos({FrontShoulderAngle})", $"4*sin({FrontShoulderAngle})").Pt("FB", "6", "front.CH.y").Pt("EH", "front.EH.x", "front.EH.y")
+            .Pt("nc", "front.nc.x", "front.nc.y", true).Pt("ns", "front.ns.x", "front.ns.y", true)
+            .Pt("f1", "NS.x + 1", "CN.y + 6", true).Pt("f2", "6", "CN.y + 14", true)
+            .Outline("EN", "CN", "NS", "SF", "FB", "EH").C("CN", "nc", "ns").C("SF", "f1", "f2")
+            .Label("CN", "dekolt").Label("NS", "ramię").Label("SF", "brzeg wewnętrzny").Label("FB", "dół").Label("EH", "krawędź przodu")
+            .Sa("SF", "0.5").Sa("FB", "1.4").Grain("2", "CN.y + 8", "FB.y - 8").Cut(2, pair: true).Place("flat").Allowance("1")
+            .Note("Podklej flizeliną na całości. Wewnętrzny brzeg obrzuć.");
         var sleeve = Sleeve(p, "sleeve", "Rękaw", "flannel").Allowance("1");
+        ArmholeNotches(p, front, back, sleeve, "YA");
         var cuff = Rect(p, "cuff", "Mankiet", "flannel", "cuffW + 3", "cuffH*2", "cuff-right").Cut(2, pair: true).Allowance("1");
         cuff.Piece.Placement.Folded = true;
         var collar = Rect(p, "collar", "Kołnierz", "flannel", $"{Len(("front", "CN"), ("yoke", "CN"))}*2", "8", "collar").Cut(2).Allowance("1");
@@ -763,7 +793,7 @@ public static partial class Samples
         var s1 = Sew(p, yoke, "YA", back, "YC", "Karczek", 1);
         var s2 = Sew(p, yoke, "NS", front, "NS", "Ramiona", 1);
         var s3 = Sew(p, sleeve, "CT", front, "SH", "Rękawy – przód", 2);
-        var s3b = SewMany(p, "Rękawy – tył", [(sleeve, "L")], [(back, "YA"), (yoke, "SH")], "0.4", 2);
+        var s3b = SewMany(p, "Rękawy – tył", [(sleeve, "L")], [(back, "YA"), (yoke, "SH")], null, 2);
         var s4 = Sew(p, front, "AP", back, "AP", "Boki", 2);
         var s5 = SewMany(p, "Kołnierz do dekoltu", [(collar, "C")], [(front, "CN"), (yoke, "CN")], null, 1);
         Step(p, "Krojenie z dopasowaniem kraty", """
@@ -772,7 +802,8 @@ public static partial class Samples
                (najlepiej na linii pach).
             3. Karczek i kieszenie możesz wyciąć **ze skosu** – to klasyczny akcent flaneli i nie trzeba dopasowywać kraty.
             4. Środek przodu (linia guzików) ustaw dokładnie na środku pionowego paska.
-            """, [front, back, yoke, sleeve, cuff, collar, pocket, flap, slit])
+            5. Odszycia przodu tnij wzdłuż nitki, podklej je flizeliną i obrzuć ich wewnętrzny brzeg. Krata odszycia nie musi pasować.
+            """, [front, facing, back, yoke, sleeve, cuff, collar, pocket, flap, slit])
             .Cutting("flannel", "Układ elementów – dominujący pasek kraty na linii pach");
         Step(p, "Kieszenie z patkami", """
             1. Górę kieszeni podwiń 1 cm + 2,5 cm i przestebnuj. Pozostałe brzegi (z czubkiem) zaprasuj na 1 cm.
@@ -802,12 +833,19 @@ public static partial class Samples
             .Section(SectionTypes.FlatFelledSeam, "Szew zakładkowy z podwójnym stebnowaniem");
         Step(p, "Kołnierz, mankiety, dół", """
             1. Kołnierz typu *camp* (bez stójki): zszyj obie części po trzech bokach, wywróć, przestebnuj 6 mm.
-            2. Przyszyj kołnierz do dekoltu między przodem a jego odszyciem, wywróć odszycie do środka.
-            3. Mankiety jak w koszuli: złóż, zszyj boki, wywróć, przyszyj spodnią część do lewej strony rękawa,
+            2. Przypnij kołnierz do prawej strony dekoltu: środek na środku tyłu, końce **na linii środka przodu**, czyli 2,5 cm od
+               krawędzi. Na odcinku od ramienia do ramienia przypnij tylko spodnią część, wierzchnią odchyl.
+            3. Na przodach połóż odszycia prawą stroną do dołu, kołnierz znajdzie się w środku. Zszyj dekolt i obie krawędzie przodu
+               aż do dołu. Zetnij rogi, natnij łuki, przy szwach ramion natnij naddatek aż do szwu.
+            4. Wywróć odszycia do środka i zaprasuj. Ich brzeg na ramieniu przyszyj ręcznie do naddatku szwu.
+            5. Z tyłu podwiń brzeg wierzchniej części kołnierza na 1 cm, zakryj nim szew dekoltu i przestebnuj 2 mm od brzegu.
+            6. Mankiety jak w koszuli: złóż, zszyj boki, wywróć, przyszyj spodnią część do lewej strony rękawa,
                wierzchnią zakryj szew i przestebnuj.
-            4. Podłóż dół wąskim podwinięciem 2 × 7 mm.
-            5. Wykonaj dziurki na lewym przodzie (pionowe) i przyszyj guziki z rogu.
-            """, [collar, cuff, front, back, sleeve], [s5])
+            7. Podłóż dół razem z odszyciem wąskim podwinięciem 2 × 7 mm.
+            8. Przestebnuj krawędzie przodów 6 mm od brzegu, wykonaj pionowe dziurki na lewym przodzie i przyszyj guziki z rogu.
+            """, [collar, facing, cuff, front, back, sleeve], [s5])
+            .Flat("Przód i jego odszycie", (front, "right"), (facing, "wrong"))
+            .Section(SectionTypes.Facing, "Krawędź przodu z odszyciem")
             .Stitched("Kołnierz – stebnowanie 6 mm", collar, "right", StitchStyles.Topstitch, "D", "A", "B")
             .Section(SectionTypes.DoubleFoldHem, "Wąskie podwinięcie dołu")
             .Pose(collar, rotX: 20, lift: 5);
@@ -815,6 +853,15 @@ public static partial class Samples
     }
 
     // ------------------------------------------------------------------ 7. waistcoat
+
+    /// <summary>Turns the round hem of a waistcoat front into its point, 4.5 cm beside the centre front.</summary>
+    private static void WaistcoatPoint(PieceBuilder front)
+    {
+        front.Pt("CH", "4.5", "length + 7").Pt("EH", "-1.8", "length + 3").Sa("HS", "1");
+        var hem = front.Piece.Outline[front.EdgeFrom("HS")];
+        (hem.Kind, hem.Control1, hem.Control2) = (SegmentKind.Line, null, null);
+        front.Piece.Points.RemoveAll(q => q.Name is "hs" or "hc");
+    }
 
     public static Project Waistcoat()
     {
@@ -841,19 +888,19 @@ public static partial class Samples
             ("armDepth", "chest/8 + 15", "Głęboka pacha"),
             ("vDepth", "armDepth + 3", "Głębokość dekoltu V"));
         var front = Bodice(p, "front", "Przód", "tweed", new BodiceOptions
-        { NeckDepth = "vDepth", HemFlare = "-1", Tail = "7", Extension = "1.8", ShoulderLen = "shoulder - 4", WaistIn = "2" }).Allowance("1");
-        front.Piece.Outline[front.EdgeFrom("CN")].Kind = SegmentKind.Line;
+        { NeckDepth = "vDepth", HemFlare = "-1", Tail = "7", Extension = "1.8", ShoulderLen = "shoulder - 4", WaistIn = "2", VNeck = true }).Allowance("1");
+        WaistcoatPoint(front);
         front.Pt("W1", "4", "armDepth + 10").Pt("W2", "15", "armDepth + 9").Line("W1", "W2", "kieszeń górna")
             .Pt("W3", "6", "length - 6").Pt("W4", "18", "length - 7").Line("W3", "W4", "kieszeń dolna");
         var back = Bodice(p, "back", "Tył", "satin", new BodiceOptions { NeckDepth = "2", HemFlare = "-1", Tail = "2", ShoulderLen = "shoulder - 4", WaistIn = "3", Back = true }).Allowance("1")
-            .Cut(2).Note("Wytnij 2 razy z zagięcia: tył i podszewka tyłu.");
+            .Cut(2).Sa("HS", "1").Note("Wytnij 2 razy na złożeniu: tył i podszewka tyłu.");
         var lining = Bodice(p, "frontLining", "Podszewka przodu", "satin", new BodiceOptions
-        { NeckDepth = "vDepth", HemFlare = "-1", Tail = "7", Extension = "1.8", ShoulderLen = "shoulder - 4", WaistIn = "2" }).Allowance("1").Place("flat");
-        lining.Piece.Outline[lining.EdgeFrom("CN")].Kind = SegmentKind.Line;
+        { NeckDepth = "vDepth", HemFlare = "-1", Tail = "7", Extension = "1.8", ShoulderLen = "shoulder - 4", WaistIn = "2", VNeck = true }).Allowance("1").Place("flat");
+        WaistcoatPoint(lining);
         var bag = Rect(p, "pocketBag", "Worek kieszeni", "satin", "14", "20").Cut(4).Allowance("1");
         var welt = Rect(p, "welt", "Listewka kieszeni", "tweed", "12", "5").Cut(4).Allowance("1");
         var strap = Rect(p, "strap", "Pasek regulacji", "satin", "16", "6").Cut(2).Allowance("1");
-        ProjectEditor.AddAccessory(p, AccessoryTypes.Button, front.Id, "0", "vDepth + 2", "0", "length + 2", count: 5, size: 1.5, color: "#2A211A", finish: "horn", name: "Guziki");
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Button, front.Id, "0", "vDepth + 2", "0", "length + 1.5", count: 5, size: 1.5, color: "#2A211A", finish: "horn", name: "Guziki");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Buckle, back.Id, "q*0.5", "armDepth + 12", size: 3, color: "#B8B8B8", finish: "metal", name: "Klamra");
 
         var s1 = Sew(p, front, "NS", back, "NS", "Ramiona");
@@ -882,7 +929,7 @@ public static partial class Samples
             1. Połóż przód tweedowy na podszewce przodu prawymi stronami do siebie.
             2. Zszyj wzdłuż **dekoltu, krawędzi przodu, szpica dołu i podkroju pachy** – boki i ramiona zostaw otwarte.
             3. Przytnij naddatki do 5 mm, natnij łuki co 1 cm, rogi skośnie.
-            4. Wywróć przez ramię, wypchnij szpic i zaprasuj tak, żeby podszewka cofnęła się 1–2 mm do środka.
+            4. Wywróć przez otwarty bok, wypchnij szpic i zaprasuj tak, żeby podszewka cofnęła się 1–2 mm do środka.
             """, [front, lining])
             .Flat("Przód z tweedu i jego podszewka", (front, "right"), (lining, "wrong"))
             .Section(SectionTypes.Enclosed, "Krawędź przodu – tweed i podszewka")
@@ -890,15 +937,18 @@ public static partial class Samples
         Step(p, "Tył z paskiem regulacji", """
             1. Paski regulacji złóż na pół wzdłuż, zszyj, wywróć, zaprasuj szwem na środku spodu.
             2. Przyszyj paski do tyłu w talii (1–2 cm od boków), na jeden pasek nawlecz klamrę.
-            3. Połóż tył na podszewce tyłu prawymi stronami, zszyj dekolt, pachy i dół. Ramiona i boki zostaw otwarte.
-            4. Wywróć przez bok i zaprasuj.
+            3. Połóż tył na podszewce tyłu prawymi stronami, paski regulacji zostają w środku. Zszyj dekolt, pachy i dół,
+               ramiona i boki zostaw otwarte. Przytnij naddatki i natnij łuki.
+            4. **Nie wywracaj tyłu** – zostaje lewą stroną na zewnątrz, bo za chwilę wsuniesz w niego gotowe przody.
             """, [back, strap])
             .Stitched("Tył – dekolt, pachy i dół zszyte z podszewką", back, "right", StitchStyles.Seam, "CN", "SH", "HS")
             .Pose(back, rotY: 180);
         Step(p, "Łączenie i guziki", """
-            1. Wsuń przody do wnętrza tyłu (między tył a podszewkę tyłu) i dopasuj ramiona – zszyj je przez 4 warstwy.
-            2. Tak samo zszyj boki, zostawiając w jednym boku podszewki **otwór 10 cm**.
-            3. Wywróć kamizelkę przez otwór, zaszyj go ręcznie ściegiem krytym.
+            1. Wywrócone już przody wsuń między tył a podszewkę tyłu: prawa strona tweedu do prawej strony tyłu.
+               Dopasuj ramiona i zszyj je przez 4 warstwy.
+            2. Tak samo zszyj boki. W jednym boku nie łap podszewki tyłu na odcinku 10 cm – to **otwór do wywrócenia**.
+            3. Dopiero teraz wywróć całą kamizelkę przez ten otwór, wyciągając przody na wierzch. Zaprasuj
+               i zaszyj otwór ręcznie ściegiem krytym.
             4. Wykonaj 5 dziurek na lewym przodzie (pozioma dziurka „oczko”), przyszyj guziki na nóżce z nici.
             5. Zaprasuj przez wilgotną zaparzaczkę, przody na rękawnicy krawieckiej.
             """, [front, back], [s1, s2])
@@ -931,8 +981,8 @@ public static partial class Samples
             ("length", "height*0.41", "Długość"),
             ("neckW", "neck/6 + 4", "Szeroki dekolt"),
             ("armDepth", "chest/8 + 15", "Głęboka pacha"));
-        var front = Bodice(p, "front", "Przód", "jersey", new BodiceOptions { NeckDepth = "neckW + 6", ShoulderLen = "4.5", ShoulderSlope = "3", HemFlare = "1" }).Allowance("1").Sa("HS", "2");
-        var back = Bodice(p, "back", "Tył", "jersey", new BodiceOptions { NeckDepth = "4", ShoulderLen = "4.5", ShoulderSlope = "3", HemFlare = "1", Back = true }).Allowance("1").Sa("HS", "2");
+        var front = Bodice(p, "front", "Przód", "jersey", new BodiceOptions { NeckDepth = "neckW + 6", ShoulderLen = "4.5", ArmholeWidth = "0.5", HemFlare = "1" }).Allowance("1").Sa("CN", "0.6").Sa("SH", "0.6").Sa("HS", "2");
+        var back = Bodice(p, "back", "Tył", "jersey", new BodiceOptions { NeckDepth = "4", ShoulderLen = "4.5", ArmholeWidth = "0.5", HemFlare = "1", Back = true }).Allowance("1").Sa("CN", "0.6").Sa("SH", "0.6").Sa("HS", "2");
         var bind = Rect(p, "binding", "Lamówka dekoltu", "jersey", $"{Len(("front", "CN"), ("back", "CN"))}*2*0.9 + 1.2", "4").Allowance("0")
             .Note("90% obwodu dekoltu i 2 × 6 mm na zszycie w obwód.");
         var armBind = Rect(p, "armBinding", "Lamówka pachy", "jersey", $"{Len(("front", "SH"), ("back", "SH"))}*0.9", "4").Cut(2).Allowance("0")

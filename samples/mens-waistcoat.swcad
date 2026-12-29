@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 4,
   "summary": "Kamizelka z tweedu w jode\u0142k\u0119 z satynowym ty\u0142em, pi\u0119cioma guzikami i klamr\u0105 regulacyjn\u0105.",
-  "description": "# Kamizelka garniturowa\n\nElegancka kamizelka z **tweedu w jode\u0142k\u0119**, z ty\u0142em z podszewkowej satyny i regulacj\u0105 klamr\u0105.\nPrzody zako\u0144czone szpicami, dwie kieszenie wpuszczane z listewk\u0105.\n\n## Materia\u0142y\n- tweed na przody, satyna podszewkowa na ty\u0142, podszewk\u0119 i worki kieszeni,\n- flizelina krawiecka, 5 guzik\u00F3w 15 mm, klamra kamizelkowa 3 cm.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Tweed w jode\u0142k\u0119 (150 cm) | 0,8 m | 0,8 m | 0,8 m | 0,8 m |\n| Satyna ty\u0142 (150 cm) | 1,3 m | 1,4 m | 1,4 m | 1,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Kamizelka garniturowa\n\nElegancka kamizelka z **tweedu w jode\u0142k\u0119**, z ty\u0142em z podszewkowej satyny i regulacj\u0105 klamr\u0105.\nPrzody zako\u0144czone szpicami, dwie kieszenie wpuszczane z listewk\u0105.\n\n## Materia\u0142y\n- tweed na przody, satyna podszewkowa na ty\u0142, podszewk\u0119 i worki kieszeni,\n- flizelina krawiecka, 5 guzik\u00F3w 15 mm, klamra kamizelkowa 3 cm.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Tweed w jode\u0142k\u0119 (150 cm) | 0,8 m | 0,8 m | 0,8 m | 0,8 m |\n| Satyna ty\u0142 (150 cm) | 1,3 m | 1,3 m | 1,4 m | 1,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -222,8 +222,8 @@
         },
         {
           "name": "SH",
-          "x": "NS.x \u002B rami\u0119 - 4",
-          "y": "4.5",
+          "x": "NS.x \u002B (rami\u0119 - 4)*cos(21)",
+          "y": "(rami\u0119 - 4)*sin(21)",
           "isConstruction": false
         },
         {
@@ -233,51 +233,27 @@
           "isConstruction": false
         },
         {
-          "name": "HS",
-          "x": "q \u002B -1",
-          "y": "d\u0142ugo\u015B\u0107",
-          "isConstruction": false
-        },
-        {
-          "name": "CH",
-          "x": "0",
-          "y": "d\u0142ugo\u015B\u0107 \u002B 7",
-          "isConstruction": false
-        },
-        {
-          "name": "nc",
-          "x": "NS.x",
-          "y": "CN.y",
-          "isConstruction": true
-        },
-        {
-          "name": "a1",
-          "x": "SH.x - 0.6",
-          "y": "SH.y \u002B (AP.y - SH.y) * 0.45",
-          "isConstruction": true
-        },
-        {
-          "name": "a2",
-          "x": "AP.x - (AP.x - SH.x) * 0.9 - 0.5",
-          "y": "AP.y",
-          "isConstruction": true
-        },
-        {
-          "name": "hc",
-          "x": "q * 0.55",
-          "y": "d\u0142ugo\u015B\u0107 \u002B 7",
-          "isConstruction": true
-        },
-        {
           "name": "WS",
           "x": "q - 2",
           "y": "g\u0142\u0119bPachy \u002B ((d\u0142ugo\u015B\u0107) - g\u0142\u0119bPachy) * 0.45",
           "isConstruction": false
         },
         {
+          "name": "HS",
+          "x": "q \u002B -1",
+          "y": "d\u0142ugo\u015B\u0107 - (-1)*HS.x*0.3/((d\u0142ugo\u015B\u0107) - AP.y)",
+          "isConstruction": false
+        },
+        {
+          "name": "CH",
+          "x": "4.5",
+          "y": "d\u0142ugo\u015B\u0107 \u002B 7",
+          "isConstruction": false
+        },
+        {
           "name": "EH",
           "x": "-1.8",
-          "y": "CH.y",
+          "y": "d\u0142ugo\u015B\u0107 \u002B 3",
           "isConstruction": false
         },
         {
@@ -285,6 +261,18 @@
           "x": "-1.8",
           "y": "CN.y",
           "isConstruction": false
+        },
+        {
+          "name": "a1",
+          "x": "SH.x - (AP.y - SH.y)*0.35*tan(21)",
+          "y": "SH.y \u002B (AP.y - SH.y)*0.35",
+          "isConstruction": true
+        },
+        {
+          "name": "a2",
+          "x": "AP.x - (AP.x - SH.x)*0.2 - (AP.y - SH.y)*0.35",
+          "y": "AP.y",
+          "isConstruction": true
         },
         {
           "name": "G1",
@@ -328,7 +316,6 @@
           "kind": "Line",
           "from": "CN",
           "to": "NS",
-          "control1": "nc",
           "isFold": false,
           "label": "dekolt"
         },
@@ -360,14 +347,13 @@
           "from": "WS",
           "to": "HS",
           "isFold": false,
-          "label": ""
+          "label": "bok"
         },
         {
-          "kind": "Quadratic",
+          "kind": "Line",
           "from": "HS",
           "to": "CH",
-          "control1": "hc",
-          "seamAllowance": "2",
+          "seamAllowance": "1",
           "isFold": false,
           "label": "d\u00F3\u0142"
         },
@@ -433,9 +419,9 @@
       "cutOnFold": true,
       "mirroredPair": false,
       "seamAllowance": "1",
-      "notes": "Wytnij 2 razy z zagi\u0119cia: ty\u0142 i podszewka ty\u0142u.",
+      "notes": "Wytnij 2 razy na z\u0142o\u017Ceniu: ty\u0142 i podszewka ty\u0142u.",
       "layoutX": 38.4,
-      "layoutY": 1.4,
+      "layoutY": 1.2,
       "points": [
         {
           "name": "CN",
@@ -451,8 +437,8 @@
         },
         {
           "name": "SH",
-          "x": "NS.x \u002B rami\u0119 - 4",
-          "y": "4.5",
+          "x": "NS.x \u002B (rami\u0119 - 4)*cos(15)",
+          "y": "(rami\u0119 - 4)*sin(15)",
           "isConstruction": false
         },
         {
@@ -462,9 +448,15 @@
           "isConstruction": false
         },
         {
+          "name": "WS",
+          "x": "q - 3",
+          "y": "g\u0142\u0119bPachy \u002B ((d\u0142ugo\u015B\u0107) - g\u0142\u0119bPachy) * 0.45",
+          "isConstruction": false
+        },
+        {
           "name": "HS",
           "x": "q \u002B -1",
-          "y": "d\u0142ugo\u015B\u0107",
+          "y": "d\u0142ugo\u015B\u0107 - (-1)*HS.x*0.3/((d\u0142ugo\u015B\u0107) - AP.y)",
           "isConstruction": false
         },
         {
@@ -475,33 +467,39 @@
         },
         {
           "name": "nc",
-          "x": "NS.x",
+          "x": "NS.x*0.6",
           "y": "CN.y",
           "isConstruction": true
         },
         {
+          "name": "ns",
+          "x": "NS.x - CN.y*0.6*tan(15)",
+          "y": "CN.y*0.6",
+          "isConstruction": true
+        },
+        {
           "name": "a1",
-          "x": "SH.x - 0.6",
-          "y": "SH.y \u002B (AP.y - SH.y) * 0.45",
+          "x": "SH.x - (AP.y - SH.y)*0.35*tan(15)",
+          "y": "SH.y \u002B (AP.y - SH.y)*0.35",
           "isConstruction": true
         },
         {
           "name": "a2",
-          "x": "AP.x - (AP.x - SH.x) * 0.9 - 0.5",
+          "x": "AP.x - (AP.x - SH.x)*0.2 - (AP.y - SH.y)*0.2",
           "y": "AP.y",
           "isConstruction": true
         },
         {
-          "name": "hc",
-          "x": "q * 0.55",
-          "y": "d\u0142ugo\u015B\u0107 \u002B 2",
+          "name": "hs",
+          "x": "HS.x*(1 - 0.3)",
+          "y": "HS.y \u002B HS.x*0.3*(HS.x - WS.x)/(HS.y - WS.y)",
           "isConstruction": true
         },
         {
-          "name": "WS",
-          "x": "q - 3",
-          "y": "g\u0142\u0119bPachy \u002B ((d\u0142ugo\u015B\u0107) - g\u0142\u0119bPachy) * 0.45",
-          "isConstruction": false
+          "name": "hc",
+          "x": "HS.x*0.35",
+          "y": "CH.y",
+          "isConstruction": true
         },
         {
           "name": "G1",
@@ -518,10 +516,11 @@
       ],
       "outline": [
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "CN",
           "to": "NS",
           "control1": "nc",
+          "control2": "ns",
           "isFold": false,
           "label": "dekolt"
         },
@@ -553,14 +552,15 @@
           "from": "WS",
           "to": "HS",
           "isFold": false,
-          "label": ""
+          "label": "bok"
         },
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "HS",
           "to": "CH",
-          "control1": "hc",
-          "seamAllowance": "2",
+          "control1": "hs",
+          "control2": "hc",
+          "seamAllowance": "1",
           "isFold": false,
           "label": "d\u00F3\u0142"
         },
@@ -615,8 +615,8 @@
         },
         {
           "name": "SH",
-          "x": "NS.x \u002B rami\u0119 - 4",
-          "y": "4.5",
+          "x": "NS.x \u002B (rami\u0119 - 4)*cos(21)",
+          "y": "(rami\u0119 - 4)*sin(21)",
           "isConstruction": false
         },
         {
@@ -626,51 +626,27 @@
           "isConstruction": false
         },
         {
-          "name": "HS",
-          "x": "q \u002B -1",
-          "y": "d\u0142ugo\u015B\u0107",
-          "isConstruction": false
-        },
-        {
-          "name": "CH",
-          "x": "0",
-          "y": "d\u0142ugo\u015B\u0107 \u002B 7",
-          "isConstruction": false
-        },
-        {
-          "name": "nc",
-          "x": "NS.x",
-          "y": "CN.y",
-          "isConstruction": true
-        },
-        {
-          "name": "a1",
-          "x": "SH.x - 0.6",
-          "y": "SH.y \u002B (AP.y - SH.y) * 0.45",
-          "isConstruction": true
-        },
-        {
-          "name": "a2",
-          "x": "AP.x - (AP.x - SH.x) * 0.9 - 0.5",
-          "y": "AP.y",
-          "isConstruction": true
-        },
-        {
-          "name": "hc",
-          "x": "q * 0.55",
-          "y": "d\u0142ugo\u015B\u0107 \u002B 7",
-          "isConstruction": true
-        },
-        {
           "name": "WS",
           "x": "q - 2",
           "y": "g\u0142\u0119bPachy \u002B ((d\u0142ugo\u015B\u0107) - g\u0142\u0119bPachy) * 0.45",
           "isConstruction": false
         },
         {
+          "name": "HS",
+          "x": "q \u002B -1",
+          "y": "d\u0142ugo\u015B\u0107 - (-1)*HS.x*0.3/((d\u0142ugo\u015B\u0107) - AP.y)",
+          "isConstruction": false
+        },
+        {
+          "name": "CH",
+          "x": "4.5",
+          "y": "d\u0142ugo\u015B\u0107 \u002B 7",
+          "isConstruction": false
+        },
+        {
           "name": "EH",
           "x": "-1.8",
-          "y": "CH.y",
+          "y": "d\u0142ugo\u015B\u0107 \u002B 3",
           "isConstruction": false
         },
         {
@@ -678,6 +654,18 @@
           "x": "-1.8",
           "y": "CN.y",
           "isConstruction": false
+        },
+        {
+          "name": "a1",
+          "x": "SH.x - (AP.y - SH.y)*0.35*tan(21)",
+          "y": "SH.y \u002B (AP.y - SH.y)*0.35",
+          "isConstruction": true
+        },
+        {
+          "name": "a2",
+          "x": "AP.x - (AP.x - SH.x)*0.2 - (AP.y - SH.y)*0.35",
+          "y": "AP.y",
+          "isConstruction": true
         },
         {
           "name": "G1",
@@ -697,7 +685,6 @@
           "kind": "Line",
           "from": "CN",
           "to": "NS",
-          "control1": "nc",
           "isFold": false,
           "label": "dekolt"
         },
@@ -729,14 +716,13 @@
           "from": "WS",
           "to": "HS",
           "isFold": false,
-          "label": ""
+          "label": "bok"
         },
         {
-          "kind": "Quadratic",
+          "kind": "Line",
           "from": "HS",
           "to": "CH",
-          "control1": "hc",
-          "seamAllowance": "2",
+          "seamAllowance": "1",
           "isFold": false,
           "label": "d\u00F3\u0142"
         },
@@ -1094,7 +1080,7 @@
       "x": "0",
       "y": "g\u0142\u0119bDekoltuV \u002B 2",
       "x2": "0",
-      "y2": "d\u0142ugo\u015B\u0107 \u002B 2",
+      "y2": "d\u0142ugo\u015B\u0107 \u002B 1.5",
       "size": 1.5,
       "color": "#2A211A",
       "finish": "horn",
@@ -1264,7 +1250,7 @@
     },
     {
       "title": "Prz\u00F3d z podszewk\u0105",
-      "body": "1. Po\u0142\u00F3\u017C prz\u00F3d tweedowy na podszewce przodu prawymi stronami do siebie.\n2. Zszyj wzd\u0142u\u017C **dekoltu, kraw\u0119dzi przodu, szpica do\u0142u i podkroju pachy** \u2013 boki i ramiona zostaw otwarte.\n3. Przytnij naddatki do 5 mm, natnij \u0142uki co 1 cm, rogi sko\u015Bnie.\n4. Wywr\u00F3\u0107 przez rami\u0119, wypchnij szpic i zaprasuj tak, \u017Ceby podszewka cofn\u0119\u0142a si\u0119 1\u20132 mm do \u015Brodka.",
+      "body": "1. Po\u0142\u00F3\u017C prz\u00F3d tweedowy na podszewce przodu prawymi stronami do siebie.\n2. Zszyj wzd\u0142u\u017C **dekoltu, kraw\u0119dzi przodu, szpica do\u0142u i podkroju pachy** \u2013 boki i ramiona zostaw otwarte.\n3. Przytnij naddatki do 5 mm, natnij \u0142uki co 1 cm, rogi sko\u015Bnie.\n4. Wywr\u00F3\u0107 przez otwarty bok, wypchnij szpic i zaprasuj tak, \u017Ceby podszewka cofn\u0119\u0142a si\u0119 1\u20132 mm do \u015Brodka.",
       "pieces": [
         "front",
         "frontLining"
@@ -1324,7 +1310,7 @@
     },
     {
       "title": "Ty\u0142 z paskiem regulacji",
-      "body": "1. Paski regulacji z\u0142\u00F3\u017C na p\u00F3\u0142 wzd\u0142u\u017C, zszyj, wywr\u00F3\u0107, zaprasuj szwem na \u015Brodku spodu.\n2. Przyszyj paski do ty\u0142u w talii (1\u20132 cm od bok\u00F3w), na jeden pasek nawlecz klamr\u0119.\n3. Po\u0142\u00F3\u017C ty\u0142 na podszewce ty\u0142u prawymi stronami, zszyj dekolt, pachy i d\u00F3\u0142. Ramiona i boki zostaw otwarte.\n4. Wywr\u00F3\u0107 przez bok i zaprasuj.",
+      "body": "1. Paski regulacji z\u0142\u00F3\u017C na p\u00F3\u0142 wzd\u0142u\u017C, zszyj, wywr\u00F3\u0107, zaprasuj szwem na \u015Brodku spodu.\n2. Przyszyj paski do ty\u0142u w talii (1\u20132 cm od bok\u00F3w), na jeden pasek nawlecz klamr\u0119.\n3. Po\u0142\u00F3\u017C ty\u0142 na podszewce ty\u0142u prawymi stronami, paski regulacji zostaj\u0105 w \u015Brodku. Zszyj dekolt, pachy i d\u00F3\u0142,\n   ramiona i boki zostaw otwarte. Przytnij naddatki i natnij \u0142uki.\n4. **Nie wywracaj ty\u0142u** \u2013 zostaje lew\u0105 stron\u0105 na zewn\u0105trz, bo za chwil\u0119 wsuniesz w niego gotowe przody.",
       "pieces": [
         "back",
         "strap"
@@ -1390,7 +1376,7 @@
     },
     {
       "title": "\u0141\u0105czenie i guziki",
-      "body": "1. Wsu\u0144 przody do wn\u0119trza ty\u0142u (mi\u0119dzy ty\u0142 a podszewk\u0119 ty\u0142u) i dopasuj ramiona \u2013 zszyj je przez 4 warstwy.\n2. Tak samo zszyj boki, zostawiaj\u0105c w jednym boku podszewki **otw\u00F3r 10 cm**.\n3. Wywr\u00F3\u0107 kamizelk\u0119 przez otw\u00F3r, zaszyj go r\u0119cznie \u015Bciegiem krytym.\n4. Wykonaj 5 dziurek na lewym przodzie (pozioma dziurka \u201Eoczko\u201D), przyszyj guziki na n\u00F3\u017Cce z nici.\n5. Zaprasuj przez wilgotn\u0105 zaparzaczk\u0119, przody na r\u0119kawnicy krawieckiej.",
+      "body": "1. Wywr\u00F3cone ju\u017C przody wsu\u0144 mi\u0119dzy ty\u0142 a podszewk\u0119 ty\u0142u: prawa strona tweedu do prawej strony ty\u0142u.\n   Dopasuj ramiona i zszyj je przez 4 warstwy.\n2. Tak samo zszyj boki. W jednym boku nie \u0142ap podszewki ty\u0142u na odcinku 10 cm \u2013 to **otw\u00F3r do wywr\u00F3cenia**.\n3. Dopiero teraz wywr\u00F3\u0107 ca\u0142\u0105 kamizelk\u0119 przez ten otw\u00F3r, wyci\u0105gaj\u0105c przody na wierzch. Zaprasuj\n   i zaszyj otw\u00F3r r\u0119cznie \u015Bciegiem krytym.\n4. Wykonaj 5 dziurek na lewym przodzie (pozioma dziurka \u201Eoczko\u201D), przyszyj guziki na n\u00F3\u017Cce z nici.\n5. Zaprasuj przez wilgotn\u0105 zaparzaczk\u0119, przody na r\u0119kawnicy krawieckiej.",
       "pieces": [
         "front",
         "back"
@@ -1406,7 +1392,7 @@
           "caption": "Ramiona przodu i ty\u0142u",
           "pieces": [
             {
-              "pieceId": "front",
+              "pieceId": "back",
               "side": "right",
               "edge": -1,
               "rotation": 0,
@@ -1416,9 +1402,9 @@
               "dy": 0
             },
             {
-              "pieceId": "back",
+              "pieceId": "front",
               "side": "wrong",
-              "alignTo": "front:1",
+              "alignTo": "back:1",
               "edge": 1,
               "rotation": 0,
               "mirror": false,
@@ -1429,7 +1415,7 @@
           ],
           "stitches": [
             {
-              "pieceId": "back",
+              "pieceId": "front",
               "edge": 1,
               "offset": -1,
               "style": "seam",

@@ -61,8 +61,8 @@ public static partial class Samples
             ("bandW", "5", "Szerokość listwy przodu"),
             ("armDepth", "chest/8 + 16.5", "Głębokość pachy"),
             ("sw", "upperArm + 14", "Szerokość rękawa"),
-            ("armhole", "(front.SH.len + back.SH.len)/2", "Podkrój pachy (średnia przodu i tyłu)"),
-            ("capH", CapHeight("sw", "armhole"), "Wysokość główki dopasowana do podkroju"),
+            ("capX", CapTop("sw", "front.SH.len", "back.SH.len"), "Szczyt główki od tylnej pachy"),
+            ("capH", CapHeight("back.SH.len"), "Wysokość główki dopasowana do podkroju"),
             ("sleeveLen", "armLength + 1", "Długość rękawa"),
             ("bell", "14", "Poszerzenie dołu rękawa"),
             ("hemW", "sw + bell", "Szerokość dołu rękawa"),
@@ -72,11 +72,9 @@ public static partial class Samples
 
         // the V neckline is one straight line shared by the band and the front
         var front = Piece(p, "front", "Przód", "wool")
-            .Pt("CN", "bandW", "vDepth*(1 - bandW/neckW)").Pt("NS", "neckW", "0").Pt("SH", "NS.x + shoulder + 1.5", "4.5")
-            .Pt("AP", "q", "armDepth").Pt("HS", "q + flare", "length").Pt("CH", "bandW", "length + 2")
-            .Pt("a1", "SH.x - 0.6", "SH.y + (AP.y - SH.y)*0.45", true).Pt("a2", "AP.x - (AP.x - SH.x)*0.9 - 0.5", "AP.y", true)
-            .Pt("hc", "q*0.6", "length + 2", true)
-            .Outline("CN", "NS", "SH", "AP", "HS", "CH").C("SH", "a1", "a2").Q("HS", "hc")
+            .Pt("CN", "bandW", "vDepth*(1 - bandW/neckW)").Pt("NS", "neckW", "0").Pt("SH", $"NS.x + (shoulder + 1.5)*cos({FrontShoulderAngle})", $"(shoulder + 1.5)*sin({FrontShoulderAngle})")
+            .Pt("AP", "q", "armDepth").Pt("HS", "back.HS.x", "back.HS.y").Pt("CH", "bandW", "length + 2")
+            .Outline("CN", "NS", "SH", "AP", "HS", "CH").Armhole("SH", FrontShoulderAngle, back: false).Hem("HS", "AP", "CH")
             .Label("CN", "dekolt").Label("NS", "ramię").Label("SH", "pacha").Label("AP", "bok").Label("CH", "szew listwy")
             .Allowance("1.5").Sa("CN", "1").Sa("HS", "4", "dół")
             .Notch("AP").Grain("q*0.5", "armDepth", "length - 10").Cut(2, pair: true).Place("front", offset: 6.5);
@@ -89,6 +87,7 @@ public static partial class Samples
         var back = Bodice(p, "back", "Tył", "wool", new BodiceOptions { NeckDepth = "2", ShoulderLen = "shoulder + 1.5", HemFlare = "flare", Tail = "2", Back = true })
             .Allowance("1.5").Sa("CN", "1").Sa("HS", "4", "dół");
         var sleeve = Sleeve(p, "sleeve", "Rękaw", "wool").Allowance("1.5").Sa("WR", "4", "dół");
+        ArmholeNotches(p, front, back, sleeve);
         PieceBuilder Hood(string id, string name, string material) =>
             Piece(p, id, name, material)
                 .Pt("FT", "0", "0").Pt("FN", "0", "hoodH").Pt("BN", "neckHalf", "hoodH - 1").Pt("PT", "neckHalf + hoodTip", "hoodH*0.12")
@@ -243,21 +242,23 @@ public static partial class Samples
             ("neckW", "neck/6 + 1", "Połowa szerokości dekoltu"),
             ("armDepth", "chest/8 + 14", "Głębokość pachy"),
             ("sw", "upperArm + 9", "Szerokość rękawa"),
-            ("armhole", "(front.SH.len + back.SH.len)/2", "Podkrój pachy (średnia przodu i tyłu)"),
-            ("capH", CapHeight("sw", "armhole"), "Wysokość główki dopasowana do podkroju"),
+            ("capX", CapTop("sw", "front.SH.len", "back.SH.len"), "Szczyt główki od tylnej pachy"),
+            ("capH", CapHeight("back.SH.len"), "Wysokość główki dopasowana do podkroju"),
             ("sleeveLen", "armLength + 1", "Długość rękawa"),
             ("hemW", "wrist + 10", "Szerokość dołu rękawa"));
         var front = Bodice(p, "front", "Przód", "linen", new BodiceOptions { NeckDepth = "neckW + 1", HemFlare = "2", ShoulderLen = "shoulder + 0.5" })
             .Allowance("1.5").Sa("CN", "1").Sa("HS", "3", "dół")
             .Pt("P1", "0", "CN.y").Pt("P2", "0", "CN.y + opening").Line("P1", "P2", "rozcięcie listwy")
+            .Pt("P3", "1.5", "CN.y").Pt("P4", "1.5", "P2.y").Line("P3", "P4", "szew listwy")
             .Pt("SL", "AP.x + (HS.x - AP.x)*(HS.y - slit - AP.y)/(HS.y - AP.y)", "HS.y - slit").Notch("SL");
         var back = Bodice(p, "back", "Tył", "linen", new BodiceOptions { NeckDepth = "2", HemFlare = "2", ShoulderLen = "shoulder + 0.5", Back = true })
             .Allowance("1.5").Sa("CN", "1").Sa("HS", "3", "dół")
             .Pt("SL", "AP.x + (HS.x - AP.x)*(HS.y - slit - AP.y)/(HS.y - AP.y)", "HS.y - slit").Notch("SL");
         var sleeve = Sleeve(p, "sleeve", "Rękaw", "linen").Allowance("1.5").Sa("WR", "3", "dół");
-        var collar = Rect(p, "collar", "Stójka", "linen", $"{Len(("front", "CN"), ("back", "CN"))}*2", "3.5", "collar").Cut(2).Allowance("1")
-            .Note("Flizelina na wierzchnią część. Rogi możesz zaokrąglić.");
-        var placket = Rect(p, "placket", "Listwa", "linen", "6", "opening + 3").Cut(2).Allowance("1").Note("Złożona wzdłuż ma 3 cm szerokości.");
+        ArmholeNotches(p, front, back, sleeve);
+        var collar = Rect(p, "collar", "Stójka", "linen", $"{Len(("front", "CN"), ("back", "CN"))}*2 + 3", "3.5", "collar").Cut(2).Allowance("1")
+            .Note("Obwód dekoltu i 2 × 1,5 cm na zachodzące na siebie listwy. Flizelina na wierzchnią część, rogi możesz zaokrąglić.");
+        var placket = Rect(p, "placket", "Listwa", "linen", "6", "opening + 3").Cut(2).Allowance("1").Note("Złożona wzdłuż ma 3 cm szerokości, tyle co okienko w przodzie.");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Button, front.Id, "0", "CN.y + 3", "0", "CN.y + opening - 4", count: 3, size: 1.2, color: "#8A5A33", finish: "wood", name: "Guziki drewniane");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Label, back.Id, "0", "4.5", size: 3, color: "#27406B", finish: "fabric", name: "Metka", text: "LEN");
         // embroidered border along the opening: a zigzag with knots
@@ -268,7 +269,7 @@ public static partial class Samples
         for (var i = 0; i < 3; i++) Stroke(p, front, $"Haft – romb {i + 1}", navy, "satin", 1.2, true, 7, 12 + i * 7, 7.9, 13.5 + i * 7, 7, 15 + i * 7, 6.1, 13.5 + i * 7);
 
         var s1 = Sew(p, front, "NS", back, "NS", "Ramiona", 1);
-        var s2 = SewMany(p, "Stójka do dekoltu", [(collar, "C")], [(front, "CN"), (back, "CN")], null, 1);
+        var s2 = SewMany(p, "Stójka do dekoltu", [(collar, "C")], [(front, "CN"), (back, "CN")], "3", 1);
         var s3 = Sew(p, sleeve, "CT", front, "SH", "Rękawy – przód", 1);
         var s3b = Sew(p, sleeve, "L", back, "SH", "Rękawy – tył", 1);
         var s4 = Sew(p, front, "AP", back, "AP", "Boki z rozporkami");
@@ -290,9 +291,10 @@ public static partial class Samples
             .Flat("Haft leży 3 cm od linii rozcięcia", (front, "right"));
         Step(p, "Listwa", """
             1. Jeden długi brzeg każdej listwy zaprasuj na 1 cm do lewej strony.
-            2. Drugi brzeg przyłóż do prawej strony przodu, 1,5 cm od linii rozcięcia, i przyszyj na 1 cm.
-               Oba szwy muszą skończyć się **na tej samej wysokości**.
-            3. Rozetnij linię między szwami i zakończ ją cięciem w kształcie litery Y, do ostatnich ściegów.
+            2. Drugi brzeg przyłóż do prawej strony przodu, 0,5 cm od linii rozcięcia, i przyszyj na 1 cm. Szwy biegną wtedy
+               **1,5 cm od linii** i muszą skończyć się na tej samej wysokości.
+            3. Rozetnij linię między szwami i zakończ ją cięciem w kształcie litery Y, do ostatnich ściegów. Powstaje okienko
+               szerokie na 3 cm, czyli na jedną listwę.
             4. Złóż listwy na pół, zakryj szwy zaprasowanym brzegiem i przestebnuj 2 mm od krawędzi.
             5. Lewą listwę połóż na prawej, wsuń końce pod przód i przeszyj dół w kwadrat z krzyżykiem.
             """, [front, placket])
@@ -308,7 +310,8 @@ public static partial class Samples
         Step(p, "Stójka", """
             1. Dolny brzeg wierzchniej stójki zaprasuj na 1 cm do lewej strony.
             2. Złóż obie części prawymi stronami, zszyj górę i krótkie boki. Przytnij naddatki, rogi zetnij, wywróć.
-            3. Spodnią stójkę przypnij do **lewej strony** koszuli: środki tyłu razem, końce równo z krawędziami listew. Zszyj.
+            3. Spodnią stójkę przypnij do **lewej strony** koszuli: środki tyłu razem, końce równo z krawędziami listew.
+               Listwy sięgają 1,5 cm za środek przodu, dlatego stójka jest o 3 cm dłuższa od samego dekoltu. Zszyj.
             4. Naddatki skieruj do góry, zakryj je wierzchnią stójką i przestebnuj całą stójkę dookoła 2 mm od brzegu.
             """, [collar, front, back], [s2])
             .Seam(p, s2, "Stójka do dekoltu, środki dopasowane")
@@ -464,15 +467,15 @@ public static partial class Samples
         PieceBuilder Back(string id, string name, string material) =>
             Piece(p, id, name, material)
                 .Pt("CN", "0", "1.5").Pt("NS", "neckW", "0").Pt("SH", "NS.x + shoulder + 1", "3").Pt("HS", "SH.x + capeFlare", "capeL").Pt("CH", "0", "capeL + 3")
-                .Pt("nc", "NS.x", "CN.y", true).Pt("s1", "SH.x + 2", "capeL*0.4", true).Pt("hc", "HS.x*0.55", "capeL + 3", true)
-                .Outline("CN", "NS", "SH", "HS", "CH").Q("CN", "nc").Q("SH", "s1").Q("HS", "hc").Fold("CH")
+                .Pt("s1", "SH.x + 2", "capeL*0.4", true).Pt("hc", "HS.x*0.55", "capeL + 3", true)
+                .Outline("CN", "NS", "SH", "HS", "CH").Neckline(BackShoulderAngle).Q("SH", "s1").Q("HS", "hc").Fold("CH")
                 .Label("CN", "dekolt").Label("NS", "ramię").Label("SH", "bok").Label("HS", "dół")
                 .Grain("neckW", "10", "capeL - 6").Allowance("1");
         PieceBuilder Tab(string id, string name, string material) =>
             Piece(p, id, name, material)
                 .Pt("CN", "0", "neckW + 1").Pt("NS", "neckW", "0").Pt("SH", "NS.x + shoulder + 1", "3").Pt("CB", "0", "CN.y + tabL")
-                .Pt("nc", "NS.x", "CN.y", true).Pt("k1", "SH.x + 0.5", "SH.y + 7", true).Pt("k2", "neckW", "CB.y", true)
-                .Outline("CN", "NS", "SH", "CB").Q("CN", "nc").C("SH", "k1", "k2")
+                .Pt("k1", "SH.x + 0.5", "SH.y + 7", true).Pt("k2", "neckW", "CB.y", true)
+                .Outline("CN", "NS", "SH", "CB").Neckline(FrontShoulderAngle).C("SH", "k1", "k2")
                 .Label("CN", "dekolt").Label("NS", "ramię").Label("SH", "dolny brzeg").Label("CB", "środek przodu, rzep")
                 .Grain("neckW + 2", "3", "9").Cut(2, pair: true).Allowance("1");
         var back = Back("back", "Peleryna", "blue").Place("back");

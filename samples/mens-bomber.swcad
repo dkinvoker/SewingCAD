@@ -112,13 +112,13 @@
       "description": "R\u0119kaw"
     },
     {
-      "name": "podkr\u00F3jPachy",
-      "formula": "(front.SH.len \u002B back.SH.len)/2",
-      "description": "Podkr\u00F3j pachy (\u015Brednia przodu i ty\u0142u)"
+      "name": "szczytG\u0142\u00F3wki",
+      "formula": "szerR\u0119kawa/2 \u002B ((back.SH.len/1.027)^2 - (front.SH.len/1.04)^2)/(2*szerR\u0119kawa)",
+      "description": "Szczyt g\u0142\u00F3wki od tylnej pachy"
     },
     {
       "name": "wysG\u0142\u00F3wki",
-      "formula": "sqrt(max((podkr\u00F3jPachy/1.016)^2 - (szerR\u0119kawa/2)^2; 16))",
+      "formula": "sqrt(max((back.SH.len/1.027)^2 - szczytG\u0142\u00F3wki^2; 16))",
       "description": "Wysoko\u015B\u0107 g\u0142\u00F3wki dopasowana do podkroju"
     },
     {
@@ -226,7 +226,7 @@
       "seamAllowance": "1",
       "notes": "",
       "layoutX": 1,
-      "layoutY": 1.3,
+      "layoutY": 1.2,
       "points": [
         {
           "name": "CN",
@@ -242,8 +242,8 @@
         },
         {
           "name": "SH",
-          "x": "NS.x \u002B rami\u0119 \u002B 1.5",
-          "y": "4.5",
+          "x": "NS.x \u002B (rami\u0119 \u002B 1.5)*cos(21)",
+          "y": "(rami\u0119 \u002B 1.5)*sin(21)",
           "isConstruction": false
         },
         {
@@ -255,7 +255,7 @@
         {
           "name": "HS",
           "x": "q \u002B -1.5",
-          "y": "d\u0142ugo\u015B\u0107",
+          "y": "d\u0142ugo\u015B\u0107 - (-1.5)*HS.x*0.3/((d\u0142ugo\u015B\u0107) - AP.y)",
           "isConstruction": false
         },
         {
@@ -266,26 +266,38 @@
         },
         {
           "name": "nc",
-          "x": "NS.x",
+          "x": "NS.x*0.6",
           "y": "CN.y",
           "isConstruction": true
         },
         {
+          "name": "ns",
+          "x": "NS.x - CN.y*0.6*tan(21)",
+          "y": "CN.y*0.6",
+          "isConstruction": true
+        },
+        {
           "name": "a1",
-          "x": "SH.x - 0.6",
-          "y": "SH.y \u002B (AP.y - SH.y) * 0.45",
+          "x": "SH.x - (AP.y - SH.y)*0.35*tan(21)",
+          "y": "SH.y \u002B (AP.y - SH.y)*0.35",
           "isConstruction": true
         },
         {
           "name": "a2",
-          "x": "AP.x - (AP.x - SH.x) * 0.9 - 0.5",
+          "x": "AP.x - (AP.x - SH.x)*0.2 - (AP.y - SH.y)*0.35",
           "y": "AP.y",
           "isConstruction": true
         },
         {
+          "name": "hs",
+          "x": "HS.x*(1 - 0.3)",
+          "y": "HS.y \u002B HS.x*0.3*(HS.x - AP.x)/(HS.y - AP.y)",
+          "isConstruction": true
+        },
+        {
           "name": "hc",
-          "x": "q * 0.55",
-          "y": "d\u0142ugo\u015B\u0107 \u002B 0",
+          "x": "HS.x*0.35",
+          "y": "CH.y",
           "isConstruction": true
         },
         {
@@ -299,14 +311,22 @@
           "x": "q * 0.45",
           "y": "d\u0142ugo\u015B\u0107 - 8",
           "isConstruction": true
+        },
+        {
+          "name": "N1",
+          "x": "SH.x*0.0143 \u002B a1.x*0.1341 \u002B a2.x*0.4178 \u002B AP.x*0.4338",
+          "y": "SH.y*0.0143 \u002B a1.y*0.1341 \u002B a2.y*0.4178 \u002B AP.y*0.4338",
+          "isConstruction": true
         }
       ],
       "outline": [
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "CN",
           "to": "NS",
           "control1": "nc",
+          "control2": "ns",
+          "seamAllowance": "0.8",
           "isFold": false,
           "label": "dekolt"
         },
@@ -334,11 +354,12 @@
           "label": "bok"
         },
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "HS",
           "to": "CH",
-          "control1": "hc",
-          "seamAllowance": "2",
+          "control1": "hs",
+          "control2": "hc",
+          "seamAllowance": "0.8",
           "isFold": false,
           "label": "d\u00F3\u0142"
         },
@@ -352,7 +373,8 @@
       ],
       "internalLines": [],
       "notches": [
-        "AP"
+        "AP",
+        "N1"
       ],
       "grainline": [
         "G1",
@@ -377,7 +399,7 @@
       "seamAllowance": "1",
       "notes": "",
       "layoutX": 41,
-      "layoutY": 1.3,
+      "layoutY": 1.2,
       "points": [
         {
           "name": "CN",
@@ -393,8 +415,8 @@
         },
         {
           "name": "SH",
-          "x": "NS.x \u002B rami\u0119 \u002B 1.5",
-          "y": "4.5",
+          "x": "NS.x \u002B (rami\u0119 \u002B 1.5)*cos(15)",
+          "y": "(rami\u0119 \u002B 1.5)*sin(15)",
           "isConstruction": false
         },
         {
@@ -406,7 +428,7 @@
         {
           "name": "HS",
           "x": "q \u002B -1.5",
-          "y": "d\u0142ugo\u015B\u0107",
+          "y": "d\u0142ugo\u015B\u0107 - (-1.5)*HS.x*0.3/((d\u0142ugo\u015B\u0107) - AP.y)",
           "isConstruction": false
         },
         {
@@ -417,26 +439,38 @@
         },
         {
           "name": "nc",
-          "x": "NS.x",
+          "x": "NS.x*0.6",
           "y": "CN.y",
           "isConstruction": true
         },
         {
+          "name": "ns",
+          "x": "NS.x - CN.y*0.6*tan(15)",
+          "y": "CN.y*0.6",
+          "isConstruction": true
+        },
+        {
           "name": "a1",
-          "x": "SH.x - 0.6",
-          "y": "SH.y \u002B (AP.y - SH.y) * 0.45",
+          "x": "SH.x - (AP.y - SH.y)*0.35*tan(15)",
+          "y": "SH.y \u002B (AP.y - SH.y)*0.35",
           "isConstruction": true
         },
         {
           "name": "a2",
-          "x": "AP.x - (AP.x - SH.x) * 0.9 - 0.5",
+          "x": "AP.x - (AP.x - SH.x)*0.2 - (AP.y - SH.y)*0.2",
           "y": "AP.y",
           "isConstruction": true
         },
         {
+          "name": "hs",
+          "x": "HS.x*(1 - 0.3)",
+          "y": "HS.y \u002B HS.x*0.3*(HS.x - AP.x)/(HS.y - AP.y)",
+          "isConstruction": true
+        },
+        {
           "name": "hc",
-          "x": "q * 0.55",
-          "y": "d\u0142ugo\u015B\u0107 \u002B 0",
+          "x": "HS.x*0.35",
+          "y": "CH.y",
           "isConstruction": true
         },
         {
@@ -450,14 +484,28 @@
           "x": "q * 0.45",
           "y": "d\u0142ugo\u015B\u0107 - 8",
           "isConstruction": true
+        },
+        {
+          "name": "N2",
+          "x": "SH.x*0.0254 \u002B a1.x*0.1831 \u002B a2.x*0.4396 \u002B AP.x*0.3519",
+          "y": "SH.y*0.0254 \u002B a1.y*0.1831 \u002B a2.y*0.4396 \u002B AP.y*0.3519",
+          "isConstruction": true
+        },
+        {
+          "name": "N3",
+          "x": "SH.x*0.0368 \u002B a1.x*0.2216 \u002B a2.x*0.4444 \u002B AP.x*0.2971",
+          "y": "SH.y*0.0368 \u002B a1.y*0.2216 \u002B a2.y*0.4444 \u002B AP.y*0.2971",
+          "isConstruction": true
         }
       ],
       "outline": [
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "CN",
           "to": "NS",
           "control1": "nc",
+          "control2": "ns",
+          "seamAllowance": "0.8",
           "isFold": false,
           "label": "dekolt"
         },
@@ -485,11 +533,12 @@
           "label": "bok"
         },
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "HS",
           "to": "CH",
-          "control1": "hc",
-          "seamAllowance": "2",
+          "control1": "hs",
+          "control2": "hc",
+          "seamAllowance": "0.8",
           "isFold": false,
           "label": "d\u00F3\u0142"
         },
@@ -503,7 +552,9 @@
       ],
       "internalLines": [],
       "notches": [
-        "AP"
+        "AP",
+        "N2",
+        "N3"
       ],
       "grainline": [
         "G1",
@@ -538,7 +589,7 @@
         },
         {
           "name": "CT",
-          "x": "szerR\u0119kawa/2",
+          "x": "szczytG\u0142\u00F3wki",
           "y": "0",
           "isConstruction": false
         },
@@ -562,26 +613,26 @@
         },
         {
           "name": "l1",
-          "x": "szerR\u0119kawa*0.2",
-          "y": "wysG\u0142\u00F3wki*0.8",
+          "x": "CT.x*0.4",
+          "y": "wysG\u0142\u00F3wki*0.93",
           "isConstruction": true
         },
         {
           "name": "l2",
-          "x": "szerR\u0119kawa*0.3",
+          "x": "CT.x*0.6",
           "y": "0",
           "isConstruction": true
         },
         {
           "name": "r1",
-          "x": "szerR\u0119kawa*0.7",
+          "x": "CT.x \u002B (R.x - CT.x)*0.42",
           "y": "0",
           "isConstruction": true
         },
         {
           "name": "r2",
-          "x": "szerR\u0119kawa*0.8",
-          "y": "wysG\u0142\u00F3wki*0.8",
+          "x": "CT.x \u002B (R.x - CT.x)*0.52",
+          "y": "wysG\u0142\u00F3wki*0.98",
           "isConstruction": true
         },
         {
@@ -594,6 +645,24 @@
           "name": "G2",
           "x": "szerR\u0119kawa/2",
           "y": "d\u0142R\u0119kawa - 5",
+          "isConstruction": true
+        },
+        {
+          "name": "N1",
+          "x": "CT.x*0.0092 \u002B r1.x*0.1041 \u002B r2.x*0.3927 \u002B R.x*0.494",
+          "y": "CT.y*0.0092 \u002B r1.y*0.1041 \u002B r2.y*0.3927 \u002B R.y*0.494",
+          "isConstruction": true
+        },
+        {
+          "name": "N2",
+          "x": "L.x*0.4637 \u002B l1.x*0.4062 \u002B l2.x*0.1186 \u002B CT.x*0.0115",
+          "y": "L.y*0.4637 \u002B l1.y*0.4062 \u002B l2.y*0.1186 \u002B CT.y*0.0115",
+          "isConstruction": true
+        },
+        {
+          "name": "N3",
+          "x": "L.x*0.3995 \u002B l1.x*0.4288 \u002B l2.x*0.1534 \u002B CT.x*0.0183",
+          "y": "L.y*0.3995 \u002B l1.y*0.4288 \u002B l2.y*0.1534 \u002B CT.y*0.0183",
           "isConstruction": true
         }
       ],
@@ -627,6 +696,7 @@
           "kind": "Line",
           "from": "WR",
           "to": "WL",
+          "seamAllowance": "0.8",
           "isFold": false,
           "label": "d\u00F3\u0142"
         },
@@ -640,7 +710,10 @@
       ],
       "internalLines": [],
       "notches": [
-        "CT"
+        "CT",
+        "N1",
+        "N2",
+        "N3"
       ],
       "grainline": [
         "G1",
@@ -664,7 +737,7 @@
       "mirroredPair": false,
       "seamAllowance": "0.8",
       "notes": "",
-      "layoutX": 136.1,
+      "layoutX": 136.2,
       "layoutY": 0.8,
       "points": [
         {
@@ -759,7 +832,7 @@
       "seamAllowance": "0.8",
       "notes": "",
       "layoutX": 0.8,
-      "layoutY": 72.6,
+      "layoutY": 71.8,
       "points": [
         {
           "name": "A",
@@ -853,7 +926,7 @@
       "seamAllowance": "0.8",
       "notes": "",
       "layoutX": 110.7,
-      "layoutY": 72.6,
+      "layoutY": 71.8,
       "points": [
         {
           "name": "A",
@@ -947,7 +1020,7 @@
       "seamAllowance": "1",
       "notes": "",
       "layoutX": 1,
-      "layoutY": 96.7,
+      "layoutY": 95.8,
       "points": [
         {
           "name": "CN",
@@ -963,8 +1036,8 @@
         },
         {
           "name": "SH",
-          "x": "NS.x \u002B rami\u0119 \u002B 1.5",
-          "y": "4.5",
+          "x": "NS.x \u002B (rami\u0119 \u002B 1.5)*cos(21)",
+          "y": "(rami\u0119 \u002B 1.5)*sin(21)",
           "isConstruction": false
         },
         {
@@ -976,7 +1049,7 @@
         {
           "name": "HS",
           "x": "q \u002B -1.5",
-          "y": "d\u0142ugo\u015B\u0107",
+          "y": "d\u0142ugo\u015B\u0107 - (-1.5)*HS.x*0.3/((d\u0142ugo\u015B\u0107) - AP.y)",
           "isConstruction": false
         },
         {
@@ -987,26 +1060,38 @@
         },
         {
           "name": "nc",
-          "x": "NS.x",
+          "x": "NS.x*0.6",
           "y": "CN.y",
           "isConstruction": true
         },
         {
+          "name": "ns",
+          "x": "NS.x - CN.y*0.6*tan(21)",
+          "y": "CN.y*0.6",
+          "isConstruction": true
+        },
+        {
           "name": "a1",
-          "x": "SH.x - 0.6",
-          "y": "SH.y \u002B (AP.y - SH.y) * 0.45",
+          "x": "SH.x - (AP.y - SH.y)*0.35*tan(21)",
+          "y": "SH.y \u002B (AP.y - SH.y)*0.35",
           "isConstruction": true
         },
         {
           "name": "a2",
-          "x": "AP.x - (AP.x - SH.x) * 0.9 - 0.5",
+          "x": "AP.x - (AP.x - SH.x)*0.2 - (AP.y - SH.y)*0.35",
           "y": "AP.y",
           "isConstruction": true
         },
         {
+          "name": "hs",
+          "x": "HS.x*(1 - 0.3)",
+          "y": "HS.y \u002B HS.x*0.3*(HS.x - AP.x)/(HS.y - AP.y)",
+          "isConstruction": true
+        },
+        {
           "name": "hc",
-          "x": "q * 0.55",
-          "y": "d\u0142ugo\u015B\u0107 \u002B 0",
+          "x": "HS.x*0.35",
+          "y": "CH.y",
           "isConstruction": true
         },
         {
@@ -1020,14 +1105,22 @@
           "x": "q * 0.45",
           "y": "d\u0142ugo\u015B\u0107 - 8",
           "isConstruction": true
+        },
+        {
+          "name": "N1",
+          "x": "SH.x*0.0143 \u002B a1.x*0.1341 \u002B a2.x*0.4178 \u002B AP.x*0.4338",
+          "y": "SH.y*0.0143 \u002B a1.y*0.1341 \u002B a2.y*0.4178 \u002B AP.y*0.4338",
+          "isConstruction": true
         }
       ],
       "outline": [
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "CN",
           "to": "NS",
           "control1": "nc",
+          "control2": "ns",
+          "seamAllowance": "0.8",
           "isFold": false,
           "label": "dekolt"
         },
@@ -1055,11 +1148,12 @@
           "label": "bok"
         },
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "HS",
           "to": "CH",
-          "control1": "hc",
-          "seamAllowance": "2",
+          "control1": "hs",
+          "control2": "hc",
+          "seamAllowance": "0.8",
           "isFold": false,
           "label": "d\u00F3\u0142"
         },
@@ -1073,7 +1167,8 @@
       ],
       "internalLines": [],
       "notches": [
-        "AP"
+        "AP",
+        "N1"
       ],
       "grainline": [
         "G1",
@@ -1098,7 +1193,7 @@
       "seamAllowance": "1",
       "notes": "",
       "layoutX": 41,
-      "layoutY": 96.7,
+      "layoutY": 95.8,
       "points": [
         {
           "name": "CN",
@@ -1114,8 +1209,8 @@
         },
         {
           "name": "SH",
-          "x": "NS.x \u002B rami\u0119 \u002B 1.5",
-          "y": "4.5",
+          "x": "NS.x \u002B (rami\u0119 \u002B 1.5)*cos(15)",
+          "y": "(rami\u0119 \u002B 1.5)*sin(15)",
           "isConstruction": false
         },
         {
@@ -1127,7 +1222,7 @@
         {
           "name": "HS",
           "x": "q \u002B -1.5",
-          "y": "d\u0142ugo\u015B\u0107",
+          "y": "d\u0142ugo\u015B\u0107 - (-1.5)*HS.x*0.3/((d\u0142ugo\u015B\u0107) - AP.y)",
           "isConstruction": false
         },
         {
@@ -1138,26 +1233,38 @@
         },
         {
           "name": "nc",
-          "x": "NS.x",
+          "x": "NS.x*0.6",
           "y": "CN.y",
           "isConstruction": true
         },
         {
+          "name": "ns",
+          "x": "NS.x - CN.y*0.6*tan(15)",
+          "y": "CN.y*0.6",
+          "isConstruction": true
+        },
+        {
           "name": "a1",
-          "x": "SH.x - 0.6",
-          "y": "SH.y \u002B (AP.y - SH.y) * 0.45",
+          "x": "SH.x - (AP.y - SH.y)*0.35*tan(15)",
+          "y": "SH.y \u002B (AP.y - SH.y)*0.35",
           "isConstruction": true
         },
         {
           "name": "a2",
-          "x": "AP.x - (AP.x - SH.x) * 0.9 - 0.5",
+          "x": "AP.x - (AP.x - SH.x)*0.2 - (AP.y - SH.y)*0.2",
           "y": "AP.y",
           "isConstruction": true
         },
         {
+          "name": "hs",
+          "x": "HS.x*(1 - 0.3)",
+          "y": "HS.y \u002B HS.x*0.3*(HS.x - AP.x)/(HS.y - AP.y)",
+          "isConstruction": true
+        },
+        {
           "name": "hc",
-          "x": "q * 0.55",
-          "y": "d\u0142ugo\u015B\u0107 \u002B 0",
+          "x": "HS.x*0.35",
+          "y": "CH.y",
           "isConstruction": true
         },
         {
@@ -1171,14 +1278,28 @@
           "x": "q * 0.45",
           "y": "d\u0142ugo\u015B\u0107 - 8",
           "isConstruction": true
+        },
+        {
+          "name": "N2",
+          "x": "SH.x*0.0254 \u002B a1.x*0.1831 \u002B a2.x*0.4396 \u002B AP.x*0.3519",
+          "y": "SH.y*0.0254 \u002B a1.y*0.1831 \u002B a2.y*0.4396 \u002B AP.y*0.3519",
+          "isConstruction": true
+        },
+        {
+          "name": "N3",
+          "x": "SH.x*0.0368 \u002B a1.x*0.2216 \u002B a2.x*0.4444 \u002B AP.x*0.2971",
+          "y": "SH.y*0.0368 \u002B a1.y*0.2216 \u002B a2.y*0.4444 \u002B AP.y*0.2971",
+          "isConstruction": true
         }
       ],
       "outline": [
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "CN",
           "to": "NS",
           "control1": "nc",
+          "control2": "ns",
+          "seamAllowance": "0.8",
           "isFold": false,
           "label": "dekolt"
         },
@@ -1206,11 +1327,12 @@
           "label": "bok"
         },
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "HS",
           "to": "CH",
-          "control1": "hc",
-          "seamAllowance": "2",
+          "control1": "hs",
+          "control2": "hc",
+          "seamAllowance": "0.8",
           "isFold": false,
           "label": "d\u00F3\u0142"
         },
@@ -1224,7 +1346,9 @@
       ],
       "internalLines": [],
       "notches": [
-        "AP"
+        "AP",
+        "N2",
+        "N3"
       ],
       "grainline": [
         "G1",
@@ -1249,7 +1373,7 @@
       "seamAllowance": "1",
       "notes": "",
       "layoutX": 82.2,
-      "layoutY": 96.4,
+      "layoutY": 95.6,
       "points": [
         {
           "name": "L",
@@ -1259,7 +1383,7 @@
         },
         {
           "name": "CT",
-          "x": "szerR\u0119kawa/2",
+          "x": "szczytG\u0142\u00F3wki",
           "y": "0",
           "isConstruction": false
         },
@@ -1283,26 +1407,26 @@
         },
         {
           "name": "l1",
-          "x": "szerR\u0119kawa*0.2",
-          "y": "wysG\u0142\u00F3wki*0.8",
+          "x": "CT.x*0.4",
+          "y": "wysG\u0142\u00F3wki*0.93",
           "isConstruction": true
         },
         {
           "name": "l2",
-          "x": "szerR\u0119kawa*0.3",
+          "x": "CT.x*0.6",
           "y": "0",
           "isConstruction": true
         },
         {
           "name": "r1",
-          "x": "szerR\u0119kawa*0.7",
+          "x": "CT.x \u002B (R.x - CT.x)*0.42",
           "y": "0",
           "isConstruction": true
         },
         {
           "name": "r2",
-          "x": "szerR\u0119kawa*0.8",
-          "y": "wysG\u0142\u00F3wki*0.8",
+          "x": "CT.x \u002B (R.x - CT.x)*0.52",
+          "y": "wysG\u0142\u00F3wki*0.98",
           "isConstruction": true
         },
         {
@@ -1315,6 +1439,24 @@
           "name": "G2",
           "x": "szerR\u0119kawa/2",
           "y": "d\u0142R\u0119kawa - 5",
+          "isConstruction": true
+        },
+        {
+          "name": "N1",
+          "x": "CT.x*0.0092 \u002B r1.x*0.1041 \u002B r2.x*0.3927 \u002B R.x*0.494",
+          "y": "CT.y*0.0092 \u002B r1.y*0.1041 \u002B r2.y*0.3927 \u002B R.y*0.494",
+          "isConstruction": true
+        },
+        {
+          "name": "N2",
+          "x": "L.x*0.4637 \u002B l1.x*0.4062 \u002B l2.x*0.1186 \u002B CT.x*0.0115",
+          "y": "L.y*0.4637 \u002B l1.y*0.4062 \u002B l2.y*0.1186 \u002B CT.y*0.0115",
+          "isConstruction": true
+        },
+        {
+          "name": "N3",
+          "x": "L.x*0.3995 \u002B l1.x*0.4288 \u002B l2.x*0.1534 \u002B CT.x*0.0183",
+          "y": "L.y*0.3995 \u002B l1.y*0.4288 \u002B l2.y*0.1534 \u002B CT.y*0.0183",
           "isConstruction": true
         }
       ],
@@ -1348,6 +1490,7 @@
           "kind": "Line",
           "from": "WR",
           "to": "WL",
+          "seamAllowance": "0.8",
           "isFold": false,
           "label": "d\u00F3\u0142"
         },
@@ -1361,7 +1504,10 @@
       ],
       "internalLines": [],
       "notches": [
-        "CT"
+        "CT",
+        "N1",
+        "N2",
+        "N3"
       ],
       "grainline": [
         "G1",
@@ -1515,6 +1661,35 @@
     },
     {
       "id": "seam5",
+      "name": "Mankiet w obw\u00F3d",
+      "pieceA": "cuff",
+      "edgeA": 1,
+      "pieceB": "cuff",
+      "edgeB": 3,
+      "moreA": [],
+      "moreB": [],
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam6",
+      "name": "Mankiety",
+      "pieceA": "cuff",
+      "edgeA": 0,
+      "pieceB": "sleeve",
+      "edgeB": 3,
+      "moreA": [],
+      "moreB": [],
+      "ease": "nadgarstek \u002B 2 - szerDo\u0142uR\u0119kawa",
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam7",
       "name": "\u015Aci\u0105gacz do\u0142u",
       "pieceA": "band",
       "edgeA": 0,
@@ -1534,7 +1709,7 @@
       "stitchLength": 2.5
     },
     {
-      "id": "seam6",
+      "id": "seam8",
       "name": "Ko\u0142nierz",
       "pieceA": "collar",
       "edgeA": 0,
@@ -1771,7 +1946,7 @@
     },
     {
       "title": "\u015Aci\u0105gacze i ko\u0142nierz",
-      "body": "1. Z\u0142\u00F3\u017C \u015Bci\u0105gacze na p\u00F3\u0142 wzd\u0142u\u017C (lewymi stronami do siebie) i sfastryguj surowe brzegi.\n2. Przyszyj ko\u0142nierz do dekoltu i \u015Bci\u0105gacz do do\u0142u, **naci\u0105gaj\u0105c je r\u00F3wnomiernie** \u2013 ko\u0144ce ko\u0144cz\u0105 si\u0119\n   1,5 cm przed kraw\u0119dzi\u0105 przodu (miejsce na zamek).\n3. Mankiety zszyj w obw\u00F3d, z\u0142\u00F3\u017C na p\u00F3\u0142 i wszyj w r\u0119kawy, szew mankietu przy szwie r\u0119kawa.",
+      "body": "1. Z\u0142\u00F3\u017C \u015Bci\u0105gacze na p\u00F3\u0142 wzd\u0142u\u017C (lewymi stronami do siebie) i sfastryguj surowe brzegi.\n2. Przyszyj na 0,8 cm ko\u0142nierz do dekoltu i \u015Bci\u0105gacz do do\u0142u, **naci\u0105gaj\u0105c je r\u00F3wnomiernie** \u2013 ko\u0144ce ko\u0144cz\u0105 si\u0119\n   1,5 cm przed kraw\u0119dzi\u0105 przodu (miejsce na zamek).\n3. Mankiety zszyj w obw\u00F3d, z\u0142\u00F3\u017C na p\u00F3\u0142 i wszyj w r\u0119kawy, szew mankietu przy szwie r\u0119kawa.",
       "pieces": [
         "band",
         "collar",
@@ -1781,6 +1956,8 @@
         "sleeve"
       ],
       "seams": [
+        "seam7",
+        "seam8",
         "seam5",
         "seam6"
       ],
