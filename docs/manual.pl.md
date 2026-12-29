@@ -72,7 +72,8 @@ przyjmowane, a wartość nietypowa dla ludzkiego ciała (np. 860 zamiast 86) jes
   groszki, jodełka) i gramatura g/m². Na dole panelu widać szacunkowe zużycie tkaniny.
 - **Dodatki**: guziki, zamki, wstążki, naszywki, napy, nity, klamry, sznurki, koronki, frędzle, metki – z kolorem
   i wykończeniem (plastik, metal, drewno, róg, masa perłowa…). Pozycje też mogą być formułami; guziki rozkładasz
-  równomiernie podając drugi punkt i liczbę.
+  równomiernie podając drugi punkt i liczbę. Wstążka narysowana poza krawędź elementu staje się w podglądzie 3D paskiem:
+  para skierowana w górę łączy się za szyją, para skierowana na boki jest zawiązana z tyłu.
 - **Szwy**: wybierz narzędzie *Szew* (S) i kliknij na wykroju dwie krawędzie, które mają być zszyte. Przed drugim
   kliknięciem widać przy kursorze, czy długości pasują. Jeśli szew biegnie po kilku krawędziach (pasek wszyty do przodu
   i tyłu), dołóż je klikając z Shiftem. Dwa kliknięcia w tę samą krawędź zszywają ją z lustrzanym odbiciem. Na liście

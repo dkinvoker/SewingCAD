@@ -68,7 +68,8 @@ and a value unusual for a human body (860 instead of 86) is marked in red.
   herringbone) and weight in g/m². The panel footer estimates fabric usage.
 - **Notions**: buttons, zippers, ribbons, patches, snaps, rivets, buckles, drawstrings, lace, fringe, labels – with colour
   and finish (plastic, metal, wood, horn, pearl…). Positions can be formulas; give a second point and a count to space
-  buttons evenly.
+  buttons evenly. A ribbon drawn past the edge of its piece becomes a strap in the 3D preview: a pair pointing up joins
+  behind the neck, a pair pointing sideways is tied at the back.
 - **Seams**: choose the *Seam* tool (S) and click the two edges to sew together on the pattern. Before the second click
   the lengths are compared at the pointer. When a seam runs over several edges (a waistband sewn to the front and the
   back) add them with Shift+click; clicking one edge twice sews it to its mirror image. The list sets thread colour and
