@@ -162,7 +162,7 @@ public static partial class ProjectEditor
     {
         var src = GetPiece(p, idOrName);
         var copy = Serialization.CloneObject(src);
-        copy.Id = Guid.NewGuid().ToString("N")[..8];
+        copy.Id = Piece.NewId();
         copy.Name = newName;
         copy.LayoutX += 40;
         p.Pieces.Add(copy);

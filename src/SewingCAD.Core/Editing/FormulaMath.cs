@@ -18,7 +18,7 @@ public static partial class FormulaMath
     {
         delta = Math.Round(delta, 2);
         if (Math.Abs(delta) < 1e-9) return formula;
-        formula = formula.Trim();
+        formula = Simplify(formula);
         if (double.TryParse(formula.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var number))
             return Expression.FormatNumber(number + delta);
 
@@ -34,6 +34,19 @@ public static partial class FormulaMath
         }
         return delta >= 0 ? $"{formula} + {Expression.FormatNumber(delta)}" : $"{formula} - {Expression.FormatNumber(-delta)}";
     }
+
+    /// <summary>The formula is just a number (with a decimal point or comma).</summary>
+    public static bool IsNumber(string formula) =>
+        double.TryParse(formula.Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out _);
+
+    [GeneratedRegex(@"(?<=[\p{L}\p{Nd}_)])\s*[+-]\s*0(?:\.0+)?(?=\s*(?:$|[-+);]))")]
+    private static partial Regex AddedZero();
+
+    [GeneratedRegex(@"(?<=^|\()\s*0(?:\.0+)?\s*\+\s*(?=[\p{L}\p{Nd}_(])")]
+    private static partial Regex LeadingZero();
+
+    /// <summary>Leaves out what adds nothing: "q + 0" → "q", "0 + A.x" → "A.x".</summary>
+    public static string Simplify(string formula) => LeadingZero().Replace(AddedZero().Replace(formula.Trim(), ""), "");
 
     /// <summary>The head must not end inside a higher precedence operation (e.g. "a * 2 + 3" is fine, "a * 2" handled by append).</summary>
     private static bool IsSafeHead(string head)

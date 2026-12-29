@@ -3,7 +3,8 @@ namespace SewingCAD.Core.Model;
 /// <summary>A single pattern piece (e.g. "Front", "Sleeve").</summary>
 public sealed class Piece
 {
-    public string Id { get; set; } = Guid.NewGuid().ToString("N")[..8];
+    /// <summary>Starts with a letter, so that formulas can refer to the piece by it.</summary>
+    public string Id { get; set; } = NewId();
     public string Name { get; set; } = "Piece";
     /// <summary>Material used for this piece (id in <see cref="Project.Materials"/>).</summary>
     public string MaterialId { get; set; } = "";
@@ -32,6 +33,8 @@ public sealed class Piece
     public List<string> Grainline { get; set; } = [];
     /// <summary>Where on the body the piece sits (used by the 3D preview).</summary>
     public Placement Placement { get; set; } = new();
+
+    public static string NewId() => "p" + Guid.NewGuid().ToString("N")[..7];
 
     public PatternPoint? FindPoint(string name) => Points.FirstOrDefault(p => p.Name == name);
 }

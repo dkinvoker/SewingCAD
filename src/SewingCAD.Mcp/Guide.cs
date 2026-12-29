@@ -34,7 +34,7 @@ public static class Guide
 - `notSaved` in an answer says why the file does not hold your changes; `warnings` list formulas that may have been misread.
 
 ## Fast start
-`list_blocks`, then `insert_block` front and back before `sleeve`: complete pieces with numbered, labelled edges. `add_facing` makes a facing from edges of a piece.
+`list_blocks`, then `insert_block` front and back before `sleeve`: complete pieces with numbered, labelled edges. `add_facing` makes a facing from edges of a piece, `add_shape_piece` a pocket, flap or tab from width and height (straight, pointed or rounded bottom, half on the fold).
 Join them with `add_seam`, change ease and lengths with `set_variable`, reshape with set_point / set_edge.
 
 ## Formulas
