@@ -74,6 +74,13 @@ public static partial class BookletExporter
         var measurements = project.Measurements.Where(m => used.Count == 0 || used.Contains(m.Name)).Select(m =>
             $"{(string.IsNullOrEmpty(m.Description) ? m.Name : m.Description)}: {Number(ev.Values.GetValueOrDefault(m.Name, m.Value), pl)} cm").ToList();
         w.Columns(measurements, 2);
+        var fit = FitReport.Measure(ev, options.ProfileName ?? "", options.Language);
+        if (fit.Rows.Count > 0)
+        {
+            w.Ensure(60 + 13 * fit.Rows.Count);
+            w.Heading(T("Fit", "Dopasowanie"), 14);
+            w.Fit(fit.Rows, pl);
+        }
 
         // ---------------------------------------------------------------- cutting plan
         var layouts = CuttingLayout.Compute(ev);
@@ -477,6 +484,28 @@ public static partial class BookletExporter
                 Y -= 13;
                 for (var c = 0; c < columns && i + c < items.Count; c++)
                     Page.Text(M + c * colW, Y, 9, Truncate(items[i + c], 9, colW - 8), "#374151");
+            }
+        }
+
+        /// <summary>Body and garment side by side: place, body, garment, ease, verdict.</summary>
+        public void Fit(IReadOnlyList<FitRow> rows, bool pl)
+        {
+            double[] right = [M + 165, M + 225, M + 268];
+            void Line(string place, string[] numbers, string verdict, string color)
+            {
+                Ensure(14);
+                Y -= 13;
+                Page.Text(M, Y, 9, place, color);
+                for (var i = 0; i < right.Length; i++) Page.Text(right[i] - PdfText.MeasureWidth(numbers[i], 9), Y, 9, numbers[i], color);
+                Page.Text(M + 284, Y, 9, Truncate(verdict, 9, W - 2 * M - 284), color);
+            }
+            Line("", pl ? ["ciało (cm)", "ubranie (cm)", "luz (cm)"] : ["body (cm)", "garment (cm)", "ease (cm)"], "", "#6B7280");
+            string N(double? v) => v is { } x ? Number(Math.Round(x), pl) : "–";
+            foreach (var r in rows)
+            {
+                // an opening is told by its stretched or unzipped girth
+                var garment = r.IsOpening ? r.Opened : r.Garment;
+                Line(r.Place, [N(r.Body), N(garment), r.IsOpening ? "" : N(r.Ease)], r.Label + (r.Note.Length > 0 ? $" ({r.Note})" : ""), r.IsProblem ? "#B91C1C" : "#374151");
             }
         }
 

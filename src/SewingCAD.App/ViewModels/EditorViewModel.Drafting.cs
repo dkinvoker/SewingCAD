@@ -1,3 +1,4 @@
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SewingCAD.App.Localization;
 using SewingCAD.Core.Editing;
@@ -80,6 +81,22 @@ public partial class EditorViewModel
     {
         if (!HasSelectedEdge) return;
         SplitEdgeAt(CurrentPiece!, SelectedEdgeIndex, 0.5);
+    }
+
+    /// <summary>Finished width of a new facing, a formula in cm.</summary>
+    [ObservableProperty] private string _facingWidth = "5";
+
+    /// <summary>Makes a facing of the selected edge as a new piece.</summary>
+    [RelayCommand]
+    private void MakeFacing()
+    {
+        if (!HasSelectedEdge) return;
+        var (piece, edge) = (CurrentPiece!.Id, SelectedEdgeIndex);
+        Piece? facing = null;
+        if (!Apply(p => facing = ProjectEditor.FacingFromEdges(p, piece, [edge], FacingWidth))) return;
+        SelectedPiece = Pieces.FirstOrDefault(r => r.Model.Id == facing!.Id);
+        RequestFit();
+        Status = Loc.Instance.Format("FacingMade", facing!.Name);
     }
 
     public void SplitEdgeAt(Piece piece, int edge, double t)

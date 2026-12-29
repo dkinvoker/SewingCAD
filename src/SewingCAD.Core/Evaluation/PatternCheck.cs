@@ -7,7 +7,7 @@ using SewingCAD.Core.Model;
 
 namespace SewingCAD.Core.Evaluation;
 
-public enum IssueKind { Formula, SeamLength, SeamEdge, Outline, FabricWidth, SizeMeasurements, Grainline, MeasurementValue, MeasurementRange, Unsewn, Allowance }
+public enum IssueKind { Formula, SeamLength, SeamEdge, Outline, FabricWidth, SizeMeasurements, Grainline, MeasurementValue, MeasurementRange, Unsewn, Allowance, SeamAllowance }
 
 /// <summary>One problem of the pattern, with every size (measurement profile) it occurs in.</summary>
 public sealed record PatternIssue(IssueKind Kind, string Message, string? PieceId, string? SeamId, IReadOnlyList<string> Sizes, bool AllSizes)
@@ -45,6 +45,7 @@ public static class PatternCheck
             foreach (var piece in ev.Pieces) CheckPiece(project, piece, name, Add);
             foreach (var seam in project.Seams)
             {
+                CheckAllowances(ev, seam, name, Add);
                 var m = SeamCheck.Measure(ev, seam);
                 if (m.Error != null)
                 {
@@ -123,6 +124,23 @@ public static class PatternCheck
         }
         if (src.Grainline.Count < 2)
             add("g:" + src.Id, IssueKind.Grainline, CoreText.F("{0} has no grain line", src.Name), src.Id, null, size, 0);
+    }
+
+    /// <summary>With different allowances the cut edges do not lie on each other when the stitching lines do.</summary>
+    private static void CheckAllowances(EvaluatedProject ev, Seam seam, string size, Action<string, IssueKind, string, string?, string?, string, double> add)
+    {
+        var sides = new List<(string Piece, double Allowance)>();
+        foreach (var (id, edge) in seam.AllEdges())
+        {
+            var piece = ev.Piece(id);
+            // a missing edge is an issue of its own
+            if (piece == null || edge < 0 || edge >= piece.Source.Outline.Count || piece.Edges.FirstOrDefault(e => e.Source == piece.Source.Outline[edge]) is not { } evaluated) return;
+            sides.Add((piece.Source.Name, evaluated.SeamAllowance));
+        }
+        var spread = sides.Max(s => s.Allowance) - sides.Min(s => s.Allowance);
+        if (spread < 0.05) return;
+        add("a:" + seam.Id, IssueKind.SeamAllowance, CoreText.F("{0}: the seam allowances differ ({1}), so the cut edges will not match", seam.Name,
+            string.Join(", ", sides.Distinct().Select(s => CoreText.F("{0} {1:0.##} cm", s.Piece, s.Allowance)))), null, seam.Id, size, spread);
     }
 
     /// <summary>Edges sewn twice and garment parts that no seam holds. Neither depends on the size.</summary>

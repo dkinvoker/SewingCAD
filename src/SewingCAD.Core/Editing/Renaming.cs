@@ -196,6 +196,8 @@ public static class NameLocalizer
         ("vDepth", "głębDekoltuV"),
         ("hipQ", "ćwiartkaBioder"),
         ("flare", "rozkloszowanie"),
+        ("hipEase", "luzBioder"),
+        ("circlePart", "częśćKoła"),
         ("dart", "zaszewka"),
         ("bell", "poszerzenieRękawa"),
         ("bandW", "szerListwy"),

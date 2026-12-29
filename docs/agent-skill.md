@@ -43,6 +43,7 @@ Use this skill when the user asks to design, draft, grade, modify or document a 
    further edges (waistband to front + back), `ease` is an intended difference (cm or `-15%`). Draft bands and sleeve
    caps from edge lengths (`front.SH.len`). The answer compares the two lengths; correct a wrong seam with `update_seam`
    (edges, ease, thread) or `remove_seam` instead of adding another – an edge is sewn once. Then run `check_pattern`: it must report no issues in any size.
+   Run `get_fit_report` too: nothing may be `TooTight` or `TooSmall` in any size, and the ease must suit the garment.
 6. **Embroidery**: `add_text_embroidery` for lettering/monograms, `add_embroidery_stroke` for shapes (satin, chain,
    stem, running, cross, french-knot, fill). Coordinates are piece cm.
 7. **Instructions**: `add_instruction_step` in sewing order (cutting & interfacing → darts/pockets → shoulders →

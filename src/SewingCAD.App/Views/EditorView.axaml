@@ -493,6 +493,17 @@
                   <Button Classes="small" Name="CurveEdgeButton" Content="{l:T CurveEdge}" ToolTip.Tip="{l:T CurveEdgeTip}" Command="{Binding CurveSelectedEdgeCommand}" IsVisible="{Binding SelectedEdgeIsLine}" />
                   <Button Classes="small" Name="StraightenEdgeButton" Content="{l:T StraightenEdge}" Command="{Binding StraightenSelectedEdgeCommand}" IsVisible="{Binding SelectedEdgeIsCurve}" />
                   <Button Classes="small" Content="{l:T ToggleFold}" ToolTip.Tip="{l:T ToggleFoldTip}" Command="{Binding ToggleFoldSelectedEdgeCommand}" />
+                  <Button Classes="small" Name="FacingButton" Content="{l:T FacingFromEdge}" ToolTip.Tip="{l:T FacingFromEdgeTip}">
+                    <Button.Flyout>
+                      <Flyout>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                          <TextBlock VerticalAlignment="Center" Text="{l:T FacingWidth}" />
+                          <TextBox Classes="small" Name="FacingWidthBox" Width="60" Text="{Binding FacingWidth}" AutomationProperties.Name="{l:T FacingWidth}" />
+                          <Button Classes="small accent" Name="MakeFacingButton" Content="{l:T FacingMake}" Command="{Binding MakeFacingCommand}" Click="OnFacingMade" />
+                        </StackPanel>
+                      </Flyout>
+                    </Button.Flyout>
+                  </Button>
                 </WrapPanel>
                 </StackPanel>
                 <StackPanel IsVisible="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Dart, Mode=OneWay}" Name="DartTools">
@@ -774,6 +785,40 @@
           </Button.Flyout>
         </Button>
         <TextBlock DockPanel.Dock="Right" Classes="muted" Name="PatternOkText" Text="{l:T PatternOk}" IsVisible="{Binding IsPatternOk}" VerticalAlignment="Center" />
+        <Button DockPanel.Dock="Right" Classes="link" Name="FitReportButton" Content="{Binding FitSummary}" Classes.error="{Binding HasFitProblem}" ToolTip.Tip="{l:T FitReportTip}" IsVisible="{Binding HasFitReport}" Margin="8,0,12,0">
+          <Button.Flyout>
+            <Flyout Placement="TopEdgeAlignedRight">
+              <StackPanel Width="420" Spacing="6">
+                <TextBlock Classes="h3" Text="{Binding FitSize}" />
+                <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T FitReportHelp}" />
+                <Grid ColumnDefinitions="*,48,64,44,116" IsVisible="{Binding FitRows.Count}" Margin="0,4,0,0">
+                  <TextBlock Grid.Column="1" Classes="muted" TextAlignment="Right" Text="{l:T FitBody}" />
+                  <TextBlock Grid.Column="2" Classes="muted" TextAlignment="Right" Text="{l:T FitGarment}" />
+                  <TextBlock Grid.Column="3" Classes="muted" TextAlignment="Right" Text="{l:T FitEase}" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding FitRows}" Name="FitTable">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:FitRowItem">
+                      <Grid ColumnDefinitions="*,48,64,44,116" RowDefinitions="Auto,Auto" Margin="0,0,0,6">
+                        <TextBlock Text="{Binding Place}" TextWrapping="Wrap" />
+                        <TextBlock Grid.Column="1" TextAlignment="Right" Text="{Binding Body}" />
+                        <TextBlock Grid.Column="2" TextAlignment="Right" Text="{Binding Garment}" />
+                        <TextBlock Grid.Column="3" TextAlignment="Right" Text="{Binding Ease}" />
+                        <TextBlock Grid.Column="4" Margin="10,0,0,0" FontWeight="SemiBold" TextWrapping="Wrap" Classes.error="{Binding IsProblem}" Text="{Binding Label}" />
+                        <TextBlock Grid.Row="1" Grid.ColumnSpan="5" Classes="muted" TextWrapping="Wrap" IsVisible="{Binding HasNote}" Text="{Binding Note}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock TextWrapping="Wrap" Text="{Binding FitNote}" IsVisible="{Binding FitNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <StackPanel IsVisible="{Binding FitOtherSizes, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                  <TextBlock Classes="h3" Text="{l:T FitOtherSizes}" />
+                  <TextBlock Classes="error" TextWrapping="Wrap" Text="{Binding FitOtherSizes}" />
+                </StackPanel>
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
         <Button DockPanel.Dock="Right" Classes="link" Name="OpenFolderButton" Content="{l:T OpenFolder}" Command="{Binding OpenExportFolderCommand}" IsVisible="{Binding HasExportedFile}" Margin="8,0,12,0" />
         <TextBlock Classes="muted" Classes.error="{Binding StatusIsError}" Name="StatusText" Text="{Binding Status}" ToolTip.Tip="{Binding Status}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
       </DockPanel>

@@ -433,16 +433,33 @@ public sealed partial class SewingTools(McpSession session)
         string.Join("\n", BlockLibrary.All.Select(b => $"{b.Id}: {b.NameEn} – {b.DescriptionEn}"));
 
     [McpServerTool(Name = "insert_block")]
-    [Description("Inserts a block from list_blocks as a new piece drafted from the project's measurements; missing measurements and variables (ease, lengths…) are added, named in the project's language. Returns the piece id and its numbered edges, ready for add_seam. Insert bodice blocks before the sleeve so that its cap fits.")]
+    [Description("Inserts a block from list_blocks as a new piece drafted from the project's measurements; missing measurements and variables (ease, lengths…) are added, named in the project's language. Returns the piece id and its numbered edges, ready for add_seam. Insert bodice blocks before the sleeve so that its cap fits. A circle-skirt block (full, three-quarter, half, quarter) also makes the back (`also`) and the side seam.")]
     public string InsertBlock(string blockId, string? name = null, string? materialId = null)
     {
         Piece? piece = null;
+        List<Piece> also = [];
         return Mutate(p =>
         {
             OneOf(blockId, "block", BlockLibrary.All.Select(b => b.Id));
             if (materialId != null && p.FindMaterial(materialId) == null) throw new EditException($"No material '{materialId}'");
+            var before = p.Pieces.ToHashSet();
             piece = BlockLibrary.Insert(p, blockId, name, materialId);
-        }, p => new { piece!.Id, piece.Name, edges = EdgeInfo(ProjectEvaluator.Evaluate(p).Piece(piece.Id)!) });
+            also = p.Pieces.Where(x => x != piece && !before.Contains(x)).ToList();
+        }, p =>
+        {
+            var ev = ProjectEvaluator.Evaluate(p);
+            object Made(Piece x) => new { x.Id, x.Name, edges = EdgeInfo(ev.Piece(x.Id)!) };
+            return also.Count == 0 ? Made(piece!) : new { piece!.Id, piece.Name, edges = EdgeInfo(ev.Piece(piece.Id)!), also = also.Select(Made) };
+        });
+    }
+
+    [McpServerTool(Name = "add_facing")]
+    [Description("Makes a facing for neighbouring outline edges of a piece (0-based indexes; a neckline, armhole, front edge or a waist without a waistband): a new piece `width` cm wide (formula) that follows the piece in every size. Its ends run along the edges next to the chosen ones, an end on the fold stays on the fold. Make one for the front and one for the back. Returns the piece id and its numbered edges.")]
+    public string AddFacing(string piece, List<int> edges, string width = "5", string? name = null)
+    {
+        Piece? facing = null;
+        return Mutate(p => facing = ProjectEditor.FacingFromEdges(p, piece, edges, width, name),
+            p => new { facing!.Id, facing.Name, edges = EdgeInfo(ProjectEvaluator.Evaluate(p).Piece(facing.Id)!) });
     }
 
     [McpServerTool(Name = "split_edge")]
@@ -826,11 +843,37 @@ public sealed partial class SewingTools(McpSession session)
     }
 
     [McpServerTool(Name = "check_pattern", ReadOnly = true)]
-    [Description("Checks the pattern in the default measurements and in every size: formulas, closed outlines, seam lengths (several edges, darts and intended ease included), pieces wider than the fabric, missing grain lines, allowances overlapping at a slit, parts without seams, edges sewn twice, sizes lacking a measurement the pattern uses. Run it before exporting.")]
+    [Description("Checks the pattern in the default measurements and in every size: formulas, closed outlines, seam lengths (several edges, darts and intended ease included), pieces wider than the fabric, missing grain lines, allowances overlapping at a slit, parts without seams, edges sewn twice, edges sewn together with different seam allowances, sizes lacking a measurement the pattern uses. Run it before exporting. Whether the garment fits the body is told by get_fit_report.")]
     public string CheckPattern()
     {
         var issues = PatternCheck.Run(session.Require());
         return Ok(new { ok = issues.Count == 0, issues = issues.Select(i => new { kind = i.Kind.ToString(), i.Message, i.PieceId, i.SeamId, sizes = i.AllSizes ? "all" : string.Join(", ", i.Sizes) }) });
+    }
+
+    [McpServerTool(Name = "get_fit_report", ReadOnly = true)]
+    [Description("Compares the sewn garment with the body in every size (or in one `profile`): girth at chest, waist and hips with the ease and a verdict (TooTight, Fitted, Regular, Loose, Gathered), whether the neck opening goes over the head (fabric stretch, zips, slits and button plackets counted) and the waist opening over the hips (GoesOver, TooSmall). Verdict CannotTell comes with the reason, usually a missing side seam, closure or measurement: girths need a seam between front and back; openings are recognised from zipper/button accessories and from internal lines labelled slit/opening/fly that start at the edge. Fix every problem or confirm that it is intended.")]
+    public string GetFitReport(string? profile = null)
+    {
+        var p = session.Require();
+        var sizes = profile == null ? FitReport.Run(p, "en")
+            : [FitReport.Measure(PatternCheck.EvaluateSize(p, p.FindProfile(profile) ?? throw new EditException($"No profile '{profile}'")), profile, "en")];
+        return Ok(new
+        {
+            ok = true,
+            fits = !sizes.Any(s => s.Rows.Any(r => r.IsProblem)),
+            sizes = sizes.Select(s => new
+            {
+                s.Size,
+                rows = s.Rows.Select(r => new
+                {
+                    point = r.Point.ToString(), body = R(r.Body), garment = R(r.Garment), ease = R(r.Ease), opened = R(r.Opened), verdict = r.Verdict.ToString(),
+                    note = r.Note.Length > 0 ? r.Note : null,
+                }),
+                note = s.Note.Length > 0 ? s.Note : null,
+            }),
+        });
+
+        static double? R(double? v) => v is { } x ? Math.Round(x, 1) : null;
     }
 
     private string ExportLanguage(string? language) => language == null ? session.Language : OneOf(language, "language", ["pl", "en"]);

@@ -28,6 +28,10 @@ public static class BlockLibrary
         new("trouser-back", "Trouser back", "Tył spodni", "Back leg with deeper crotch.", "Tył nogawki z głębszym krokiem."),
         new("skirt", "Skirt front", "Przód spódnicy", "Half front of an A-line skirt with a dart; cut on fold.", "Połowa przodu spódnicy w literę A z zaszewką; krojona na złożeniu."),
         new("skirt-back", "Skirt back", "Tył spódnicy", "Half back with a longer dart and a dipped waist; cut on fold.", "Połowa tyłu z dłuższą zaszewką i obniżoną talią; krojona na złożeniu."),
+        new("circle-skirt-full", "Full circle skirt", "Spódnica z pełnego koła", "Front and back, cut on the fold; the widest hem.", "Przód i tył na złożeniu; najszerszy dół."),
+        new("circle-skirt-three-quarter", "Three-quarter circle skirt", "Spódnica z ¾ koła", "Front and back, cut on the fold.", "Przód i tył na złożeniu."),
+        new("circle-skirt-half", "Half circle skirt", "Spódnica z półkola", "Front and back, cut on the fold; a soft flare.", "Przód i tył na złożeniu; miękko rozkloszowana."),
+        new("circle-skirt-quarter", "Quarter circle skirt", "Spódnica z ćwiartki koła", "Front and back, cut on the fold; slightly flared. Needs a zip and enough room at the hips.", "Przód i tył na złożeniu; lekko rozkloszowana. Wymaga zamka i sprawdzenia luzu w biodrach."),
         new("rectangle", "Rectangle", "Prostokąt", "Band, cuff, pocket or any rectangular piece.", "Pasek, mankiet, kieszeń lub inny prostokątny element."),
         new("circle", "Circle / round piece", "Koło", "Round piece (bottom of a bag, patch) from a radius.", "Okrągły element (dno torby, łata) z promienia."),
     ];
@@ -50,7 +54,13 @@ public static class BlockLibrary
         ("skirtLen", "58", "Skirt length from waist", "Długość spódnicy od talii"),
         ("flare", "6", "Hem flare per side", "Poszerzenie dołu na bok"),
         ("dart", "2", "Dart width", "Szerokość zaszewki"),
+        ("hipEase", "4", "Ease round the hips", "Luz w obwodzie bioder"),
     ];
+
+    private static readonly Dictionary<string, string> CircleParts = new()
+    {
+        ["circle-skirt-full"] = "1", ["circle-skirt-three-quarter"] = "0.75", ["circle-skirt-half"] = "0.5", ["circle-skirt-quarter"] = "0.25",
+    };
 
     /// <summary>Inserts the block as a new piece. Names follow the project (Polish names when it uses them).</summary>
     public static Piece Insert(Project target, string blockId, string? name = null, string? materialId = null)
@@ -71,15 +81,23 @@ public static class BlockLibrary
             scratch.Variables.First(v => v.Name == "capH").Formula = Blocks.CapHeight(backArmhole);
         }
         var pieceName = name ?? info.Name(lang);
+        var circle = CircleParts.TryGetValue(blockId, out var part);
+        if (circle)
+        {
+            // a second skirt gets a fraction of its own, the first one keeps its shape
+            var variable = new[] { "circlePart" }.Concat(Enumerable.Range(2, 100).Select(i => $"circlePart{i}"))
+                .First(n => !Exists(target, n) && !Exists(target, NameLocalizer.Translate(n, "pl")));
+            scratch.Variables.Add(new Variable { Name = variable, Formula = part!, Description = CoreText.T("How much of a full circle the skirt is (1, 0.75, 0.5 or 0.25)") });
+        }
         var material = materialId ?? target.Materials.FirstOrDefault()?.Id ?? "";
         var b = Build(scratch, info.Id, pieceName, null!);
         if (polishNames) NameLocalizer.Localize(scratch, "pl");
 
         var piece = b.Piece;
         piece.MaterialId = material;
-        piece.Id = UniqueId(target, blockId.Replace("-", ""));
+        piece.Id = UniqueId(target, circle ? "circleskirt" : blockId.Replace("-", ""));
         piece.Name = UniqueName(target, pieceName);
-        if (blockId.StartsWith("skirt", StringComparison.Ordinal) || blockId.StartsWith("trouser", StringComparison.Ordinal))
+        if (circle || blockId.StartsWith("skirt", StringComparison.Ordinal) || blockId.StartsWith("trouser", StringComparison.Ordinal))
             piece.Placement.Top = WaistOf(target);
         // place to the right of the existing pieces
         piece.LayoutX = target.Pieces.Count == 0 ? 0 : target.Pieces.Max(p => p.LayoutX) + 70;
@@ -101,6 +119,15 @@ public static class BlockLibrary
             if (!Exists(target, v.Name)) target.Variables.Add(v);
         target.Pieces.Add(piece);
         if (front != null || backBody != null) Blocks.MatchNotches(target, new PieceBuilder(target, piece), front, backBody);
+        if (circle)
+        {
+            var back = ProjectEditor.DuplicatePiece(target, piece.Id, UniqueName(target, $"{pieceName} – {CoreText.T("back")}"));
+            piece.Name = UniqueName(target, $"{pieceName} – {CoreText.T("front")}");
+            back.Id = UniqueId(target, "circleskirtback");
+            back.Placement.Region = "back";
+            back.LayoutX = piece.LayoutX + Math.Ceiling(ProjectEvaluator.Evaluate(target).Piece(piece.Id)!.Bounds.Width) + 10;
+            ProjectEditor.AddSeam(target, piece.Id, 1, back.Id, 1, name: CoreText.T("Side seams"));
+        }
         return piece;
     }
 
@@ -137,17 +164,34 @@ public static class BlockLibrary
             case "skirt-back":
             {
                 var back = id == "skirt-back";
-                // the dart opens on the sloping waist line
-                string dartY(string x) => $"W0.y + (WS.y - W0.y)*({x})/WS.x";
-                return Blocks.Piece(p, "piece", name, material)
-                    .Pt("W0", "0", back ? "0.7" : "0").Pt("WS", "waist/4 + dart + 0.5", "-0.8").Pt("H", "hip/4 + 1", "20")
+                var skirt = Blocks.Piece(p, "piece", name, material)
+                    .Pt("W0", "0", back ? "0.7" : "0").Pt("WS", "waist/4 + dart + 0.5", "-0.8").Pt("H", "hip/4 + hipEase/4", "20")
                     .SkirtHem("skirtLen", "flare")
-                    .Pt("h1", "hip/4 + 0.4", "8", true)
-                    .Outline("W0", "WS", "H", "HM", "C0").Q("WS", "h1").Hem("HM", "H", "C0").Fold("C0")
-                    .Label("W0", CoreText.T("waist")).Label("WS", CoreText.T("side")).Label("HM", CoreText.T("hem")).Sa("HM", "3")
-                    .Pt("D1", "waist/8 - dart/2", dartY("waist/8 - dart/2")).Pt("D2", "waist/8", back ? "13" : "10").Pt("D3", "waist/8 + dart/2", dartY("waist/8 + dart/2"))
-                    .Line("D1", "D2").Line("D2", "D3")
+                    // the side runs through the hip point without a bend, and the waist meets the fold and the side squarely
+                    .Pt("h1", "H.x - (HM.x - H.x)*11/(HM.y - H.y)", "9", true)
+                    .Pt("w1", "WS.x*0.4", "W0.y", true).Pt("w2", "WS.x*0.7", "WS.y + (h1.x - WS.x)/(h1.y - WS.y)*WS.x*0.3", true)
+                    .Outline("W0", "WS", "H", "HM", "C0").C("W0", "w1", "w2").Q("WS", "h1").Hem("HM", "H", "C0").Fold("C0")
+                    .Label("W0", CoreText.T("waist")).Label("WS", CoreText.T("side")).Label("H", CoreText.T("side")).Label("HM", CoreText.T("hem")).Sa("HM", "3")
                     .Grain("hip/8", "10", "skirtLen - 8").Place(back ? "back" : "front").Allowance("1.5");
+                ProjectEditor.AddDart(p, "piece", new OutlineSpot(0, 0.45), "dart", back ? "13" : "10");
+                return skirt;
+            }
+            case var _ when CircleParts.ContainsKey(id):
+            {
+                // the two halves of the ring are cut on the fold, so each half piece spans a quarter of the whole angle
+                var part = p.Variables[^1].Name;
+                var handle = $"tan(90*{part}/4)*4/3"; // a cubic with handles this long (times the radius) follows the arc
+                void Arc(PieceBuilder b, string to, string r, string c1, string c2) => b
+                    .Pt(c1, $"{r}*{handle}", r, true)
+                    .Pt(c2, $"{to}.x - {to}.y*{handle}", $"{to}.y + {to}.x*{handle}", true);
+                var ring = Blocks.Piece(p, "piece", name, material)
+                    .Pt("W0", "0", $"(waist + 1)/(2*pi*{part})").Pt("WS", $"W0.y*sin(90*{part})", $"W0.y*cos(90*{part})")
+                    .Pt("C0", "0", "W0.y + skirtLen").Pt("HM", $"C0.y*sin(90*{part})", $"C0.y*cos(90*{part})");
+                Arc(ring, "WS", "W0.y", "w1", "w2");
+                Arc(ring, "HM", "C0.y", "h1", "h2");
+                return ring.Outline("W0", "WS", "HM", "C0").C("W0", "w1", "w2").C("HM", "h2", "h1").Fold("C0")
+                    .Label("W0", CoreText.T("waist")).Label("WS", CoreText.T("side")).Label("HM", CoreText.T("hem")).Sa("HM", "1.5")
+                    .Grain("W0.y*0.15", "W0.y + skirtLen*0.2", "W0.y + skirtLen*0.85").Place("front").Allowance("1.5");
             }
             case "rectangle":
                 return Blocks.Rect(p, "piece", name, material, "30", "10").Allowance("1");

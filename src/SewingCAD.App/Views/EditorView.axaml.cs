@@ -113,6 +113,8 @@ public partial class EditorView : UserControl
     private void OnZoomIn(object? sender, RoutedEventArgs e) => Canvas.ZoomBy(1.25);
     private void OnZoomOut(object? sender, RoutedEventArgs e) => Canvas.ZoomBy(0.8);
 
+    private void OnFacingMade(object? sender, RoutedEventArgs e) => FacingButton.Flyout?.Hide();
+
     private void OnIssueClick(object? sender, RoutedEventArgs e) => IssuesButton.Flyout?.Hide();
 
     protected override void OnDataContextChanged(EventArgs e)

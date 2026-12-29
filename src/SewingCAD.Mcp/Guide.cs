@@ -7,7 +7,7 @@ public static class Guide
     public const string Short =
         "SewingCAD: parametric sewing pattern CAD. Call get_guide first. Typical flow: new_project -> set_variable (ease etc.) -> " +
         "add_material -> insert_block, or add_piece + set_points + set_outline/set_edge -> set_markings -> add_seam -> add_accessory -> " +
-        "add_instruction_step -> check_pattern -> render_preview -> export_pdf. Group edits with batch. Units: cm, y grows downward.";
+        "add_instruction_step -> check_pattern -> get_fit_report -> render_preview -> export_pdf. Group edits with batch. Units: cm, y grows downward.";
 
     public static string Text => Body.Replace("{names}", Names);
 
@@ -34,7 +34,7 @@ public static class Guide
 - `notSaved` in an answer says why the file does not hold your changes; `warnings` list formulas that may have been misread.
 
 ## Fast start
-`list_blocks`, then `insert_block` front and back before `sleeve`: complete pieces with numbered, labelled edges.
+`list_blocks`, then `insert_block` front and back before `sleeve`: complete pieces with numbered, labelled edges. `add_facing` makes a facing from edges of a piece.
 Join them with `add_seam`, change ease and lengths with `set_variable`, reshape with set_point / set_edge.
 
 ## Formulas
@@ -81,7 +81,7 @@ The 3D preview mirrors fold/pair pieces automatically.
 seams, collar, sleeves, side seams, hems, buttonholes, pressing. `set_step_pose` positions pieces in 3D for a step.
 
 ## Checking
-`check_pattern` (all sizes: seam lengths, parts without seams, outlines, missing measurements), `evaluate` (sizes, edge lengths), `get_piece` (one piece), `render_preview(view="pattern"|"3d")` then read the PNG,
+`check_pattern` (all sizes: seam lengths, parts without seams, outlines, missing measurements, different allowances on sewn edges), `get_fit_report` (body against garment at chest, waist, hips, over the head and hips, in every size), `evaluate` (sizes, edge lengths), `get_piece` (one piece), `render_preview(view="pattern"|"3d")` then read the PNG,
 `export_pdf` for printing (turns the paper the way that needs fewer sheets), `export_projector_pdf` for cutting with a projector, `export_dxf` for plotters and cutting machines, `export_booklet_pdf` for an illustrated sewing booklet, `get_shopping_list` for fabric lengths and notions. Study `list_samples` / `open_sample` (e.g. men's shirt) to copy proven drafting.
 """;
 }
