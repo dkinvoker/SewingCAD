@@ -57,6 +57,18 @@ public sealed partial class EditorViewModel : ViewModelBase
         if (int.TryParse(index, out var i)) SelectedTabIndex = i;
     }
     [ObservableProperty] private int _sideTabIndex;
+    /// <summary>The piece properties on the right can be folded away to give the drawing room.</summary>
+    [ObservableProperty] private bool _showPieceProperties = true;
+
+    public bool ShowCanvasHint => Main.Settings.ShowCanvasHint;
+
+    [RelayCommand]
+    private void ToggleCanvasHint()
+    {
+        Main.Settings.ShowCanvasHint = !Main.Settings.ShowCanvasHint;
+        Main.SaveSettings();
+        OnPropertyChanged(nameof(ShowCanvasHint));
+    }
     [ObservableProperty] private string? _selectedPointName;
     [ObservableProperty] private int _selectedEdgeIndex = -1;
     [ObservableProperty] private bool _showPointNames = true;
@@ -508,6 +520,8 @@ public sealed partial class EditorViewModel : ViewModelBase
             ScheduleCheck();
             OnPropertyChanged(nameof(ProfileChoices));
             OnPropertyChanged(nameof(ActiveProfile));
+            OnPropertyChanged(nameof(CanFitPeople));
+            RefreshPeople();
             foreach (var r in Measurements) r.Refresh();
             foreach (var r in Variables) r.Refresh();
             foreach (var r in Pieces) r.Refresh();

@@ -40,12 +40,13 @@ public static class BlockLibrary
         ("neckW", "neck/6 + 1", "Half neck width", "Połowa szerokości dekoltu"),
         ("armDepth", "chest/8 + 13", "Armhole depth", "Głębokość pachy"),
         ("sw", "upperArm + 6", "Sleeve width", "Szerokość rękawa"),
+        ("capX", "sw/2", "Top of the sleeve cap from the back underarm", "Szczyt główki od tylnej pachy"),
         ("capH", "sw*0.3", "Sleeve cap height", "Wysokość główki rękawa"),
         ("sleeveLen", "armLength", "Sleeve length", "Długość rękawa"),
         ("hemW", "wrist + 10", "Sleeve hem width", "Szerokość dołu rękawa"),
         ("pantLen", "inseam + rise", "Trouser length", "Długość spodni"),
-        ("kneeHalf", "thigh/4", "Half knee width", "Połowa szerokości kolana"),
-        ("hemHalf", "thigh/5", "Half hem width", "Połowa szerokości dołu"),
+        ("kneeHalf", "thigh*0.2", "Half knee width", "Połowa szerokości kolana"),
+        ("hemHalf", "thigh*0.175", "Half hem width", "Połowa szerokości dołu"),
         ("skirtLen", "58", "Skirt length from waist", "Długość spódnicy od talii"),
         ("flare", "6", "Hem flare per side", "Poszerzenie dołu na bok"),
         ("dart", "2", "Dart width", "Szerokość zaszewki"),
@@ -61,8 +62,14 @@ public static class BlockLibrary
         ProjectTemplates.AddStandardMeasurements(scratch, polish: false, female: false, localizedNames: false);
         foreach (var v in Variables)
             scratch.Variables.Add(new Variable { Name = v.Name, Formula = v.Formula, Description = lang == "pl" ? v.Pl : v.En });
-        if (blockId == "sleeve" && ArmholeOf(target) is { } armhole)
-            scratch.Variables.First(v => v.Name == "capH").Formula = Blocks.CapHeight("sw", armhole);
+        var (front, backBody) = blockId == "sleeve" ? (BodiceOf(target, "front"), BodiceOf(target, "back")) : (null, null);
+        if ((front ?? backBody) is { } either)
+        {
+            var frontArmhole = $"{(front ?? either).Id}.SH.len";
+            var backArmhole = $"{(backBody ?? either).Id}.SH.len";
+            scratch.Variables.First(v => v.Name == "capX").Formula = Blocks.CapTop("sw", frontArmhole, backArmhole);
+            scratch.Variables.First(v => v.Name == "capH").Formula = Blocks.CapHeight(backArmhole);
+        }
         var pieceName = name ?? info.Name(lang);
         var material = materialId ?? target.Materials.FirstOrDefault()?.Id ?? "";
         var b = Build(scratch, info.Id, pieceName, null!);
@@ -93,6 +100,7 @@ public static class BlockLibrary
         foreach (var v in scratch.Variables.Where(v => needed.Contains(v.Name)))
             if (!Exists(target, v.Name)) target.Variables.Add(v);
         target.Pieces.Add(piece);
+        if (front != null || backBody != null) Blocks.MatchNotches(target, new PieceBuilder(target, piece), front, backBody);
         return piece;
     }
 
@@ -104,26 +112,21 @@ public static class BlockLibrary
         return p.Audience == "women" ? 41 : 45;
     }
 
-    /// <summary>Formula of half the armhole of the bodice blocks in the project, so that a sleeve cap fits it.</summary>
-    private static string? ArmholeOf(Project p)
-    {
-        var edges = new[] { "front", "back" }
-            .Select(region => p.Pieces.FirstOrDefault(x => x.Placement.Region == region && x.FindPoint("AP") != null && x.Outline.Any(s => s.From == "SH" && s.To == "AP")))
-            .OfType<Piece>().Select(x => $"{x.Id}.SH.len").ToList();
-        return edges.Count switch { 0 => null, 1 => edges[0], _ => $"({edges[0]} + {edges[1]})/2" };
-    }
+    /// <summary>The bodice block of the project whose armhole a sleeve is drafted for.</summary>
+    private static Piece? BodiceOf(Project p, string region) => p.Pieces.FirstOrDefault(x =>
+        x.Placement.Region == region && x.FindPoint("AP") != null && x.Outline.Any(s => s.From == "SH" && s.To == "AP"));
 
     private static PieceBuilder Build(Project p, string id, string name, string material)
     {
         switch (id)
         {
             case "bodice-front":
-                return Blocks.Bodice(p, "piece", name, material, new Blocks.BodiceOptions { NeckDepth = "neckW + 1.5" }).Allowance("1");
+                return Blocks.Bodice(p, "piece", name, material, new Blocks.BodiceOptions { NeckDepth = "neckW + 1.5" }).ArmholeNotches("SH", back: false).Allowance("1");
             case "bodice-back":
-                return Blocks.Bodice(p, "piece", name, material, new Blocks.BodiceOptions { NeckDepth = "2", Back = true }).Allowance("1");
+                return Blocks.Bodice(p, "piece", name, material, new Blocks.BodiceOptions { NeckDepth = "2", Back = true }).ArmholeNotches("SH", back: true).Allowance("1");
             case "shirt-front":
                 p.Variables.Add(new Variable { Name = "stand", Formula = "1.8", Description = CoreText.T("Button extension") });
-                return Blocks.Bodice(p, "piece", name, material, new Blocks.BodiceOptions { NeckDepth = "neckW + 1", Extension = "stand" }).Allowance("1");
+                return Blocks.Bodice(p, "piece", name, material, new Blocks.BodiceOptions { NeckDepth = "neckW + 1", Extension = "stand" }).ArmholeNotches("SH", back: false).Allowance("1");
             case "sleeve":
                 return Blocks.Sleeve(p, "piece", name, material).Allowance("1").Cut(2, pair: true);
             case "trouser-front":
@@ -137,10 +140,10 @@ public static class BlockLibrary
                 // the dart opens on the sloping waist line
                 string dartY(string x) => $"W0.y + (WS.y - W0.y)*({x})/WS.x";
                 return Blocks.Piece(p, "piece", name, material)
-                    .Pt("W0", "0", back ? "0.7" : "0").Pt("WS", "waist/4 + dart + 0.5", "-0.8").Pt("H", "hip/4 + 0.5", "20")
-                    .Pt("HM", "hip/4 + flare", "skirtLen").Pt("C0", "0", "skirtLen + 0.5")
-                    .Pt("h1", "hip/4 + 0.4", "8", true).Pt("hc", "hip/8 + flare/2", "skirtLen + 1", true)
-                    .Outline("W0", "WS", "H", "HM", "C0").Q("WS", "h1").Q("HM", "hc").Fold("C0")
+                    .Pt("W0", "0", back ? "0.7" : "0").Pt("WS", "waist/4 + dart + 0.5", "-0.8").Pt("H", "hip/4 + 1", "20")
+                    .SkirtHem("skirtLen", "flare")
+                    .Pt("h1", "hip/4 + 0.4", "8", true)
+                    .Outline("W0", "WS", "H", "HM", "C0").Q("WS", "h1").Hem("HM", "H", "C0").Fold("C0")
                     .Label("W0", CoreText.T("waist")).Label("WS", CoreText.T("side")).Label("HM", CoreText.T("hem")).Sa("HM", "3")
                     .Pt("D1", "waist/8 - dart/2", dartY("waist/8 - dart/2")).Pt("D2", "waist/8", back ? "13" : "10").Pt("D3", "waist/8 + dart/2", dartY("waist/8 + dart/2"))
                     .Line("D1", "D2").Line("D2", "D3")

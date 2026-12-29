@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 5,
   "summary": "Jeansy z ci\u0119\u017Ckiego denimu z karczkiem, nitami, sk\u00F3rzan\u0105 naszywk\u0105 i pomara\u0144czowym stebnowaniem.",
-  "description": "# Jeansy pi\u0119ciokieszeniowe\n\nNajtrudniejszy projekt w kolekcji \u2013 klasyczne **jeansy 5 kieszeni** z denimu 13 oz.\nWszystkie szwy s\u0105 stebnowane podw\u00F3jnie pomara\u0144czow\u0105 nici\u0105, kieszenie wzmocnione nitami,\nna pasku sk\u00F3rzana naszywka.\n\n## Materia\u0142y\n- denim 13\u201314 oz (440 g/m\u00B2), bawe\u0142na na worki kieszeni,\n- nici jeansowe nr 30 pomara\u0144czowe, ig\u0142a jeans 100,\n- guzik jeansowy, 6 nit\u00F3w, zamek metalowy 18 cm, naszywka sk\u00F3rzana.\n\n## Kolejno\u015B\u0107 szycia\nJeansy szyje si\u0119 w kolejno\u015Bci *p\u0142askiej*: najpierw kieszenie i karczek, potem szew wewn\u0119trzny,\nkrok i dopiero na ko\u0144cu boki \u2013 to umo\u017Cliwia przestebnowanie szw\u00F3w na p\u0142asko.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Denim indygo (150 cm) | 1,4 m | 1,4 m | 1,5 m | 1,7 m |\n| Podszewka kieszeni (150 cm) | 0,4 m | 0,4 m | 0,4 m | 0,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Jeansy pi\u0119ciokieszeniowe\n\nNajtrudniejszy projekt w kolekcji \u2013 klasyczne **jeansy 5 kieszeni** z denimu 13 oz.\nWszystkie szwy s\u0105 stebnowane podw\u00F3jnie pomara\u0144czow\u0105 nici\u0105, kieszenie wzmocnione nitami,\nna pasku sk\u00F3rzana naszywka.\n\n## Materia\u0142y\n- denim 13\u201314 oz (440 g/m\u00B2), bawe\u0142na na worki kieszeni,\n- nici jeansowe nr 30 pomara\u0144czowe, ig\u0142a jeans 100,\n- guzik jeansowy, 6 nit\u00F3w, zamek metalowy 18 cm, naszywka sk\u00F3rzana.\n\n## Kolejno\u015B\u0107 szycia\nJeansy szyje si\u0119 w kolejno\u015Bci *p\u0142askiej*: najpierw kieszenie i karczek, potem szew wewn\u0119trzny,\nkrok i dopiero na ko\u0144cu boki \u2013 to umo\u017Cliwia przestebnowanie szw\u00F3w na p\u0142asko.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Denim indygo (150 cm) | 1,3 m | 1,5 m | 1,5 m | 1,7 m |\n| Podszewka kieszeni (150 cm) | 0,4 m | 0,4 m | 0,4 m | 0,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -93,18 +93,28 @@
     },
     {
       "name": "po\u0142Kolana",
-      "formula": "11",
-      "description": "Po\u0142owa szeroko\u015Bci w kolanie"
+      "formula": "udo*0.19",
+      "description": "Po\u0142owa szeroko\u015Bci przodu w kolanie"
     },
     {
       "name": "po\u0142Do\u0142u",
-      "formula": "10.5",
-      "description": "Po\u0142owa szeroko\u015Bci do\u0142u"
+      "formula": "udo*0.18",
+      "description": "Po\u0142owa szeroko\u015Bci przodu u do\u0142u"
     },
     {
       "name": "szerPaska",
       "formula": "(front.W0.len \u002B yoke.W0.len)*2 \u002B 4",
       "description": "D\u0142ugo\u015B\u0107 paska: talia spodni i 4 cm zak\u0142adki"
+    },
+    {
+      "name": "zaszewkaKarczka",
+      "formula": "1.75",
+      "description": "Zaszewka zamkni\u0119ta w karczku: o tyle talia ty\u0142u jest w\u0119\u017Csza"
+    },
+    {
+      "name": "obr\u00F3tKarczka",
+      "formula": "atan(zaszewkaKarczka/((back.YC.y \u002B back.YS.y - back.W0.y - back.WS.y)/2))",
+      "description": "K\u0105t obrotu boku karczka przy zamykaniu zaszewki (stopnie)"
     }
   ],
   "profiles": [
@@ -200,7 +210,7 @@
       "mirroredPair": true,
       "seamAllowance": "1",
       "notes": "",
-      "layoutX": 8.3,
+      "layoutX": 7.8,
       "layoutY": 1,
       "points": [
         {
@@ -276,9 +286,15 @@
           "isConstruction": true
         },
         {
+          "name": "kc",
+          "x": "CX.x \u002B (KI.y - CX.y)*0.2*tan(2)",
+          "y": "CX.y \u002B (KI.y - CX.y)*0.2",
+          "isConstruction": true
+        },
+        {
           "name": "ki",
-          "x": "CR.x - po\u0142Kolana*1.15",
-          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B 8",
+          "x": "KI.x \u002B (KI.x - HI.x)*0.35",
+          "y": "KI.y - (HI.y - KI.y)*0.35",
           "isConstruction": true
         },
         {
@@ -358,10 +374,11 @@
           "label": "szew wewn."
         },
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "KI",
           "to": "CX",
           "control1": "ki",
+          "control2": "kc",
           "isFold": false,
           "label": "szew wewn."
         },
@@ -416,7 +433,7 @@
       "mirroredPair": true,
       "seamAllowance": "1",
       "notes": "",
-      "layoutX": 58.9,
+      "layoutX": 57,
       "layoutY": -2.7,
       "points": [
         {
@@ -445,25 +462,25 @@
         },
         {
           "name": "KO",
-          "x": "CR.x \u002B po\u0142Kolana",
+          "x": "CR.x \u002B (po\u0142Kolana \u002B 0.75)",
           "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B (d\u0142Spodni - g\u0142\u0119boko\u015B\u0107Siedzenia)*0.48",
           "isConstruction": false
         },
         {
           "name": "HO",
-          "x": "CR.x \u002B po\u0142Do\u0142u",
+          "x": "CR.x \u002B (po\u0142Do\u0142u \u002B 0.75)",
           "y": "d\u0142Spodni",
           "isConstruction": false
         },
         {
           "name": "HI",
-          "x": "CR.x - po\u0142Do\u0142u",
+          "x": "CR.x - (po\u0142Do\u0142u \u002B 0.75)",
           "y": "d\u0142Spodni",
           "isConstruction": false
         },
         {
           "name": "KI",
-          "x": "CR.x - po\u0142Kolana",
+          "x": "CR.x - (po\u0142Kolana \u002B 0.75)",
           "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B (d\u0142Spodni - g\u0142\u0119boko\u015B\u0107Siedzenia)*0.48",
           "isConstruction": false
         },
@@ -492,9 +509,15 @@
           "isConstruction": true
         },
         {
+          "name": "kc",
+          "x": "CX.x \u002B (KI.y - CX.y)*0.2*tan(10)",
+          "y": "CX.y \u002B (KI.y - CX.y)*0.2",
+          "isConstruction": true
+        },
+        {
           "name": "ki",
-          "x": "CR.x - po\u0142Kolana*1.15",
-          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B 8",
+          "x": "KI.x \u002B (KI.x - HI.x)*0.35",
+          "y": "KI.y - (HI.y - KI.y)*0.35",
           "isConstruction": true
         },
         {
@@ -574,10 +597,11 @@
           "label": "szew wewn\u0119trzny"
         },
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "KI",
           "to": "CX",
           "control1": "ki",
+          "control2": "kc",
           "isFold": false,
           "label": "szew wewn\u0119trzny"
         },
@@ -623,10 +647,22 @@
       "cutOnFold": false,
       "mirroredPair": true,
       "seamAllowance": "1",
-      "notes": "",
-      "layoutX": 94.9,
-      "layoutY": 3.6,
+      "notes": "Zaszewka 1,75 cm jest ju\u017C zamkni\u0119ta w kroju, dlatego dolny brzeg jest lekko wygi\u0119ty.",
+      "layoutX": 93,
+      "layoutY": 4.4,
       "points": [
+        {
+          "name": "PV",
+          "x": "(back.YC.x \u002B back.YS.x)/2",
+          "y": "(back.YC.y \u002B back.YS.y)/2",
+          "isConstruction": true
+        },
+        {
+          "name": "ws",
+          "x": "back.WS.x*0.8 \u002B back.hs.x*0.2",
+          "y": "back.WS.y*0.8 \u002B back.hs.y*0.2",
+          "isConstruction": true
+        },
         {
           "name": "W0",
           "x": "back.W0.x",
@@ -635,14 +671,14 @@
         },
         {
           "name": "WS",
-          "x": "back.WS.x",
-          "y": "back.WS.y",
+          "x": "PV.x \u002B (back.WS.x - PV.x)*cos(obr\u00F3tKarczka) \u002B (back.WS.y - PV.y)*sin(obr\u00F3tKarczka)",
+          "y": "PV.y - (back.WS.x - PV.x)*sin(obr\u00F3tKarczka) \u002B (back.WS.y - PV.y)*cos(obr\u00F3tKarczka)",
           "isConstruction": false
         },
         {
           "name": "YS",
-          "x": "back.YS.x",
-          "y": "back.YS.y",
+          "x": "PV.x \u002B (back.YS.x - PV.x)*cos(obr\u00F3tKarczka) \u002B (back.YS.y - PV.y)*sin(obr\u00F3tKarczka)",
+          "y": "PV.y - (back.YS.x - PV.x)*sin(obr\u00F3tKarczka) \u002B (back.YS.y - PV.y)*cos(obr\u00F3tKarczka)",
           "isConstruction": false
         },
         {
@@ -652,9 +688,15 @@
           "isConstruction": false
         },
         {
-          "name": "ws",
-          "x": "back.WS.x*0.8 \u002B back.hs.x*0.2",
-          "y": "back.WS.y*0.8 \u002B back.hs.y*0.2",
+          "name": "wt",
+          "x": "PV.x \u002B (ws.x - PV.x)*cos(obr\u00F3tKarczka) \u002B (ws.y - PV.y)*sin(obr\u00F3tKarczka)",
+          "y": "PV.y - (ws.x - PV.x)*sin(obr\u00F3tKarczka) \u002B (ws.y - PV.y)*cos(obr\u00F3tKarczka)",
+          "isConstruction": true
+        },
+        {
+          "name": "wm",
+          "x": "(back.W0.x \u002B back.WS.x - zaszewkaKarczka)/2",
+          "y": "(back.W0.y \u002B back.WS.y)/2",
           "isConstruction": true
         },
         {
@@ -672,9 +714,10 @@
       ],
       "outline": [
         {
-          "kind": "Line",
+          "kind": "Quadratic",
           "from": "W0",
           "to": "WS",
+          "control1": "wm",
           "isFold": false,
           "label": "talia"
         },
@@ -682,14 +725,15 @@
           "kind": "Quadratic",
           "from": "WS",
           "to": "YS",
-          "control1": "ws",
+          "control1": "wt",
           "isFold": false,
           "label": "bok"
         },
         {
-          "kind": "Line",
+          "kind": "Quadratic",
           "from": "YS",
           "to": "YC",
+          "control1": "PV",
           "isFold": false,
           "label": "szew karczka"
         },
@@ -725,7 +769,7 @@
       "mirroredPair": true,
       "seamAllowance": "1",
       "notes": "",
-      "layoutX": 131.2,
+      "layoutX": 128.8,
       "layoutY": 2.5,
       "points": [
         {
@@ -833,7 +877,7 @@
       "mirroredPair": false,
       "seamAllowance": "1",
       "notes": "",
-      "layoutX": 156.2,
+      "layoutX": 153.8,
       "layoutY": 1,
       "points": [
         {
@@ -919,6 +963,109 @@
       }
     },
     {
+      "id": "pocketFacing",
+      "name": "Ob\u0142o\u017Cenie kieszeni",
+      "materialId": "denim",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": true,
+      "seamAllowance": "1",
+      "notes": "Naszyte na worek. Zast\u0119puje odci\u0119ty r\u00F3g przodu, na prawym jest kieszonka na monety.",
+      "layoutX": -11.6,
+      "layoutY": 120,
+      "points": [
+        {
+          "name": "A",
+          "x": "front.P1.x - 3",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "WS",
+          "x": "front.WS.x",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "S",
+          "x": "WS.x*0.09 \u002B front.hs.x*0.42 \u002B front.H.x*0.49",
+          "y": "front.hs.y*0.42 \u002B front.H.y*0.49",
+          "isConstruction": false
+        },
+        {
+          "name": "E",
+          "x": "S.x - 8",
+          "y": "S.y \u002B 1",
+          "isConstruction": false
+        },
+        {
+          "name": "hs",
+          "x": "WS.x*0.3 \u002B front.hs.x*0.7",
+          "y": "front.hs.y*0.7",
+          "isConstruction": true
+        },
+        {
+          "name": "G1",
+          "x": "E.x \u002B 2",
+          "y": "2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "E.x \u002B 2",
+          "y": "11",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "WS",
+          "isFold": false,
+          "label": "talia"
+        },
+        {
+          "kind": "Quadratic",
+          "from": "WS",
+          "to": "S",
+          "control1": "hs",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Line",
+          "from": "S",
+          "to": "E",
+          "seamAllowance": "0.5",
+          "isFold": false,
+          "label": "d\u00F3\u0142"
+        },
+        {
+          "kind": "Line",
+          "from": "E",
+          "to": "A",
+          "seamAllowance": "0.5",
+          "isFold": false,
+          "label": "brzeg wewn\u0119trzny"
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
       "id": "waistband",
       "name": "Pasek",
       "materialId": "denim",
@@ -927,7 +1074,7 @@
       "mirroredPair": false,
       "seamAllowance": "1",
       "notes": "",
-      "layoutX": 1,
+      "layoutX": 24.2,
       "layoutY": 120,
       "points": [
         {
@@ -1021,7 +1168,7 @@
       "mirroredPair": false,
       "seamAllowance": "1",
       "notes": "",
-      "layoutX": 106.3,
+      "layoutX": 125.7,
       "layoutY": 120,
       "points": [
         {
@@ -1115,7 +1262,7 @@
       "mirroredPair": false,
       "seamAllowance": "1",
       "notes": "Lewa strona zapi\u0119cia: podklej flizelin\u0105.",
-      "layoutX": 133.3,
+      "layoutX": 152.7,
       "layoutY": 120,
       "points": [
         {
@@ -1216,7 +1363,7 @@
       "mirroredPair": false,
       "seamAllowance": "1",
       "notes": "Z\u0142\u00F3\u017C wzd\u0142u\u017C na p\u00F3\u0142 \u2013 os\u0142ania sk\u00F3r\u0119 przed zamkiem.",
-      "layoutX": 147.8,
+      "layoutX": 167.2,
       "layoutY": 120,
       "points": [
         {
@@ -1310,8 +1457,8 @@
       "mirroredPair": false,
       "seamAllowance": "0",
       "notes": "Potnij na 5 szlufek po 9 cm.",
-      "layoutX": 164.8,
-      "layoutY": 119,
+      "layoutX": 0,
+      "layoutY": 157,
       "points": [
         {
           "name": "A",
@@ -1678,6 +1825,7 @@
         "back",
         "yoke",
         "backPocket",
+        "pocketFacing",
         "coin",
         "waistband",
         "pocketBag",
@@ -1763,9 +1911,10 @@
     },
     {
       "title": "Kieszenie przednie",
-      "body": "1. Kieszonk\u0119 na monety podwi\u0144 u g\u00F3ry 2 \u00D7 1 cm i przestebnuj, boki zaprasuj na 1 cm.\n2. Przyszyj kieszonk\u0119 do ob\u0142o\u017Cenia kieszeni (prz\u00F3d worka) dwoma \u015Bciegami 2 mm i 6 mm.\n3. Worek przyszyj do wej\u015Bcia kieszeni przodu, podkr\u00F3j, wywr\u00F3\u0107 i przestebnuj **podw\u00F3jnie** (2 mm i 8 mm).\n4. Do\u0142\u00F3\u017C drug\u0105 cz\u0119\u015B\u0107 worka z ob\u0142o\u017Ceniem, zszyj worek dooko\u0142a szwem francuskim.\n5. Wbij nity w rogach wej\u015Bcia kieszeni.",
+      "body": "1. Kieszonk\u0119 na monety podwi\u0144 u g\u00F3ry 2 \u00D7 1 cm i przestebnuj, boki zaprasuj na 1 cm.\n2. Przyszyj kieszonk\u0119 do **prawego ob\u0142o\u017Cenia**, 3 cm pod tali\u0105 i 2,5 cm od boku, dwoma \u015Bciegami: 2 mm i 6 mm od brzegu.\n3. Na przodach zaznacz lini\u0119 kieszeni i **odetnij r\u00F3g 1 cm nad ni\u0105**, to naddatek. R\u00F3g zast\u0105pi ob\u0142o\u017Cenie.\n4. Worek przyszyj do wej\u015Bcia prawymi stronami, przytnij naddatek, wywr\u00F3\u0107 i przestebnuj **podw\u00F3jnie** (2 mm i 8 mm).\n5. Ob\u0142o\u017Cenie naszyj na drug\u0105 cz\u0119\u015B\u0107 worka, r\u00F3wno z g\u00F3r\u0105 i bokiem. Pod\u0142\u00F3\u017C je pod wej\u015Bcie tak, \u017Ceby uzupe\u0142ni\u0142o odci\u0119ty r\u00F3g,\n   i zszyj worek dooko\u0142a szwem francuskim.\n6. Wbij nity w rogach wej\u015Bcia kieszeni.",
       "pieces": [
         "front",
+        "pocketFacing",
         "coin",
         "pocketBag"
       ],
@@ -1787,7 +1936,7 @@
           "caption": "Kieszonka na monety na ob\u0142o\u017Ceniu",
           "pieces": [
             {
-              "pieceId": "front",
+              "pieceId": "pocketFacing",
               "side": "right",
               "edge": -1,
               "rotation": 0,

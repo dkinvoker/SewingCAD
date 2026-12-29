@@ -19,6 +19,7 @@ namespace SewingCAD.Core.IO;
 [JsonSerializable(typeof(Seam))]
 [JsonSerializable(typeof(InstructionStep))]
 [JsonSerializable(typeof(AppSettings))]
+[JsonSerializable(typeof(PeopleLibrary))]
 [JsonSerializable(typeof(string))]
 public partial class SewingJsonContext : JsonSerializerContext;
 
@@ -70,6 +71,8 @@ public sealed class AppSettings
     public string Theme { get; set; } = "System";
     public bool CheckForUpdates { get; set; } = true;
     public bool FileAssociationRegistered { get; set; }
+    /// <summary>The one-line tool hint under the drawing; the "?" button turns it off and on.</summary>
+    public bool ShowCanvasHint { get; set; } = true;
 
     public static string DefaultDirectory =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SewingCAD");

@@ -12,6 +12,15 @@ it too), updates, `.swcad` file association (for the portable version) and the *
 If SewingCAD was closed before a project was saved (crash, power cut), *Unsaved work found* appears at the top – a
 copy is kept every minute – with *Restore* and *Discard*.
 
+### My measurements
+
+**My measurements** on the start page lists the people you sew for. Add a person, choose the figure and type what you
+have measured – boxes may stay empty. A drawing shows where the tape goes and one sentence says how to take each
+measurement; a value unusual for a human body is marked in red. Changes are saved as you go. **Sew for: …** puts the
+measurements into the open project as a profile with the person's name (undoable), and **Sew for me** on a sample card
+opens the sample already drafted for you. The list stays on your computer (`people.json` next to the program's
+settings) and is never part of a project until you use it. A project you hand on carries the measurements applied to it.
+
 ## 2. Pattern
 
 ![Pattern editor](images/en-pattern.png)
@@ -54,7 +63,7 @@ border; point at it to see why.
 
 ![Measurements](images/en-measurements.png)
 
-The **Measurements** tab holds body measurements (with how-to-measure descriptions), **variables** (formulas shared by the
+At the top of the **Measurements** tab you choose a person from *My measurements* (*Sew for*). Below, the tab holds body measurements (with how-to-measure descriptions), **variables** (formulas shared by the
 pattern, e.g. `ease`) and **profiles** – measurement sets for people or sizes. Pick a profile in the top bar
 (*Measurements:*) and the pattern, 3D preview and print update instantly. *Save as person* creates a profile from the
 current values. Enter, or moving to another box, takes over what you typed. Zero, negative numbers and text are refused,
@@ -68,7 +77,8 @@ and a value unusual for a human body (860 instead of 86) is marked in red.
   herringbone) and weight in g/m². The panel footer estimates fabric usage.
 - **Notions**: buttons, zippers, ribbons, patches, snaps, rivets, buckles, drawstrings, lace, fringe, labels – with colour
   and finish (plastic, metal, wood, horn, pearl…). Positions can be formulas; give a second point and a count to space
-  buttons evenly.
+  buttons evenly. A ribbon drawn past the edge of its piece becomes a strap in the 3D preview: a pair pointing up joins
+  behind the neck, a pair pointing sideways is tied at the back.
 - **Seams**: choose the *Seam* tool (S) and click the two edges to sew together on the pattern. Before the second click
   the lengths are compared at the pointer. When a seam runs over several edges (a waistband sewn to the front and the
   back) add them with Shift+click; clicking one edge twice sews it to its mirror image. The list sets thread colour and
@@ -153,6 +163,10 @@ and does not replace an existing file unless told to.
 
 ## Shortcuts
 
+**F1** shows this list in the app. Tool keys work anywhere on the Pattern tab except where you are typing. Tools and
+buttons are icons (name and key on hover); names, allowances, construction lines and notions are in the **View** menu;
+the button beside it hides the piece properties. The **?** under the drawing hides or shows the one-line tool hint.
+
 | Shortcut | Action |
 |---|---|
 | Ctrl+S / Ctrl+Shift+S | save / save as |
@@ -161,6 +175,7 @@ and does not replace an existing file unless told to.
 | Ctrl+N / Ctrl+O | new / open project |
 | Ctrl+1 … Ctrl+4 | Pattern, 3D preview, Instructions, Description tab |
 | F | fit the canvas |
+| F1 | this list |
 | V / P / S / D / X / M | Select / Pen / Seam / Dart / Slash / Measure tool |
 | Shift+click, Shift+frame, Ctrl+A | select several points |
 | Delete / arrows (canvas) | delete / nudge the selected points |

@@ -8,12 +8,13 @@ namespace SampleGenerator;
 /// <summary>Menswear trousers, shorts and the workshop apron.</summary>
 public static partial class Samples
 {
-    private static void TrouserVars(Project p, string len, string knee, string hem)
+    /// <summary>The leg widths are parts of the thigh, so that they grade; <paramref name="knee"/> is null for shorts.</summary>
+    private static void TrouserVars(Project p, string len, string? knee, string hem)
     {
+        Vars(p, ("pantLen", len, "Długość od talii do dołu"));
+        if (knee != null) Vars(p, ("kneeHalf", knee, "Połowa szerokości przodu w kolanie"));
         Vars(p,
-            ("pantLen", len, "Długość od talii do dołu"),
-            ("kneeHalf", knee, "Połowa szerokości w kolanie"),
-            ("hemHalf", hem, "Połowa szerokości dołu"),
+            ("hemHalf", hem, "Połowa szerokości przodu u dołu"),
             ("wbW", $"{Len(("front", "W0"), ("back", "W0"))}*2 + 4", "Długość paska: talia spodni i 4 cm zakładki"));
     }
 
@@ -47,14 +48,14 @@ public static partial class Samples
             - flizelina do paska.
 
             ## Parametry
-            Długość nogawki to `inseam + rise`, szerokość dołu `hemHalf` (połowa szerokości jednej części nogawki).
-            Dla kroju *slim* zmniejsz `kneeHalf` i `hemHalf` o 1 cm.
+            Długość nogawki to `inseam + rise`. Szerokość w kolanie (`kneeHalf`) i u dołu (`hemHalf`) rośnie razem z obwodem uda;
+            obie liczby to połowa szerokości przodu, a tył jest o 1,5 cm szerszy. Dla kroju *slim* dopisz w obu wzorach `- 1`.
             """);
         Mat(p, "twill", "Diagonal beżowy", FabricTypes.Canvas, "#C8B48C", 240);
         Mat(p, "pocketing", "Podszewka kieszeni", FabricTypes.Cotton, "#E8E2D4", 110);
         p.ThreadColor = "#A89468";
         Sizes(p, "S", "M", "L", "XL");
-        TrouserVars(p, "inseam + rise - 2", "11.5", "10");
+        TrouserVars(p, "inseam + rise - 2", "thigh*0.2", "thigh*0.17");
         var front = Trouser(p, "front", "Przód nogawki", "twill", back: false).Allowance("1")
             .Pt("P1", "waist/4 - 2", "0").Pt("P2", "H.x - 0.3", "17").Line("P1", "P2", "kieszeń skośna")
             .Pt("Z1", "0", "0").Pt("Z2", "0", "rise - 8").Pt("Z3", "3.5", "rise - 10").Line("Z1", "Z2", "rozporek");
@@ -67,9 +68,12 @@ public static partial class Samples
         var bag = Rect(p, "pocketBag", "Worek kieszeni", "pocketing", "17", "30").Cut(4).Allowance("1");
         var (flyFacing, flyShield) = Fly(p, "twill");
         var welt = Rect(p, "welt", "Wypustka kieszeni", "twill", "16", "5").Cut(4).Allowance("0").Note("Po dwie na kieszeń, z flizeliną.");
+        // the facing replaces the corner of the front that is cut off along the pocket line
         var pocketFacing = Piece(p, "pocketFacing", "Obłożenie kieszeni skośnej", "twill")
-            .Pt("A", "0", "0").Pt("B", "11", "0").Pt("C", "14", "20").Pt("D", "8", "20").Outline("A", "B", "C", "D")
-            .Grain("8", "3", "18").Cut(2, pair: true).Place("flat").Allowance("1").Note("Naszyte na worek – widać je w wejściu kieszeni.");
+            .Pt("A", "front.P1.x - 3", "0").Pt("WS", "front.WS.x", "0").Pt("H", "front.H.x", "front.H.y").Pt("E", "H.x - 5", "H.y")
+            .Pt("hs", "front.hs.x", "front.hs.y", true).Outline("A", "WS", "H", "E").Q("WS", "hs")
+            .Label("A", "talia").Label("WS", "bok").Label("H", "dół").Label("E", "brzeg wewnętrzny").Sa("H", "0.5").Sa("E", "0.5")
+            .Grain("H.x - 3.5", "3", "18").Cut(2, pair: true).Place("flat").Allowance("1").Note("Naszyte na worek. Zastępuje odcięty róg przodu i widać je w wejściu kieszeni.");
         var loop = Rect(p, "loops", "Szlufki (pas)", "twill", "3", "50").Allowance("0.5");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Button, wb.Id, "2.5", "2", size: 1.5, color: "#6B5A3C", finish: "horn", name: "Guzik paska");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Zipper, front.Id, "1.5", "1", "1.5", "rise - 9", size: 0.6, color: "#A89468", finish: "metal", name: "Zamek rozporka");
@@ -105,11 +109,13 @@ public static partial class Samples
             .Flat("Tył nogawki – zaszewka i linia kieszeni", (back, "wrong"))
             .Pose(back, rotY: 180);
         Step(p, "Kieszenie skośne", """
-            1. Przyłóż worek kieszeni do skośnego wejścia przodu prawymi stronami i przyszyj.
-            2. Przytnij naddatek do 5 mm, podkrój (przeszyj worek przy szwie, naddatki do worka), żeby worek nie wychodził na wierzch.
-            3. Wywróć worek na lewą stronę, zaprasuj wejście i przestebnuj **6 mm** od brzegu.
-            4. Na drugą część worka naszyj obłożenie z diagonalu, dołóż ją pod wejście i zszyj worek dookoła.
-            5. Fastryguj górę i bok kieszeni do przodu w naddatku.
+            1. Przenieś na przód skośną linię kieszeni i **odetnij róg 1 cm nad nią** – ten centymetr to naddatek. Róg zastąpi obłożenie.
+            2. Przyłóż worek kieszeni do skośnego brzegu prawymi stronami i przyszyj na 1 cm, dokładnie po linii.
+            3. Przytnij naddatek do 5 mm, skieruj go na worek i przeszyj worek 2 mm od szwu, żeby nie wychodził na wierzch.
+            4. Wywróć worek na lewą stronę, zaprasuj wejście i przestebnuj **6 mm** od brzegu.
+            5. Obłożenie z diagonalu naszyj na drugą część worka, równo z górą i bokiem. Podłóż je pod wejście tak, żeby talia i bok
+               obłożenia uzupełniły odcięty róg, i zszyj worek dookoła.
+            6. Sfastryguj górę i bok kieszeni z przodem w naddatku.
             """, [front, bag, pocketFacing])
             .Flat("Worek kieszeni na wejściu kieszeni", (front, "right"), (bag, "wrong"))
             .Section(SectionTypes.Facing, "Wejście kieszeni podkrojone i przestebnowane")
@@ -130,8 +136,8 @@ public static partial class Samples
         Step(p, "Boki i szwy wewnętrzne", """
             1. Przyłóż przód do tyłu prawymi stronami, dopasuj nacięcia (biodro, kolano). Zszyj szew boczny.
             2. Rozprasuj naddatki na rękawnicy.
-            3. Zszyj szwy wewnętrzne nogawek od kroku do dołu – **szew tyłu jest nieco krótszy**, lekko naciągnij tył
-               w okolicy kolana, żeby nogawka dobrze się układała.
+            3. Zszyj szwy wewnętrzne nogawek od kroku do dołu . Nad kolanem lekko **naciągnij tył**,
+               wtedy nogawka dobrze układa się pod pośladkiem.
             4. Rozprasuj, zaprasuj kanty: przód nogawki składamy na linii nitki prostej.
             """, [front, back], [s1, s2])
             .Seams(p, "Szew boczny – przód na tyle", s1)
@@ -185,7 +191,7 @@ public static partial class Samples
         Mat(p, "pocketing", "Podszewka kieszeni", FabricTypes.Cotton, "#D9CBB0", 120);
         p.ThreadColor = "#D98E04";
         Sizes(p, "S", "M", "L", "XL");
-        TrouserVars(p, "inseam + rise - 1", "11", "10.5");
+        TrouserVars(p, "inseam + rise - 1", "thigh*0.19", "thigh*0.18");
         var front = Trouser(p, "front", "Przód", "denim", back: false).Allowance("1")
             .Pt("P1", "waist/4 - 6", "0").Pt("P2", "H.x - 0.5", "9").Pt("pc", "waist/4 - 5", "8", true).Line("P1", "P2", "kieszeń");
         // the back is drafted whole and cut 7 cm below the waist (centre) into yoke and leg; the side curve is split at 1/5
@@ -194,23 +200,39 @@ public static partial class Samples
             .Pt("YS", "WS.x*0.64 + hs.x*0.32 + H.x*0.04", "WS.y*0.64 + hs.y*0.32 + H.y*0.04")
             .Pt("ys", "hs.x*0.8 + H.x*0.2", "hs.y*0.8 + H.y*0.2", true)
             .Outline("YC", "YS", "H", "KO", "HO", "HI", "KI", "CX", "C0")
-            .Q("YS", "ys").Q("KI", "ki").Q("CX", "cc")
+            .Q("YS", "ys").C("KI", "ki", "kc").Q("CX", "cc")
             .Label("YC", "szew karczka").Label("YS", "bok").Label("H", "bok").Label("KO", "bok").Label("HO", "dół")
             .Label("HI", "szew wewnętrzny").Label("KI", "szew wewnętrzny").Label("CX", "krok tyłu").Label("C0", "środek tyłu")
             .Sa("HO", "3", "dół").Place("leg-back", top: 51);
         foreach (var name in new[] { "W0", "WS" }) back.Piece.FindPoint(name)!.IsConstruction = true;
+        // a dart of the waist is closed in the yoke: its side half is turned around the middle of the lower edge
+        Vars(p,
+            ("yokeDart", "1.75", "Zaszewka zamknięta w karczku: o tyle talia tyłu jest węższa"),
+            ("yokeTurn", "atan(yokeDart/((back.YC.y + back.YS.y - back.W0.y - back.WS.y)/2))", "Kąt obrotu boku karczka przy zamykaniu zaszewki (stopnie)"));
+        string TurnX(string q) => $"PV.x + ({q}.x - PV.x)*cos(yokeTurn) + ({q}.y - PV.y)*sin(yokeTurn)";
+        string TurnY(string q) => $"PV.y - ({q}.x - PV.x)*sin(yokeTurn) + ({q}.y - PV.y)*cos(yokeTurn)";
         var yoke = Piece(p, "yoke", "Karczek", "denim")
-            .Pt("W0", "back.W0.x", "back.W0.y").Pt("WS", "back.WS.x", "back.WS.y").Pt("YS", "back.YS.x", "back.YS.y").Pt("YC", "back.YC.x", "back.YC.y")
+            .Pt("PV", "(back.YC.x + back.YS.x)/2", "(back.YC.y + back.YS.y)/2", true)
             .Pt("ws", "back.WS.x*0.8 + back.hs.x*0.2", "back.WS.y*0.8 + back.hs.y*0.2", true)
-            .Outline("W0", "WS", "YS", "YC").Q("WS", "ws")
+            .Pt("W0", "back.W0.x", "back.W0.y").Pt("WS", TurnX("back.WS"), TurnY("back.WS")).Pt("YS", TurnX("back.YS"), TurnY("back.YS")).Pt("YC", "back.YC.x", "back.YC.y")
+            .Pt("wt", TurnX("ws"), TurnY("ws"), true)
+            .Pt("wm", "(back.W0.x + back.WS.x - yokeDart)/2", "(back.W0.y + back.WS.y)/2", true)
+            .Outline("W0", "WS", "YS", "YC").Q("W0", "wm").Q("WS", "wt").Q("YS", "PV")
             .Label("W0", "talia").Label("WS", "bok").Label("YS", "szew karczka").Label("YC", "środek tyłu")
-            .Grain("waist/8", "-0.5", "3").Cut(2, pair: true).Place("leg-back", top: 45).Allowance("1");
+            .Grain("waist/8", "-0.5", "3").Cut(2, pair: true).Place("leg-back", top: 45).Allowance("1")
+            .Note("Zaszewka 1,75 cm jest już zamknięta w kroju, dlatego dolny brzeg jest lekko wygięty.");
         var bpocket = Piece(p, "backPocket", "Kieszeń tylna", "denim")
             .Pt("A", "0", "0").Pt("B", "15", "0").Pt("C", "15", "13").Pt("M", "7.5", "16").Pt("D", "0", "13")
             .Outline("A", "B", "C", "M", "D").Sa("A", "2.5").Grain("7.5", "2", "12").Cut(2, pair: true).Place("pocket", top: 56, offset: 36).Allowance("1");
         // the waist of the back is on the yoke
         ProjectEditor.SetVariable(p, "wbW", $"{Len(("front", "W0"), ("yoke", "W0"))}*2 + 4", "Długość paska: talia spodni i 4 cm zakładki");
         var coin = Rect(p, "coin", "Kieszonka na monety", "denim", "8", "9").Allowance("1");
+        var coinFacing = Piece(p, "pocketFacing", "Obłożenie kieszeni", "denim")
+            .Pt("A", "front.P1.x - 3", "0").Pt("WS", "front.WS.x", "0")
+            .Pt("S", "WS.x*0.09 + front.hs.x*0.42 + front.H.x*0.49", "front.hs.y*0.42 + front.H.y*0.49").Pt("E", "S.x - 8", "S.y + 1")
+            .Pt("hs", "WS.x*0.3 + front.hs.x*0.7", "front.hs.y*0.7", true).Outline("A", "WS", "S", "E").Q("WS", "hs")
+            .Label("A", "talia").Label("WS", "bok").Label("S", "dół").Label("E", "brzeg wewnętrzny").Sa("S", "0.5").Sa("E", "0.5")
+            .Grain("E.x + 2", "2", "11").Cut(2, pair: true).Place("flat").Allowance("1").Note("Naszyte na worek. Zastępuje odcięty róg przodu, na prawym jest kieszonka na monety.");
         var wb = Rect(p, "waistband", "Pasek", "denim", "wbW", "8.5", "waistband").Allowance("1");
         wb.Piece.Placement.Folded = true;
         wb.Place("waistband", top: 44);
@@ -237,7 +259,7 @@ public static partial class Samples
             2. Złóż wzdłuż prawą stroną do środka. Nogawki tnij w jednym kierunku, nitka prosta równolegle do brzegu.
             3. Karczek, kieszenie i pasek z denimu, worki kieszeni z mocnej bawełny.
             4. Zaznacz kredą wzór ozdobnego stebnowania na kieszeniach tylnych i położenie kieszeni na tyle.
-            """, [front, back, yoke, bpocket, coin, wb, bag, flyFacing, flyShield, loops])
+            """, [front, back, yoke, bpocket, coinFacing, coin, wb, bag, flyFacing, flyShield, loops])
             .Cutting("denim", "Układ na denimie złożonym wzdłuż");
         Step(p, "Maszyna i nici", """
             Jeansy to gruby materiał i wiele warstw. Klasyczny wygląd daje **gruba nić miodowa (30–40)** w stebnowaniach,
@@ -249,12 +271,14 @@ public static partial class Samples
             .Machine("bartack", 0.4, 3.5, "100/16 jeans", "standardowa", "Rygle na kieszeniach i rozporku");
         Step(p, "Kieszenie przednie", """
             1. Kieszonkę na monety podwiń u góry 2 × 1 cm i przestebnuj, boki zaprasuj na 1 cm.
-            2. Przyszyj kieszonkę do obłożenia kieszeni (przód worka) dwoma ściegami 2 mm i 6 mm.
-            3. Worek przyszyj do wejścia kieszeni przodu, podkrój, wywróć i przestebnuj **podwójnie** (2 mm i 8 mm).
-            4. Dołóż drugą część worka z obłożeniem, zszyj worek dookoła szwem francuskim.
-            5. Wbij nity w rogach wejścia kieszeni.
-            """, [front, coin, bag])
-            .Flat("Kieszonka na monety na obłożeniu", (front, "right"), (coin, "right"))
+            2. Przyszyj kieszonkę do **prawego obłożenia**, 3 cm pod talią i 2,5 cm od boku, dwoma ściegami: 2 mm i 6 mm od brzegu.
+            3. Na przodach zaznacz linię kieszeni i **odetnij róg 1 cm nad nią**, to naddatek. Róg zastąpi obłożenie.
+            4. Worek przyszyj do wejścia prawymi stronami, przytnij naddatek, wywróć i przestebnuj **podwójnie** (2 mm i 8 mm).
+            5. Obłożenie naszyj na drugą część worka, równo z górą i bokiem. Podłóż je pod wejście tak, żeby uzupełniło odcięty róg,
+               i zszyj worek dookoła szwem francuskim.
+            6. Wbij nity w rogach wejścia kieszeni.
+            """, [front, coinFacing, coin, bag])
+            .Flat("Kieszonka na monety na obłożeniu", (coinFacing, "right"), (coin, "right"))
             .Section(SectionTypes.TopstitchedSeam, "Wejście kieszeni – podwójne stebnowanie")
             .Pose(coin, lift: 4);
         Step(p, "Tył: karczek i kieszenie", """
@@ -319,17 +343,17 @@ public static partial class Samples
         Mat(p, "linen", "Len granatowy", FabricTypes.Linen, "#2E4A62", 180);
         p.ThreadColor = "#2E4A62";
         Sizes(p, "S", "M", "L", "XL");
-        TrouserVars(p, "rise + inseam*0.25", "14", "14");
-        var front = Trouser(p, "front", "Przód", "linen", back: false, pullOn: true).Allowance("1").Sa("W0", "4.5", "tunel na gumę");
-        var back = Trouser(p, "back", "Tył", "linen", back: true, pullOn: true, hemHalf: "(hemHalf + 2.7)", kneeHalf: "(kneeHalf + 2.7)", crotchDrop: "0.7").Allowance("1").Sa("W0", "4.5", "tunel na gumę");
+        TrouserVars(p, "rise + inseam*0.25", null, "thigh*0.24");
+        var front = Trouser(p, "front", "Przód", "linen", back: false, pullOn: true, shorts: true).Allowance("1").Sa("W0", "4.5", "tunel na gumę");
+        var back = Trouser(p, "back", "Tył", "linen", back: true, pullOn: true, shorts: true, backWider: "2.7", crotchDrop: "0.4").Allowance("1").Sa("W0", "4.5", "tunel na gumę");
         var pocket = Piece(p, "pocket", "Kieszeń w szwie", "linen")
             .Pt("A", "0", "0").Pt("B", "0", "18").Pt("C", "12", "20").Pt("D", "14", "8").Pt("c1", "15", "18", true)
             .Outline("A", "B", "C", "D").Q("C", "c1").Grain("7", "5", "17").Cut(4, pair: true).Place("flat").Allowance("1");
         front.Place("leg-front", top: 41);
         back.Place("leg-back", top: 41);
         ProjectEditor.AddAccessory(p, AccessoryTypes.Drawstring, front.Id, "0.8", "2", "0.8", "13", size: 0.6, color: "#F0EBDD", finish: "fabric", name: "Sznurek");
-        var s1 = SewMany(p, "Boki z kieszeniami", [(front, "WS"), (front, "H"), (front, "KO")], [(back, "WS"), (back, "H"), (back, "KO")]);
-        var s2 = SewMany(p, "Szew wewnętrzny", [(front, "HI"), (front, "KI")], [(back, "HI"), (back, "KI")]);
+        var s1 = SewMany(p, "Boki z kieszeniami", [(front, "WS"), (front, "H")], [(back, "WS"), (back, "H")]);
+        var s2 = Sew(p, front, "HI", back, "HI", "Szew wewnętrzny");
         var s3 = Sew(p, front, "CX", front, "CX", "Krok przodu");
         var s3b = Sew(p, back, "CX", back, "CX", "Krok tyłu");
         Step(p, "Krojenie i obrzucanie", """
@@ -387,13 +411,13 @@ public static partial class Samples
         Mat(p, "rib", "Ściągacz", FabricTypes.Knit, "#35383C", 260);
         p.ThreadColor = "#2E3034";
         Sizes(p, "S", "M", "L", "XL");
-        TrouserVars(p, "rise + inseam - 7", "11", "7");
-        var front = Trouser(p, "front", "Przód", "fleece", back: false).Allowance("1");
-        var back = Trouser(p, "back", "Tył", "fleece", back: true).Allowance("1");
+        TrouserVars(p, "rise + inseam - 7", "thigh*0.19", "thigh*0.125");
+        var front = Trouser(p, "front", "Przód", "fleece", back: false).Allowance("1").Sa("HO", "1", "ściągacz");
+        var back = Trouser(p, "back", "Tył", "fleece", back: true).Allowance("1").Sa("HO", "1", "ściągacz");
         var wb = Rect(p, "waistband", "Pasek", "fleece", $"{Len(("front", "W0"), ("back", "W0"))}*2*0.88", "10", "waistband").Allowance("1");
         wb.Piece.Placement.Folded = true;
         wb.Place("waistband", top: 44);
-        var cuff = Rect(p, "cuff", "Ściągacz nogawki", "rib", "hemHalf*4*0.8", "18").Cut(2).Allowance("0.8");
+        var cuff = Rect(p, "cuff", "Ściągacz nogawki", "rib", $"{Len(("front", "HO"), ("back", "HO"))}*0.8", "18").Cut(2).Allowance("1");
         var pocket = Piece(p, "pocket", "Worek kieszeni", "fleece")
             .Pt("A", "0", "0").Pt("B", "0", "17").Pt("C", "11", "22").Pt("D", "16", "10").Pt("c1", "16", "22", true)
             .Outline("A", "B", "C", "D").Q("C", "c1").Grain("7", "6", "18").Cut(4, pair: true).Place("flat").Allowance("1")
@@ -457,7 +481,7 @@ public static partial class Samples
         Mat(p, "cotton", "Bawełna w paski", FabricTypes.Cotton, "#E8EEF5", 130, "stripes", "#2D4F8A");
         p.ThreadColor = "#2D4F8A";
         Sizes(p, "S", "M", "L", "XL");
-        TrouserVars(p, "rise + inseam - 3", "14", "13");
+        TrouserVars(p, "rise + inseam - 3", "thigh*0.24", "thigh*0.225");
         var front = Trouser(p, "front", "Przód", "cotton", back: false, pullOn: true).Allowance("1").Sa("W0", "4", "tunel");
         var back = Trouser(p, "back", "Tył", "cotton", back: true, pullOn: true, crotchDrop: "1").Allowance("1").Sa("W0", "4", "tunel");
         front.Place("leg-front", top: 41);

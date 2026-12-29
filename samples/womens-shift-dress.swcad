@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 3,
   "summary": "Prosta sukienka bez r\u0119kaw\u00F3w z lnu, z zamkiem na plecach i podkrojem wyko\u0144czonym odszyciem.",
-  "description": "# Sukienka prosta\n\nPonadczasowa sukienka **shift** z lnu \u2013 bez wci\u0119cia w talii, z delikatnym poszerzeniem do\u0142u.\nZapi\u0119cie na kryty zamek na \u015Brodku ty\u0142u, dekolt i pachy wyko\u0144czone jednym, wsp\u00F3lnym odszyciem. Zaszewki piersiowe z boku\ni zaszewki talii z ty\u0142u nadaj\u0105 jej kszta\u0142t.\n\n## Materia\u0142y\n- len 200 g/m\u00B2, kryty zamek 55 cm, flizelina do odszy\u0107.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | 36 | 38 | 40 | 42 |\n|---|---|---|---|---|\n| Len musztardowy (150 cm) | 1,3 m | 1,3 m | 1,3 m | 1,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Sukienka prosta\n\nPonadczasowa sukienka **shift** z lnu \u2013 bez wci\u0119cia w talii, z delikatnym poszerzeniem do\u0142u.\nZapi\u0119cie na kryty zamek na \u015Brodku ty\u0142u, dekolt i pachy wyko\u0144czone jednym, wsp\u00F3lnym odszyciem. Zaszewki piersiowe z boku\ni zaszewki talii z ty\u0142u nadaj\u0105 jej kszta\u0142t.\n\n## Materia\u0142y\n- len 200 g/m\u00B2, kryty zamek 55 cm, flizelina do odszy\u0107.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | 36 | 38 | 40 | 42 |\n|---|---|---|---|---|\n| Len musztardowy (150 cm) | 1,3 m | 1,3 m | 1,3 m | 1,3 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -88,8 +88,13 @@
   "variables": [
     {
       "name": "q",
-      "formula": "max(klatka, biodra - 4)/4 \u002B 2",
-      "description": "\u0106wiartka obwodu"
+      "formula": "klatka/4 \u002B 2",
+      "description": "\u0106wiartka obwodu w biu\u015Bcie z luzem"
+    },
+    {
+      "name": "\u0107wiartkaBioder",
+      "formula": "biodra/4 \u002B 1.5",
+      "description": "\u0106wiartka obwodu w biodrach z luzem"
     },
     {
       "name": "d\u0142ugo\u015B\u0107",
@@ -201,7 +206,7 @@
       "seamAllowance": "1.5",
       "notes": "",
       "layoutX": 0,
-      "layoutY": 2.2,
+      "layoutY": 1.9,
       "points": [
         {
           "name": "CN",
@@ -217,8 +222,8 @@
         },
         {
           "name": "SH",
-          "x": "NS.x \u002B rami\u0119 - 2",
-          "y": "4.5",
+          "x": "NS.x \u002B (rami\u0119 - 2)*cos(21)",
+          "y": "(rami\u0119 - 2)*sin(21)",
           "isConstruction": false
         },
         {
@@ -228,9 +233,21 @@
           "isConstruction": false
         },
         {
+          "name": "WS",
+          "x": "q - 0.5",
+          "y": "d\u0142ugo\u015B\u0107Plec\u00F3w \u002B 3",
+          "isConstruction": false
+        },
+        {
+          "name": "HP",
+          "x": "\u0107wiartkaBioder",
+          "y": "d\u0142ugo\u015B\u0107Plec\u00F3w \u002B 20 \u002B 3",
+          "isConstruction": false
+        },
+        {
           "name": "HS",
-          "x": "q \u002B 4",
-          "y": "d\u0142ugo\u015B\u0107 \u002B 3",
+          "x": "\u0107wiartkaBioder \u002B 3",
+          "y": "d\u0142ugo\u015B\u0107 \u002B 3 - (3)*HS.x*0.3/((d\u0142ugo\u015B\u0107) - HP.y)",
           "isConstruction": false
         },
         {
@@ -241,33 +258,39 @@
         },
         {
           "name": "nc",
-          "x": "NS.x",
+          "x": "NS.x*0.6",
           "y": "CN.y",
           "isConstruction": true
         },
         {
+          "name": "ns",
+          "x": "NS.x - CN.y*0.6*tan(21)",
+          "y": "CN.y*0.6",
+          "isConstruction": true
+        },
+        {
           "name": "a1",
-          "x": "SH.x - 0.6",
-          "y": "SH.y \u002B (AP.y - SH.y) * 0.45",
+          "x": "SH.x - (AP.y - SH.y)*0.35*tan(21)",
+          "y": "SH.y \u002B (AP.y - SH.y)*0.35",
           "isConstruction": true
         },
         {
           "name": "a2",
-          "x": "AP.x - (AP.x - SH.x) * 0.9 - 0.5",
+          "x": "AP.x - (AP.x - SH.x)*0.2 - (AP.y - SH.y)*0.35",
           "y": "AP.y",
           "isConstruction": true
         },
         {
-          "name": "hc",
-          "x": "q * 0.55",
-          "y": "d\u0142ugo\u015B\u0107 \u002B 0",
+          "name": "hs",
+          "x": "HS.x*(1 - 0.3)",
+          "y": "HS.y \u002B HS.x*0.3*(HS.x - HP.x)/(HS.y - HP.y)",
           "isConstruction": true
         },
         {
-          "name": "WS",
-          "x": "q - 1.5",
-          "y": "g\u0142\u0119bPachy \u002B ((d\u0142ugo\u015B\u0107) - g\u0142\u0119bPachy) * 0.45 \u002B 3",
-          "isConstruction": false
+          "name": "hc",
+          "x": "HS.x*0.35",
+          "y": "CH.y",
+          "isConstruction": true
         },
         {
           "name": "G1",
@@ -302,10 +325,11 @@
       ],
       "outline": [
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "CN",
           "to": "NS",
           "control1": "nc",
+          "control2": "ns",
           "isFold": false,
           "label": "dekolt"
         },
@@ -335,15 +359,23 @@
         {
           "kind": "Line",
           "from": "WS",
-          "to": "HS",
+          "to": "HP",
           "isFold": false,
-          "label": ""
+          "label": "bok"
         },
         {
-          "kind": "Quadratic",
+          "kind": "Line",
+          "from": "HP",
+          "to": "HS",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Cubic",
           "from": "HS",
           "to": "CH",
-          "control1": "hc",
+          "control1": "hs",
+          "control2": "hc",
           "seamAllowance": "4",
           "isFold": false,
           "label": "d\u00F3\u0142"
@@ -397,8 +429,8 @@
       "mirroredPair": true,
       "seamAllowance": "1.5",
       "notes": "",
-      "layoutX": 41.7,
-      "layoutY": 2.2,
+      "layoutX": 41,
+      "layoutY": 1.8,
       "points": [
         {
           "name": "CN",
@@ -414,8 +446,8 @@
         },
         {
           "name": "SH",
-          "x": "NS.x \u002B rami\u0119 - 2",
-          "y": "4.5",
+          "x": "NS.x \u002B (rami\u0119 - 2)*cos(15)",
+          "y": "(rami\u0119 - 2)*sin(15)",
           "isConstruction": false
         },
         {
@@ -425,9 +457,21 @@
           "isConstruction": false
         },
         {
+          "name": "WS",
+          "x": "q - 0.5",
+          "y": "d\u0142ugo\u015B\u0107Plec\u00F3w",
+          "isConstruction": false
+        },
+        {
+          "name": "HP",
+          "x": "\u0107wiartkaBioder",
+          "y": "d\u0142ugo\u015B\u0107Plec\u00F3w \u002B 20",
+          "isConstruction": false
+        },
+        {
           "name": "HS",
-          "x": "q \u002B 4",
-          "y": "d\u0142ugo\u015B\u0107",
+          "x": "\u0107wiartkaBioder \u002B 3",
+          "y": "d\u0142ugo\u015B\u0107 - (3)*HS.x*0.3/((d\u0142ugo\u015B\u0107) - HP.y)",
           "isConstruction": false
         },
         {
@@ -438,33 +482,39 @@
         },
         {
           "name": "nc",
-          "x": "NS.x",
+          "x": "NS.x*0.6",
           "y": "CN.y",
           "isConstruction": true
         },
         {
+          "name": "ns",
+          "x": "NS.x - CN.y*0.6*tan(15)",
+          "y": "CN.y*0.6",
+          "isConstruction": true
+        },
+        {
           "name": "a1",
-          "x": "SH.x - 0.6",
-          "y": "SH.y \u002B (AP.y - SH.y) * 0.45",
+          "x": "SH.x - (AP.y - SH.y)*0.35*tan(15)",
+          "y": "SH.y \u002B (AP.y - SH.y)*0.35",
           "isConstruction": true
         },
         {
           "name": "a2",
-          "x": "AP.x - (AP.x - SH.x) * 0.9 - 0.5",
+          "x": "AP.x - (AP.x - SH.x)*0.2 - (AP.y - SH.y)*0.2",
           "y": "AP.y",
           "isConstruction": true
         },
         {
-          "name": "hc",
-          "x": "q * 0.55",
-          "y": "d\u0142ugo\u015B\u0107 \u002B 0",
+          "name": "hs",
+          "x": "HS.x*(1 - 0.3)",
+          "y": "HS.y \u002B HS.x*0.3*(HS.x - HP.x)/(HS.y - HP.y)",
           "isConstruction": true
         },
         {
-          "name": "WS",
-          "x": "q - 2",
-          "y": "g\u0142\u0119bPachy \u002B ((d\u0142ugo\u015B\u0107) - g\u0142\u0119bPachy) * 0.45",
-          "isConstruction": false
+          "name": "hc",
+          "x": "HS.x*0.35",
+          "y": "CH.y",
+          "isConstruction": true
         },
         {
           "name": "G1",
@@ -505,10 +555,11 @@
       ],
       "outline": [
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "CN",
           "to": "NS",
           "control1": "nc",
+          "control2": "ns",
           "isFold": false,
           "label": "dekolt"
         },
@@ -538,15 +589,23 @@
         {
           "kind": "Line",
           "from": "WS",
-          "to": "HS",
+          "to": "HP",
           "isFold": false,
-          "label": ""
+          "label": "bok"
         },
         {
-          "kind": "Quadratic",
+          "kind": "Line",
+          "from": "HP",
+          "to": "HS",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Cubic",
           "from": "HS",
           "to": "CH",
-          "control1": "hc",
+          "control1": "hs",
+          "control2": "hc",
           "seamAllowance": "4",
           "isFold": false,
           "label": "d\u00F3\u0142"
@@ -614,8 +673,8 @@
       "mirroredPair": false,
       "seamAllowance": "1.5",
       "notes": "",
-      "layoutX": 81.9,
-      "layoutY": 2.2,
+      "layoutX": 80.5,
+      "layoutY": 1.9,
       "points": [
         {
           "name": "CN",
@@ -660,6 +719,12 @@
           "isConstruction": true
         },
         {
+          "name": "ns",
+          "x": "front.ns.x",
+          "y": "front.ns.y",
+          "isConstruction": true
+        },
+        {
           "name": "a1",
           "x": "front.a1.x",
           "y": "front.a1.y",
@@ -698,10 +763,11 @@
       ],
       "outline": [
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "CN",
           "to": "NS",
           "control1": "nc",
+          "control2": "ns",
           "isFold": false,
           "label": "dekolt"
         },
@@ -770,8 +836,8 @@
       "mirroredPair": true,
       "seamAllowance": "1.5",
       "notes": "",
-      "layoutX": 119,
-      "layoutY": 2.2,
+      "layoutX": 116.5,
+      "layoutY": 1.8,
       "points": [
         {
           "name": "CN",
@@ -816,6 +882,12 @@
           "isConstruction": true
         },
         {
+          "name": "ns",
+          "x": "back.ns.x",
+          "y": "back.ns.y",
+          "isConstruction": true
+        },
+        {
           "name": "a1",
           "x": "back.a1.x",
           "y": "back.a1.y",
@@ -854,10 +926,11 @@
       ],
       "outline": [
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "CN",
           "to": "NS",
           "control1": "nc",
+          "control2": "ns",
           "isFold": false,
           "label": "dekolt"
         },
@@ -1035,12 +1108,20 @@
         {
           "piece": "front",
           "edge": 4
+        },
+        {
+          "piece": "front",
+          "edge": 5
         }
       ],
       "moreB": [
         {
           "piece": "back",
           "edge": 4
+        },
+        {
+          "piece": "back",
+          "edge": 5
         }
       ],
       "threadColor": "",
@@ -1052,7 +1133,7 @@
   "instructions": [
     {
       "title": "Krojenie",
-      "body": "1. Len wypierz przed krojeniem \u2013 kurczy si\u0119 do 5%.\n2. Prz\u00F3d z zagi\u0119cia, ty\u0142 z dw\u00F3ch cz\u0119\u015Bci (szew \u015Brodkowy z zamkiem), odszycia z tego samego lnu.\n3. Na odszycia naprasuj lekk\u0105 flizelin\u0119.\n4. Obrzu\u0107 wszystkie brzegi opr\u00F3cz dekoltu i pach.",
+      "body": "1. Len wypierz przed krojeniem \u2013 kurczy si\u0119 do 5%.\n2. Prz\u00F3d na z\u0142o\u017Ceniu, ty\u0142 z dw\u00F3ch cz\u0119\u015Bci (szew \u015Brodkowy z zamkiem), odszycia z tego samego lnu.\n3. Na odszycia naprasuj lekk\u0105 flizelin\u0119.\n4. Obrzu\u0107 wszystkie brzegi opr\u00F3cz dekoltu i pach.",
       "pieces": [
         "front",
         "back",
@@ -1328,6 +1409,14 @@
               "to": 1
             },
             {
+              "pieceId": "front",
+              "edge": 5,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
               "pieceId": "back",
               "edge": 3,
               "offset": -1,
@@ -1338,6 +1427,14 @@
             {
               "pieceId": "back",
               "edge": 4,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "back",
+              "edge": 5,
               "offset": -1,
               "style": "seam",
               "from": 0,

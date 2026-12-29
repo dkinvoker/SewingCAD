@@ -125,22 +125,44 @@ public sealed class GarmentLayout
         };
     }
 
+    /// <summary>
+    /// Extent of a piece at a depth below the neck. A curved hem (or a front longer than the back) does not make the
+    /// garment narrower: near the lowest hem the width from just above it is kept, otherwise the sides would wrap past
+    /// each other there and start crumpled.
+    /// </summary>
+    private (double Min, double Max)? RowAtDepth(EvaluatedPiece p, double depth, double hem)
+    {
+        const double zone = 12;
+        var b = p.Bounds;
+        var y = b.Y + depth - p.Source.Placement.Top;
+        if (y < b.Y) return null;
+        if (p.Source.Placement.Top + b.Height < hem - zone) return y > b.Bottom ? null : LevelExtent(p, y);
+        if (depth > hem + 2) return null;
+        var hemEdge = p.Edges.MaxBy(e => e.Points.Average(q => q.Y))!.Points;
+        var rise = hemEdge.Max(q => q.Y) - hemEdge.Min(q => q.Y);
+        // a circle skirt is a cone, not a tube with a curved end
+        if (rise > zone) return y > b.Bottom ? null : LevelExtent(p, y);
+        var from = p.SeamLine.Max(q => q.Y) - rise - 1;
+        if (y <= from) return LevelExtent(p, y);
+        var above = LevelExtent(p, from);
+        var here = y <= b.Bottom ? LevelExtent(p, y) : null;
+        if (above is not { } a) return here;
+        return here is { } h ? (Math.Min(a.Min, h.Min), Math.Max(a.Max, h.Max)) : a;
+    }
+
     private void ComputeCircumferences(List<EvaluatedPiece> pieces)
     {
         const int rows = 220; // cm below the neck base
         foreach (var g in new[] { "torso", "legs" })
         {
             var arr = new double[rows];
-            foreach (var p in pieces.Where(p => Group(p.Source.Placement.Region) == g))
+            var group = pieces.Where(p => Group(p.Source.Placement.Region) == g).ToList();
+            var hem = group.Select(p => p.Source.Placement.Top + p.Bounds.Height).DefaultIfEmpty(0).Max();
+            foreach (var p in group)
             {
-                var b = p.Bounds;
                 var mult = g == "torso" ? (IsHalf(p.Source) ? 2 : 1) : 1;
                 for (var r = 0; r < rows; r++)
-                {
-                    var y = b.Y + (r - p.Source.Placement.Top);
-                    if (y < b.Y || y > b.Bottom) continue;
-                    if (RowExtent(p, y) is { } e) arr[r] += (e.Max - e.Min) * mult;
-                }
+                    if (RowAtDepth(p, r, hem) is { } e) arr[r] += (e.Max - e.Min) * mult;
             }
             _groupCircumference[g] = arr;
         }
@@ -174,16 +196,47 @@ public sealed class GarmentLayout
         if (!_reach.TryGetValue(region, out var arr))
         {
             arr = new double[220];
-            foreach (var p in _ev.Pieces.Where(p => p.IsValid && !p.Source.Placement.Hidden && p.Source.Placement.Region == region && IsHalf(p.Source)))
+            var torso = _ev.Pieces.Where(p => p.IsValid && !p.Source.Placement.Hidden && Group(p.Source.Placement.Region) == "torso").ToList();
+            var hem = torso.Select(p => p.Source.Placement.Top + p.Bounds.Height).DefaultIfEmpty(0).Max();
+            foreach (var p in torso.Where(p => p.Source.Placement.Region == region && IsHalf(p.Source)))
             {
                 var centre = CentreLine(p);
                 for (var r = 0; r < arr.Length; r++)
-                    if (RowExtent(p, p.Bounds.Y + r - p.Source.Placement.Top) is { } e)
+                    if (RowAtDepth(p, r, hem) is { } e)
                         arr[r] = Math.Max(arr[r], Math.Max(Math.Abs(e.Max - centre), Math.Abs(e.Min - centre)));
             }
             _reach[region] = arr;
         }
         return arr[Math.Clamp((int)Math.Round(depth), 0, arr.Length - 1)];
+    }
+
+    /// <summary>
+    /// Angle of the arms that keeps the hands outside a flared skirt (the skirt would otherwise lie on them): measured
+    /// from the width of the skirt at the height of the wrists and the finger tips. Garments with sleeves keep the usual pose.
+    /// </summary>
+    public double ArmsClearOfSkirt()
+    {
+        var worn = _ev.Pieces.Where(p => p.IsValid && !p.Source.Placement.Hidden).ToList();
+        if (worn.Any(p => p.Source.Placement.Region.StartsWith("sleeve", StringComparison.Ordinal))) return BodyModel.RestArmAngle;
+        ComputeCircumferences(worn);
+        double Reaches(double depth, string region) => worn.Where(p => p.Source.Placement.Region == region)
+            .Select(p => p.Source.Placement.Top + p.Bounds.Height - depth).DefaultIfEmpty(-1).Max();
+        var joint = _body.ShoulderJoint(1);
+        var angle = BodyModel.RestArmAngle;
+        // the arms rise a little with the angle: two rounds settle it
+        for (var round = 0; round < 2; round++)
+            foreach (var along in new[] { _body.ArmLength, _body.ArmLength + 15 })
+            {
+                var y = joint.Y - along * Math.Cos(angle * Math.PI / 180);
+                var depth = _body.NeckBaseY - y;
+                // a skirt goes all the way round; a cape or an apron does not get in the way
+                if (Reaches(depth, "front") < 0 || Reaches(depth, "back") < 0) continue;
+                var (a, b, _) = _body.TorsoSection(y);
+                var halfWidth = a * Math.Max(1, GroupCirc("torso", depth) / BodyModel.EllipsePerimeter(a, b));
+                var sin = (halfWidth + 6 - joint.X) / along;
+                angle = Math.Max(angle, Math.Asin(Math.Clamp(sin, 0, 1)) * 180 / Math.PI);
+            }
+        return Math.Round(Math.Min(angle, 38));
     }
 
     private double GroupCirc(string group, double depth)
@@ -227,6 +280,112 @@ public sealed class GarmentLayout
         return (p, n);
     }
 
+    /// <summary>
+    /// The waist edge of a skirt or trousers is drawn curved (it rises over the hips), but worn it runs level round the
+    /// body. Converts between the drawn y and the y with the edge at one height; the shape below is kept.
+    /// </summary>
+    private sealed class WaistCurve(double x0, double width, double highest, double fade, double[] drop)
+    {
+        private double Drop(double x)
+        {
+            var t = Math.Clamp((x - x0) / width, 0, 1) * (drop.Length - 1);
+            var i = Math.Min(drop.Length - 2, (int)t);
+            return drop[i] + (drop[i + 1] - drop[i]) * (t - i);
+        }
+
+        private double Shift(double d, double y)
+        {
+            var below = Math.Clamp((y - highest - d) / fade, 0, 1);
+            return d * (1 - below * below * (3 - 2 * below));
+        }
+
+        public double Level(double x, double y) => y - Shift(Drop(x), y);
+
+        public double Drawn(double x, double level)
+        {
+            var d = Drop(x);
+            var y = level + d;
+            for (var k = 0; k < 6; k++) y = level + Shift(d, y);
+            return y;
+        }
+    }
+
+    private readonly Dictionary<EvaluatedPiece, WaistCurve?> _waists = [];
+
+    private WaistCurve? WaistOf(EvaluatedPiece piece)
+    {
+        if (!_waists.TryGetValue(piece, out var curve)) _waists[piece] = curve = BuildWaist(piece);
+        return curve;
+    }
+
+    private WaistCurve? BuildWaist(EvaluatedPiece piece)
+    {
+        const int columns = 64;
+        var place = piece.Source.Placement;
+        if (place.Region is not ("front" or "back" or "leg-front" or "leg-back") || place.Top < _body.NeckBaseY - _body.WaistY - 10) return null;
+        var first = _ev.Pieces.Where(p => p.IsValid && !p.Source.Placement.Hidden && Group(p.Source.Placement.Region) == Group(place.Region)).Min(p => p.Source.Placement.Top);
+        if (place.Top > first + 0.5) return null;
+        var poly = piece.SeamLine;
+        double x0 = poly.Min(p => p.X), width = Math.Max(1, poly.Max(p => p.X) - x0), highest = poly.Min(p => p.Y), height = poly.Max(p => p.Y) - highest;
+        var drop = new double[columns + 1];
+        for (var k = 0; k <= columns; k++)
+        {
+            var x = x0 + width * Math.Clamp(k / (double)columns, 0.001, 0.999);
+            var best = double.MaxValue;
+            for (int i = 0, j = poly.Count - 1; i < poly.Count; j = i++)
+                if (poly[i].X > x != poly[j].X > x)
+                    best = Math.Min(best, poly[i].Y + (x - poly[i].X) / (poly[j].X - poly[i].X) * (poly[j].Y - poly[i].Y));
+            drop[k] = best == double.MaxValue ? 0 : best - highest;
+        }
+        // the waist edge ends where the outline turns down steeply (the side seam, the crotch curve)
+        var steep = 1.2 * width / columns;
+        var top = Array.IndexOf(drop, drop.Min());
+        for (var k = top + 1; k <= columns; k++) if (drop[k] - drop[k - 1] > steep) drop[k] = drop[k - 1];
+        for (var k = top - 1; k >= 0; k--) if (drop[k] - drop[k + 1] > steep) drop[k] = drop[k + 1];
+        // (the quarter ring of a circle skirt is laid out as a cone, by its rows)
+        return drop.Max() is < 0.2 or > 6 ? null : new WaistCurve(x0, width, highest, Math.Min(18, height * 0.9), drop);
+    }
+
+    /// <summary>The ring sector of a circle skirt cut on the fold or as a pair: its centre, waist radius and angle (radians).</summary>
+    private static (Vec2 Centre, double Radius, double Angle)? ConeOf(EvaluatedPiece piece)
+    {
+        if (piece.Source.Placement.Region is not ("front" or "back") || !IsHalf(piece.Source)) return null;
+        var hem = piece.Edges.MaxBy(e => e.Points.Average(q => q.Y))!.Points;
+        var waist = piece.Edges.MinBy(e => e.Points.Average(q => q.Y))!.Points;
+        if (hem == waist || waist.Count < 3 || hem.Max(q => q.Y) - hem.Min(q => q.Y) < 12) return null;
+        // the centre lies on the vertical through the lowest point of the waist edge (the centre front or back)
+        var low = waist.MaxBy(q => q.Y);
+        var end = waist.MaxBy(q => Vec2.Distance(q, low));
+        double dx = end.X - low.X, dy = low.Y - end.Y;
+        if (dy < 1 || Math.Abs(dx) < 1) return null;
+        var radius = (dx * dx + dy * dy) / (2 * dy);
+        var centre = new Vec2(low.X, low.Y - radius);
+        bool Round(IReadOnlyList<Vec2> edge)
+        {
+            var d = edge.Select(q => Vec2.Distance(q, centre)).ToList();
+            return d.Max() - d.Min() < 0.06 * d.Max() + 0.5;
+        }
+        if (!Round(waist) || !Round(hem)) return null;
+        return (centre, radius, hem.Max(q => Math.Atan2(Math.Abs(q.X - centre.X), Math.Max(1e-6, q.Y - centre.Y))));
+    }
+
+    /// <summary>Extent of a piece at a row after its waist edge has been levelled.</summary>
+    private (double Min, double Max)? LevelExtent(EvaluatedPiece piece, double y)
+    {
+        if (WaistOf(piece) is not { } waist || y > piece.Bounds.Y + 26) return RowExtent(piece, y);
+        const int columns = 80;
+        double min = double.MaxValue, max = double.MinValue;
+        double x0 = piece.Bounds.X, w = piece.Bounds.Width;
+        for (var k = 0; k <= columns; k++)
+        {
+            var x = x0 + w * k / columns;
+            if (!Polygon.Contains(piece.SeamLine, new Vec2(x, waist.Drawn(x, y)))) continue;
+            min = Math.Min(min, x - w / columns / 2);
+            max = Math.Max(max, x + w / columns / 2);
+        }
+        return min <= max ? (min, max) : null;
+    }
+
     public Func<double, double, (Vec3 P, Vec3 N)?>? BuildMapper(EvaluatedPiece piece, string region, int side)
     {
         var src = piece.Source;
@@ -235,6 +394,8 @@ public sealed class GarmentLayout
         var extent = ExtentFunc(piece);
         var fy = src.Placement.Folded ? 0.5 : 1.0;
         double Depth(double y) => top + (y - b.Y) * fy;
+        var waistCurve = WaistOf(piece);
+        double Level(double x, double y) => waistCurve?.Level(x, y) ?? y;
 
         switch (region)
         {
@@ -245,9 +406,26 @@ public sealed class GarmentLayout
                 var centre = CentreLine(piece);
                 // half pieces drafted with the centre on the right (x decreasing towards the side) are flipped
                 var dir = b.X + b.Width / 2 >= centre ? 1.0 : -1.0;
+                if (ConeOf(piece) is { } cone)
+                {
+                    // a circle skirt: rings round the waist, spreading out as a cone
+                    var around = _ev.Pieces.Where(p => p.IsValid && !p.Source.Placement.Hidden && Group(p.Source.Placement.Region) == "torso" && IsHalf(p.Source))
+                        .Sum(p => ConeOf(p)?.Angle ?? 0);
+                    var steepness = Math.Sqrt(Math.Max(0.55, 1 - Math.Pow(around / Math.PI, 2)));
+                    return (x, y) =>
+                    {
+                        var r = Vec2.Distance(new Vec2(x, y), cone.Centre);
+                        var theta = Math.Atan2(Math.Abs(x - cone.Centre.X), Math.Max(1e-6, y - cone.Centre.Y));
+                        var by = _body.NeckBaseY - top - (r - cone.Radius) * steepness;
+                        var (a, bb, _) = _body.TorsoSection(by);
+                        var s = Math.Clamp(2 * around * r / BodyModel.EllipsePerimeter(a, bb), 1.035, 3.6);
+                        var ang = theta / Math.Max(around, 1e-6) * 180;
+                        return TorsoWrap(by, (isBack ? 180 - ang : ang) * side, s, 0.35);
+                    };
+                }
                 return (x, y) =>
                 {
-                    var depth = Depth(y);
+                    var depth = Depth(Level(x, y));
                     var by = _body.NeckBaseY - depth;
                     var s = TorsoScale(depth);
                     var arc = (x - centre) * dir;
@@ -258,6 +436,14 @@ public sealed class GarmentLayout
                         var ry = Math.Min(by, _body.ShoulderY);
                         var sum = _body.ArcToAngle(ry, front, s) + _body.ArcToAngle(ry, rear, s);
                         if (sum > 178) ang *= 178 / sum;
+                    }
+                    else if (isBack && rear > 0)
+                    {
+                        // a cape: it starts spread out, with its free sides behind the arms instead of squeezed into the armpits
+                        var ry = Math.Min(by, _body.ShoulderY);
+                        var wide = _body.ArcToAngle(ry, rear, s) / 70;
+                        s *= 1 + Math.Max(0, wide - 1) * Math.Clamp((depth - 8) / 15, 0, 1);
+                        ang = _body.ArcToAngle(ry, arc, s);
                     }
                     if (isBack) ang = 180 - ang;
                     ang *= side;
@@ -275,7 +461,9 @@ public sealed class GarmentLayout
                 const double a0 = 65 * Math.PI / 180;
                 var arcLen = r * (2 * Math.PI - 2 * a0);
                 var hang = Math.Max(0, (len - arcLen) / 2);
-                const double hx = 10;
+                // the ends hang nearly at their full width, side by side in front
+                const double spread = 0.75;
+                var hx = wid * spread / 2 + 2;
                 return (x, y) =>
                 {
                     var sPos = len - (along ? y - b.Y : x - b.X);
@@ -285,7 +473,7 @@ public sealed class GarmentLayout
                         var left = sPos < hang;
                         var down = left ? hang - sPos : sPos - hang - arcLen;
                         var yy = yn - down;
-                        var xs = (hx + w * wid * 0.3) * (left ? 1 : -1);
+                        var xs = (hx + w * wid * spread) * (left ? 1 : -1);
                         var ang = _body.ArcToAngle(Math.Min(yy, _body.ShoulderY), xs, 1);
                         return TorsoWrap(yy, ang, 1, 1.2);
                     }
@@ -409,7 +597,7 @@ public sealed class GarmentLayout
                 var crotch = garmentCrotch < _body.HipY ? garmentCrotch : _body.CrotchY - 1000;
                 return (x, y) =>
                 {
-                    var depth = Depth(y);
+                    var depth = Depth(Level(x, y));
                     var by = _body.NeckBaseY - depth;
                     (Vec3 P, Vec3 N) Upper()
                     {

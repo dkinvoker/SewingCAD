@@ -7,7 +7,7 @@ public static class SampleLibrary
 {
     private const string Prefix = "samples.";
 
-    public sealed record SampleInfo(string Id, string Name, string Category, string Audience, int Difficulty, string Summary);
+    public sealed record SampleInfo(string Id, string Name, string Category, string Audience, int Difficulty, string Summary, bool Fits);
 
     private static IEnumerable<string> ResourceNames =>
         typeof(SampleLibrary).Assembly.GetManifestResourceNames()
@@ -21,7 +21,7 @@ public static class SampleLibrary
         {
             var id = name[Prefix.Length..^Project.FileExtension.Length];
             var p = Load(id);
-            list.Add(new SampleInfo(id, p.Name, p.Category, p.Audience, p.Difficulty, p.Summary));
+            list.Add(new SampleInfo(id, p.Name, p.Category, p.Audience, p.Difficulty, p.Summary, PeopleLibrary.Fits(p)));
         }
         static int Group(string audience) => audience switch { "men" => 0, "women" => 1, "kids" => 2, _ => 3 };
         return [.. list.OrderBy(s => Group(s.Audience)).ThenBy(s => s.Difficulty).ThenBy(s => s.Name, StringComparer.CurrentCulture)];

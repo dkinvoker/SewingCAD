@@ -3,6 +3,29 @@
 All notable changes to SewingCAD. Versions are `major.minor.build`; the build number is assigned by CI on every push to `main`.
 The newest section is used as the GitHub release notes.
 
+## [0.22] – 2026-12-29
+
+### Added
+- **My measurements.** Save the people you sew for once, with a drawing and a sentence that show how to take each
+  measurement. *Sew for me* on a sample drafts it for that person in one click. The list stays on your computer; only
+  the person you apply enters the project. MCP: `list_people`, `apply_person`.
+- Shortcut list under F1. Tool keys work without clicking the drawing first.
+
+### Improved
+- **Redrafted samples and blocks.** Trousers have a smooth crotch and legs that grade with the thigh, shorts no knee kink;
+  tops have a natural shoulder slope, a scooped front armhole and separate front and back sleeve notches; T-shirt
+  neckbands go over the head in every size; the shift dress and skirts have real ease at the hips; the jeans yoke fits the
+  waistband; the overshirt gains a front facing. Instructions and seam allowances match the pieces.
+- **3D preview.** Drawstrings, fringe, bows, neck straps and ties are real shapes instead of paint. Flared skirts fall in natural
+  folds with the mannequin's arms held clear, hems are even, shirt collars sit on their stand, and skirts and trousers are
+  framed from the waist.
+- The editor fits small windows (from 1000 × 640): icon toolbars, a *View* menu and a properties panel that can be hidden.
+  The tool hint takes one line and can be switched off.
+
+### Fixed
+- 3D preview: armholes of sleeveless garments were sewn shut, labels on sleeves and waistbands read backwards, stitching
+  was missing on one jeans pocket, and pieces cut on the fold had a crease down the middle.
+
 ## [0.21] – 2026-12-29
 
 ### Added

@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 2,
   "summary": "Wygodne joggery z dres\u00F3wki ze \u015Bci\u0105gaczami na dole nogawek i paskiem z gum\u0105.",
-  "description": "# Joggery\n\nSpodnie dresowe zw\u0119\u017Cane ku do\u0142owi, zako\u0144czone **\u015Bci\u0105gaczami**. Pasek z gum\u0105 i sznurkiem, kieszenie boczne.\n\n## Materia\u0142y\n- dres\u00F3wka 280 g/m\u00B2, \u015Bci\u0105gacz, guma 4 cm (obw\u00F3d talii minus 5 cm), sznurek 130 cm.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Dres\u00F3wka grafitowa (150 cm) | 1,4 m | 1,6 m | 2,1 m | 2,3 m |\n| \u015Aci\u0105gacz (150 cm) | 0,3 m | 0,3 m | 0,3 m | 0,3 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Joggery\n\nSpodnie dresowe zw\u0119\u017Cane ku do\u0142owi, zako\u0144czone **\u015Bci\u0105gaczami**. Pasek z gum\u0105 i sznurkiem, kieszenie boczne.\n\n## Materia\u0142y\n- dres\u00F3wka 280 g/m\u00B2, \u015Bci\u0105gacz, guma 4 cm (obw\u00F3d talii minus 5 cm), sznurek 130 cm.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Dres\u00F3wka grafitowa (150 cm) | 1,4 m | 1,5 m | 2,2 m | 2,2 m |\n| \u015Aci\u0105gacz (150 cm) | 0,3 m | 0,3 m | 0,3 m | 0,3 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -93,13 +93,13 @@
     },
     {
       "name": "po\u0142Kolana",
-      "formula": "11",
-      "description": "Po\u0142owa szeroko\u015Bci w kolanie"
+      "formula": "udo*0.19",
+      "description": "Po\u0142owa szeroko\u015Bci przodu w kolanie"
     },
     {
       "name": "po\u0142Do\u0142u",
-      "formula": "7",
-      "description": "Po\u0142owa szeroko\u015Bci do\u0142u"
+      "formula": "udo*0.125",
+      "description": "Po\u0142owa szeroko\u015Bci przodu u do\u0142u"
     },
     {
       "name": "szerPaska",
@@ -200,7 +200,7 @@
       "mirroredPair": true,
       "seamAllowance": "1",
       "notes": "",
-      "layoutX": 8.3,
+      "layoutX": 7.8,
       "layoutY": 1,
       "points": [
         {
@@ -276,9 +276,15 @@
           "isConstruction": true
         },
         {
+          "name": "kc",
+          "x": "CX.x \u002B (KI.y - CX.y)*0.2*tan(2)",
+          "y": "CX.y \u002B (KI.y - CX.y)*0.2",
+          "isConstruction": true
+        },
+        {
           "name": "ki",
-          "x": "CR.x - po\u0142Kolana*1.15",
-          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B 8",
+          "x": "KI.x \u002B (KI.x - HI.x)*0.35",
+          "y": "KI.y - (HI.y - KI.y)*0.35",
           "isConstruction": true
         },
         {
@@ -328,9 +334,9 @@
           "kind": "Line",
           "from": "HO",
           "to": "HI",
-          "seamAllowance": "3",
+          "seamAllowance": "1",
           "isFold": false,
-          "label": "d\u00F3\u0142"
+          "label": "\u015Bci\u0105gacz"
         },
         {
           "kind": "Line",
@@ -340,10 +346,11 @@
           "label": "szew wewn."
         },
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "KI",
           "to": "CX",
           "control1": "ki",
+          "control2": "kc",
           "isFold": false,
           "label": "szew wewn."
         },
@@ -390,7 +397,7 @@
       "mirroredPair": true,
       "seamAllowance": "1",
       "notes": "",
-      "layoutX": 58.9,
+      "layoutX": 57,
       "layoutY": 3.6,
       "points": [
         {
@@ -419,25 +426,25 @@
         },
         {
           "name": "KO",
-          "x": "CR.x \u002B po\u0142Kolana",
+          "x": "CR.x \u002B (po\u0142Kolana \u002B 0.75)",
           "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B (d\u0142Spodni - g\u0142\u0119boko\u015B\u0107Siedzenia)*0.48",
           "isConstruction": false
         },
         {
           "name": "HO",
-          "x": "CR.x \u002B po\u0142Do\u0142u",
+          "x": "CR.x \u002B (po\u0142Do\u0142u \u002B 0.75)",
           "y": "d\u0142Spodni",
           "isConstruction": false
         },
         {
           "name": "HI",
-          "x": "CR.x - po\u0142Do\u0142u",
+          "x": "CR.x - (po\u0142Do\u0142u \u002B 0.75)",
           "y": "d\u0142Spodni",
           "isConstruction": false
         },
         {
           "name": "KI",
-          "x": "CR.x - po\u0142Kolana",
+          "x": "CR.x - (po\u0142Kolana \u002B 0.75)",
           "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B (d\u0142Spodni - g\u0142\u0119boko\u015B\u0107Siedzenia)*0.48",
           "isConstruction": false
         },
@@ -466,9 +473,15 @@
           "isConstruction": true
         },
         {
+          "name": "kc",
+          "x": "CX.x \u002B (KI.y - CX.y)*0.2*tan(10)",
+          "y": "CX.y \u002B (KI.y - CX.y)*0.2",
+          "isConstruction": true
+        },
+        {
           "name": "ki",
-          "x": "CR.x - po\u0142Kolana*1.15",
-          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B 8",
+          "x": "KI.x \u002B (KI.x - HI.x)*0.35",
+          "y": "KI.y - (HI.y - KI.y)*0.35",
           "isConstruction": true
         },
         {
@@ -518,9 +531,9 @@
           "kind": "Line",
           "from": "HO",
           "to": "HI",
-          "seamAllowance": "3",
+          "seamAllowance": "1",
           "isFold": false,
-          "label": "d\u00F3\u0142"
+          "label": "\u015Bci\u0105gacz"
         },
         {
           "kind": "Line",
@@ -530,10 +543,11 @@
           "label": "szew wewn."
         },
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "KI",
           "to": "CX",
           "control1": "ki",
+          "control2": "kc",
           "isFold": false,
           "label": "szew wewn."
         },
@@ -580,7 +594,7 @@
       "mirroredPair": false,
       "seamAllowance": "1",
       "notes": "",
-      "layoutX": 96.4,
+      "layoutX": 94.5,
       "layoutY": 1,
       "points": [
         {
@@ -672,10 +686,10 @@
       "cutCount": 2,
       "cutOnFold": false,
       "mirroredPair": false,
-      "seamAllowance": "0.8",
+      "seamAllowance": "1",
       "notes": "",
-      "layoutX": 0.8,
-      "layoutY": 116.4,
+      "layoutX": 1,
+      "layoutY": 114.6,
       "points": [
         {
           "name": "A",
@@ -685,7 +699,7 @@
         },
         {
           "name": "B",
-          "x": "po\u0142Do\u0142u*4*0.8",
+          "x": "(front.HO.len \u002B back.HO.len)*0.8",
           "y": "0",
           "isConstruction": false
         },
@@ -768,8 +782,8 @@
       "mirroredPair": true,
       "seamAllowance": "1",
       "notes": "Wej\u015Bcie 15 cm w szwie bocznym, 6 cm pod paskiem.",
-      "layoutX": 33,
-      "layoutY": 117.4,
+      "layoutX": 35.4,
+      "layoutY": 115.4,
       "points": [
         {
           "name": "A",

@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 4,
   "summary": "Klasyczne chinosy z diagonalu bawe\u0142nianego z kieszeniami sko\u015Bnymi, rozporkiem na zamek i paskiem.",
-  "description": "# Spodnie chinosy\n\nSpodnie o prostym, lekko zw\u0119\u017Canym kroju z **bawe\u0142nianego diagonalu**. Kieszenie sko\u015Bne z przodu,\nkieszenie wpuszczane z ty\u0142u, rozporek na zamek i pasek ze szlufkami.\n\n## Materia\u0142y\n- diagonal (twill) 240 g/m\u00B2,\n- podszewka kieszeniowa, zamek spodniowy 18 cm, guzik 15 mm,\n- flizelina do paska.\n\n## Parametry\nD\u0142ugo\u015B\u0107 nogawki to \u0060d\u0142ugo\u015B\u0107Nogi \u002B g\u0142\u0119boko\u015B\u0107Siedzenia\u0060, szeroko\u015B\u0107 do\u0142u \u0060po\u0142Do\u0142u\u0060 (po\u0142owa szeroko\u015Bci jednej cz\u0119\u015Bci nogawki).\nDla kroju *slim* zmniejsz \u0060po\u0142Kolana\u0060 i \u0060po\u0142Do\u0142u\u0060 o 1 cm.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Diagonal be\u017Cowy (150 cm) | 1,4 m | 1,4 m | 1,5 m | 1,9 m |\n| Podszewka kieszeni (150 cm) | 0,4 m | 0,4 m | 0,4 m | 0,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Spodnie chinosy\n\nSpodnie o prostym, lekko zw\u0119\u017Canym kroju z **bawe\u0142nianego diagonalu**. Kieszenie sko\u015Bne z przodu,\nkieszenie wpuszczane z ty\u0142u, rozporek na zamek i pasek ze szlufkami.\n\n## Materia\u0142y\n- diagonal (twill) 240 g/m\u00B2,\n- podszewka kieszeniowa, zamek spodniowy 18 cm, guzik 15 mm,\n- flizelina do paska.\n\n## Parametry\nD\u0142ugo\u015B\u0107 nogawki to \u0060d\u0142ugo\u015B\u0107Nogi \u002B g\u0142\u0119boko\u015B\u0107Siedzenia\u0060. Szeroko\u015B\u0107 w kolanie (\u0060po\u0142Kolana\u0060) i u do\u0142u (\u0060po\u0142Do\u0142u\u0060) ro\u015Bnie razem z obwodem uda;\nobie liczby to po\u0142owa szeroko\u015Bci przodu, a ty\u0142 jest o 1,5 cm szerszy. Dla kroju *slim* dopisz w obu wzorach \u0060- 1\u0060.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Diagonal be\u017Cowy (150 cm) | 1,3 m | 1,3 m | 1,4 m | 2,2 m |\n| Podszewka kieszeni (150 cm) | 0,4 m | 0,4 m | 0,4 m | 0,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -93,13 +93,13 @@
     },
     {
       "name": "po\u0142Kolana",
-      "formula": "11.5",
-      "description": "Po\u0142owa szeroko\u015Bci w kolanie"
+      "formula": "udo*0.2",
+      "description": "Po\u0142owa szeroko\u015Bci przodu w kolanie"
     },
     {
       "name": "po\u0142Do\u0142u",
-      "formula": "10",
-      "description": "Po\u0142owa szeroko\u015Bci do\u0142u"
+      "formula": "udo*0.17",
+      "description": "Po\u0142owa szeroko\u015Bci przodu u do\u0142u"
     },
     {
       "name": "szerPaska",
@@ -200,7 +200,7 @@
       "mirroredPair": true,
       "seamAllowance": "1",
       "notes": "",
-      "layoutX": 8.2,
+      "layoutX": 7.8,
       "layoutY": 1,
       "points": [
         {
@@ -276,9 +276,15 @@
           "isConstruction": true
         },
         {
+          "name": "kc",
+          "x": "CX.x \u002B (KI.y - CX.y)*0.2*tan(2)",
+          "y": "CX.y \u002B (KI.y - CX.y)*0.2",
+          "isConstruction": true
+        },
+        {
           "name": "ki",
-          "x": "CR.x - po\u0142Kolana*1.15",
-          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B 8",
+          "x": "KI.x \u002B (KI.x - HI.x)*0.35",
+          "y": "KI.y - (HI.y - KI.y)*0.35",
           "isConstruction": true
         },
         {
@@ -370,10 +376,11 @@
           "label": "szew wewn."
         },
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "KI",
           "to": "CX",
           "control1": "ki",
+          "control2": "kc",
           "isFold": false,
           "label": "szew wewn."
         },
@@ -435,7 +442,7 @@
       "mirroredPair": true,
       "seamAllowance": "1",
       "notes": "",
-      "layoutX": 58.7,
+      "layoutX": 57,
       "layoutY": 3.6,
       "points": [
         {
@@ -464,25 +471,25 @@
         },
         {
           "name": "KO",
-          "x": "CR.x \u002B po\u0142Kolana",
+          "x": "CR.x \u002B (po\u0142Kolana \u002B 0.75)",
           "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B (d\u0142Spodni - g\u0142\u0119boko\u015B\u0107Siedzenia)*0.48",
           "isConstruction": false
         },
         {
           "name": "HO",
-          "x": "CR.x \u002B po\u0142Do\u0142u",
+          "x": "CR.x \u002B (po\u0142Do\u0142u \u002B 0.75)",
           "y": "d\u0142Spodni",
           "isConstruction": false
         },
         {
           "name": "HI",
-          "x": "CR.x - po\u0142Do\u0142u",
+          "x": "CR.x - (po\u0142Do\u0142u \u002B 0.75)",
           "y": "d\u0142Spodni",
           "isConstruction": false
         },
         {
           "name": "KI",
-          "x": "CR.x - po\u0142Kolana",
+          "x": "CR.x - (po\u0142Kolana \u002B 0.75)",
           "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B (d\u0142Spodni - g\u0142\u0119boko\u015B\u0107Siedzenia)*0.48",
           "isConstruction": false
         },
@@ -511,9 +518,15 @@
           "isConstruction": true
         },
         {
+          "name": "kc",
+          "x": "CX.x \u002B (KI.y - CX.y)*0.2*tan(10)",
+          "y": "CX.y \u002B (KI.y - CX.y)*0.2",
+          "isConstruction": true
+        },
+        {
           "name": "ki",
-          "x": "CR.x - po\u0142Kolana*1.15",
-          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B 8",
+          "x": "KI.x \u002B (KI.x - HI.x)*0.35",
+          "y": "KI.y - (HI.y - KI.y)*0.35",
           "isConstruction": true
         },
         {
@@ -605,10 +618,11 @@
           "label": "szew wewn."
         },
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "KI",
           "to": "CX",
           "control1": "ki",
+          "control2": "kc",
           "isFold": false,
           "label": "szew wewn."
         },
@@ -1153,43 +1167,49 @@
       "cutOnFold": false,
       "mirroredPair": true,
       "seamAllowance": "1",
-      "notes": "Naszyte na worek \u2013 wida\u0107 je w wej\u015Bciu kieszeni.",
-      "layoutX": 1.5,
+      "notes": "Naszyte na worek. Zast\u0119puje odci\u0119ty r\u00F3g przodu i wida\u0107 je w wej\u015Bciu kieszeni.",
+      "layoutX": -15.8,
       "layoutY": 161.6,
       "points": [
         {
           "name": "A",
-          "x": "0",
+          "x": "front.P1.x - 3",
           "y": "0",
           "isConstruction": false
         },
         {
-          "name": "B",
-          "x": "11",
+          "name": "WS",
+          "x": "front.WS.x",
           "y": "0",
           "isConstruction": false
         },
         {
-          "name": "C",
-          "x": "14",
-          "y": "20",
+          "name": "H",
+          "x": "front.H.x",
+          "y": "front.H.y",
           "isConstruction": false
         },
         {
-          "name": "D",
-          "x": "8",
-          "y": "20",
+          "name": "E",
+          "x": "H.x - 5",
+          "y": "H.y",
           "isConstruction": false
+        },
+        {
+          "name": "hs",
+          "x": "front.hs.x",
+          "y": "front.hs.y",
+          "isConstruction": true
         },
         {
           "name": "G1",
-          "x": "8",
+          "x": "H.x - 3.5",
           "y": "3",
           "isConstruction": true
         },
         {
           "name": "G2",
-          "x": "8",
+          "x": "H.x - 3.5",
           "y": "18",
           "isConstruction": true
         }
@@ -1198,30 +1218,33 @@
         {
           "kind": "Line",
           "from": "A",
-          "to": "B",
+          "to": "WS",
           "isFold": false,
-          "label": ""
+          "label": "talia"
+        },
+        {
+          "kind": "Quadratic",
+          "from": "WS",
+          "to": "H",
+          "control1": "hs",
+          "isFold": false,
+          "label": "bok"
         },
         {
           "kind": "Line",
-          "from": "B",
-          "to": "C",
+          "from": "H",
+          "to": "E",
+          "seamAllowance": "0.5",
           "isFold": false,
-          "label": ""
+          "label": "d\u00F3\u0142"
         },
         {
           "kind": "Line",
-          "from": "C",
-          "to": "D",
-          "isFold": false,
-          "label": ""
-        },
-        {
-          "kind": "Line",
-          "from": "D",
+          "from": "E",
           "to": "A",
+          "seamAllowance": "0.5",
           "isFold": false,
-          "label": ""
+          "label": "brzeg wewn\u0119trzny"
         }
       ],
       "internalLines": [],
@@ -1248,7 +1271,7 @@
       "mirroredPair": false,
       "seamAllowance": "0.5",
       "notes": "",
-      "layoutX": 25.1,
+      "layoutX": 19.7,
       "layoutY": 161.1,
       "points": [
         {
@@ -1620,7 +1643,7 @@
     },
     {
       "title": "Kieszenie sko\u015Bne",
-      "body": "1. Przy\u0142\u00F3\u017C worek kieszeni do sko\u015Bnego wej\u015Bcia przodu prawymi stronami i przyszyj.\n2. Przytnij naddatek do 5 mm, podkr\u00F3j (przeszyj worek przy szwie, naddatki do worka), \u017Ceby worek nie wychodzi\u0142 na wierzch.\n3. Wywr\u00F3\u0107 worek na lew\u0105 stron\u0119, zaprasuj wej\u015Bcie i przestebnuj **6 mm** od brzegu.\n4. Na drug\u0105 cz\u0119\u015B\u0107 worka naszyj ob\u0142o\u017Cenie z diagonalu, do\u0142\u00F3\u017C j\u0105 pod wej\u015Bcie i zszyj worek dooko\u0142a.\n5. Fastryguj g\u00F3r\u0119 i bok kieszeni do przodu w naddatku.",
+      "body": "1. Przenie\u015B na prz\u00F3d sko\u015Bn\u0105 lini\u0119 kieszeni i **odetnij r\u00F3g 1 cm nad ni\u0105** \u2013 ten centymetr to naddatek. R\u00F3g zast\u0105pi ob\u0142o\u017Cenie.\n2. Przy\u0142\u00F3\u017C worek kieszeni do sko\u015Bnego brzegu prawymi stronami i przyszyj na 1 cm, dok\u0142adnie po linii.\n3. Przytnij naddatek do 5 mm, skieruj go na worek i przeszyj worek 2 mm od szwu, \u017Ceby nie wychodzi\u0142 na wierzch.\n4. Wywr\u00F3\u0107 worek na lew\u0105 stron\u0119, zaprasuj wej\u015Bcie i przestebnuj **6 mm** od brzegu.\n5. Ob\u0142o\u017Cenie z diagonalu naszyj na drug\u0105 cz\u0119\u015B\u0107 worka, r\u00F3wno z g\u00F3r\u0105 i bokiem. Pod\u0142\u00F3\u017C je pod wej\u015Bcie tak, \u017Ceby talia i bok\n   ob\u0142o\u017Cenia uzupe\u0142ni\u0142y odci\u0119ty r\u00F3g, i zszyj worek dooko\u0142a.\n6. Sfastryguj g\u00F3r\u0119 i bok kieszeni z przodem w naddatku.",
       "pieces": [
         "front",
         "pocketBag",
@@ -1778,7 +1801,7 @@
     },
     {
       "title": "Boki i szwy wewn\u0119trzne",
-      "body": "1. Przy\u0142\u00F3\u017C prz\u00F3d do ty\u0142u prawymi stronami, dopasuj naci\u0119cia (biodro, kolano). Zszyj szew boczny.\n2. Rozprasuj naddatki na r\u0119kawnicy.\n3. Zszyj szwy wewn\u0119trzne nogawek od kroku do do\u0142u \u2013 **szew ty\u0142u jest nieco kr\u00F3tszy**, lekko naci\u0105gnij ty\u0142\n   w okolicy kolana, \u017Ceby nogawka dobrze si\u0119 uk\u0142ada\u0142a.\n4. Rozprasuj, zaprasuj kanty: prz\u00F3d nogawki sk\u0142adamy na linii nitki prostej.",
+      "body": "1. Przy\u0142\u00F3\u017C prz\u00F3d do ty\u0142u prawymi stronami, dopasuj naci\u0119cia (biodro, kolano). Zszyj szew boczny.\n2. Rozprasuj naddatki na r\u0119kawnicy.\n3. Zszyj szwy wewn\u0119trzne nogawek od kroku do do\u0142u . Nad kolanem lekko **naci\u0105gnij ty\u0142**,\n   wtedy nogawka dobrze uk\u0142ada si\u0119 pod po\u015Bladkiem.\n4. Rozprasuj, zaprasuj kanty: prz\u00F3d nogawki sk\u0142adamy na linii nitki prostej.",
       "pieces": [
         "front",
         "back"

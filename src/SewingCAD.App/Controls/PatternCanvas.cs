@@ -1030,96 +1030,87 @@ public sealed class PatternCanvas : Control
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        if (Editor is not { } ed) return;
-        switch (e.Key)
+        if (Editor == null) return;
+        if (e.Key == Key.Space)
         {
-            case Key.Space:
-                _spaceDown = true;
-                Cursor = new Cursor(StandardCursorType.Hand);
-                e.Handled = true;
-                break;
+            _spaceDown = true;
+            Cursor = new Cursor(StandardCursorType.Hand);
+            e.Handled = true;
+        }
+        else e.Handled = HandleShortcut(e.Key, e.KeyModifiers);
+    }
+
+    /// <summary>A key of the drawing tools; the view passes them on when the focus is elsewhere on the pattern tab.</summary>
+    public bool HandleShortcut(Key key, KeyModifiers modifiers)
+    {
+        if (Editor is not { } ed) return false;
+        switch (key)
+        {
             case Key.Enter when ed.Tool == EditorTool.Pen:
                 ResetTool();
                 InvalidateVisual();
-                e.Handled = true;
-                break;
-            case Key.V when e.KeyModifiers == KeyModifiers.None:
+                return true;
+            case Key.V when modifiers == KeyModifiers.None:
                 ed.Tool = EditorTool.Select;
-                e.Handled = true;
-                break;
-            case Key.P when e.KeyModifiers == KeyModifiers.None:
+                return true;
+            case Key.P when modifiers == KeyModifiers.None:
                 ed.Tool = EditorTool.Pen;
-                e.Handled = true;
-                break;
-            case Key.S when e.KeyModifiers == KeyModifiers.None:
+                return true;
+            case Key.S when modifiers == KeyModifiers.None:
                 ed.Tool = EditorTool.Seam;
-                e.Handled = true;
-                break;
-            case Key.M when e.KeyModifiers == KeyModifiers.None:
+                return true;
+            case Key.M when modifiers == KeyModifiers.None:
                 ed.Tool = EditorTool.Measure;
-                e.Handled = true;
-                break;
-            case Key.D when e.KeyModifiers == KeyModifiers.None:
+                return true;
+            case Key.D when modifiers == KeyModifiers.None:
                 ed.Tool = EditorTool.Dart;
-                e.Handled = true;
-                break;
-            case Key.X when e.KeyModifiers == KeyModifiers.None:
+                return true;
+            case Key.X when modifiers == KeyModifiers.None:
                 ed.Tool = EditorTool.Slash;
-                e.Handled = true;
-                break;
+                return true;
             case Key.Delete when ed.PickedDart != null:
                 ed.RemovePickedDart();
-                e.Handled = true;
-                break;
-            case Key.A when e.KeyModifiers == KeyModifiers.Control && ed.CurrentPiece is { } all:
+                return true;
+            case Key.A when modifiers == KeyModifiers.Control && ed.CurrentPiece is { } all:
                 ed.Tool = EditorTool.Select;
                 ed.SelectPoints(all.Points.Where(pt => !pt.IsHidden).Select(pt => pt.Name));
-                e.Handled = true;
-                break;
+                return true;
             case Key.Escape when ed.Tool is EditorTool.Dart or EditorTool.Slash && ed.ClearConstruction():
-                e.Handled = true;
-                break;
+                return true;
             case Key.Escape when ed.Tool == EditorTool.Seam && ed.ClearSeamDraft():
-                e.Handled = true;
-                break;
+                return true;
             case Key.Escape when ed.Tool == EditorTool.Measure && _measureStart != null:
                 _measureStart = _measureEnd = null;
                 InvalidateVisual();
-                e.Handled = true;
-                break;
+                return true;
             case Key.Escape when ed.Tool == EditorTool.Select:
                 ed.SelectedPointName = null;
                 ed.SelectedEdgeIndex = -1;
-                e.Handled = true;
-                break;
+                return true;
             case Key.Escape when ed.Tool == EditorTool.Pen && _penPrev != null:
                 ResetTool();
                 InvalidateVisual();
-                e.Handled = true;
-                break;
+                return true;
             case Key.Escape:
                 _lineStart = null;
                 ed.Tool = EditorTool.Select;
                 InvalidateVisual();
-                e.Handled = true;
-                break;
+                return true;
             case Key.Delete when ed.SelectedPointName != null && ed.CurrentPiece != null:
                 ed.RemoveSelectedPoints();
-                e.Handled = true;
-                break;
+                return true;
             case Key.Left or Key.Right or Key.Up or Key.Down when ed.SelectedPointName != null && ed.CurrentPiece != null:
             {
-                var step = e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? 1 : 0.1;
-                var (dx, dy) = e.Key switch { Key.Left => (-step, 0.0), Key.Right => (step, 0.0), Key.Up => (0.0, -step), _ => (0.0, step) };
+                var step = modifiers.HasFlag(KeyModifiers.Shift) ? 1 : 0.1;
+                var (dx, dy) = key switch { Key.Left => (-step, 0.0), Key.Right => (step, 0.0), Key.Up => (0.0, -step), _ => (0.0, step) };
                 ed.MoveSelectedPoints(dx, dy);
-                e.Handled = true;
-                break;
+                return true;
             }
             case Key.F:
                 ZoomToFit();
-                e.Handled = true;
-                break;
+                return true;
         }
+        return false;
     }
 
     protected override void OnKeyUp(KeyEventArgs e)

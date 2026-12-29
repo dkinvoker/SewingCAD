@@ -201,7 +201,7 @@
       "seamAllowance": "1",
       "notes": "",
       "layoutX": 0,
-      "layoutY": 1.9,
+      "layoutY": 1.1,
       "points": [
         {
           "name": "CN",
@@ -217,8 +217,8 @@
         },
         {
           "name": "SH",
-          "x": "NS.x \u002B 4.5",
-          "y": "3",
+          "x": "NS.x \u002B (4.5)*cos(21)",
+          "y": "(4.5)*sin(21)",
           "isConstruction": false
         },
         {
@@ -230,7 +230,7 @@
         {
           "name": "HS",
           "x": "q \u002B 1",
-          "y": "d\u0142ugo\u015B\u0107",
+          "y": "d\u0142ugo\u015B\u0107 - (1)*HS.x*0.3/((d\u0142ugo\u015B\u0107) - AP.y)",
           "isConstruction": false
         },
         {
@@ -241,26 +241,38 @@
         },
         {
           "name": "nc",
-          "x": "NS.x",
+          "x": "NS.x*0.6",
           "y": "CN.y",
           "isConstruction": true
         },
         {
+          "name": "ns",
+          "x": "NS.x - CN.y*0.6*tan(21)",
+          "y": "CN.y*0.6",
+          "isConstruction": true
+        },
+        {
           "name": "a1",
-          "x": "SH.x - 0.6",
-          "y": "SH.y \u002B (AP.y - SH.y) * 0.45",
+          "x": "SH.x - (AP.y - SH.y)*0.35*tan(21)",
+          "y": "SH.y \u002B (AP.y - SH.y)*0.35",
           "isConstruction": true
         },
         {
           "name": "a2",
-          "x": "AP.x - (AP.x - SH.x) * 0.9 - 0.5",
+          "x": "AP.x - (AP.x - SH.x)*0.5 - (AP.y - SH.y)*0.35",
           "y": "AP.y",
           "isConstruction": true
         },
         {
+          "name": "hs",
+          "x": "HS.x*(1 - 0.3)",
+          "y": "HS.y \u002B HS.x*0.3*(HS.x - AP.x)/(HS.y - AP.y)",
+          "isConstruction": true
+        },
+        {
           "name": "hc",
-          "x": "q * 0.55",
-          "y": "d\u0142ugo\u015B\u0107 \u002B 0",
+          "x": "HS.x*0.35",
+          "y": "CH.y",
           "isConstruction": true
         },
         {
@@ -278,10 +290,12 @@
       ],
       "outline": [
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "CN",
           "to": "NS",
           "control1": "nc",
+          "control2": "ns",
+          "seamAllowance": "0.6",
           "isFold": false,
           "label": "dekolt"
         },
@@ -298,6 +312,7 @@
           "to": "AP",
           "control1": "a1",
           "control2": "a2",
+          "seamAllowance": "0.6",
           "isFold": false,
           "label": "pacha"
         },
@@ -309,10 +324,11 @@
           "label": "bok"
         },
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "HS",
           "to": "CH",
-          "control1": "hc",
+          "control1": "hs",
+          "control2": "hc",
           "seamAllowance": "2",
           "isFold": false,
           "label": "d\u00F3\u0142"
@@ -352,7 +368,7 @@
       "seamAllowance": "1",
       "notes": "",
       "layoutX": 36.5,
-      "layoutY": 1.8,
+      "layoutY": 1.1,
       "points": [
         {
           "name": "CN",
@@ -368,8 +384,8 @@
         },
         {
           "name": "SH",
-          "x": "NS.x \u002B 4.5",
-          "y": "3",
+          "x": "NS.x \u002B (4.5)*cos(15)",
+          "y": "(4.5)*sin(15)",
           "isConstruction": false
         },
         {
@@ -381,7 +397,7 @@
         {
           "name": "HS",
           "x": "q \u002B 1",
-          "y": "d\u0142ugo\u015B\u0107",
+          "y": "d\u0142ugo\u015B\u0107 - (1)*HS.x*0.3/((d\u0142ugo\u015B\u0107) - AP.y)",
           "isConstruction": false
         },
         {
@@ -392,26 +408,38 @@
         },
         {
           "name": "nc",
-          "x": "NS.x",
+          "x": "NS.x*0.6",
           "y": "CN.y",
           "isConstruction": true
         },
         {
+          "name": "ns",
+          "x": "NS.x - CN.y*0.6*tan(15)",
+          "y": "CN.y*0.6",
+          "isConstruction": true
+        },
+        {
           "name": "a1",
-          "x": "SH.x - 0.6",
-          "y": "SH.y \u002B (AP.y - SH.y) * 0.45",
+          "x": "SH.x - (AP.y - SH.y)*0.35*tan(15)",
+          "y": "SH.y \u002B (AP.y - SH.y)*0.35",
           "isConstruction": true
         },
         {
           "name": "a2",
-          "x": "AP.x - (AP.x - SH.x) * 0.9 - 0.5",
+          "x": "AP.x - (AP.x - SH.x)*0.5 - (AP.y - SH.y)*0.2",
           "y": "AP.y",
           "isConstruction": true
         },
         {
+          "name": "hs",
+          "x": "HS.x*(1 - 0.3)",
+          "y": "HS.y \u002B HS.x*0.3*(HS.x - AP.x)/(HS.y - AP.y)",
+          "isConstruction": true
+        },
+        {
           "name": "hc",
-          "x": "q * 0.55",
-          "y": "d\u0142ugo\u015B\u0107 \u002B 0",
+          "x": "HS.x*0.35",
+          "y": "CH.y",
           "isConstruction": true
         },
         {
@@ -429,10 +457,12 @@
       ],
       "outline": [
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "CN",
           "to": "NS",
           "control1": "nc",
+          "control2": "ns",
+          "seamAllowance": "0.6",
           "isFold": false,
           "label": "dekolt"
         },
@@ -449,6 +479,7 @@
           "to": "AP",
           "control1": "a1",
           "control2": "a2",
+          "seamAllowance": "0.6",
           "isFold": false,
           "label": "pacha"
         },
@@ -460,10 +491,11 @@
           "label": "bok"
         },
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "HS",
           "to": "CH",
-          "control1": "hc",
+          "control1": "hs",
+          "control2": "hc",
           "seamAllowance": "2",
           "isFold": false,
           "label": "d\u00F3\u0142"
@@ -597,7 +629,7 @@
       "seamAllowance": "0",
       "notes": "90% d\u0142ugo\u015Bci podkroju. Ko\u0144ce zszywa si\u0119 razem z bokami.",
       "layoutX": 0,
-      "layoutY": 84.8,
+      "layoutY": 84.1,
       "points": [
         {
           "name": "A",

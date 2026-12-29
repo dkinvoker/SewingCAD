@@ -20,6 +20,7 @@ public sealed partial class MainViewModel : ViewModelBase
         _settingsPath = settingsPath;
         Dialogs = dialogs ?? new AvaloniaDialogs();
         Settings = AppSettings.Load(settingsPath);
+        People = PeopleLibrary.Load(PeopleLibrary.PathFor(settingsPath));
         Recovery = new Recovery(Path.Combine(Path.GetDirectoryName(settingsPath ?? AppSettings.DefaultPath)!, "recovery"));
         Loc.Instance.Language = string.IsNullOrEmpty(Settings.Language) ? Loc.DetectSystemLanguage() : Settings.Language;
         ApplyTheme(Settings.Theme);
@@ -100,6 +101,47 @@ public sealed partial class MainViewModel : ViewModelBase
     }
 
     public IDialogs Dialogs { get; }
+    internal string? SettingsPath => _settingsPath;
+
+    /// <summary>The user's own people and their measurements.</summary>
+    public PeopleLibrary People { get; }
+
+    /// <summary>"My measurements" shown over the start page or the editor.</summary>
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(HasOverlay))] private PeopleViewModel? _peoplePage;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(HasOverlay))] private bool _showShortcuts;
+    public bool HasOverlay => PeoplePage != null || ShowShortcuts;
+
+    partial void OnPeoplePageChanged(PeopleViewModel? oldValue, PeopleViewModel? newValue)
+    {
+        if (newValue != null) Editor?.CommitPendingEdits();
+        else if (oldValue != null) Editor?.RefreshPeople();
+    }
+
+    [RelayCommand]
+    public void ShowPeople()
+    {
+        ShowShortcuts = false;
+        Editor?.CommitPendingEdits();
+        var editor = Editor;
+        PeoplePage = new PeopleViewModel(this, editor is { CanFitPeople: true } ? editor.ApplyPerson : null);
+    }
+
+    /// <summary>"Sew for me" on a sample: straight away with one person, otherwise through the form.</summary>
+    public void SewSample(string id, Person? person)
+    {
+        if (person == null && People.People is [{ Values.Count: > 0 } only]) person = only;
+        if (person is { Values.Count: > 0 }) OpenSampleFor(id, person);
+        else PeoplePage = new PeopleViewModel(this, p => OpenSampleFor(id, p));
+    }
+
+    private void OpenSampleFor(string id, Person person)
+    {
+        OpenSample(id);
+        Editor?.ApplyPerson(person);
+    }
+
+    [RelayCommand]
+    public void ToggleShortcuts() => ShowShortcuts = !ShowShortcuts && PeoplePage == null;
     public AppSettings Settings { get; }
     public StartViewModel Start { get; }
     public UpdateService Updates { get; }
@@ -117,6 +159,8 @@ public sealed partial class MainViewModel : ViewModelBase
             old.StopWatching();
             Recovery.Delete(old.RecoveryId);
         }
+        // e.g. a file dropped on the window while "My measurements" is shown
+        PeoplePage?.Close();
         OnPropertyChanged(nameof(Editor));
         OnPropertyChanged(nameof(Title));
     }
@@ -362,6 +406,11 @@ public sealed partial class StartViewModel(MainViewModel main) : ViewModelBase
         public string Category => Info.Category;
         public string Stars => new string('●', Info.Difficulty) + new string('○', Math.Max(0, 5 - Info.Difficulty));
         public string Audience => Info.Audience;
+        /// <summary>Has body measurements, so "Sew for me" makes sense.</summary>
+        public bool Fits => Info.Fits;
+
+        [RelayCommand]
+        private void SewForMe() => owner.Main.SewSample(Info.Id, null);
 
         [RelayCommand]
         private void Open() => owner.Main.OpenSample(Info.Id);

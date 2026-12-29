@@ -112,13 +112,13 @@
       "description": "Szeroko\u015B\u0107 r\u0119kawa"
     },
     {
-      "name": "podkr\u00F3jPachy",
-      "formula": "(front.SH.len \u002B back.SH.len)/2",
-      "description": "Podkr\u00F3j pachy (\u015Brednia przodu i ty\u0142u)"
+      "name": "szczytG\u0142\u00F3wki",
+      "formula": "szerR\u0119kawa/2 \u002B ((back.SH.len/1.027)^2 - (front.SH.len/1.04)^2)/(2*szerR\u0119kawa)",
+      "description": "Szczyt g\u0142\u00F3wki od tylnej pachy"
     },
     {
       "name": "wysG\u0142\u00F3wki",
-      "formula": "sqrt(max((podkr\u00F3jPachy/1.016)^2 - (szerR\u0119kawa/2)^2; 16))",
+      "formula": "sqrt(max((back.SH.len/1.027)^2 - szczytG\u0142\u00F3wki^2; 16))",
       "description": "Wysoko\u015B\u0107 g\u0142\u00F3wki dopasowana do podkroju"
     },
     {
@@ -242,8 +242,8 @@
         },
         {
           "name": "SH",
-          "x": "NS.x \u002B rami\u0119",
-          "y": "4.5",
+          "x": "NS.x \u002B (rami\u0119)*cos(21)",
+          "y": "(rami\u0119)*sin(21)",
           "isConstruction": false
         },
         {
@@ -255,7 +255,7 @@
         {
           "name": "HS",
           "x": "q \u002B 0.5",
-          "y": "d\u0142ugo\u015B\u0107",
+          "y": "d\u0142ugo\u015B\u0107 - (0.5)*HS.x*0.3/((d\u0142ugo\u015B\u0107) - AP.y)",
           "isConstruction": false
         },
         {
@@ -266,26 +266,38 @@
         },
         {
           "name": "nc",
-          "x": "NS.x",
+          "x": "NS.x*0.6",
           "y": "CN.y",
           "isConstruction": true
         },
         {
+          "name": "ns",
+          "x": "NS.x - CN.y*0.6*tan(21)",
+          "y": "CN.y*0.6",
+          "isConstruction": true
+        },
+        {
           "name": "a1",
-          "x": "SH.x - 0.6",
-          "y": "SH.y \u002B (AP.y - SH.y) * 0.45",
+          "x": "SH.x - (AP.y - SH.y)*0.35*tan(21)",
+          "y": "SH.y \u002B (AP.y - SH.y)*0.35",
           "isConstruction": true
         },
         {
           "name": "a2",
-          "x": "AP.x - (AP.x - SH.x) * 0.9 - 0.5",
+          "x": "AP.x - (AP.x - SH.x)*0.2 - (AP.y - SH.y)*0.35",
           "y": "AP.y",
           "isConstruction": true
         },
         {
+          "name": "hs",
+          "x": "HS.x*(1 - 0.3)",
+          "y": "HS.y \u002B HS.x*0.3*(HS.x - AP.x)/(HS.y - AP.y)",
+          "isConstruction": true
+        },
+        {
           "name": "hc",
-          "x": "q * 0.55",
-          "y": "d\u0142ugo\u015B\u0107 \u002B 0",
+          "x": "HS.x*0.35",
+          "y": "CH.y",
           "isConstruction": true
         },
         {
@@ -311,14 +323,33 @@
           "x": "0",
           "y": "CN.y \u002B 14",
           "isConstruction": false
+        },
+        {
+          "name": "P3",
+          "x": "1.5",
+          "y": "CN.y",
+          "isConstruction": false
+        },
+        {
+          "name": "P4",
+          "x": "1.5",
+          "y": "P2.y",
+          "isConstruction": false
+        },
+        {
+          "name": "N1",
+          "x": "SH.x*0.02 \u002B a1.x*0.1611 \u002B a2.x*0.4323 \u002B AP.x*0.3866",
+          "y": "SH.y*0.02 \u002B a1.y*0.1611 \u002B a2.y*0.4323 \u002B AP.y*0.3866",
+          "isConstruction": true
         }
       ],
       "outline": [
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "CN",
           "to": "NS",
           "control1": "nc",
+          "control2": "ns",
           "isFold": false,
           "label": "dekolt"
         },
@@ -346,10 +377,11 @@
           "label": "bok"
         },
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "HS",
           "to": "CH",
-          "control1": "hc",
+          "control1": "hs",
+          "control2": "hc",
           "seamAllowance": "2.5",
           "isFold": false,
           "label": "d\u00F3\u0142"
@@ -369,10 +401,18 @@
           "to": "P2",
           "isFold": false,
           "label": "rozci\u0119cie listwy"
+        },
+        {
+          "kind": "Line",
+          "from": "P3",
+          "to": "P4",
+          "isFold": false,
+          "label": "szew listwy"
         }
       ],
       "notches": [
-        "AP"
+        "AP",
+        "N1"
       ],
       "grainline": [
         "G1",
@@ -397,7 +437,7 @@
       "seamAllowance": "1",
       "notes": "",
       "layoutX": 37.5,
-      "layoutY": 1.3,
+      "layoutY": 1.2,
       "points": [
         {
           "name": "CN",
@@ -413,8 +453,8 @@
         },
         {
           "name": "SH",
-          "x": "NS.x \u002B rami\u0119",
-          "y": "4.5",
+          "x": "NS.x \u002B (rami\u0119)*cos(15)",
+          "y": "(rami\u0119)*sin(15)",
           "isConstruction": false
         },
         {
@@ -426,7 +466,7 @@
         {
           "name": "HS",
           "x": "q \u002B 0.5",
-          "y": "d\u0142ugo\u015B\u0107",
+          "y": "d\u0142ugo\u015B\u0107 - (0.5)*HS.x*0.3/((d\u0142ugo\u015B\u0107) - AP.y)",
           "isConstruction": false
         },
         {
@@ -437,26 +477,38 @@
         },
         {
           "name": "nc",
-          "x": "NS.x",
+          "x": "NS.x*0.6",
           "y": "CN.y",
           "isConstruction": true
         },
         {
+          "name": "ns",
+          "x": "NS.x - CN.y*0.6*tan(15)",
+          "y": "CN.y*0.6",
+          "isConstruction": true
+        },
+        {
           "name": "a1",
-          "x": "SH.x - 0.6",
-          "y": "SH.y \u002B (AP.y - SH.y) * 0.45",
+          "x": "SH.x - (AP.y - SH.y)*0.35*tan(15)",
+          "y": "SH.y \u002B (AP.y - SH.y)*0.35",
           "isConstruction": true
         },
         {
           "name": "a2",
-          "x": "AP.x - (AP.x - SH.x) * 0.9 - 0.5",
+          "x": "AP.x - (AP.x - SH.x)*0.2 - (AP.y - SH.y)*0.2",
           "y": "AP.y",
           "isConstruction": true
         },
         {
+          "name": "hs",
+          "x": "HS.x*(1 - 0.3)",
+          "y": "HS.y \u002B HS.x*0.3*(HS.x - AP.x)/(HS.y - AP.y)",
+          "isConstruction": true
+        },
+        {
           "name": "hc",
-          "x": "q * 0.55",
-          "y": "d\u0142ugo\u015B\u0107 \u002B 3",
+          "x": "HS.x*0.35",
+          "y": "CH.y",
           "isConstruction": true
         },
         {
@@ -470,14 +522,27 @@
           "x": "q * 0.45",
           "y": "d\u0142ugo\u015B\u0107 - 8",
           "isConstruction": true
+        },
+        {
+          "name": "N2",
+          "x": "SH.x*0.033 \u002B a1.x*0.2096 \u002B a2.x*0.444 \u002B AP.x*0.3134",
+          "y": "SH.y*0.033 \u002B a1.y*0.2096 \u002B a2.y*0.444 \u002B AP.y*0.3134",
+          "isConstruction": true
+        },
+        {
+          "name": "N3",
+          "x": "SH.x*0.0477 \u002B a1.x*0.2516 \u002B a2.x*0.4419 \u002B AP.x*0.2588",
+          "y": "SH.y*0.0477 \u002B a1.y*0.2516 \u002B a2.y*0.4419 \u002B AP.y*0.2588",
+          "isConstruction": true
         }
       ],
       "outline": [
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "CN",
           "to": "NS",
           "control1": "nc",
+          "control2": "ns",
           "isFold": false,
           "label": "dekolt"
         },
@@ -505,10 +570,11 @@
           "label": "bok"
         },
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "HS",
           "to": "CH",
-          "control1": "hc",
+          "control1": "hs",
+          "control2": "hc",
           "seamAllowance": "2.5",
           "isFold": false,
           "label": "d\u00F3\u0142"
@@ -523,7 +589,9 @@
       ],
       "internalLines": [],
       "notches": [
-        "AP"
+        "AP",
+        "N2",
+        "N3"
       ],
       "grainline": [
         "G1",
@@ -558,7 +626,7 @@
         },
         {
           "name": "CT",
-          "x": "szerR\u0119kawa/2",
+          "x": "szczytG\u0142\u00F3wki",
           "y": "0",
           "isConstruction": false
         },
@@ -582,26 +650,26 @@
         },
         {
           "name": "l1",
-          "x": "szerR\u0119kawa*0.2",
-          "y": "wysG\u0142\u00F3wki*0.8",
+          "x": "CT.x*0.4",
+          "y": "wysG\u0142\u00F3wki*0.93",
           "isConstruction": true
         },
         {
           "name": "l2",
-          "x": "szerR\u0119kawa*0.3",
+          "x": "CT.x*0.6",
           "y": "0",
           "isConstruction": true
         },
         {
           "name": "r1",
-          "x": "szerR\u0119kawa*0.7",
+          "x": "CT.x \u002B (R.x - CT.x)*0.42",
           "y": "0",
           "isConstruction": true
         },
         {
           "name": "r2",
-          "x": "szerR\u0119kawa*0.8",
-          "y": "wysG\u0142\u00F3wki*0.8",
+          "x": "CT.x \u002B (R.x - CT.x)*0.52",
+          "y": "wysG\u0142\u00F3wki*0.98",
           "isConstruction": true
         },
         {
@@ -614,6 +682,24 @@
           "name": "G2",
           "x": "szerR\u0119kawa/2",
           "y": "d\u0142R\u0119kawa - 5",
+          "isConstruction": true
+        },
+        {
+          "name": "N1",
+          "x": "CT.x*0.0137 \u002B r1.x*0.1304 \u002B r2.x*0.4152 \u002B R.x*0.4407",
+          "y": "CT.y*0.0137 \u002B r1.y*0.1304 \u002B r2.y*0.4152 \u002B R.y*0.4407",
+          "isConstruction": true
+        },
+        {
+          "name": "N2",
+          "x": "L.x*0.4168 \u002B l1.x*0.4235 \u002B l2.x*0.1434 \u002B CT.x*0.0162",
+          "y": "L.y*0.4168 \u002B l1.y*0.4235 \u002B l2.y*0.1434 \u002B CT.y*0.0162",
+          "isConstruction": true
+        },
+        {
+          "name": "N3",
+          "x": "L.x*0.3534 \u002B l1.x*0.4394 \u002B l2.x*0.1821 \u002B CT.x*0.0252",
+          "y": "L.y*0.3534 \u002B l1.y*0.4394 \u002B l2.y*0.1821 \u002B CT.y*0.0252",
           "isConstruction": true
         }
       ],
@@ -661,7 +747,10 @@
       ],
       "internalLines": [],
       "notches": [
-        "CT"
+        "CT",
+        "N1",
+        "N2",
+        "N3"
       ],
       "grainline": [
         "G1",
@@ -683,10 +772,10 @@
       "cutCount": 1,
       "cutOnFold": false,
       "mirroredPair": false,
-      "seamAllowance": "0.8",
+      "seamAllowance": "1",
       "notes": "",
-      "layoutX": 124.2,
-      "layoutY": 0.8,
+      "layoutX": 124.5,
+      "layoutY": 1,
       "points": [
         {
           "name": "A",
@@ -778,9 +867,9 @@
       "cutOnFold": false,
       "mirroredPair": false,
       "seamAllowance": "1",
-      "notes": "",
+      "notes": "Z\u0142o\u017Cona wzd\u0142u\u017C ma 3 cm szeroko\u015Bci, tyle co okienko w przodzie.",
       "layoutX": 1,
-      "layoutY": 87,
+      "layoutY": 86.9,
       "points": [
         {
           "name": "A",
@@ -790,7 +879,7 @@
         },
         {
           "name": "B",
-          "x": "3",
+          "x": "6",
           "y": "0",
           "isConstruction": false
         },
@@ -1086,7 +1175,7 @@
   "instructions": [
     {
       "title": "Krojenie i flizelina",
-      "body": "1. Pique ma wyra\u017Any pr\u0105\u017Cek \u2013 u\u0142\u00F3\u017C wszystkie elementy tak, \u017Ceby **nitka prosta bieg\u0142a wzd\u0142u\u017C pr\u0105\u017Cka**.\n2. Prz\u00F3d i ty\u0142 tnij z zagi\u0119cia, r\u0119kawy w parze. Ko\u0142nierz dziany jest gotowym elementem \u2013 przytnij go na d\u0142ugo\u015B\u0107.\n3. Na listwy naprasuj flizelin\u0119 do dzianin (elastyczn\u0105), tak\u017Ce na lini\u0119 rozci\u0119cia przodu (pasek 4 cm).\n4. Zaznacz kred\u0105 lini\u0119 rozci\u0119cia listwy na przodzie \u2013 **jeszcze nie tnij**.",
+      "body": "1. Pique ma wyra\u017Any pr\u0105\u017Cek \u2013 u\u0142\u00F3\u017C wszystkie elementy tak, \u017Ceby **nitka prosta bieg\u0142a wzd\u0142u\u017C pr\u0105\u017Cka**.\n2. Prz\u00F3d i ty\u0142 tnij na z\u0142o\u017Ceniu, r\u0119kawy w parze. Ko\u0142nierz dziany jest gotowym elementem \u2013 przytnij go na d\u0142ugo\u015B\u0107.\n3. Na listwy naprasuj flizelin\u0119 do dzianin (elastyczn\u0105), tak\u017Ce na lini\u0119 rozci\u0119cia przodu (pasek 4 cm).\n4. Zaznacz kred\u0105 lini\u0119 rozci\u0119cia listwy na przodzie \u2013 **jeszcze nie tnij**.",
       "pieces": [
         "front",
         "back",
@@ -1129,7 +1218,7 @@
     },
     {
       "title": "Listwa polo",
-      "body": "1. Obie listwy z\u0142\u00F3\u017C wzd\u0142u\u017C na p\u00F3\u0142, lew\u0105 stron\u0105 do \u015Brodka, i zaprasuj. Jeden brzeg podwi\u0144 na 1 cm.\n2. Przy\u0142\u00F3\u017C listwy praw\u0105 stron\u0105 do prawej strony przodu, surowymi brzegami do linii rozci\u0119cia, i przyszyj\n   na 1 cm \u2013 szwy ko\u0144cz\u0105 si\u0119 **dok\u0142adnie na tej samej wysoko\u015Bci**.\n3. Rozetnij prz\u00F3d mi\u0119dzy szwami, a na dole natnij \u201Ejask\u00F3\u0142k\u0119\u201D (litera Y) do samego ko\u0144ca szw\u00F3w.\n4. Prze\u0142\u00F3\u017C listwy na lew\u0105 stron\u0119, zakryj szew podwini\u0119tym brzegiem i przestebnuj 2 mm.\n5. Praw\u0105 listw\u0119 po\u0142\u00F3\u017C na lewej i przeszyj d\u00F3\u0142 listew w prostok\u0105t (z krzy\u017Cykiem dla wzmocnienia).",
+      "body": "1. Obie listwy z\u0142\u00F3\u017C wzd\u0142u\u017C na p\u00F3\u0142, lew\u0105 stron\u0105 do \u015Brodka, i zaprasuj. Jeden d\u0142ugi brzeg podwi\u0144 na 1 cm.\n2. Narysuj na przodzie linie szw\u00F3w listwy: po obu stronach rozci\u0119cia, **1,5 cm od niego**, d\u0142ugo\u015Bci 14 cm.\n3. Przy\u0142\u00F3\u017C listwy praw\u0105 stron\u0105 do prawej strony przodu, surowy brzeg 0,5 cm od linii rozci\u0119cia, i przyszyj na 1 cm,\n   dok\u0142adnie po narysowanych liniach. Oba szwy ko\u0144cz\u0105 si\u0119 **na tej samej wysoko\u015Bci**.\n4. Rozetnij prz\u00F3d wzd\u0142u\u017C linii, 1 cm przed ko\u0144cem szw\u00F3w skr\u0119\u0107 no\u017Cyczkami do ich ostatnich \u015Bcieg\u00F3w (litera Y).\n   Powstaje okienko szerokie na 3 cm, czyli na jedn\u0105 listw\u0119.\n5. Odwr\u00F3\u0107 listwy w stron\u0119 okienka, zakryj szwy podwini\u0119tym brzegiem i przestebnuj 2 mm od kraw\u0119dzi.\n6. Lew\u0105 listw\u0119 po\u0142\u00F3\u017C na prawej \u2013 obie wype\u0142niaj\u0105 teraz ca\u0142e okienko. Wsu\u0144 ich dolne ko\u0144ce i tr\u00F3jk\u0105t z naci\u0119cia\n   pod prz\u00F3d i przeszyj w prostok\u0105t z krzy\u017Cykiem.",
       "pieces": [
         "front",
         "placket"
@@ -1199,7 +1288,7 @@
     },
     {
       "title": "Ramiona i ko\u0142nierz",
-      "body": "1. Zszyj ramiona prawymi stronami owerlokiem, wszywaj\u0105c ta\u015Bm\u0119 stabilizuj\u0105c\u0105.\n2. Przypnij ko\u0142nierz do dekoltu od prawej strony \u2013 \u015Brodek ko\u0142nierza na \u015Brodku ty\u0142u, ko\u0144ce **w po\u0142owie\n   szeroko\u015Bci listew**. Zszyj.\n3. Szew na tyle zakryj tasiemk\u0105 karkow\u0105 (odcinek od ramienia do ramienia) i przestebnuj obie jej kraw\u0119dzie.",
+      "body": "1. Zszyj ramiona prawymi stronami owerlokiem, wszywaj\u0105c ta\u015Bm\u0119 stabilizuj\u0105c\u0105.\n2. Przypnij ko\u0142nierz do dekoltu od prawej strony \u2013 \u015Brodek ko\u0142nierza na \u015Brodku ty\u0142u, ko\u0144ce **w po\u0142owie\n   szeroko\u015Bci listew**, czyli na linii \u015Brodka przodu. Zszyj.\n3. Szew na tyle zakryj tasiemk\u0105 karkow\u0105 (odcinek od ramienia do ramienia) i przestebnuj obie jej kraw\u0119dzie.",
       "pieces": [
         "front",
         "back",

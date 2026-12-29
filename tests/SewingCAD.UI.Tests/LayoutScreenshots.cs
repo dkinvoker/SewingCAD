@@ -19,9 +19,9 @@ public class LayoutScreenshots
         GarmentView.Synchronous = true;
         try
         {
-            foreach (var (w, h) in new[] { (1280, 720), (1920, 1080) })
+            foreach (var (w, h) in new[] { (1000, 640), (1280, 720), (1920, 1080) })
             {
-                var vm = new MainViewModel(new FakeDialogs(), Screenshots.TempSettings()) { Language = "pl" };
+                var vm = new MainViewModel(new FakeDialogs(), Screenshots.TempSettings()) { Language = Environment.GetEnvironmentVariable("SEWINGCAD_LAYOUT_LANG") ?? "pl" };
                 // SEWINGCAD_LAYOUT_THEME=Dark captures the dark theme
                 vm.Theme = Environment.GetEnvironmentVariable("SEWINGCAD_LAYOUT_THEME") ?? "Light";
                 var window = new MainWindow { DataContext = vm, Width = w, Height = h };
@@ -35,6 +35,20 @@ public class LayoutScreenshots
                 }
                 Pump();
                 Shot("start");
+                vm.ShowPeople();
+                vm.PeoplePage!.AddCommand.Execute(null);
+                vm.PeoplePage!.Fields.Single(f => f.Key == "waist").Text = "960";
+                vm.PeoplePage!.Fields.Single(f => f.Key == "waist").Validate();
+                vm.PeoplePage!.CurrentField = vm.PeoplePage!.Fields.Single(f => f.Key == "waist");
+                Shot("people");
+                vm.PeoplePage!.Fields.Single(f => f.Key == "waist").Text = "68";
+                vm.PeoplePage!.CurrentField = vm.PeoplePage!.Fields.Single(f => f.Key == "backLength");
+                vm.PeoplePage!.IsMale = true;
+                Shot("people-back");
+                vm.PeoplePage!.CloseCommand.Execute(null);
+                vm.ToggleShortcuts();
+                Shot("shortcuts");
+                vm.ToggleShortcuts();
                 vm.OpenSample("mens-shirt");
                 var ed = vm.Editor!;
                 ed.SelectedPiece = ed.Pieces.First();

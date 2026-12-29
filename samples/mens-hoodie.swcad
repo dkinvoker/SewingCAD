@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 3,
   "summary": "Ciep\u0142a bluza z dres\u00F3wki z kapturem, kieszeni\u0105 kangurk\u0105, \u015Bci\u0105gaczami i haftem na piersi.",
-  "description": "# Bluza z kapturem (hoodie)\n\nWygodna bluza z **dres\u00F3wki p\u0119telkowej lub drapanej**, z dwucz\u0119\u015Bciowym kapturem ze sznurkiem,\nkieszeni\u0105 kangurk\u0105 i \u015Bci\u0105gaczami przy r\u0119kawach i dole. Na piersi haftowany napis.\n\n## Materia\u0142y\n- dres\u00F3wka 280\u2013320 g/m\u00B2,\n- \u015Bci\u0105gacz 1 \u00D7 1,\n- sznurek 140 cm, 2 przelotki metalowe.\n\n## Wskaz\u00F3wki\nDres\u00F3wka ma ograniczon\u0105 rozci\u0105gliwo\u015B\u0107, dlatego luz jest wi\u0119kszy ni\u017C w T-shircie (\u0060luz = 6\u0060).\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Dres\u00F3wka szara melan\u017C (150 cm) | 1,6 m | 1,6 m | 1,7 m | 1,7 m |\n| \u015Aci\u0105gacz (150 cm) | 0,4 m | 0,4 m | 0,4 m | 0,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Bluza z kapturem (hoodie)\n\nWygodna bluza z **dres\u00F3wki p\u0119telkowej lub drapanej**, z dwucz\u0119\u015Bciowym kapturem ze sznurkiem,\nkieszeni\u0105 kangurk\u0105 i \u015Bci\u0105gaczami przy r\u0119kawach i dole. Na piersi haftowany napis.\n\n## Materia\u0142y\n- dres\u00F3wka 280\u2013320 g/m\u00B2,\n- \u015Bci\u0105gacz 1 \u00D7 1,\n- sznurek 140 cm, 2 przelotki metalowe.\n\n## Wskaz\u00F3wki\nDres\u00F3wka ma ograniczon\u0105 rozci\u0105gliwo\u015B\u0107, dlatego luz jest wi\u0119kszy ni\u017C w T-shircie (\u0060luz = 6\u0060).\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Dres\u00F3wka szara melan\u017C (150 cm) | 1,4 m | 1,6 m | 1,7 m | 1,7 m |\n| \u015Aci\u0105gacz (150 cm) | 0,4 m | 0,4 m | 0,4 m | 0,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -117,13 +117,13 @@
       "description": "Szeroko\u015B\u0107 r\u0119kawa"
     },
     {
-      "name": "podkr\u00F3jPachy",
-      "formula": "(front.SH.len \u002B back.SH.len)/2",
-      "description": "Podkr\u00F3j pachy (\u015Brednia przodu i ty\u0142u)"
+      "name": "szczytG\u0142\u00F3wki",
+      "formula": "szerR\u0119kawa/2 \u002B ((back.SH.len/1.027)^2 - (front.SH.len/1.04)^2)/(2*szerR\u0119kawa)",
+      "description": "Szczyt g\u0142\u00F3wki od tylnej pachy"
     },
     {
       "name": "wysG\u0142\u00F3wki",
-      "formula": "sqrt(max((podkr\u00F3jPachy/1.016)^2 - (szerR\u0119kawa/2)^2; 16))",
+      "formula": "sqrt(max((back.SH.len/1.027)^2 - szczytG\u0142\u00F3wki^2; 16))",
       "description": "Wysoko\u015B\u0107 g\u0142\u00F3wki dopasowana do podkroju"
     },
     {
@@ -257,8 +257,8 @@
         },
         {
           "name": "SH",
-          "x": "NS.x \u002B rami\u0119 \u002B 2",
-          "y": "4.5",
+          "x": "NS.x \u002B (rami\u0119 \u002B 2)*cos(21)",
+          "y": "(rami\u0119 \u002B 2)*sin(21)",
           "isConstruction": false
         },
         {
@@ -270,7 +270,7 @@
         {
           "name": "HS",
           "x": "q \u002B -1",
-          "y": "d\u0142ugo\u015B\u0107",
+          "y": "d\u0142ugo\u015B\u0107 - (-1)*HS.x*0.3/((d\u0142ugo\u015B\u0107) - AP.y)",
           "isConstruction": false
         },
         {
@@ -281,26 +281,38 @@
         },
         {
           "name": "nc",
-          "x": "NS.x",
+          "x": "NS.x*0.6",
           "y": "CN.y",
           "isConstruction": true
         },
         {
+          "name": "ns",
+          "x": "NS.x - CN.y*0.6*tan(21)",
+          "y": "CN.y*0.6",
+          "isConstruction": true
+        },
+        {
           "name": "a1",
-          "x": "SH.x - 0.6",
-          "y": "SH.y \u002B (AP.y - SH.y) * 0.45",
+          "x": "SH.x - (AP.y - SH.y)*0.35*tan(21)",
+          "y": "SH.y \u002B (AP.y - SH.y)*0.35",
           "isConstruction": true
         },
         {
           "name": "a2",
-          "x": "AP.x - (AP.x - SH.x) * 0.9 - 0.5",
+          "x": "AP.x - (AP.x - SH.x)*0.2 - (AP.y - SH.y)*0.35",
           "y": "AP.y",
           "isConstruction": true
         },
         {
+          "name": "hs",
+          "x": "HS.x*(1 - 0.3)",
+          "y": "HS.y \u002B HS.x*0.3*(HS.x - AP.x)/(HS.y - AP.y)",
+          "isConstruction": true
+        },
+        {
           "name": "hc",
-          "x": "q * 0.55",
-          "y": "d\u0142ugo\u015B\u0107 \u002B 0",
+          "x": "HS.x*0.35",
+          "y": "CH.y",
           "isConstruction": true
         },
         {
@@ -314,14 +326,21 @@
           "x": "q * 0.45",
           "y": "d\u0142ugo\u015B\u0107 - 8",
           "isConstruction": true
+        },
+        {
+          "name": "N1",
+          "x": "SH.x*0.0181 \u002B a1.x*0.1525 \u002B a2.x*0.4283 \u002B AP.x*0.4011",
+          "y": "SH.y*0.0181 \u002B a1.y*0.1525 \u002B a2.y*0.4283 \u002B AP.y*0.4011",
+          "isConstruction": true
         }
       ],
       "outline": [
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "CN",
           "to": "NS",
           "control1": "nc",
+          "control2": "ns",
           "isFold": false,
           "label": "dekolt"
         },
@@ -349,11 +368,12 @@
           "label": "bok"
         },
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "HS",
           "to": "CH",
-          "control1": "hc",
-          "seamAllowance": "2",
+          "control1": "hs",
+          "control2": "hc",
+          "seamAllowance": "1",
           "isFold": false,
           "label": "d\u00F3\u0142"
         },
@@ -367,7 +387,8 @@
       ],
       "internalLines": [],
       "notches": [
-        "AP"
+        "AP",
+        "N1"
       ],
       "grainline": [
         "G1",
@@ -392,7 +413,7 @@
       "seamAllowance": "1",
       "notes": "",
       "layoutX": 40,
-      "layoutY": 1.3,
+      "layoutY": 1.2,
       "points": [
         {
           "name": "CN",
@@ -408,8 +429,8 @@
         },
         {
           "name": "SH",
-          "x": "NS.x \u002B rami\u0119 \u002B 2",
-          "y": "4.5",
+          "x": "NS.x \u002B (rami\u0119 \u002B 2)*cos(15)",
+          "y": "(rami\u0119 \u002B 2)*sin(15)",
           "isConstruction": false
         },
         {
@@ -421,7 +442,7 @@
         {
           "name": "HS",
           "x": "q \u002B -1",
-          "y": "d\u0142ugo\u015B\u0107",
+          "y": "d\u0142ugo\u015B\u0107 - (-1)*HS.x*0.3/((d\u0142ugo\u015B\u0107) - AP.y)",
           "isConstruction": false
         },
         {
@@ -432,26 +453,38 @@
         },
         {
           "name": "nc",
-          "x": "NS.x",
+          "x": "NS.x*0.6",
           "y": "CN.y",
           "isConstruction": true
         },
         {
+          "name": "ns",
+          "x": "NS.x - CN.y*0.6*tan(15)",
+          "y": "CN.y*0.6",
+          "isConstruction": true
+        },
+        {
           "name": "a1",
-          "x": "SH.x - 0.6",
-          "y": "SH.y \u002B (AP.y - SH.y) * 0.45",
+          "x": "SH.x - (AP.y - SH.y)*0.35*tan(15)",
+          "y": "SH.y \u002B (AP.y - SH.y)*0.35",
           "isConstruction": true
         },
         {
           "name": "a2",
-          "x": "AP.x - (AP.x - SH.x) * 0.9 - 0.5",
+          "x": "AP.x - (AP.x - SH.x)*0.2 - (AP.y - SH.y)*0.2",
           "y": "AP.y",
           "isConstruction": true
         },
         {
+          "name": "hs",
+          "x": "HS.x*(1 - 0.3)",
+          "y": "HS.y \u002B HS.x*0.3*(HS.x - AP.x)/(HS.y - AP.y)",
+          "isConstruction": true
+        },
+        {
           "name": "hc",
-          "x": "q * 0.55",
-          "y": "d\u0142ugo\u015B\u0107 \u002B 0",
+          "x": "HS.x*0.35",
+          "y": "CH.y",
           "isConstruction": true
         },
         {
@@ -465,14 +498,27 @@
           "x": "q * 0.45",
           "y": "d\u0142ugo\u015B\u0107 - 8",
           "isConstruction": true
+        },
+        {
+          "name": "N2",
+          "x": "SH.x*0.0303 \u002B a1.x*0.2007 \u002B a2.x*0.443 \u002B AP.x*0.326",
+          "y": "SH.y*0.0303 \u002B a1.y*0.2007 \u002B a2.y*0.443 \u002B AP.y*0.326",
+          "isConstruction": true
+        },
+        {
+          "name": "N3",
+          "x": "SH.x*0.0438 \u002B a1.x*0.2414 \u002B a2.x*0.4434 \u002B AP.x*0.2715",
+          "y": "SH.y*0.0438 \u002B a1.y*0.2414 \u002B a2.y*0.4434 \u002B AP.y*0.2715",
+          "isConstruction": true
         }
       ],
       "outline": [
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "CN",
           "to": "NS",
           "control1": "nc",
+          "control2": "ns",
           "isFold": false,
           "label": "dekolt"
         },
@@ -500,11 +546,12 @@
           "label": "bok"
         },
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "HS",
           "to": "CH",
-          "control1": "hc",
-          "seamAllowance": "2",
+          "control1": "hs",
+          "control2": "hc",
+          "seamAllowance": "1",
           "isFold": false,
           "label": "d\u00F3\u0142"
         },
@@ -518,7 +565,9 @@
       ],
       "internalLines": [],
       "notches": [
-        "AP"
+        "AP",
+        "N2",
+        "N3"
       ],
       "grainline": [
         "G1",
@@ -553,7 +602,7 @@
         },
         {
           "name": "CT",
-          "x": "szerR\u0119kawa/2",
+          "x": "szczytG\u0142\u00F3wki",
           "y": "0",
           "isConstruction": false
         },
@@ -577,26 +626,26 @@
         },
         {
           "name": "l1",
-          "x": "szerR\u0119kawa*0.2",
-          "y": "wysG\u0142\u00F3wki*0.8",
+          "x": "CT.x*0.4",
+          "y": "wysG\u0142\u00F3wki*0.93",
           "isConstruction": true
         },
         {
           "name": "l2",
-          "x": "szerR\u0119kawa*0.3",
+          "x": "CT.x*0.6",
           "y": "0",
           "isConstruction": true
         },
         {
           "name": "r1",
-          "x": "szerR\u0119kawa*0.7",
+          "x": "CT.x \u002B (R.x - CT.x)*0.42",
           "y": "0",
           "isConstruction": true
         },
         {
           "name": "r2",
-          "x": "szerR\u0119kawa*0.8",
-          "y": "wysG\u0142\u00F3wki*0.8",
+          "x": "CT.x \u002B (R.x - CT.x)*0.52",
+          "y": "wysG\u0142\u00F3wki*0.98",
           "isConstruction": true
         },
         {
@@ -609,6 +658,24 @@
           "name": "G2",
           "x": "szerR\u0119kawa/2",
           "y": "d\u0142R\u0119kawa - 5",
+          "isConstruction": true
+        },
+        {
+          "name": "N1",
+          "x": "CT.x*0.0109 \u002B r1.x*0.115 \u002B r2.x*0.4031 \u002B R.x*0.4709",
+          "y": "CT.y*0.0109 \u002B r1.y*0.115 \u002B r2.y*0.4031 \u002B R.y*0.4709",
+          "isConstruction": true
+        },
+        {
+          "name": "N2",
+          "x": "L.x*0.4425 \u002B l1.x*0.4146 \u002B l2.x*0.1295 \u002B CT.x*0.0135",
+          "y": "L.y*0.4425 \u002B l1.y*0.4146 \u002B l2.y*0.1295 \u002B CT.y*0.0135",
+          "isConstruction": true
+        },
+        {
+          "name": "N3",
+          "x": "L.x*0.3787 \u002B l1.x*0.4342 \u002B l2.x*0.1659 \u002B CT.x*0.0211",
+          "y": "L.y*0.3787 \u002B l1.y*0.4342 \u002B l2.y*0.1659 \u002B CT.y*0.0211",
           "isConstruction": true
         }
       ],
@@ -655,7 +722,10 @@
       ],
       "internalLines": [],
       "notches": [
-        "CT"
+        "CT",
+        "N1",
+        "N2",
+        "N3"
       ],
       "grainline": [
         "G1",
@@ -679,7 +749,7 @@
       "mirroredPair": true,
       "seamAllowance": "1",
       "notes": "",
-      "layoutX": 136.3,
+      "layoutX": 136.4,
       "layoutY": 1.8,
       "points": [
         {
@@ -801,31 +871,31 @@
       "cutOnFold": false,
       "mirroredPair": false,
       "seamAllowance": "1",
-      "notes": "",
+      "notes": "Sko\u015Bne wej\u015Bcia maj\u0105 ponad 15 cm, \u017Ceby zmie\u015Bci\u0142a si\u0119 d\u0142o\u0144.",
       "layoutX": 1,
-      "layoutY": 78.1,
+      "layoutY": 77.4,
       "points": [
         {
           "name": "A",
-          "x": "4",
+          "x": "6",
           "y": "0",
           "isConstruction": false
         },
         {
           "name": "B",
-          "x": "q*1.5 - 4",
+          "x": "q*1.1 - 6",
           "y": "0",
           "isConstruction": false
         },
         {
           "name": "C",
-          "x": "q*1.5",
-          "y": "8",
+          "x": "q*1.1",
+          "y": "14.5",
           "isConstruction": false
         },
         {
           "name": "D",
-          "x": "q*1.5",
+          "x": "q*1.1",
           "y": "22",
           "isConstruction": false
         },
@@ -838,18 +908,18 @@
         {
           "name": "F",
           "x": "0",
-          "y": "8",
+          "y": "14.5",
           "isConstruction": false
         },
         {
           "name": "G1",
-          "x": "q*0.75",
+          "x": "q*0.55",
           "y": "4",
           "isConstruction": true
         },
         {
           "name": "G2",
-          "x": "q*0.75",
+          "x": "q*0.55",
           "y": "18",
           "isConstruction": true
         }
@@ -909,7 +979,7 @@
       "placement": {
         "region": "pocket",
         "top": 44,
-        "offset": -18,
+        "offset": -17,
         "mirror": false,
         "hidden": false,
         "folded": false
@@ -922,10 +992,10 @@
       "cutCount": 2,
       "cutOnFold": false,
       "mirroredPair": false,
-      "seamAllowance": "0.8",
+      "seamAllowance": "1",
       "notes": "",
-      "layoutX": 57.3,
-      "layoutY": 77.9,
+      "layoutX": 45.1,
+      "layoutY": 77.4,
       "points": [
         {
           "name": "A",
@@ -1016,10 +1086,10 @@
       "cutCount": 1,
       "cutOnFold": false,
       "mirroredPair": false,
-      "seamAllowance": "0.8",
+      "seamAllowance": "1",
       "notes": "",
-      "layoutX": 0.8,
-      "layoutY": 109.9,
+      "layoutX": 1,
+      "layoutY": 109.4,
       "points": [
         {
           "name": "A",
@@ -1435,6 +1505,34 @@
     },
     {
       "id": "seam8",
+      "name": "Mankiet w obw\u00F3d",
+      "pieceA": "cuff",
+      "edgeA": 1,
+      "pieceB": "cuff",
+      "edgeB": 3,
+      "moreA": [],
+      "moreB": [],
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam9",
+      "name": "\u015Aci\u0105gacz do\u0142u w obw\u00F3d",
+      "pieceA": "band",
+      "edgeA": 1,
+      "pieceB": "band",
+      "edgeB": 3,
+      "moreA": [],
+      "moreB": [],
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam10",
       "name": "\u015Aci\u0105gacz do\u0142u",
       "pieceA": "band",
       "edgeA": 0,
@@ -1457,7 +1555,7 @@
   "instructions": [
     {
       "title": "Krojenie",
-      "body": "1. Dres\u00F3wka p\u0119telkowa ma praw\u0105 stron\u0119 g\u0142adk\u0105, lew\u0105 \u2013 p\u0119telki lub meszek. Kroimy zawsze **lew\u0105 stron\u0105 do g\u00F3ry**.\n2. Prz\u00F3d, ty\u0142 i kiesze\u0144 tnij z zagi\u0119cia, r\u0119kawy i kaptur w parze.\n3. \u015Aci\u0105gacz (rib) tnij tak, by **rozci\u0105gliwo\u015B\u0107 bieg\u0142a wzd\u0142u\u017C** mankiet\u00F3w i pasa.\n4. Zaznacz naci\u0119cia: \u015Brodek g\u0142\u00F3wki, \u015Brodek przodu i ty\u0142u, po\u0142o\u017Cenie kieszeni (kred\u0105 od prawej strony).",
+      "body": "1. Dres\u00F3wka p\u0119telkowa ma praw\u0105 stron\u0119 g\u0142adk\u0105, lew\u0105 \u2013 p\u0119telki lub meszek. Kroimy zawsze **lew\u0105 stron\u0105 do g\u00F3ry**.\n2. Prz\u00F3d i ty\u0142 tnij na z\u0142o\u017Ceniu, r\u0119kawy i kaptur w parze, kiesze\u0144 z pojedynczej warstwy.\n3. \u015Aci\u0105gacz (rib) tnij tak, by **rozci\u0105gliwo\u015B\u0107 bieg\u0142a wzd\u0142u\u017C** mankiet\u00F3w i pasa.\n4. Zaznacz naci\u0119cia: szczyt g\u0142\u00F3wki, znaki na pachach i g\u0142\u00F3wce (jedno to prz\u00F3d, dwa to ty\u0142), \u015Brodek przodu i ty\u0142u,\n   po\u0142o\u017Cenie kieszeni (kred\u0105 od prawej strony).",
       "pieces": [
         "front",
         "back",
@@ -1814,9 +1912,9 @@
             {
               "type": "arrow",
               "pieceId": "hood",
-              "x": 14.250860944642238,
+              "x": 13.725310086074114,
               "y": 5.300999999999999,
-              "x2": 14.250860944642238,
+              "x2": 13.725310086074114,
               "y2": 5.300999999999999,
               "text": ""
             }
@@ -1909,8 +2007,10 @@
         "back"
       ],
       "seams": [
+        "seam8",
+        "seam9",
         "seam7",
-        "seam8"
+        "seam10"
       ],
       "poses": {},
       "figures": [

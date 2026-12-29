@@ -201,7 +201,7 @@
       "seamAllowance": "1",
       "notes": "",
       "layoutX": 0,
-      "layoutY": 1.3,
+      "layoutY": 1.2,
       "points": [
         {
           "name": "CN",
@@ -234,12 +234,6 @@
           "isConstruction": false
         },
         {
-          "name": "nc",
-          "x": "NS.x",
-          "y": "CN.y",
-          "isConstruction": true
-        },
-        {
           "name": "s1",
           "x": "SH.x \u002B 2",
           "y": "d\u0142Peleryny*0.4",
@@ -249,6 +243,18 @@
           "name": "hc",
           "x": "HS.x*0.55",
           "y": "d\u0142Peleryny \u002B 3",
+          "isConstruction": true
+        },
+        {
+          "name": "nc",
+          "x": "NS.x*0.6",
+          "y": "CN.y",
+          "isConstruction": true
+        },
+        {
+          "name": "ns",
+          "x": "NS.x - CN.y*0.6*tan(15)",
+          "y": "CN.y*0.6",
           "isConstruction": true
         },
         {
@@ -266,10 +272,11 @@
       ],
       "outline": [
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "CN",
           "to": "NS",
           "control1": "nc",
+          "control2": "ns",
           "isFold": false,
           "label": "dekolt"
         },
@@ -329,7 +336,7 @@
       "seamAllowance": "1",
       "notes": "",
       "layoutX": 42.6,
-      "layoutY": 1.3,
+      "layoutY": 1.2,
       "points": [
         {
           "name": "CN",
@@ -356,12 +363,6 @@
           "isConstruction": false
         },
         {
-          "name": "nc",
-          "x": "NS.x",
-          "y": "CN.y",
-          "isConstruction": true
-        },
-        {
           "name": "k1",
           "x": "SH.x \u002B 0.5",
           "y": "SH.y \u002B 7",
@@ -371,6 +372,18 @@
           "name": "k2",
           "x": "szerDekoltu",
           "y": "CB.y",
+          "isConstruction": true
+        },
+        {
+          "name": "nc",
+          "x": "NS.x*0.6",
+          "y": "CN.y",
+          "isConstruction": true
+        },
+        {
+          "name": "ns",
+          "x": "NS.x - CN.y*0.6*tan(21)",
+          "y": "CN.y*0.6",
           "isConstruction": true
         },
         {
@@ -388,10 +401,11 @@
       ],
       "outline": [
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "CN",
           "to": "NS",
           "control1": "nc",
+          "control2": "ns",
           "isFold": false,
           "label": "dekolt"
         },
@@ -445,7 +459,7 @@
       "seamAllowance": "1",
       "notes": "",
       "layoutX": 68.5,
-      "layoutY": 1.3,
+      "layoutY": 1.2,
       "points": [
         {
           "name": "CN",
@@ -478,12 +492,6 @@
           "isConstruction": false
         },
         {
-          "name": "nc",
-          "x": "NS.x",
-          "y": "CN.y",
-          "isConstruction": true
-        },
-        {
           "name": "s1",
           "x": "SH.x \u002B 2",
           "y": "d\u0142Peleryny*0.4",
@@ -493,6 +501,18 @@
           "name": "hc",
           "x": "HS.x*0.55",
           "y": "d\u0142Peleryny \u002B 3",
+          "isConstruction": true
+        },
+        {
+          "name": "nc",
+          "x": "NS.x*0.6",
+          "y": "CN.y",
+          "isConstruction": true
+        },
+        {
+          "name": "ns",
+          "x": "NS.x - CN.y*0.6*tan(15)",
+          "y": "CN.y*0.6",
           "isConstruction": true
         },
         {
@@ -510,10 +530,11 @@
       ],
       "outline": [
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "CN",
           "to": "NS",
           "control1": "nc",
+          "control2": "ns",
           "isFold": false,
           "label": "dekolt"
         },
@@ -573,7 +594,7 @@
       "seamAllowance": "1",
       "notes": "",
       "layoutX": 111.1,
-      "layoutY": 1.3,
+      "layoutY": 1.2,
       "points": [
         {
           "name": "CN",
@@ -600,12 +621,6 @@
           "isConstruction": false
         },
         {
-          "name": "nc",
-          "x": "NS.x",
-          "y": "CN.y",
-          "isConstruction": true
-        },
-        {
           "name": "k1",
           "x": "SH.x \u002B 0.5",
           "y": "SH.y \u002B 7",
@@ -615,6 +630,18 @@
           "name": "k2",
           "x": "szerDekoltu",
           "y": "CB.y",
+          "isConstruction": true
+        },
+        {
+          "name": "nc",
+          "x": "NS.x*0.6",
+          "y": "CN.y",
+          "isConstruction": true
+        },
+        {
+          "name": "ns",
+          "x": "NS.x - CN.y*0.6*tan(21)",
+          "y": "CN.y*0.6",
           "isConstruction": true
         },
         {
@@ -632,10 +659,11 @@
       ],
       "outline": [
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "CN",
           "to": "NS",
           "control1": "nc",
+          "control2": "ns",
           "isFold": false,
           "label": "dekolt"
         },
