@@ -242,8 +242,8 @@
         },
         {
           "name": "SH",
-          "x": "NS.x \u002B (rami\u0119)*cos(21)",
-          "y": "(rami\u0119)*sin(21)",
+          "x": "NS.x \u002B rami\u0119*cos(21)",
+          "y": "rami\u0119*sin(21)",
           "isConstruction": false
         },
         {
@@ -255,13 +255,13 @@
         {
           "name": "HS",
           "x": "q \u002B 0.5",
-          "y": "d\u0142ugo\u015B\u0107 - (0.5)*HS.x*0.3/((d\u0142ugo\u015B\u0107) - AP.y)",
+          "y": "d\u0142ugo\u015B\u0107 - 0.5*HS.x*0.3/(d\u0142ugo\u015B\u0107 - AP.y)",
           "isConstruction": false
         },
         {
           "name": "CH",
           "x": "0",
-          "y": "d\u0142ugo\u015B\u0107 \u002B 0",
+          "y": "d\u0142ugo\u015B\u0107",
           "isConstruction": false
         },
         {
@@ -453,8 +453,8 @@
         },
         {
           "name": "SH",
-          "x": "NS.x \u002B (rami\u0119)*cos(15)",
-          "y": "(rami\u0119)*sin(15)",
+          "x": "NS.x \u002B rami\u0119*cos(15)",
+          "y": "rami\u0119*sin(15)",
           "isConstruction": false
         },
         {
@@ -466,7 +466,7 @@
         {
           "name": "HS",
           "x": "q \u002B 0.5",
-          "y": "d\u0142ugo\u015B\u0107 - (0.5)*HS.x*0.3/((d\u0142ugo\u015B\u0107) - AP.y)",
+          "y": "d\u0142ugo\u015B\u0107 - 0.5*HS.x*0.3/(d\u0142ugo\u015B\u0107 - AP.y)",
           "isConstruction": false
         },
         {

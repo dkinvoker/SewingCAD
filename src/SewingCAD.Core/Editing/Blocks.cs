@@ -175,7 +175,7 @@ public static class Blocks
         var b = Piece(p, id, name, material)
             .Pt("CN", "0", o.NeckDepth)
             .Pt("NS", o.NeckW, "0")
-            .Pt("SH", $"NS.x + ({o.ShoulderLen})*cos({angle})", $"({o.ShoulderLen})*sin({angle})")
+            .Pt("SH", $"NS.x + {Term(o.ShoulderLen)}*cos({angle})", $"{Term(o.ShoulderLen)}*sin({angle})")
             .Pt("AP", o.Q, o.ArmDepth);
         var outline = new List<string> { "CN", "NS", "SH", "AP" };
         if (o.WaistIn != null)
@@ -190,8 +190,8 @@ public static class Blocks
         }
         var above = outline[^1]; // the side seam ends in the line from here to the hem
         // a flared side is longer than the centre, so the hem rises towards it
-        b.Pt("HS", $"{wide} + {o.HemFlare}", $"{o.Length}{drop} - {HemRise(o.HemFlare, $"HS.x*{HemHandle}", $"({o.Length}) - {(o.Hip != null ? "HP.y" : "AP.y")}")}")
-            .Pt("CH", "0", $"{o.Length} + {o.Tail}");
+        b.Pt("HS", Plus(wide, o.HemFlare), LessHemRise($"{o.Length}{drop}", o.HemFlare, "HS", $"{Term(o.Length)} - {(o.Hip != null ? "HP.y" : "AP.y")}"))
+            .Pt("CH", "0", Plus(o.Length, o.Tail));
         outline.AddRange(["HS", "CH"]);
         if (o.Extension != null)
         {
@@ -217,7 +217,23 @@ public static class Blocks
 
     private const string HemHandle = "0.3"; // length of the straight start of a hem curve, as a part of the hem width
 
-    private static string HemRise(string flare, string handle, string height) => $"({flare})*{handle}/({height})";
+    /// <summary>"a + b" without the noise: "a + 0" is "a", "a + -1" is "a - 1".</summary>
+    private static string Plus(string a, string b) => b == "0" ? a : b.StartsWith('-') && IsAtom(b[1..]) ? $"{a} - {b[1..]}" : $"{a} + {b}";
+
+    /// <summary>A formula as a factor of a product: in parentheses only when it needs them.</summary>
+    private static string Term(string formula) => IsAtom(formula) ? formula : $"({formula})";
+
+    private static bool IsAtom(string formula) => formula.Length > 0 && formula.All(c => char.IsLetterOrDigit(c) || c is '_' or '.');
+
+    /// <summary>The height of a hem point at the side: <paramref name="y"/> less the rise that keeps the hem square to a flared side.</summary>
+    private static string LessHemRise(string y, string flare, string side, string height)
+    {
+        if (flare == "0") return y;
+        var inwards = flare.StartsWith('-') && IsAtom(flare[1..]);
+        var amount = inwards ? flare[1..] : flare;
+        var factor = amount == "1" ? "" : Term(amount) + "*";
+        return $"{y} {(inwards ? "+" : "-")} {factor}{side}.x*{HemHandle}/({height})";
+    }
 
     /// <summary>Neckline curve CN → NS: horizontal at the centre and square to a shoulder that slopes by <paramref name="angle"/>.</summary>
     public static PieceBuilder Neckline(this PieceBuilder b, string angle) =>
@@ -236,7 +252,7 @@ public static class Blocks
 
     /// <summary>Side point HM and centre point C0 of the hem of a flared skirt; the longer slanted side ends higher.</summary>
     public static PieceBuilder SkirtHem(this PieceBuilder b, string length, string flare) =>
-        b.Pt("HM", $"H.x + {flare}", $"{length} - {HemRise(flare, $"HM.x*{HemHandle}", $"{length} - H.y")}").Pt("C0", "0", length);
+        b.Pt("HM", Plus("H.x", flare), LessHemRise(length, flare, "HM", $"{length} - H.y")).Pt("C0", "0", length);
 
     // the curves of the two cap halves are longer than their chords by these factors
     private const string BackCap = "1.027";

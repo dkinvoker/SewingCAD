@@ -260,13 +260,13 @@
         {
           "name": "HS",
           "x": "q \u002B 0.5",
-          "y": "d\u0142ugo\u015B\u0107 - (0.5)*HS.x*0.3/((d\u0142ugo\u015B\u0107) - AP.y)",
+          "y": "d\u0142ugo\u015B\u0107 - 0.5*HS.x*0.3/(d\u0142ugo\u015B\u0107 - AP.y)",
           "isConstruction": false
         },
         {
           "name": "CH",
           "x": "0",
-          "y": "d\u0142ugo\u015B\u0107 \u002B 0",
+          "y": "d\u0142ugo\u015B\u0107",
           "isConstruction": false
         },
         {
@@ -433,13 +433,13 @@
         {
           "name": "HS",
           "x": "q \u002B 0.5",
-          "y": "d\u0142ugo\u015B\u0107 - (0.5)*HS.x*0.3/((d\u0142ugo\u015B\u0107) - AP.y)",
+          "y": "d\u0142ugo\u015B\u0107 - 0.5*HS.x*0.3/(d\u0142ugo\u015B\u0107 - AP.y)",
           "isConstruction": false
         },
         {
           "name": "CH",
           "x": "0",
-          "y": "d\u0142ugo\u015B\u0107 \u002B 0",
+          "y": "d\u0142ugo\u015B\u0107",
           "isConstruction": false
         },
         {

@@ -252,8 +252,8 @@
         },
         {
           "name": "SH",
-          "x": "NS.x \u002B (rami\u0119)*cos(21)",
-          "y": "(rami\u0119)*sin(21)",
+          "x": "NS.x \u002B rami\u0119*cos(21)",
+          "y": "rami\u0119*sin(21)",
           "isConstruction": false
         },
         {
@@ -264,8 +264,8 @@
         },
         {
           "name": "HS",
-          "x": "q \u002B 0",
-          "y": "d\u0142ugo\u015B\u0107 - (0)*HS.x*0.3/((d\u0142ugo\u015B\u0107) - AP.y)",
+          "x": "q",
+          "y": "d\u0142ugo\u015B\u0107",
           "isConstruction": false
         },
         {
