@@ -173,7 +173,10 @@ public sealed partial class GarmentDrape
     {
         var sw = Stopwatch.StartNew();
         _ev = ProjectEvaluator.Evaluate(_project);
-        _body = new BodyModel(_ev.Values, _project.Preview.Mannequin == "female" || _project.Audience == "women");
+        var female = _project.Preview.Mannequin == "female" || _project.Audience == "women";
+        _body = new BodyModel(_ev.Values, female);
+        if (!_project.IsObject && new GarmentLayout(_project, _ev, _body).ArmsClearOfSkirt() is var arms && arms > _body.ArmAngle)
+            _body = new BodyModel(_ev.Values, female, arms);
         _man = Mannequin.For(_body);
         _phase.Add(("mannequin", sw.Elapsed.TotalMilliseconds));
         _object = _project.IsObject;
@@ -230,6 +233,8 @@ public sealed partial class GarmentDrape
         _phase.Add(("particles", sw.Elapsed.TotalMilliseconds));
         HoldOverlaps();
         BuildSeams();
+        BendAcrossFolds();
+        if (!_object) StiffenHems();
         _phase.Add(("seams", sw.Elapsed.TotalMilliseconds));
         if (!_object) PlaceSewnOnPieces();
         _phase.Add(("place", sw.Elapsed.TotalMilliseconds));
@@ -408,6 +413,83 @@ public sealed partial class GarmentDrape
         _stretch = stretch.Select(s => (s.Item1, s.Item2, s.Item3, s.Item4)).ToArray();
         _bend = bend.Select(s => (s.Item1, s.Item2, s.Item3, s.Item4)).ToArray();
     }
+
+    /// <summary>The two halves of a piece cut on the fold are one cloth: it resists creasing along the fold like anywhere else.</summary>
+    private void BendAcrossFolds()
+    {
+        var bend = new List<(int, int, float, float)>();
+        foreach (var group in _foldPairs.GroupBy(f => (_pieces[PieceOf(f.A)], _pieces[PieceOf(f.B)])))
+        {
+            var (a, b) = group.Key;
+            var pairs = group.ToList();
+            if (pairs.Count < 2) continue;
+            var onFold = pairs.Select(f => f.A - a.Offset).ToHashSet();
+            var p0 = a.Mesh.Rest[pairs[0].A - a.Offset];
+            var line = a.Mesh.Rest[pairs[^1].A - a.Offset] - p0;
+            if (line.LengthSquared() < 1e-6f) continue;
+            line = Vector2.Normalize(line);
+            var (compliance, _) = FabricParameters(a.Instance.Material);
+            var idx = a.Mesh.Indices;
+            var near = new HashSet<int>();
+            for (var t = 0; t < idx.Length; t += 3)
+                if (onFold.Contains(idx[t]) || onFold.Contains(idx[t + 1]) || onFold.Contains(idx[t + 2]))
+                    for (var k = 0; k < 3; k++)
+                        if (!onFold.Contains(idx[t + k])) near.Add(idx[t + k]);
+            // both copies share one mesh: a place on one half and the same place on the other are mirror images
+            foreach (var v in near)
+            {
+                var d = a.Mesh.Rest[v] - p0;
+                bend.Add((a.Offset + v, b.Offset + v, 2 * MathF.Abs(d.X * line.Y - d.Y * line.X), compliance));
+            }
+        }
+        _bend = [.. _bend, .. bend];
+    }
+
+    /// <summary>
+    /// Hems, necklines and other free edges are turned under, faced or bound, so they run in an even line also past the
+    /// seams that end there instead of crumpling at the corners.
+    /// </summary>
+    private void StiffenHems()
+    {
+        const float compliance = 1e-3f;
+        // the chord of an arc: an edge may still curve round an ankle, only sharper bends are resisted
+        static float Curved(float length) => length * Math.Max(0.8f, 1 - length * length / (24 * 5 * 5));
+        var bend = new List<(int, int, float, float)>();
+        var free = _pieces.Where(p => p.Simulated)
+            .SelectMany(p => Enumerable.Range(0, p.Mesh.EdgeVertices.Length).Select(e => new EdgeRef(p, e)))
+            .Where(e => !e.IsFold && !_sewn.Contains(e)).ToList();
+        foreach (var e in free)
+        {
+            var v = e.P.Mesh.EdgeVertices[e.E];
+            foreach (var step in new[] { 2, 4 })
+                for (var k = 0; k + step < v.Length; k++)
+                    bend.Add((e.P.Offset + v[k], e.P.Offset + v[k + step], Curved(Vector2.Distance(e.P.Mesh.Rest[v[k]], e.P.Mesh.Rest[v[k + step]])), compliance));
+        }
+        // where a seam or a fold ends at the edge, the line goes on over the next piece
+        for (var i = 0; i < free.Count; i++)
+            for (var j = i + 1; j < free.Count; j++)
+                foreach (var a0 in new[] { true, false })
+                    foreach (var b0 in new[] { true, false })
+                    {
+                        var (a, b) = (free[i], free[j]);
+                        if (a.P == b.P || a.P.Layer != b.P.Layer || Find(a0 ? a.Start : a.End) != Find(b0 ? b.Start : b.End)) continue;
+                        // angle between the two edges with both pieces laid flat, side by side
+                        var angle = Math.Min(MathF.PI, 2 * MathF.PI - MathF.Acos(Math.Clamp(CornerCos(a, a0), -1, 1)) - MathF.Acos(Math.Clamp(CornerCos(b, b0), -1, 1)));
+                        if (angle < 2) continue;
+                        var va = a.P.Mesh.EdgeVertices[a.E];
+                        var vb = b.P.Mesh.EdgeVertices[b.E];
+                        for (var k = 1; k <= 3 && k < va.Length && k < vb.Length; k++)
+                        {
+                            var (ia, ib) = (a0 ? va[k] : va[^(k + 1)], b0 ? vb[k] : vb[^(k + 1)]);
+                            var la = Vector2.Distance(a.P.Mesh.Rest[ia], a.P.Mesh.Rest[a0 ? va[0] : va[^1]]);
+                            var lb = Vector2.Distance(b.P.Mesh.Rest[ib], b.P.Mesh.Rest[b0 ? vb[0] : vb[^1]]);
+                            bend.Add((a.P.Offset + ia, b.P.Offset + ib, Curved(MathF.Sqrt(Math.Max(0, la * la + lb * lb - 2 * la * lb * MathF.Cos(angle)))), compliance));
+                        }
+                    }
+        _bend = [.. _bend, .. bend];
+    }
+
+    private int PieceOf(int particle) => _pieces.FindLastIndex(p => p.Offset <= particle);
 
     // ================================================================== seams
 
@@ -690,6 +772,7 @@ public sealed partial class GarmentDrape
         }
         Zip(allEdges);
         SewOrphans(allEdges);
+        CloseBands();
 
         // 3. edges that touch in the initial placement
         Touch(allEdges, null);
@@ -717,7 +800,7 @@ public sealed partial class GarmentDrape
                 if (Vector2.Distance(mx, my) < 8) continue;
             }
             var cov = Coverage(x.P, x.E, y.P, y.E, 2.2f);
-            if (cov < 0.6f) continue;
+            if (cov < 0.6f || ClosesOpening(x, [y])) continue;
             SewChains([x], [y], $"touch {cov:0.00}");
         }
     }
@@ -726,6 +809,46 @@ public sealed partial class GarmentDrape
     {
         var n = p.Mesh.EdgeVertices.Length;
         return (e1 + 1) % n == e2 || (e2 + 1) % n == e1;
+    }
+
+    /// <summary>
+    /// Two free edges of different body pieces that meet at both ends form an opening (an armhole without a sleeve, a side
+    /// slit) and stay apart, unless one of them carries on in a straight line from an edge that is already sewn: then the
+    /// seam was only listed in part (the upper half of a side seam or an inseam).
+    /// </summary>
+    private bool ClosesOpening(EdgeRef x, List<EdgeRef> y)
+    {
+        static bool Body(EdgeRef e) => e.P.Layer == 0 && !e.P.Instance.Region.StartsWith("sleeve", StringComparison.Ordinal);
+        if (!Body(x) || !y.All(Body) || y.Any(e => e.P.Instance.Piece == x.P.Instance.Piece)) return false;
+        int s = Find(x.Start), t = Find(x.End);
+        var corners = y.SelectMany(e => new[] { Find(e.Start), Find(e.End) }).ToHashSet();
+        if (s == t || !corners.Contains(s) || !corners.Contains(t)) return false;
+        bool Continues(EdgeRef e, bool atStart)
+        {
+            var corner = Find(atStart ? e.Start : e.End);
+            var n = e.P.Mesh.EdgeVertices.Length;
+            return (corner == s || corner == t) && _sewn.Contains(new EdgeRef(e.P, (e.E + (atStart ? n - 1 : 1)) % n)) && CornerCos(e, atStart) >= 0.75f;
+        }
+        return !y.Append(x).Any(e => Continues(e, true) || Continues(e, false));
+    }
+
+    /// <summary>
+    /// A waistband, cuff or neckband that goes all the way round a closed opening is itself closed: its two short ends,
+    /// which a button, a hook or a seam holds together, meet instead of gaping.
+    /// </summary>
+    private void CloseBands()
+    {
+        foreach (var r in _records.ToList())
+            foreach (var (band, opening) in new[] { (r.A, r.B), (r.B, r.A) })
+            {
+                if (band.Count != 1 || band[0].P is not { Layer: 1 } piece || piece.Instance.Region == "hood" || opening.Any(e => e.P == piece)) continue;
+                var n = piece.Mesh.EdgeVertices.Length;
+                var before = new EdgeRef(piece, (band[0].E + n - 1) % n);
+                var after = new EdgeRef(piece, (band[0].E + 1) % n);
+                if (n < 4 || before == after || before.IsFold || after.IsFold || _sewn.Contains(before) || _sewn.Contains(after)) continue;
+                if (Math.Max(before.Length, after.Length) > 1.3f * Math.Min(before.Length, after.Length) || !Chain(opening).Closed) continue;
+                SewChains([before], [after], "band ends");
+            }
     }
 
     /// <summary>Free edges whose ends both meet already sewn corners are sewn to each other (e.g. the back of a sleeve cap
@@ -766,6 +889,7 @@ public sealed partial class GarmentDrape
                     if (!one) continue;
                     var ratio = x.Length / Math.Max(1e-3f, y.Len);
                     if (ratio < 0.7f || ratio > 1.43f) continue;
+                    if (both && ClosesOpening(x, y.Edges)) continue;
                     // the edges must run along each other, not around an opening
                     var midDist = Vector3.Distance(Mid(x), y.Mid);
                     if (midDist > (both ? 0.8f : 0.4f) * Math.Max(x.Length, y.Len) + 1) continue;
@@ -882,6 +1006,8 @@ public sealed partial class GarmentDrape
                     if (_sewn.Contains(c) || c.IsFold || a.Contains(c) || b.Contains(c)) continue;
                     if (side is { } s && c.P.Instance.Side != s) continue;
                     if (!corners.Contains(Find(c.Start)) && !corners.Contains(Find(c.End))) continue;
+                    // a band is sewn along its length, not round the corner along its short end
+                    if (c.P.Layer >= 1 && set.Any(e => e.P == c.P && Adjacent(c.P, e.E, c.E) && CornerCos(c, (e.E + 1) % c.P.Mesh.EdgeVertices.Length == c.E) < 0.5f)) continue;
                     var m = toA ? Cost([.. a, c], b, la + c.Length, lb) : Cost(a, [.. b, c], la, lb + c.Length);
                     m += 0.15f * Math.Max(0, 0.5f + TurnCos(set, c));
                     if (best == null || m < best.Value.M) best = (c, toA, m);
@@ -1000,16 +1126,29 @@ public sealed partial class GarmentDrape
         _records.Add(record);
         var la = Math.Max(1e-3f, aa[^1]);
         var lb = Math.Max(1e-3f, ab[^1]);
-        var closed = ca && cb;
+        // a band with a drawstring opens in the middle, where the cord comes out: that place belongs at the centre front
+        var drawn = DrawnAtMiddle(a) && cb ? true : DrawnAtMiddle(b) && ca;
+        var closed = ca && cb || drawn;
+        if (closed != record.Closed) _records[^1] = record = record with { Closed = closed };
         Vector3 PosA(float u) => PointOn(ia, aa, u * la);
         Vector3 PosB(float u) => PointOn(ib, ab, u * lb);
         // best orientation (and rotation for closed loops) in the initial placement
         var best = (Rev: false, Off: 0f, Cost: float.MaxValue);
         var offsets = closed ? 48 : 1;
+        var drawnOffset = 0f;
+        if (drawn)
+        {
+            var (ring, ringArc, total) = DrawnAtMiddle(a) ? (ib, ab, lb) : (ia, aa, la);
+            var front = Enumerable.Range(0, ring.Count).MaxBy(k => _x[ring[k]].Z - MathF.Abs(_x[ring[k]].X));
+            var at = ringArc[front] / total;
+            // the middle of the band (0.5) meets this place of the opening
+            drawnOffset = DrawnAtMiddle(a) ? at - 0.5f : 0.5f - at;
+            offsets = 1;
+        }
         foreach (var rev in new[] { false, true })
             for (var o = 0; o < offsets; o++)
             {
-                var off = o / (float)offsets;
+                var off = drawn ? (rev && !DrawnAtMiddle(a) ? -drawnOffset : drawnOffset) : o / (float)offsets;
                 float cost = 0;
                 for (var k = 0; k <= 16; k++)
                 {
@@ -1033,6 +1172,15 @@ public sealed partial class GarmentDrape
             var (b0, b1, t) = Locate(ia, aa, InverseU(ab[k] / lb, best.Rev, best.Off, closed) * la);
             AddAttach(ib[k], b0, b1, t);
         }
+    }
+
+    /// <summary>True for the long edge of a waistband whose drawstring comes out near its middle.</summary>
+    private bool DrawnAtMiddle(List<EdgeRef> band)
+    {
+        if (band.Count != 1 || band[0].P is not { Instance.Region: "waistband" } p) return false;
+        var (left, width) = (p.Instance.Piece.Bounds.X, p.Instance.Piece.Bounds.Width);
+        return _project.Accessories.Any(c => c.Type == AccessoryTypes.Drawstring && c.PieceId == p.Instance.Piece.Source.Id &&
+            AccessoryGeometry.Positions(_project, c) is [var at, ..] && Math.Abs(at.X - left - width / 2) < width / 4);
     }
 
     private static float MapU(float u, bool rev, float off, bool closed)
@@ -1172,8 +1320,15 @@ public sealed partial class GarmentDrape
         public float Sign;
     }
 
+    /// <summary>+1 or -1 for the pieces of the left and the right trouser leg, 0 for all others.</summary>
+    private int[] _leg = [];
+    /// <summary>Height below which the two legs of trousers are apart.</summary>
+    private float _legsApart = float.MinValue;
+
     private void BuildCollisionFlags()
     {
+        _leg = _pieces.Select(p => p.Instance.Region.StartsWith("leg", StringComparison.Ordinal) ? p.Instance.Side : 0).ToArray();
+        _legsApart = _object ? float.MinValue : (float)_body.CrotchY - 1;
         _nearSeam = new bool[_x.Length];
         _particlePiece = new int[_x.Length];
         for (var k = 0; k < _pieces.Count; k++)
@@ -1207,6 +1362,7 @@ public sealed partial class GarmentDrape
         const float cell = 2.5f;
         const float radius = 1.6f;
         const int maxPer = 6;
+        bool Legs(int a, int b) => _leg[a] * _leg[b] < 0;
         foreach (var l in _grid.Values) l.Clear();
         if (_grid.Count > 200_000) _grid.Clear();
         for (var k = 0; k < _pieces.Count; k++)
@@ -1250,7 +1406,7 @@ public sealed partial class GarmentDrape
             {
                 var k = code / 1_000_000;
                 var t = code % 1_000_000;
-                if (k == own) continue;
+                if (k == own || Legs(own, k) && _x[i].Y < _legsApart) continue;
                 var p = _pieces[k];
                 int ia = p.Offset + p.Indices[t], ib = p.Offset + p.Indices[t + 1], ic = p.Offset + p.Indices[t + 2];
                 if (_nearSeam[i] && (_nearSeam[ia] || _nearSeam[ib] || _nearSeam[ic])) continue;
@@ -1646,6 +1802,8 @@ public sealed partial class GarmentDrape
                 _x[i].X -= mv.X * 0.8f;
                 _x[i].Z -= mv.Z * 0.8f;
             }
+            // the trouser legs hang side by side: between the thighs neither gets caught inside the other
+            if (_x[i].Y < _legsApart && _leg[_particlePiece[i]] is var side && side != 0 && _x[i].X * side < 0.12f) _x[i].X = 0.12f * side;
             var d = _man.Sample(_x[i], out var nrm);
             if (d >= th) return;
             var depth = th - d;

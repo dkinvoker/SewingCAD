@@ -79,7 +79,7 @@ public sealed class Mannequin
         _rKnee = _rThigh * 0.6f;
         _rAnkle = _rThigh * 0.36f;
 
-        var halfW = (float)(body.ShoulderHalfWidth + body.ArmLength * 0.25 + 12);
+        var halfW = (float)(body.ShoulderHalfWidth + (body.ArmLength + 18) * Math.Sin(body.ArmAngle * Math.PI / 180) + 7);
         _origin = new Vector3(-halfW, -2, -24);
         _nx = (int)Math.Ceiling(2 * halfW / cell) + 1;
         _ny = (int)Math.Ceiling((body.Height + 6) / cell) + 1;

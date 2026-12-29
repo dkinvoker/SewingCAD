@@ -50,14 +50,16 @@ public sealed class BodyModel
         return d;
     }
 
-    public BodyModel(IReadOnlyDictionary<string, double> m, bool female)
+    public BodyModel(IReadOnlyDictionary<string, double> m, bool female, double armAngle = RestArmAngle)
     {
         // measurements may be named in Polish (talia, biodra) when the project was made in the Polish UI
         m = Canonical(m);
         double M(string n, double male, double fem) => m.TryGetValue(n, out var v) && v > 0 ? v : female ? fem : male;
         Female = female;
         Key = (female ? "f" : "m") + string.Join(";", new[] { "height", "chest", "waist", "hip", "neck", "shoulder", "backLength", "armLength", "upperArm", "wrist", "thigh", "rise", "head", "inseam" }
-            .Select(n => m.TryGetValue(n, out var v) ? v.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) : ""));
+            .Select(n => m.TryGetValue(n, out var v) ? v.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) : "")) +
+            ";" + armAngle.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture);
+        ArmAngle = armAngle;
         Height = M("height", 178, 166);
         var chest = M("chest", 100, 92);
         var waist = M("waist", 86, 74);
@@ -183,7 +185,8 @@ public sealed class BodyModel
     public Vec3 ArmDirection(int side) => new Vec3(side * Math.Sin(ArmAngle * Math.PI / 180), -Math.Cos(ArmAngle * Math.PI / 180), 0.05).Normalized;
 
     /// <summary>Angle of the arms from vertical (an A pose leaves room for the cloth under the arms).</summary>
-    public const double ArmAngle = 15;
+    public double ArmAngle { get; } = RestArmAngle;
+    public const double RestArmAngle = 15;
 
     public double ArmRadius(double s)
     {
