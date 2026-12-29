@@ -262,6 +262,12 @@ public sealed partial class GarmentDrape
             if (_object) SetOnFloor();
             LayPlackets();
             ShapeCollars(final: true);
+            if (Environment.GetEnvironmentVariable("DRAPEDEBUG") == "1")
+                foreach (var r in _records)
+                {
+                    float Gap(List<int> ids) => ids.Max(i => _attach.Where(t => t.A == i).Select(t => Vector3.Distance(_x[i], Vector3.Lerp(_x[t.B0], _x[t.B1], t.T))).DefaultIfEmpty(0).Max());
+                    result.Log.Add($"    gap {Name(r.A[0])} <-> {Name(r.B[0])}: {Gap(r.IdsA):0.00} {Gap(r.IdsB):0.00}");
+                }
             WriteBack();
             UpdateNormals(pockets);
             if (_object) result.Straps.AddRange(ObjectStraps.Build(_project, _ev, _pieces, _o.Spacing));
@@ -457,7 +463,13 @@ public sealed partial class GarmentDrape
         var bend = new List<(int, int, float, float)>();
         var free = _pieces.Where(p => p.Simulated)
             .SelectMany(p => Enumerable.Range(0, p.Mesh.EdgeVertices.Length).Select(e => new EdgeRef(p, e)))
-            .Where(e => !e.IsFold && !_sewn.Contains(e)).ToList();
+            .Where(e => !e.IsFold && !_sewn.Contains(e) && !HangsDown(e)).ToList();
+        // the long side of a cape or a scarf falls freely
+        static bool HangsDown(EdgeRef e)
+        {
+            var d = e.P.Mesh.Rest[e.P.Mesh.EdgeVertices[e.E][^1]] - e.P.Mesh.Rest[e.P.Mesh.EdgeVertices[e.E][0]];
+            return e.Length > 30 && MathF.Abs(d.Y) > 2 * MathF.Abs(d.X);
+        }
         foreach (var e in free)
         {
             var v = e.P.Mesh.EdgeVertices[e.E];
@@ -578,7 +590,7 @@ public sealed partial class GarmentDrape
             // a collar sewn onto a stand (another collar piece) rises a little and then falls over it
             var partnerLayer = (swap ? best.A : best.B).Max(e => e.P.Layer);
             var height = piece.Mesh.Rest.Max(r => r.Y) - piece.Mesh.Rest.Min(r => r.Y);
-            var onStand = partnerLayer >= 1;
+            var onStand = (swap ? best.A : best.B).All(e => e.P.Instance.Region == "collar");
             var rolls = piece.Instance.Region == "collar" && (onStand || height > 5);
             if (onStand && rolls) piece.Layer = partnerLayer + 1;
             // a band or cuff that continues the surface (rather than folding over it) collides like the piece it extends
@@ -1443,7 +1455,8 @@ public sealed partial class GarmentDrape
             if (dist >= gap) continue;
             // only when the particle is over the triangle (not beside it)
             if (Vector3.DistanceSquared(_x[c.P] - n * dist, q) > 0.04f) continue;
-            var corr = gap - dist;
+            // part slowly: a deep overlap corrected at once would shoot the cloth away and wind it up into a knot
+            var corr = Math.Min(gap - dist, 0.05f);
             var wp = _w[c.P];
             var wa = _w[ia] * bary.X;
             var wb = _w[ib] * bary.Y;

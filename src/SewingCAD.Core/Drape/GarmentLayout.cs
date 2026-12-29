@@ -437,6 +437,14 @@ public sealed class GarmentLayout
                         var sum = _body.ArcToAngle(ry, front, s) + _body.ArcToAngle(ry, rear, s);
                         if (sum > 178) ang *= 178 / sum;
                     }
+                    else if (isBack && rear > 0)
+                    {
+                        // a cape: it starts spread out, with its free sides behind the arms instead of squeezed into the armpits
+                        var ry = Math.Min(by, _body.ShoulderY);
+                        var wide = _body.ArcToAngle(ry, rear, s) / 70;
+                        s *= 1 + Math.Max(0, wide - 1) * Math.Clamp((depth - 8) / 15, 0, 1);
+                        ang = _body.ArcToAngle(ry, arc, s);
+                    }
                     if (isBack) ang = 180 - ang;
                     ang *= side;
                     return TorsoWrap(by, ang, s, 0.35);

@@ -39,6 +39,29 @@ public sealed class BodyModel
 
     private readonly List<(double Y, double A, double B, double Z)> _torso = [];
 
+    private readonly (double A, double B, double Z)[] _slopes;
+
+    /// <summary>Slopes of a monotone cubic through the sections: the body runs smoothly from one to the next, without ridges or overshoot.</summary>
+    private static (double, double, double)[] Slopes(List<(double Y, double A, double B, double Z)> s)
+    {
+        double[] Of(Func<(double Y, double A, double B, double Z), double> value)
+        {
+            var m = new double[s.Count];
+            for (var i = 1; i + 1 < s.Count; i++)
+            {
+                double h0 = s[i - 1].Y - s[i].Y, h1 = s[i].Y - s[i + 1].Y;
+                var d0 = (value(s[i - 1]) - value(s[i])) / h0;
+                var d1 = (value(s[i]) - value(s[i + 1])) / h1;
+                if (d0 * d1 <= 0) continue;
+                double w0 = 2 * h1 + h0, w1 = h1 + 2 * h0;
+                m[i] = (w0 + w1) / (w0 / d0 + w1 / d1);
+            }
+            return m;
+        }
+        double[] a = Of(q => q.A), b = Of(q => q.B), z = Of(q => q.Z);
+        return Enumerable.Range(0, s.Count).Select(i => (a[i], b[i], z[i])).ToArray();
+    }
+
     /// <summary>The values with Polish measurement names also available under their English names.</summary>
     private static IReadOnlyDictionary<string, double> Canonical(IReadOnlyDictionary<string, double> m)
     {
@@ -104,6 +127,7 @@ public sealed class BodyModel
         _torso.Add((HipY, ha, hb, -0.8));
         _torso.Add((CrotchY, ha * 0.97, hb * 0.92, -0.6));
         _torso.Add((CrotchY - 40, ha * 1.02, hb * 0.95, -0.6)); // only used for long garments (skirt-like extrapolation)
+        _slopes = Slopes(_torso);
     }
 
     /// <summary>Half axes of an ellipse with the given perimeter and width/depth ratio.</summary>
@@ -128,9 +152,13 @@ public sealed class BodyModel
             {
                 var p = _torso[i - 1];
                 var q = _torso[i];
-                var t = (y - q.Y) / (p.Y - q.Y);
-                t = t * t * (3 - 2 * t) * 0.5 + t * 0.5; // smooth a little
-                return (q.A + (p.A - q.A) * t, q.B + (p.B - q.B) * t, q.Z + (p.Z - q.Z) * t);
+                var h = p.Y - q.Y;
+                var t = (y - q.Y) / h;
+                var (sq, sp) = (_slopes[i], _slopes[i - 1]);
+                double t2 = t * t, t3 = t2 * t;
+                double Cubic(double from, double to, double slopeFrom, double slopeTo) =>
+                    (2 * t3 - 3 * t2 + 1) * from + (t3 - 2 * t2 + t) * h * slopeFrom + (3 * t2 - 2 * t3) * to + (t3 - t2) * h * slopeTo;
+                return (Cubic(q.A, p.A, sq.A, sp.A), Cubic(q.B, p.B, sq.B, sp.B), Cubic(q.Z, p.Z, sq.Z, sp.Z));
             }
         }
         var l = _torso[^1];

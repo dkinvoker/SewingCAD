@@ -73,15 +73,16 @@ public sealed partial class GarmentDrape
 
     private Vector3 CollarPoint(Vector3 start, Vector3 outward, Vector3 spread, float h, bool rolls, bool onStand)
     {
-        var up = Vector3.Normalize(Vector3.UnitY - outward * 0.12f);
+        // a stand is cut curved and leans on the neck
+        var up = Vector3.Normalize(Vector3.UnitY - outward * (rolls && !onStand ? 0.12f : 0.32f));
         // the stand is highest at the back and disappears towards the front opening
         var front = Math.Max(0, outward.Z);
-        var stand = !rolls ? float.MaxValue : onStand ? 0.4f : 2.9f - 1.7f * front;
+        var stand = !rolls ? float.MaxValue : onStand ? 0.2f : 2.9f - 1.7f * front;
         var rise = Math.Min(h, stand);
         var p = KeepOff(start + up * rise, 0.6f, h);
         if (h <= stand) return p;
 
-        const float radius = 0.4f;
+        var radius = onStand ? 0.25f : 0.4f; // pressed sharper where it folds over a stand
         var left = h - stand;
         var angle = Math.Min(MathF.PI, left / radius);
         p += outward * (radius * (1 - MathF.Cos(angle))) + up * (radius * MathF.Sin(angle));
@@ -90,7 +91,7 @@ public sealed partial class GarmentDrape
         while (left > 0)
         {
             var ds = Math.Min(step, left);
-            var next = KeepOff(p + Vector3.Normalize(outward * 0.22f - Vector3.UnitY + spread) * ds, 1.5f, 10);
+            var next = KeepOff(p + Vector3.Normalize(outward * (onStand ? 0.12f : 0.22f) - Vector3.UnitY + spread) * ds, onStand ? 1f : 1.5f, 10);
             var d = next - p;
             if (d.LengthSquared() < 1e-8f) break;
             p += Vector3.Normalize(d) * ds;
@@ -186,6 +187,8 @@ public sealed partial class GarmentDrape
         }
         for (var i = 0; i < _x.Length; i++)
             if (_w[i] > 0 && _man.Sample(_x[i], out var n) is var d && d < _thickness[i]) _x[i] += n * (_thickness[i] - d);
+        // pushing the two sides out of the body may have parted them again: no skin shows through a seam
+        for (var it = 0; it < 40; it++) SolveSeams(0);
     }
 
     // ================================================================== plackets
