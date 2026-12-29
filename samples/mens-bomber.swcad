@@ -748,7 +748,7 @@
         },
         {
           "name": "B",
-          "x": "nadgarstek \u002B 2",
+          "x": "nadgarstek - 0.5",
           "y": "0",
           "isConstruction": false
         },
@@ -1682,7 +1682,7 @@
       "edgeB": 3,
       "moreA": [],
       "moreB": [],
-      "ease": "nadgarstek \u002B 2 - szerDo\u0142uR\u0119kawa",
+      "ease": "nadgarstek - 0.5 - szerDo\u0142uR\u0119kawa",
       "threadColor": "",
       "topstitchRows": 0,
       "topstitchDistance": 0.6,

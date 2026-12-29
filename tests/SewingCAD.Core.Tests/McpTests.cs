@@ -314,7 +314,7 @@ public sealed class McpTests : IAsyncLifetime
     [Fact]
     public async Task ExportTurnsThePaperTheBetterWay()
     {
-        await Ok("open_sample", new { id = "workshop-apron" });
+        await Ok("open_sample", new { id = "mens-jeans" });
         var r = await Ok("export_pdf", new { path = Path.Combine(_dir, "a.pdf") });
         var (portrait, landscape) = (r["sheets"]!["portrait"]!.GetValue<int>(), r["sheets"]!["landscape"]!.GetValue<int>());
         Assert.NotEqual(portrait, landscape);

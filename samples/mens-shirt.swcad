@@ -122,9 +122,9 @@
       "description": "G\u0142\u0119boko\u015B\u0107 karczka"
     },
     {
-      "name": "st\u00F3jka",
-      "formula": "1.8",
-      "description": "Szeroko\u015B\u0107 listwy (od \u015Brodka)"
+      "name": "listwa",
+      "formula": "1.75",
+      "description": "Po\u0142owa szeroko\u015Bci listwy guzikowej (brzeg przodu od \u015Brodka)"
     },
     {
       "name": "szerR\u0119kawa",
@@ -255,7 +255,7 @@
       "mirroredPair": true,
       "seamAllowance": "1",
       "notes": "Lewy prz\u00F3d: listwa z dziurkami. Prawy prz\u00F3d: guziki.",
-      "layoutX": 5.3,
+      "layoutX": 6.2,
       "layoutY": 1.3,
       "points": [
         {
@@ -296,13 +296,13 @@
         },
         {
           "name": "EH",
-          "x": "-st\u00F3jka",
+          "x": "-listwa",
           "y": "CH.y",
           "isConstruction": false
         },
         {
           "name": "EN",
-          "x": "-st\u00F3jka",
+          "x": "-listwa",
           "y": "CN.y",
           "isConstruction": false
         },
@@ -415,9 +415,9 @@
           "kind": "Line",
           "from": "EH",
           "to": "EN",
-          "seamAllowance": "3.5",
+          "seamAllowance": "4.5",
           "isFold": false,
-          "label": "listwa (podwini\u0119ta 2\u00D7)"
+          "label": "listwa (1 \u002B 3,5 cm)"
         },
         {
           "kind": "Line",
@@ -454,7 +454,7 @@
       "mirroredPair": false,
       "seamAllowance": "1",
       "notes": "Wytnij 2 razy na z\u0142o\u017Ceniu: wierzch i podszewka karczka.",
-      "layoutX": 43.3,
+      "layoutX": 44.2,
       "layoutY": 1.2,
       "points": [
         {
@@ -575,7 +575,7 @@
       "mirroredPair": false,
       "seamAllowance": "1",
       "notes": "",
-      "layoutX": 75.1,
+      "layoutX": 76,
       "layoutY": -8,
       "points": [
         {
@@ -727,7 +727,7 @@
       "mirroredPair": true,
       "seamAllowance": "1",
       "notes": "",
-      "layoutX": 114.7,
+      "layoutX": 115.6,
       "layoutY": 1,
       "points": [
         {
@@ -1124,7 +1124,7 @@
         },
         {
           "name": "B",
-          "x": "((front.CN.len \u002B yoke.CN.len) \u002B st\u00F3jka)*2",
+          "x": "((front.CN.len \u002B yoke.CN.len) \u002B listwa)*2",
           "y": "0",
           "isConstruction": false
         },
@@ -1207,8 +1207,8 @@
       "mirroredPair": false,
       "seamAllowance": "1",
       "notes": "",
-      "layoutX": 144.7,
-      "layoutY": 94.5,
+      "layoutX": 144.6,
+      "layoutY": 95.5,
       "points": [
         {
           "name": "A",
@@ -1252,7 +1252,7 @@
           "kind": "Line",
           "from": "A",
           "to": "B",
-          "seamAllowance": "2.5",
+          "seamAllowance": "3.5",
           "isFold": false,
           "label": "ob\u0142o\u017Cenie"
         },
@@ -1302,7 +1302,7 @@
       "mirroredPair": false,
       "seamAllowance": "0",
       "notes": "Pasek na obie kraw\u0119dzie rozci\u0119cia d\u0142ugo\u015Bci 12 cm.",
-      "layoutX": 165.7,
+      "layoutX": 165.6,
       "layoutY": 92,
       "points": [
         {
@@ -1584,7 +1584,7 @@
       "mirroredPair": false,
       "seamAllowance": "0",
       "notes": "",
-      "layoutX": 102.7,
+      "layoutX": 102.6,
       "layoutY": 125,
       "points": [
         {
@@ -1836,7 +1836,7 @@
       "edgeB": 2,
       "moreA": [],
       "moreB": [],
-      "ease": "st\u00F3jka*2",
+      "ease": "listwa*2",
       "threadColor": "#A9C3E0",
       "topstitchRows": 1,
       "topstitchDistance": 0.6,
@@ -1993,7 +1993,7 @@
     },
     {
       "title": "Listwy przod\u00F3w",
-      "body": "1. Na lewym przodzie zaprasuj naddatek listwy do lewej strony 1,75 cm, a potem jeszcze raz 1,75 cm.\n2. Przestebnuj listw\u0119 **2 mm od obu brzeg\u00F3w** od prawej strony.\n3. Na prawym przodzie (strona guzik\u00F3w) podwi\u0144 listw\u0119 tak samo, ale stebnuj tylko wewn\u0119trzny brzeg.",
+      "body": "1. Na lewym przodzie zaprasuj naddatek listwy do lewej strony 1 \u002B 3,5 cm: najpierw 1 cm, potem jeszcze raz 3,5 cm.\n   Powstaje listwa szeroko\u015Bci 3,5 cm, kt\u00F3rej \u015Brodek to \u015Brodek przodu \u2013 tam trafi\u0105 dziurki i guziki.\n2. Przestebnuj listw\u0119 **2 mm od obu brzeg\u00F3w** od prawej strony.\n3. Na prawym przodzie (strona guzik\u00F3w) podwi\u0144 listw\u0119 tak samo, ale stebnuj tylko wewn\u0119trzny brzeg.",
       "pieces": [
         "front"
       ],
@@ -2041,7 +2041,7 @@
     },
     {
       "title": "Kiesze\u0144",
-      "body": "1. Ob\u0142o\u017Cenie kieszeni podwi\u0144 1 cm, potem 2,5 cm do lewej strony i przestebnuj.\n2. Pozosta\u0142e brzegi zaprasuj na 1 cm do lewej strony \u2013 pomo\u017Ce szablon z kartonu.\n3. Przypnij kiesze\u0144 na lewym przodzie wg oznacze\u0144 i przyszyj **2 mm od brzegu**.\n4. G\u00F3rne rogi wzmocnij ma\u0142ym tr\u00F3jk\u0105tem (5 \u00D7 10 mm) \u2013 tu kiesze\u0144 najcz\u0119\u015Bciej si\u0119 wyrywa.",
+      "body": "1. Ob\u0142o\u017Cenie kieszeni podwi\u0144 1 \u002B 2,5 cm do lewej strony i przestebnuj.\n2. Pozosta\u0142e brzegi zaprasuj na 1 cm do lewej strony \u2013 pomo\u017Ce szablon z kartonu.\n3. Przypnij kiesze\u0144 na lewym przodzie wg oznacze\u0144 i przyszyj **2 mm od brzegu**.\n4. G\u00F3rne rogi wzmocnij ma\u0142ym tr\u00F3jk\u0105tem (5 \u00D7 10 mm) \u2013 tu kiesze\u0144 najcz\u0119\u015Bciej si\u0119 wyrywa.",
       "pieces": [
         "front",
         "pocket"

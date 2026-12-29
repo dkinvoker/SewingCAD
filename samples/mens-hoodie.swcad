@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 3,
   "summary": "Ciep\u0142a bluza z dres\u00F3wki z kapturem, kieszeni\u0105 kangurk\u0105, \u015Bci\u0105gaczami i haftem na piersi.",
-  "description": "# Bluza z kapturem (hoodie)\n\nWygodna bluza z **dres\u00F3wki p\u0119telkowej lub drapanej**, z dwucz\u0119\u015Bciowym kapturem ze sznurkiem,\nkieszeni\u0105 kangurk\u0105 i \u015Bci\u0105gaczami przy r\u0119kawach i dole. Na piersi haftowany napis.\n\n## Materia\u0142y\n- dres\u00F3wka 280\u2013320 g/m\u00B2,\n- \u015Bci\u0105gacz 1 \u00D7 1,\n- sznurek 140 cm, 2 przelotki metalowe.\n\n## Wskaz\u00F3wki\nDres\u00F3wka ma ograniczon\u0105 rozci\u0105gliwo\u015B\u0107, dlatego luz jest wi\u0119kszy ni\u017C w T-shircie (\u0060luz = 6\u0060).\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Dres\u00F3wka szara melan\u017C (150 cm) | 1,4 m | 1,6 m | 1,7 m | 1,7 m |\n| \u015Aci\u0105gacz (150 cm) | 0,4 m | 0,4 m | 0,4 m | 0,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Bluza z kapturem (hoodie)\n\nWygodna bluza z **dres\u00F3wki p\u0119telkowej lub drapanej**, z dwucz\u0119\u015Bciowym kapturem ze sznurkiem,\nkieszeni\u0105 kangurk\u0105 i \u015Bci\u0105gaczami przy r\u0119kawach i dole. Na piersi haftowany napis.\n\n## Materia\u0142y\n- dres\u00F3wka 280\u2013320 g/m\u00B2,\n- \u015Bci\u0105gacz 1 \u00D7 1,\n- sznurek 140 cm, 2 przelotki metalowe.\n\n## Wskaz\u00F3wki\nDres\u00F3wka ma ograniczon\u0105 rozci\u0105gliwo\u015B\u0107, dlatego luz jest wi\u0119kszy ni\u017C w T-shircie (\u0060luz = 6\u0060).\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Dres\u00F3wka szara melan\u017C (150 cm) | 1,4 m | 1,6 m | 1,7 m | 1,7 m |\n| \u015Aci\u0105gacz (150 cm) | 0,2 m | 0,4 m | 0,4 m | 0,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -1005,7 +1005,7 @@
         },
         {
           "name": "B",
-          "x": "nadgarstek \u002B 3",
+          "x": "nadgarstek - 0.5",
           "y": "0",
           "isConstruction": false
         },
@@ -1088,8 +1088,8 @@
       "mirroredPair": false,
       "seamAllowance": "1",
       "notes": "",
-      "layoutX": 1,
-      "layoutY": 109.4,
+      "layoutX": 72.6,
+      "layoutY": 77.4,
       "points": [
         {
           "name": "A",
@@ -1497,7 +1497,7 @@
       "edgeB": 3,
       "moreA": [],
       "moreB": [],
-      "ease": "nadgarstek \u002B 3 - szerDo\u0142uR\u0119kawa",
+      "ease": "nadgarstek - 0.5 - szerDo\u0142uR\u0119kawa",
       "threadColor": "",
       "topstitchRows": 0,
       "topstitchDistance": 0.6,
