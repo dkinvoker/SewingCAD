@@ -22,8 +22,8 @@
       <DockPanel>
         <WrapPanel DockPanel.Dock="Top" Orientation="Horizontal" ItemSpacing="4" LineSpacing="4" Margin="0,0,0,6">
           <Button Classes="small" Name="AddStepButton" Content="{l:T AddStep}" Command="{Binding AddStepCommand}" />
-          <Button Classes="small" Content="▲" Command="{Binding MoveStepUpCommand}" ToolTip.Tip="{l:T MoveUp}" />
-          <Button Classes="small" Content="▼" Command="{Binding MoveStepDownCommand}" ToolTip.Tip="{l:T MoveDown}" />
+          <Button Classes="small" Content="▲" Command="{Binding MoveStepUpCommand}" ToolTip.Tip="{l:T MoveUp}" AutomationProperties.Name="{l:T MoveUp}" />
+          <Button Classes="small" Content="▼" Command="{Binding MoveStepDownCommand}" ToolTip.Tip="{l:T MoveDown}" AutomationProperties.Name="{l:T MoveDown}" />
           <Button Classes="small" Content="{l:T Delete}" Command="{Binding RemoveStepCommand}" />
         </WrapPanel>
         <ListBox Classes="plain" Name="StepList" ItemsSource="{Binding Steps}" SelectedItem="{Binding SelectedStep}">
@@ -90,11 +90,11 @@
                   <StackPanel Spacing="6">
                     <DockPanel>
                       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2">
-                        <Button Classes="toolbar" Padding="4" Content="▲" Command="{Binding MoveUpCommand}" ToolTip.Tip="{l:T MoveUp}" />
-                        <Button Classes="toolbar" Padding="4" Content="▼" Command="{Binding MoveDownCommand}" ToolTip.Tip="{l:T MoveDown}" />
-                        <Button Classes="toolbar" Padding="4" Content="✕" Command="{Binding RemoveCommand}" ToolTip.Tip="{l:T Delete}" />
+                        <Button Classes="toolbar" Padding="4" Content="▲" Command="{Binding MoveUpCommand}" ToolTip.Tip="{l:T MoveUp}" AutomationProperties.Name="{l:T MoveUp}" />
+                        <Button Classes="toolbar" Padding="4" Content="▼" Command="{Binding MoveDownCommand}" ToolTip.Tip="{l:T MoveDown}" AutomationProperties.Name="{l:T MoveDown}" />
+                        <Button Classes="toolbar remove" Content="✕" Command="{Binding RemoveCommand}" ToolTip.Tip="{l:T Delete}" AutomationProperties.Name="{l:T Delete}" />
                       </StackPanel>
-                      <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Header}" />
+                      <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Header}" TextWrapping="Wrap" />
                     </DockPanel>
                     <TextBox Classes="small" Watermark="{l:T FigureCaption}" Text="{Binding Caption, UpdateSourceTrigger=LostFocus}" />
 
@@ -104,16 +104,16 @@
                       <ItemsControl ItemsSource="{Binding Pieces}">
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="vm:FigurePieceRow">
-                            <Grid ColumnDefinitions="*,*,76,Auto,Auto" ColumnSpacing="4" Margin="0,1">
-                              <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding $parent[ItemsControl].((vm:FigureRow)DataContext).AllPieces}" SelectedItem="{Binding Piece}">
+                            <Grid ColumnDefinitions="*,76,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="4" RowSpacing="3" Margin="0,3">
+                              <ComboBox Grid.ColumnSpan="2" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding $parent[ItemsControl].((vm:FigureRow)DataContext).AllPieces}" SelectedItem="{Binding Piece}">
                                 <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:PieceRow"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
                               </ComboBox>
-                              <ComboBox Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:FigurePieceRow.Sides}" SelectedItem="{Binding Side}">
+                              <ComboBox Grid.Row="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:FigurePieceRow.Sides}" SelectedItem="{Binding Side}">
                                 <ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=Side_}" /></DataTemplate></ComboBox.ItemTemplate>
                               </ComboBox>
-                              <ComboBox Grid.Column="2" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:FigurePieceRow.Rotations}" SelectedItem="{Binding RotationText}" ToolTip.Tip="{l:T RotationDeg}" />
-                              <CheckBox Grid.Column="3" MinWidth="0" Content="{l:T InterfacingShort}" IsChecked="{Binding Interfacing}" ToolTip.Tip="{l:T Interfacing}" />
-                              <Button Grid.Column="4" Classes="toolbar" Padding="3" Content="✕" Command="{Binding RemoveCommand}" />
+                              <ComboBox Grid.Row="1" Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:FigurePieceRow.Rotations}" SelectedItem="{Binding RotationText}" ToolTip.Tip="{l:T RotationDeg}" />
+                              <CheckBox Grid.Row="1" Grid.Column="2" MinWidth="0" Content="{l:T InterfacingShort}" IsChecked="{Binding Interfacing}" ToolTip.Tip="{l:T Interfacing}" />
+                              <Button Grid.Column="2" Classes="toolbar remove" Content="✕" ToolTip.Tip="{l:T Remove}" AutomationProperties.Name="{l:T Remove}" HorizontalAlignment="Right" Command="{Binding RemoveCommand}" />
                             </Grid>
                           </DataTemplate>
                         </ItemsControl.ItemTemplate>
@@ -122,15 +122,15 @@
                       <ItemsControl ItemsSource="{Binding Stitches}">
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="vm:FigureStitchRow">
-                            <Grid ColumnDefinitions="*,*,*,Auto" ColumnSpacing="4" Margin="0,1">
+                            <Grid ColumnDefinitions="*,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="4" RowSpacing="3" Margin="0,3">
                               <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding Pieces}" SelectedItem="{Binding Piece}">
                                 <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:PieceRow"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
                               </ComboBox>
                               <ComboBox Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding Edges}" SelectedItem="{Binding Edge}" />
-                              <ComboBox Grid.Column="2" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:FigureStitchRow.Styles}" SelectedItem="{Binding Style}">
+                              <ComboBox Grid.Row="1" Grid.ColumnSpan="2" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:FigureStitchRow.Styles}" SelectedItem="{Binding Style}">
                                 <ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=Sty_}" /></DataTemplate></ComboBox.ItemTemplate>
                               </ComboBox>
-                              <Button Grid.Column="3" Classes="toolbar" Padding="3" Content="✕" Command="{Binding RemoveCommand}" />
+                              <Button Grid.Column="2" Classes="toolbar remove" Content="✕" ToolTip.Tip="{l:T Remove}" AutomationProperties.Name="{l:T Remove}" Command="{Binding RemoveCommand}" />
                             </Grid>
                           </DataTemplate>
                         </ItemsControl.ItemTemplate>

@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Input;
@@ -21,6 +22,85 @@ public partial class EditorView : UserControl
             // the binding has written the text; when the model refused it the box must show the old value again
             if (e.Source is TextBox box) TextBinding(box)?.UpdateTarget();
         });
+        PatternGrid.SizeChanged += (_, e) => FitColumns(e.NewSize.Width);
+    }
+
+    // ---- the side panels give way on a small window; widths the user dragged are kept while the window stays that size
+
+    private bool? _narrow;
+    private GridLength _propertiesWidth = new(380);
+
+    private void FitColumns(double width)
+    {
+        var narrow = width < 1340;
+        if (narrow == _narrow) return;
+        _narrow = narrow;
+        var columns = PatternGrid.ColumnDefinitions;
+        columns[0].Width = new GridLength(narrow ? 260 : 340);
+        _propertiesWidth = new GridLength(narrow ? 300 : 380);
+        if (_editor?.ShowPieceProperties != false) columns[4].Width = _propertiesWidth;
+    }
+
+    private void ShowPropertiesColumn()
+    {
+        var show = _editor?.ShowPieceProperties != false;
+        var columns = PatternGrid.ColumnDefinitions;
+        PropertiesSplitter.IsVisible = show;
+        columns[3].Width = new GridLength(show ? 6 : 0);
+        if (show)
+        {
+            columns[4].MinWidth = 290;
+            columns[4].Width = _propertiesWidth;
+        }
+        else
+        {
+            if (columns[4].Width.Value > 0) _propertiesWidth = columns[4].Width;
+            columns[4].MinWidth = 0;
+            columns[4].Width = new GridLength(0);
+        }
+    }
+
+    private void OnEditorPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(EditorViewModel.ShowPieceProperties)) ShowPropertiesColumn();
+    }
+
+    // ---- shortcuts work wherever the focus is on the pattern tab, except where the keys are being typed or used
+
+    private TopLevel? _topLevel;
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _topLevel = TopLevel.GetTopLevel(this);
+        _topLevel?.AddHandler(KeyDownEvent, OnShortcut);
+        // ready for the tool keys without a click first
+        Dispatcher.UIThread.Post(() => { if (IsEffectivelyVisible && Canvas.IsEffectivelyVisible) Canvas.Focus(); }, DispatcherPriority.Background);
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        _topLevel?.RemoveHandler(KeyDownEvent, OnShortcut);
+        _topLevel = null;
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private void OnShortcut(object? sender, KeyEventArgs e)
+    {
+        if (e.Handled || _editor is not { SelectedTabIndex: 0 } || !IsEffectivelyVisible || e.Source is not Visual source) return;
+        // the canvas has already had its say
+        if (source == Canvas) return;
+        if (source.FindAncestorOfType<TextBox>(true) != null || source.FindAncestorOfType<NumericUpDown>(true) != null
+            || source.FindAncestorOfType<ComboBox>(true) != null || source.FindAncestorOfType<MenuItem>(true) != null) return;
+        var arrows = e.Key is Key.Left or Key.Right or Key.Up or Key.Down;
+        // lists, sliders and tabs move with the arrows; space and Enter press the focused button
+        if ((arrows || e.Key == Key.Delete) && (source.FindAncestorOfType<ListBox>(true) != null || source.FindAncestorOfType<Slider>(true) != null
+                       || source.FindAncestorOfType<TabItem>(true) != null || source.FindAncestorOfType<RadioButton>(true) != null)) return;
+        if (e.Key is Key.Space or Key.Enter) return;
+        // Ctrl, Alt combinations other than "select all" belong to the window
+        if (e.KeyModifiers is not (KeyModifiers.None or KeyModifiers.Shift) && !(e.Key == Key.A && e.KeyModifiers == KeyModifiers.Control)) return;
+        if (e.KeyModifiers == KeyModifiers.Shift && !arrows) return;
+        e.Handled = Canvas.HandleShortcut(e.Key, e.KeyModifiers);
     }
 
     private void OnSeamCardPressed(object? sender, PointerPressedEventArgs e)
@@ -42,11 +122,14 @@ public partial class EditorView : UserControl
         {
             _editor.SeamShown -= OnSeamShown;
             _editor.CommitRequested -= OnCommitRequested;
+            _editor.PropertyChanged -= OnEditorPropertyChanged;
         }
         _editor = DataContext as EditorViewModel;
         if (_editor == null) return;
         _editor.SeamShown += OnSeamShown;
         _editor.CommitRequested += OnCommitRequested;
+        _editor.PropertyChanged += OnEditorPropertyChanged;
+        ShowPropertiesColumn();
     }
 
     private EditorViewModel? _editor;

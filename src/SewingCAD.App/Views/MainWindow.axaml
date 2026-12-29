@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:SewingCAD.App.ViewModels"
         xmlns:v="using:SewingCAD.App.Views"
+        xmlns:l="using:SewingCAD.App.Localization"
         x:Class="SewingCAD.App.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="{Binding Title}"
@@ -12,9 +13,81 @@
     <DataTemplate DataType="vm:StartViewModel">
       <v:StartView />
     </DataTemplate>
+    <DataTemplate DataType="vm:PeopleViewModel">
+      <v:PeopleView />
+    </DataTemplate>
     <DataTemplate DataType="vm:EditorViewModel">
       <v:EditorView />
     </DataTemplate>
   </Window.DataTemplates>
-  <ContentControl Content="{Binding Content}" />
+  <Panel>
+    <ContentControl Name="Page" Content="{Binding Content}" IsVisible="{Binding PeoplePage, Converter={x:Static ObjectConverters.IsNull}}" />
+    <ContentControl Name="PeopleHost" Content="{Binding PeoplePage}" IsVisible="{Binding PeoplePage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <Border Name="Shortcuts" Background="#99000000" IsVisible="{Binding ShowShortcuts}">
+      <Border Classes="card" Width="520" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="20">
+        <StackPanel Spacing="6">
+          <DockPanel Margin="0,0,0,6">
+            <Button DockPanel.Dock="Right" Classes="secondary" Name="CloseShortcutsButton" Content="{l:T Close}" Command="{Binding ToggleShortcutsCommand}" />
+            <TextBlock Classes="h2" VerticalAlignment="Center" Text="{l:T ShortcutsTitle}" />
+          </DockPanel>
+          <Grid ColumnDefinitions="170,*">
+            <TextBlock Text="Ctrl+S / Ctrl+Shift+S" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Grid.Column="1" Text="{l:T Sc_Save}" TextWrapping="Wrap" />
+          </Grid>
+          <Grid ColumnDefinitions="170,*">
+            <TextBlock Text="Ctrl+Z / Ctrl+Y" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Grid.Column="1" Text="{l:T Sc_Undo}" TextWrapping="Wrap" />
+          </Grid>
+          <Grid ColumnDefinitions="170,*">
+            <TextBlock Text="Ctrl+P" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Grid.Column="1" Text="{l:T Sc_Print}" TextWrapping="Wrap" />
+          </Grid>
+          <Grid ColumnDefinitions="170,*">
+            <TextBlock Text="Ctrl+N / Ctrl+O" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Grid.Column="1" Text="{l:T Sc_NewOpen}" TextWrapping="Wrap" />
+          </Grid>
+          <Grid ColumnDefinitions="170,*">
+            <TextBlock Text="Ctrl+1 … 4" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Grid.Column="1" Text="{l:T Sc_Tabs}" TextWrapping="Wrap" />
+          </Grid>
+          <Grid ColumnDefinitions="170,*">
+            <TextBlock Text="V / P / S / D / X / M" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Grid.Column="1" Text="{l:T Sc_Tools}" TextWrapping="Wrap" />
+          </Grid>
+          <Grid ColumnDefinitions="170,*">
+            <TextBlock Text="F" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Grid.Column="1" Text="{l:T Sc_Fit}" TextWrapping="Wrap" />
+          </Grid>
+          <Grid ColumnDefinitions="170,*">
+            <TextBlock Text="Ctrl+A" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Grid.Column="1" Text="{l:T Sc_All}" TextWrapping="Wrap" />
+          </Grid>
+          <Grid ColumnDefinitions="170,*">
+            <TextBlock Text="{l:T Key_Shift}" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Grid.Column="1" Text="{l:T Sc_Shift}" TextWrapping="Wrap" />
+          </Grid>
+          <Grid ColumnDefinitions="170,*">
+            <TextBlock Text="{l:T Key_Drag}" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Grid.Column="1" Text="{l:T Sc_Pan}" TextWrapping="Wrap" />
+          </Grid>
+          <Grid ColumnDefinitions="170,*">
+            <TextBlock Text="Enter" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Grid.Column="1" Text="{l:T Sc_Enter}" TextWrapping="Wrap" />
+          </Grid>
+          <Grid ColumnDefinitions="170,*">
+            <TextBlock Text="{l:T Key_Arrows}" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Grid.Column="1" Text="{l:T Sc_Delete}" TextWrapping="Wrap" />
+          </Grid>
+          <Grid ColumnDefinitions="170,*">
+            <TextBlock Text="Esc" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Grid.Column="1" Text="{l:T Sc_Esc}" TextWrapping="Wrap" />
+          </Grid>
+          <Grid ColumnDefinitions="170,*">
+            <TextBlock Text="F1" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Grid.Column="1" Text="{l:T Sc_Help}" TextWrapping="Wrap" />
+          </Grid>
+        </StackPanel>
+      </Border>
+    </Border>
+  </Panel>
 </Window>

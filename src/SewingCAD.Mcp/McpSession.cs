@@ -25,6 +25,8 @@ public sealed class McpSession
     public Project? Project { get; private set; }
     public string? Path { get; private set; }
     public bool AutoSave { get; set; } = true;
+    /// <summary>The user's saved people (read only here).</summary>
+    public string PeopleFile { get; set; } = PeopleLibrary.DefaultPath;
     /// <summary>The file was changed by someone else while this session had unsaved edits: nothing is written until the agent decides.</summary>
     public bool Conflict { get; private set; }
 

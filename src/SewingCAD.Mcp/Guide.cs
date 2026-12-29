@@ -28,6 +28,7 @@ public static class Guide
   project – `new_project(language: "pl")` and all samples – use the Polish names: {names}.
 - **Profiles** store measurement values for a person/size. The active profile drives evaluation and printing and wins
   over `set_measurement`, which sets the default.
+- **People** the user saved in the app: `list_people`, then `apply_person(name)` drafts the open project for one of them.
 - The user may edit the same file in the app: a note on a tool result says when it was reloaded.
 - `undo` takes back edits; `batch` runs many edits in one call, all or nothing. A failed call changes nothing.
 

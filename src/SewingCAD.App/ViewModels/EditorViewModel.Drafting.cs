@@ -21,7 +21,7 @@ public partial class EditorViewModel
         BlockLibrary.All.Select(b => new BlockItem(b.Id, b.Name(Loc.Instance.Language), b.Description(Loc.Instance.Language))).ToList();
 
     /// <summary>Short instruction for the active tool, shown on the canvas.</summary>
-    public string ToolHint => Tool switch
+    public string ToolHint => L["Tool" + Tool] + ": " + Tool switch
     {
         EditorTool.Pen => L["HintPen"],
         EditorTool.Point => L["HintPoint"],

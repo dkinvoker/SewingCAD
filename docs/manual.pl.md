@@ -7,10 +7,20 @@
 ![Strona startowa](images/pl-start.png)
 
 Na stronie startowej utworzysz **nowy projekt**, otworzysz plik `.swcad` albo jeden z **25 przykładowych projektów**
-(kropki oznaczają trudność). Po prawej: język (polski/angielski), **wygląd** (systemowy, jasny lub ciemny – w edytorze
+(kropki oznaczają trudność). **Uszyj dla mnie** na karcie przykładu otwiera go od razu w Twoich wymiarach
+(przy kilku osobach pyta, dla kogo). Po prawej: język (polski/angielski), **wygląd** (systemowy, jasny lub ciemny – w edytorze
 przełącza go też przycisk ◐), aktualizacje, skojarzenie plików `.swcad` (w wersji przenośnej) i konfiguracja **MCP**
 dla agentów AI. Jeśli program zamknął się przed zapisaniem projektu (awaria, brak prądu), na górze strony pojawi się
 *Odnaleziona niezapisana praca* – kopia robiona co minutę – z przyciskami *Przywróć* i *Odrzuć*.
+
+### Moje wymiary
+
+Przycisk **Moje wymiary** otwiera listę osób, dla których szyjesz. Dodaj osobę, wybierz sylwetkę i wpisz to, co masz
+zmierzone – pola mogą zostać puste. Obok rysunek pokazuje, gdzie przyłożyć centymetr, i mówi jednym zdaniem, jak to
+zrobić; wartość nietypowa dla ludzkiego ciała jest zaznaczona na czerwono. Zmiany zapisują się same. **Uszyj dla: …**
+wpisuje wymiary do otwartego projektu jako profil o imieniu tej osoby (można to cofnąć). Lista zostaje na Twoim
+komputerze (plik `people.json` obok ustawień programu) i nie trafia do żadnego projektu, dopóki sam jej nie użyjesz.
+Pamiętaj, że przekazując taki projekt komuś, przekazujesz też wpisane w nim wymiary.
 
 ## 2. Wykrój
 
@@ -18,7 +28,10 @@ dla agentów AI. Jeśli program zamknął się przed zapisaniem projektu (awaria
 
 - **Lewy panel** – zakładki *Elementy, Wymiary, Materiały, Dodatki, Szwy*.
 - **Środek** – kanwa. Kółko myszy: zoom, środkowy lub prawy przycisk, Spacja albo Alt + przeciąganie: przesuwanie,
-  *Dopasuj* (F): cały wykrój. Na dole kanwy zawsze widać podpowiedź, co robi wybrane narzędzie.
+  przycisk dopasowania (F): cały wykrój. Na dole kanwy jednowierszowa podpowiedź mówi, co robi wybrane narzędzie;
+  przycisk **?** obok ją chowa i pokazuje (program to zapamiętuje), a po najechaniu na niego widać całą treść.
+  Narzędzia i przyciski mają ikony – nazwa i skrót pojawiają się po najechaniu. W menu **Widok** włączysz nazwy
+  punktów, naddatki, linie pomocnicze i dodatki, a przycisk obok chowa prawy panel, żeby zrobić więcej miejsca.
   Narzędzia: **Zaznacz** (V – przeciąganie punktów, uchwytów krzywych i elementów; dwuklik na krawędzi dodaje punkt),
   **Pióro** (P – rysowanie konturu), **Punkt**, **Linia**, **Krzywa**, **Haft** (rysowanie ściegu myszą).
 - **Prawy panel** – właściwości wybranego elementu: materiał, liczba sztuk, na złożeniu / para lustrzana, naddatek
@@ -58,7 +71,7 @@ widać powód.
 
 ![Wymiary](images/pl-measurements.png)
 
-Zakładka **Wymiary** zawiera wymiary ciała (z opisem, jak je zdjąć), **zmienne** (formuły wspólne dla wykroju,
+Na górze zakładki **Wymiary** wybierzesz osobę z *Moich wymiarów* (*Uszyj dla*). Niżej są wymiary ciała (z opisem, jak je zdjąć), **zmienne** (formuły wspólne dla wykroju,
 np. `ease` – luz) i **profile** – zestawy wymiarów osób lub rozmiarów. Profil wybierasz na górnym pasku
 (*Wymiary:*), a wykrój, podgląd 3D i wydruk natychmiast się przeliczają. *Zapisz jako osobę* tworzy profil
 z bieżących wartości. Wpisaną wartość zatwierdza Enter albo przejście do innego pola. Zero, liczba ujemna i tekst nie są
@@ -166,6 +179,9 @@ zmiany potrafi cofnąć i nie zastąpi istniejącego pliku bez wyraźnego polece
 
 ## Skróty
 
+**F1** pokazuje tę listę w programie. Skróty narzędzi działają na karcie Wykrój niezależnie od tego, gdzie jest
+kursor – poza polami, w których się pisze.
+
 | Skrót | Działanie |
 |---|---|
 | Ctrl+S / Ctrl+Shift+S | zapisz / zapisz jako |
@@ -174,6 +190,7 @@ zmiany potrafi cofnąć i nie zastąpi istniejącego pliku bez wyraźnego polece
 | Ctrl+N / Ctrl+O | nowy / otwórz projekt |
 | Ctrl+1 … Ctrl+4 | karta Wykrój, Podgląd 3D, Instrukcja, Opis |
 | F | dopasuj widok kanwy |
+| F1 | lista skrótów |
 | V / P / S / D / X / M | narzędzie Zaznacz / Pióro / Szew / Zaszewka / Rozcięcie / Miarka |
 | Shift+klik, Shift+ramka, Ctrl+A | zaznacz kilka punktów |
 | Spacja + przeciąganie | przesuń widok |
