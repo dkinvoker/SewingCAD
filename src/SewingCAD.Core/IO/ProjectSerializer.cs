@@ -35,6 +35,7 @@ public static class ProjectSerializer
             throw new InvalidDataException(
                 $"This project was created by a newer SewingCAD (format {project.FormatVersion}). Please update the application.");
         project.FormatVersion = Project.CurrentFormatVersion;
+        ProjectNormalizer.Normalize(project);
         return project;
     }
 

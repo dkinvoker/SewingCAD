@@ -25,6 +25,25 @@ public sealed class FakeDialogs : IDialogs
     public Task<string?> OpenProjectAsync() => Task.FromResult(NextOpen);
     public Task<string?> SaveFileAsync(string title, string suggestedName, string extension, string filterName) => Task.FromResult(NextSave);
     public Task<string?> OpenImageAsync() => Task.FromResult<string?>(null);
+    /// <summary>Files handed to other programs and folders shown.</summary>
+    public List<string> Opened { get; } = [];
+    public bool HasViewer { get; set; } = true;
+    public List<string> Errors { get; } = [];
+    public bool OpenExternally(string path)
+    {
+        Opened.Add(path);
+        return HasViewer;
+    }
+    public bool ShowInFolder(string path)
+    {
+        Opened.Add("folder of " + path);
+        return true;
+    }
+    public Task ShowErrorAsync(string message, string details)
+    {
+        Errors.Add(message);
+        return Task.CompletedTask;
+    }
     /// <summary>Answer to "save changes?": true save, false don't save (default), null cancel.</summary>
     public bool? NextAskSave { get; set; } = false;
     public int AskSaveCount { get; private set; }

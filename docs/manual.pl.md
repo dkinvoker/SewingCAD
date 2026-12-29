@@ -21,7 +21,7 @@ dla agentów AI. Jeśli program zamknął się przed zapisaniem projektu (awaria
   *Dopasuj* (F): cały wykrój. Na dole kanwy zawsze widać podpowiedź, co robi wybrane narzędzie.
   Narzędzia: **Zaznacz** (V – przeciąganie punktów, uchwytów krzywych i elementów; dwuklik na krawędzi dodaje punkt),
   **Pióro** (P – rysowanie konturu), **Punkt**, **Linia**, **Krzywa**, **Haft** (rysowanie ściegu myszą).
-- **Prawy panel** – właściwości wybranego elementu: materiał, liczba sztuk, krój na złożeniu / para lustrzana, zapas
+- **Prawy panel** – właściwości wybranego elementu: materiał, liczba sztuk, na złożeniu / para lustrzana, naddatek
   na szew, **punkty** i **krawędzie**, umiejscowienie w 3D.
 
 ### Najszybszy start: bloki i pióro
@@ -31,7 +31,7 @@ dla agentów AI. Jeśli program zamknął się przed zapisaniem projektu (awaria
 - **Narysuj nowy element** tworzy pusty element i włącza **pióro**: kliknięcie stawia narożnik, *kliknij i przeciągnij*
   – krawędź wygina się w gładką krzywą, kliknięcie pierwszego punktu zamyka kontur, Enter/Esc kończy linię.
 - Po kliknięciu krawędzi pojawia się pasek **Zaznaczona krawędź**: *Dodaj punkt* (podział w połowie), *Zamień na
-  krzywą* / *Wyprostuj*, *Zagięcie*. Pomarańczowe kwadraty to **uchwyty krzywej** – przeciągnij je, aby zmienić kształt.
+  krzywą* / *Wyprostuj*, *Na złożeniu*. Pomarańczowe kwadraty to **uchwyty krzywej** – przeciągnij je, aby zmienić kształt.
   Nowe punkty i uchwyty są formułami istniejących punktów, więc kształt podąża za zmianą rozmiaru.
 - **Kilka punktów naraz**: Shift+klik, ramka z Shiftem albo Ctrl+A. Zaznaczone punkty przeciągasz razem, a przyciski
   *W pionie* i *W poziomie* ustawiają je w linii z zaznaczonym jako ostatni.
@@ -48,8 +48,11 @@ dla agentów AI. Jeśli program zamknął się przed zapisaniem projektu (awaria
 Każda współrzędna punktu to formuła, np. `waist/4 + 2`, `NS.x + shoulder`, `max(chest, hip)/4`, `back.A.y`
 (punkt z innego elementu), `front.SH.len` (długość krawędzi, która zaczyna się w punkcie SH – np. do dopasowania
 rękawa albo kołnierza). Przeciągnięcie punktu myszą **poprawia formułę** (dodaje przesunięcie), nie zamienia jej
-na liczbę. Krawędź może być linią, krzywą Béziera (punkty kontrolne) lub **złożeniem**; może mieć własny zapas
+na liczbę. Krawędź może być linią, krzywą Béziera (punkty kontrolne) lub **złożeniem**; może mieć własny naddatek
 (np. 3 cm na podwinięcie dołu). Punkty pomocnicze (kontrolne) nie są drukowane.
+Ułamki możesz pisać z przecinkiem (`2,5`). Argumenty funkcji rozdzielaj średnikiem: `max(2,5; 3)` – bez średnika
+`max(2,5)` oznacza dwie liczby, 2 i 5. Pole z formułą, której nie da się obliczyć, ma czerwoną ramkę; po najechaniu
+widać powód.
 
 ## 3. Wymiary, rozmiary i zmienne
 
@@ -58,7 +61,8 @@ na liczbę. Krawędź może być linią, krzywą Béziera (punkty kontrolne) lub
 Zakładka **Wymiary** zawiera wymiary ciała (z opisem, jak je zdjąć), **zmienne** (formuły wspólne dla wykroju,
 np. `ease` – luz) i **profile** – zestawy wymiarów osób lub rozmiarów. Profil wybierasz na górnym pasku
 (*Wymiary:*), a wykrój, podgląd 3D i wydruk natychmiast się przeliczają. *Zapisz jako osobę* tworzy profil
-z bieżących wartości.
+z bieżących wartości. Wpisaną wartość zatwierdza Enter albo przejście do innego pola. Zero, liczba ujemna i tekst nie są
+przyjmowane, a wartość nietypowa dla ludzkiego ciała (np. 860 zamiast 86) jest zaznaczona na czerwono.
 
 ## 4. Materiały, dodatki, szwy
 
@@ -78,7 +82,8 @@ z bieżących wartości.
 ### Kontrola wykroju
 Na dole okna widać, czy wykrój pasuje **we wszystkich rozmiarach**. Program porównuje długości zszywanych krawędzi
 (po zszyciu zaszewek i z obu stron złożenia), sprawdza kontury, szerokość tkaniny, nitkę prostą i to, czy rozmiary mają
-wszystkie potrzebne wymiary. Kliknij *Uwagi do wykroju*, a potem pozycję z listy, aby przejść do miejsca z problemem.
+wszystkie potrzebne wymiary, a wymiary są prawdopodobne. Jeden błąd w formule to jedna pozycja, nawet gdy korzysta
+z niej wiele punktów. Kliknij *Uwagi do wykroju*, a potem pozycję z listy, aby przejść do miejsca z problemem.
 
 ## 5. Podgląd 3D
 
@@ -132,6 +137,8 @@ projekty mają takie instrukcje.
 ## 7. Druk
 
 *Drukuj* tworzy PDF 1:1 i otwiera go w przeglądarce PDF (drukuj w skali **100%**). *Eksport* zapisuje PDF, SVG, DXF albo plik do projektora.
+Po zapisie na dole okna jest przycisk *Otwórz folder*. Jeśli plik o tej nazwie jest otwarty w innym programie, zamknij go tam
+i wyeksportuj ponownie.
 PDF ma stronę tytułową z wymiarami, listę elementów, mapę sklejania kartek i **kwadrat kontrolny 5 cm** – zmierz go
 po wydruku. Arkusze mają znaczniki do sklejania; dostępne formaty A4, A3, Letter i jeden arkusz ploterowy.
 W ustawieniach wydruku (⚙) opcja *Wszystkie rozmiary na jednym wykroju* drukuje wszystkie zestawy wymiarów (np. S–XL)

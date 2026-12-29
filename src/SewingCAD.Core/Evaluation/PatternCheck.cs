@@ -1,3 +1,4 @@
+using SewingCAD.Core.Editing;
 using SewingCAD.Core.Expressions;
 using SewingCAD.Core.Geometry;
 using SewingCAD.Core.Localization;
@@ -5,13 +6,13 @@ using SewingCAD.Core.Model;
 
 namespace SewingCAD.Core.Evaluation;
 
-public enum IssueKind { Formula, SeamLength, SeamEdge, Outline, FabricWidth, SizeMeasurements, Grainline }
+public enum IssueKind { Formula, SeamLength, SeamEdge, Outline, FabricWidth, SizeMeasurements, Grainline, MeasurementValue, MeasurementRange }
 
 /// <summary>One problem of the pattern, with every size (measurement profile) it occurs in.</summary>
 public sealed record PatternIssue(IssueKind Kind, string Message, string? PieceId, string? SeamId, IReadOnlyList<string> Sizes, bool AllSizes)
 {
     /// <summary>Errors make the pattern unusable; the rest is worth a look before cutting.</summary>
-    public bool IsError => Kind is IssueKind.Formula or IssueKind.SeamEdge or IssueKind.Outline;
+    public bool IsError => Kind is IssueKind.Formula or IssueKind.SeamEdge or IssueKind.Outline or IssueKind.MeasurementValue;
 }
 
 /// <summary>Checks the pattern in the default measurements and in every measurement profile.</summary>
@@ -36,19 +37,18 @@ public static class PatternCheck
         foreach (var (name, profile) in all)
         {
             var ev = EvaluateSize(project, profile);
-            foreach (var e in ev.Errors) Add("f:" + e, IssueKind.Formula, e.ToString(), null, null, name);
-            foreach (var piece in ev.Pieces)
-            {
-                foreach (var e in piece.Errors) Add("f:" + e, IssueKind.Formula, e.ToString(), piece.Source.Id, null, name);
-                CheckPiece(project, piece, name, Add);
-            }
+            CheckFormulas(ev, name, Add);
+            foreach (var m in project.Measurements)
+                if (ev.Values.TryGetValue(m.Name, out var value) && MeasurementRange.Problem(project, m.Name, value) is { } problem)
+                    Add("v:" + m.Name + problem, MeasurementRange.IsPossible(value) ? IssueKind.MeasurementRange : IssueKind.MeasurementValue, problem, null, null, name);
+            foreach (var piece in ev.Pieces) CheckPiece(project, piece, name, Add);
             foreach (var seam in project.Seams)
             {
                 var m = SeamCheck.Measure(ev, seam);
                 if (m.Error != null)
                 {
                     // a broken formula is already listed for its piece
-                    if (seam.AllEdges().All(x => ev.Piece(x.Piece) is { Errors.Count: 0 }) || seam.AllEdges().Any(x => ev.Piece(x.Piece) == null))
+                    if (!m.ErrorIsDerived && seam.AllEdges().All(x => ev.Piece(x.Piece) is { Errors.Count: 0, DerivedErrors.Count: 0 }) || seam.AllEdges().Any(x => ev.Piece(x.Piece) == null))
                         Add("e:" + seam.Id, IssueKind.SeamEdge, $"{seam.Name}: {m.Error}", null, seam.Id, name);
                 }
                 else if (!m.Ok)
@@ -83,6 +83,25 @@ public static class PatternCheck
         if (profile != null)
             foreach (var kv in profile.Values) values[kv.Key] = kv.Value;
         return ProjectEvaluator.Evaluate(project, values);
+    }
+
+    /// <summary>
+    /// Lists the wrong formulas. A name that no longer exists (a deleted or renamed measurement) is one mistake, however many
+    /// formulas use it.
+    /// </summary>
+    private static void CheckFormulas(EvaluatedProject ev, string size, Action<string, IssueKind, string, string?, string?, string, double> add)
+    {
+        var errors = ev.Errors.Select(e => (Error: e, Piece: (string?)null))
+            .Concat(ev.Pieces.SelectMany(p => p.Errors.Select(e => (Error: e, Piece: (string?)p.Source.Id))));
+        // "A.x" is a point of the piece it is used in; other names are the same everywhere
+        foreach (var same in errors.GroupBy(e => e.Error.UnknownName is not { } name ? e.Error + e.Piece : name.Contains('.') ? name + e.Piece : name))
+        {
+            var (first, piece) = same.First();
+            var places = same.Select(e => e.Error.Location).ToList();
+            var message = places.Count == 1 ? first.ToString()
+                : CoreText.F("{0} – used in {1} places: {2}", first.Message, places.Count, string.Join(", ", places.Take(4)) + (places.Count > 4 ? "…" : ""));
+            add("f:" + message, IssueKind.Formula, message, piece, null, size, 0);
+        }
     }
 
     private static void CheckPiece(Project project, EvaluatedPiece piece, string size, Action<string, IssueKind, string, string?, string?, string, double> add)

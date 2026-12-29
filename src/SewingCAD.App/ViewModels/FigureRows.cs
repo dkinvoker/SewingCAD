@@ -78,19 +78,13 @@ public sealed partial class FigureRow(EditorViewModel editor, StepRow step, Step
     public string MachineLength
     {
         get => Num(M.Length);
-        set
-        {
-            if (TryNumber(value, out var v)) Editor.Apply(_ => M.Length = Math.Clamp(v, 0, 10));
-        }
+        set => SetNumber(value, v => M.Length = Math.Clamp(v, 0, 10));
     }
 
     public string MachineWidth
     {
         get => Num(M.Width);
-        set
-        {
-            if (TryNumber(value, out var v)) Editor.Apply(_ => M.Width = Math.Clamp(v, 0, 12));
-        }
+        set => SetNumber(value, v => M.Width = Math.Clamp(v, 0, 12));
     }
 
     public string MachineNeedle { get => M.Needle; set => Editor.Apply(_ => M.Needle = value ?? ""); }

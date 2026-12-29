@@ -19,13 +19,13 @@ public static class BlockLibrary
 {
     public static readonly BlockInfo[] All =
     [
-        new("bodice-front", "Bodice front", "Przód korpusu", "Half front from chest, neck and shoulder; cut on fold.", "Połowa przodu z obwodu klatki, szyi i ramienia; krojona z zagięcia."),
-        new("bodice-back", "Bodice back", "Tył korpusu", "Half back with higher neckline; cut on fold.", "Połowa tyłu z wyższym dekoltem; krojona z zagięcia."),
+        new("bodice-front", "Bodice front", "Przód korpusu", "Half front from chest, neck and shoulder; cut on fold.", "Połowa przodu z obwodu klatki, szyi i ramienia; krojona na złożeniu."),
+        new("bodice-back", "Bodice back", "Tył korpusu", "Half back with higher neckline; cut on fold.", "Połowa tyłu z wyższym dekoltem; krojona na złożeniu."),
         new("shirt-front", "Shirt front with placket", "Przód koszuli z listwą", "Front with button extension, cut as a pair.", "Przód z zakładką na guziki, krojony w parze."),
         new("sleeve", "Sleeve", "Rękaw", "Set-in sleeve from upper arm and arm length.", "Rękaw wszywany z obwodu ramienia i długości ręki."),
         new("trouser-front", "Trouser front", "Przód spodni", "Front leg from waist, hip, rise and inseam.", "Przód nogawki z talii, bioder, głębokości siedzenia i długości nogi."),
         new("trouser-back", "Trouser back", "Tył spodni", "Back leg with deeper crotch.", "Tył nogawki z głębszym krokiem."),
-        new("skirt", "Skirt panel", "Panel spódnicy", "A-line half panel with a dart; cut on fold.", "Połowa panelu spódnicy w literę A z zaszewką; krojona z zagięcia."),
+        new("skirt", "Skirt panel", "Panel spódnicy", "A-line half panel with a dart; cut on fold.", "Połowa panelu spódnicy w literę A z zaszewką; krojona na złożeniu."),
         new("rectangle", "Rectangle", "Prostokąt", "Band, cuff, pocket or any rectangular piece.", "Pasek, mankiet, kieszeń lub inny prostokątny element."),
         new("circle", "Circle / round piece", "Koło", "Round piece (bottom of a bag, patch) from a radius.", "Okrągły element (dno torby, łata) z promienia."),
     ];

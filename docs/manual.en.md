@@ -27,6 +27,9 @@ Every point coordinate is a formula, e.g. `waist/4 + 2`, `NS.x + shoulder`, `max
 (a point of another piece), `front.SH.len` (the length of the edge that starts at point SH, e.g. to fit a sleeve or collar). Dragging a point **adjusts its formula** (adds an offset) instead of replacing it with a
 number. An edge can be a line, a Bézier curve (control points) or a **fold**, and can have its own allowance (e.g. 3 cm
 for a hem). Construction (control) points are not printed.
+Fractions may be typed with a decimal comma (`2,5`). Separate the arguments of a function with a semicolon:
+`max(2,5; 3)` – without one, `max(2,5)` means the two numbers 2 and 5. A box whose formula cannot be calculated has a red
+border; point at it to see why.
 
 ### Quick start: blocks and the pen
 - **New piece from block** inserts a ready parametric piece drafted from your measurements: bodice front/back, shirt
@@ -54,7 +57,8 @@ for a hem). Construction (control) points are not printed.
 The **Measurements** tab holds body measurements (with how-to-measure descriptions), **variables** (formulas shared by the
 pattern, e.g. `ease`) and **profiles** – measurement sets for people or sizes. Pick a profile in the top bar
 (*Measurements:*) and the pattern, 3D preview and print update instantly. *Save as person* creates a profile from the
-current values.
+current values. Enter, or moving to another box, takes over what you typed. Zero, negative numbers and text are refused,
+and a value unusual for a human body (860 instead of 86) is marked in red.
 
 ## 4. Materials, notions, seams
 
@@ -74,7 +78,8 @@ current values.
 ### Pattern check
 The bottom of the window tells whether the pattern fits **in every size**. SewingCAD compares the lengths of sewn edges
 (with darts closed and both sides of a fold counted), and checks outlines, fabric width, grain lines and whether sizes
-have all measurements they need. Click *Pattern check*, then an entry, to go to the problem.
+have all measurements they need and the measurements are plausible. One mistake in a formula is one entry, however many
+points use it. Click *Pattern check*, then an entry, to go to the problem.
 
 ## 5. 3D preview
 
@@ -121,6 +126,8 @@ column previews the page as it prints in the sewing booklet.
 ## 7. Printing
 
 *Print* creates a 1:1 PDF and opens it in your PDF viewer (print at **100 %** scale). *Export* saves PDF, SVG, DXF or a projector file.
+Afterwards *Open folder* appears at the bottom of the window. If a file of that name is open in another program, close it
+there and export again.
 The PDF has a cover page with the measurements, a piece list, a sheet assembly map and a **5 cm test square** – measure
 it after printing. Sheets have alignment marks; A4, A3, Letter and a single plotter sheet are available.
 In the print settings (⚙), *All sizes nested on one pattern* prints every measurement profile (e.g. S–XL) at once,

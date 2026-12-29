@@ -35,7 +35,7 @@ public static class CoreText
         ["variable"] = "zmiennej",
         ["point"] = "punktu",
         ["piece id"] = "identyfikatora elementu",
-        ["seam allowance"] = "zapasu na szew",
+        ["seam allowance"] = "naddatku na szew",
 
         // pattern check
         ["ease"] = "różnicy długości",
@@ -47,6 +47,15 @@ public static class CoreText
         ["Sizes without their own value (the default is used): {0}"] = "Rozmiar nie ma własnej wartości (użyto domyślnej): {0}",
         ["{0}: the outline crosses itself"] = "{0}: kontur przecina sam siebie",
         ["{0} is wider ({1:0} cm) than the fabric {2} ({3:0} cm)"] = "{0} jest szerszy ({1:0} cm) niż tkanina {2} ({3:0} cm)",
+        ["{0} – used in {1} places: {2}"] = "{0} – liczba miejsc: {1} ({2})",
+        ["{0} must be greater than zero"] = "{0}: podaj wartość większą od zera",
+        ["{0}: {1:0.##} cm is unusual (typically {2}–{3} cm)"] = "{0}: {1:0.##} cm to nietypowa wartość (zwykle {2}–{3} cm)",
+        ["{0}: {1:0.##} cm is far too much"] = "{0}: {1:0.##} cm to o wiele za dużo",
+        ["pieces"] = "elementy",
+        ["materials"] = "materiały",
+        ["seams"] = "szwy",
+        ["images"] = "obrazki",
+        ["Two {0} have the same id '{1}'"] = "Dwa obiekty z listy „{0}” mają ten sam identyfikator „{1}”",
         ["{0} has no grain line"] = "{0} nie ma nitki prostej",
 
         // editing
@@ -126,9 +135,9 @@ public static class CoreText
         ["Circular reference involving '{0}'"] = "Odwołanie cykliczne (formuła zależy sama od siebie): „{0}”",
         ["Result is not a finite number"] = "Wynik nie jest liczbą skończoną",
         ["Variable {0}"] = "Zmienna {0}",
-        ["{0} seam allowance"] = "{0}: zapas na szew",
+        ["{0} seam allowance"] = "{0}: naddatek na szew",
         ["{0} edge {1}"] = "{0}: krawędź {1}",
-        ["{0} edge {1} seam allowance"] = "{0}: zapas na szew krawędzi {1}",
+        ["{0} edge {1} seam allowance"] = "{0}: naddatek na szew krawędzi {1}",
         ["{0} line {1}"] = "{0}: linia {1}",
         ["{0} outline"] = "{0}: obrys",
         ["Edge {0} ends at '{1}' but the next edge starts at '{2}' (outline must be a closed loop)"] =

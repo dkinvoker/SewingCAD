@@ -13,10 +13,26 @@ namespace SewingCAD.App.ViewModels;
 public abstract class RowBase(EditorViewModel editor) : ObservableObject
 {
     protected EditorViewModel Editor { get; } = editor;
-    public void Refresh() => OnPropertyChanged(string.Empty);
+    public virtual void Refresh() => OnPropertyChanged(string.Empty);
 
     protected static bool TryNumber(string? s, out double v) =>
-        double.TryParse((s ?? "").Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out v);
+        double.TryParse((s ?? "").Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out v) && double.IsFinite(v);
+
+    /// <summary>Applies a typed number; anything else is refused with a message (the box then shows the old value again).</summary>
+    protected void SetNumber(string? text, Action<double> set, bool positive = false)
+    {
+        if (!TryNumber(text, out var v)) Editor.ShowError(Loc.Instance.Format("NotANumber", text ?? ""));
+        else if (positive && v <= 0) Editor.ShowError(Loc.T("MustBePositive"));
+        else Editor.Apply(_ => set(v));
+    }
+
+    /// <summary>Applies a typed formula; one that cannot be read is refused with a message.</summary>
+    protected void SetFormula(string? text, Action<string> set)
+    {
+        text ??= "";
+        if (!Expression.TryParse(text, out _, out var error)) Editor.ShowError(error!);
+        else if (Editor.Apply(_ => set(text))) Editor.HintFormula(text);
+    }
 
     protected static string Num(double v) => v.ToString("0.##", CultureInfo.InvariantCulture);
 }
@@ -36,15 +52,40 @@ public sealed partial class MeasurementRow(EditorViewModel editor, Measurement m
         }
     }
 
+    private double Current => Editor.Evaluated.Values.GetValueOrDefault(Model.Name, Model.Value);
+    private string? _refused;
+
     /// <summary>Value for the active profile (or default).</summary>
     public string Value
     {
-        get => Num(Editor.Evaluated.Values.GetValueOrDefault(Model.Name, Model.Value));
+        get => Num(Current);
         set
         {
-            if (TryNumber(value, out var v)) Editor.SetMeasurementValue(Model, v);
-            else OnPropertyChanged();
+            var isNumber = TryNumber(value, out var v);
+            // leaving the box writes its text back; that must not round the stored value
+            if (value == Value) Refuse(null);
+            else if (!isNumber) Refuse(Loc.Instance.Format("NotANumber", value ?? ""));
+            else if (!MeasurementRange.IsPossible(v)) Refuse(MeasurementRange.Problem(Editor.Project, Model.Name, v));
+            else Editor.SetMeasurementValue(Model, v);
         }
+    }
+
+    /// <summary>Why the typed text was not taken over, or what is odd about the value.</summary>
+    public string? Problem => _refused ?? MeasurementRange.Problem(Editor.Project, Model.Name, Current);
+    public bool HasProblem => Problem != null;
+
+    private void Refuse(string? reason)
+    {
+        _refused = reason;
+        OnPropertyChanged(nameof(Problem));
+        OnPropertyChanged(nameof(HasProblem));
+    }
+
+    /// <summary>A refused text is forgotten with the next change of the project.</summary>
+    public override void Refresh()
+    {
+        _refused = null;
+        base.Refresh();
     }
 
     public string Description
@@ -75,8 +116,14 @@ public sealed partial class VariableRow(EditorViewModel editor, Variable model) 
     public string Formula
     {
         get => Model.Formula;
-        set => Editor.Apply(p => ProjectEditor.SetVariable(p, Model.Name, value));
+        set
+        {
+            if (value != Model.Formula && Editor.Apply(p => ProjectEditor.SetVariable(p, Model.Name, value))) Editor.HintFormula(value);
+        }
     }
+
+    public string? FormulaError => Editor.Evaluated.ErrorAt(FormulaKey.Variable(Model.Name));
+    public bool HasFormulaError => FormulaError != null;
 
     public string Result => Editor.Evaluated.Values.TryGetValue(Model.Name, out var v) ? "= " + Num(v) : "⚠";
 
@@ -143,10 +190,12 @@ public sealed partial class PieceRow(EditorViewModel editor, Piece model) : RowB
         get => Model.SeamAllowance;
         set
         {
-            if (Expression.TryParse(value, out _, out _)) Editor.Apply(_ => Model.SeamAllowance = value);
-            else OnPropertyChanged();
+            if (value != Model.SeamAllowance) SetFormula(value, v => Model.SeamAllowance = v);
         }
     }
+
+    public string? SeamAllowanceError => Editor.Evaluated.ErrorAt(FormulaKey.SeamAllowance(Model.Id));
+    public bool HasSeamAllowanceError => SeamAllowanceError != null;
 
     public string Notes
     {
@@ -163,19 +212,13 @@ public sealed partial class PieceRow(EditorViewModel editor, Piece model) : RowB
     public string PlacementTop
     {
         get => Num(Model.Placement.Top);
-        set
-        {
-            if (TryNumber(value, out var v)) Editor.Apply(_ => Model.Placement.Top = v);
-        }
+        set => SetNumber(value, v => Model.Placement.Top = v);
     }
 
     public string PlacementOffset
     {
         get => Num(Model.Placement.Offset);
-        set
-        {
-            if (TryNumber(value, out var v)) Editor.Apply(_ => Model.Placement.Offset = v);
-        }
+        set => SetNumber(value, v => Model.Placement.Offset = v);
     }
 
     public bool PlacementMirror
@@ -233,7 +276,7 @@ public sealed partial class PointRow(EditorViewModel editor, Piece piece, Patter
         get => Model.X;
         set
         {
-            if (value != Model.X) Editor.Apply(p => ProjectEditor.SetPoint(p, Piece.Id, Model.Name, value, Model.Y));
+            if (value != Model.X && Editor.Apply(p => ProjectEditor.SetPoint(p, Piece.Id, Model.Name, value, Model.Y))) Editor.HintFormula(value);
         }
     }
 
@@ -242,9 +285,14 @@ public sealed partial class PointRow(EditorViewModel editor, Piece piece, Patter
         get => Model.Y;
         set
         {
-            if (value != Model.Y) Editor.Apply(p => ProjectEditor.SetPoint(p, Piece.Id, Model.Name, Model.X, value));
+            if (value != Model.Y && Editor.Apply(p => ProjectEditor.SetPoint(p, Piece.Id, Model.Name, Model.X, value))) Editor.HintFormula(value);
         }
     }
+
+    public string? XError => Editor.Evaluated.ErrorAt(FormulaKey.Point(Piece.Id, Model.Name, 'x'));
+    public bool HasXError => XError != null;
+    public string? YError => Editor.Evaluated.ErrorAt(FormulaKey.Point(Piece.Id, Model.Name, 'y'));
+    public bool HasYError => YError != null;
 
     /// <summary>Points that only serve formulas are listed faintly.</summary>
     public double Opacity => Model.IsHidden ? 0.55 : 1;
@@ -353,13 +401,15 @@ public sealed partial class SegmentRow(EditorViewModel editor, Piece piece, Segm
     public string SeamAllowance
     {
         get => Model.SeamAllowance ?? "";
-        set => Editor.Apply(_project =>
+        set
         {
-            if (string.IsNullOrWhiteSpace(value)) Model.SeamAllowance = null;
-            else if (Expression.TryParse(value, out _, out var err)) Model.SeamAllowance = value;
-            else throw new EditException(err!);
-        });
+            if (string.IsNullOrWhiteSpace(value)) Editor.Apply(_ => Model.SeamAllowance = null);
+            else SetFormula(value, v => Model.SeamAllowance = v);
+        }
     }
+
+    public string? SeamAllowanceError => IsInternal ? null : Editor.Evaluated.ErrorAt(FormulaKey.EdgeSeamAllowance(Piece.Id, Index));
+    public bool HasSeamAllowanceError => SeamAllowanceError != null;
 
     public bool IsFold
     {
@@ -462,17 +512,14 @@ public sealed partial class MaterialRow(EditorViewModel editor, Material model) 
         set
         {
             if (string.IsNullOrWhiteSpace(value)) Editor.Apply(_ => Model.Gsm = null);
-            else if (TryNumber(value, out var v)) Editor.Apply(_ => Model.Gsm = v);
+            else SetNumber(value, v => Model.Gsm = v, positive: true);
         }
     }
 
     public string Width
     {
         get => Num(Model.Width);
-        set
-        {
-            if (TryNumber(value, out var v) && v > 0) Editor.Apply(_ => Model.Width = v);
-        }
+        set => SetNumber(value, v => Model.Width = v, positive: true);
     }
 
     public string Notes
@@ -522,26 +569,16 @@ public sealed partial class AccessoryRow(EditorViewModel editor, Accessory model
     public string X2 { get => Model.X2 ?? ""; set => SetOptionalFormula(value, v => Model.X2 = v); }
     public string Y2 { get => Model.Y2 ?? ""; set => SetOptionalFormula(value, v => Model.Y2 = v); }
 
-    private void SetFormula(string value, Action<string> set)
-    {
-        if (Expression.TryParse(value, out _, out _)) Editor.Apply(_ => set(value));
-        else OnPropertyChanged(string.Empty);
-    }
-
     private void SetOptionalFormula(string value, Action<string?> set)
     {
         if (string.IsNullOrWhiteSpace(value)) Editor.Apply(_ => set(null));
-        else if (Expression.TryParse(value, out _, out _)) Editor.Apply(_ => set(value));
-        else OnPropertyChanged(string.Empty);
+        else SetFormula(value, set);
     }
 
     public string Size
     {
         get => Num(Model.Size);
-        set
-        {
-            if (TryNumber(value, out var v) && v > 0) Editor.Apply(_ => Model.Size = v);
-        }
+        set => SetNumber(value, v => Model.Size = v, positive: true);
     }
 
     public string Count
@@ -550,6 +587,7 @@ public sealed partial class AccessoryRow(EditorViewModel editor, Accessory model
         set
         {
             if (int.TryParse(value, out var v) && v > 0) Editor.Apply(_ => Model.Count = v);
+            else Editor.ShowError(Loc.T("WholeNumber"));
         }
     }
 

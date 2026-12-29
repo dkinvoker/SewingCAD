@@ -9,6 +9,83 @@ namespace SewingCAD.Core.Tests;
 
 public class EditorAndIoTests
 {
+    /// <summary>Every property and list item of a full project replaced by null, one at a time.</summary>
+    [Fact]
+    public void NullsInAFileDoNotBreakTheProject()
+    {
+        var p = TestProjects.Skirt();
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Button, "front", "5", "5", "5", "50", count: 6, color: "#ffffff");
+        ProjectEditor.AddEmbroideryStroke(p, "front", [1, 1, 2, 2, 3, 1], "#ff0000");
+        ProjectEditor.SetProfile(p, "S", new Dictionary<string, double> { [p.Measurements[0].Name] = p.Measurements[0].Value });
+        if (p.Seams.Count == 0) ProjectEditor.AddSeam(p, "front", 0, "front", 1);
+        var step = ProjectEditor.AddInstruction(p, "Cut", "**Cut** the pieces", ["front"], [p.Seams[0].Id]);
+        step.Poses["front"] = new PieceTransform();
+        step.Figures.Add(FigureFactory.ForSeam(p, p.Seams[0]));
+        step.Figures.Add(FigureFactory.Machine("straight", 2.5));
+        p.Images.Add(new ProjectImage { Id = "i" });
+        var json = ProjectSerializer.Serialize(p);
+        var paths = new List<string>();
+        void Collect(System.Text.Json.Nodes.JsonNode? node)
+        {
+            if (node is System.Text.Json.Nodes.JsonObject o)
+                foreach (var (_, child) in o.ToList())
+                {
+                    if (child != null) paths.Add(child.GetPath());
+                    Collect(child);
+                }
+            if (node is System.Text.Json.Nodes.JsonArray { Count: > 0 } a)
+            {
+                paths.Add(a[0]!.GetPath());
+                Collect(a[0]);
+            }
+        }
+        Collect(System.Text.Json.Nodes.JsonNode.Parse(json));
+        Assert.True(paths.Count > 80);
+        var opened = 0;
+        foreach (var path in paths)
+        {
+            var root = System.Text.Json.Nodes.JsonNode.Parse(json)!;
+            var node = root;
+            var steps = path.TrimStart('$', '.').Split('.', '[').Select(s => s.TrimEnd(']')).ToList();
+            foreach (var s in steps[..^1]) node = int.TryParse(s, out var i) ? node![i] : node![s];
+            if (int.TryParse(steps[^1], out var last)) node![last] = null;
+            else node![steps[^1]] = null;
+            Project back;
+            try
+            {
+                back = ProjectSerializer.Deserialize(root.ToJsonString());
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                continue; // a number that is null: the file is refused with a message
+            }
+            opened++;
+            try
+            {
+                Evaluation.ProjectEvaluator.Evaluate(back);
+                Evaluation.PatternCheck.Run(back);
+                foreach (var a in back.Accessories) _ = ProjectSerializer.Clone(back).FindPiece(a.PieceId)?.Name.Length;
+            }
+            catch (Exception ex)
+            {
+                Assert.Fail($"{path} = null: {ex}");
+            }
+        }
+        Assert.True(opened > 60, opened.ToString());
+        Assert.Empty(ProjectSerializer.Deserialize("""{"pieces":null,"seams":[null]}""").Pieces);
+    }
+
+    [Fact]
+    public void DuplicateIdsAreRefusedWhereTheyAreReferences()
+    {
+        const string two = """[{"id":"a","name":"A"},{"id":"a","name":"B"}]""";
+        foreach (var list in new[] { "pieces", "materials", "seams", "images" })
+            Assert.Contains("'a'", Assert.Throws<InvalidDataException>(() => ProjectSerializer.Deserialize($"{{\"{list}\":{two}}}")).Message);
+        var p = ProjectSerializer.Deserialize($"{{\"accessories\":{two}}}");
+        Assert.NotEqual(p.Accessories[0].Id, p.Accessories[1].Id);
+        Assert.Equal("a", p.Accessories[0].Id);
+    }
+
     [Fact]
     public void RoundTripsThroughJson()
     {

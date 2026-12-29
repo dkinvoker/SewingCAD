@@ -27,6 +27,7 @@ public partial class MainWindow : Window
     protected override async void OnClosing(WindowClosingEventArgs e)
     {
         base.OnClosing(e);
+        if (!_confirmedClose) Vm?.Editor?.CommitPendingEdits();
         if (_confirmedClose || Vm?.Editor is not { IsDirty: true } editor) return;
         e.Cancel = true;
         var result = await ConfirmDialog.AskSaveAsync(this, editor.DisplayName);

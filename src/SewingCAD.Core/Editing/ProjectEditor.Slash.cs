@@ -349,7 +349,8 @@ public static partial class ProjectEditor
         });
         lengths();
 
-        var problem = ProjectEvaluator.Evaluate(p).Piece(piece.Id)!.Errors.FirstOrDefault();
+        var evaluated = ProjectEvaluator.Evaluate(p).Piece(piece.Id)!;
+        var problem = evaluated.Errors.Concat(evaluated.DerivedErrors).FirstOrDefault();
         if (problem != null) throw new EditException(problem.ToString());
         return (start, end);
     }
@@ -390,7 +391,7 @@ public static partial class ProjectEditor
     {
         var ev = ProjectEvaluator.Evaluate(p).Piece(piece.Id)!;
         if (ev.IsValid) return ev;
-        throw new EditException(ev.Errors.FirstOrDefault()?.ToString() ?? CoreText.T("Close the outline of the piece first"));
+        throw new EditException(ev.Errors.Concat(ev.DerivedErrors).FirstOrDefault()?.ToString() ?? CoreText.T("Close the outline of the piece first"));
     }
 
     private static string AddHidden(Piece piece, string prefix, string x, string y)

@@ -28,6 +28,37 @@ public class ExpressionTests
     public void EvaluatesConstants(string text, double expected) =>
         Assert.Equal(expected, Expression.EvaluateConstant(text), 6);
 
+    [Theory]
+    // a decimal comma: in grouping brackets, functions of one argument and calls with ';'
+    [InlineData("(2,5 + 3) * 4", 22)]
+    [InlineData("sqrt(6,25)", 2.5)]
+    [InlineData("max(2,5; 3)", 3)]
+    [InlineData("max(1; (2,5))", 2.5)]
+    [InlineData("max((2,5 + 3), 4)", 5.5)]
+    [InlineData("max(min(2,5); 1)", 2)]
+    [InlineData("(max(2,5) + 1,5)", 6.5)]
+    [InlineData("round(2,5)", 3)]
+    [InlineData("round(-2,5)", -3)]
+    [InlineData("round(2,5*3)", 8)]
+    [InlineData("round(10/4,1)", 2.5)]
+    [InlineData("round(1,25; 1)", 1.3)]
+    // without ';' the comma still separates the arguments
+    [InlineData("max(2,5)", 5)]
+    [InlineData("pow(2,3)", 8)]
+    [InlineData("clamp(15,0,10)", 10)]
+    [InlineData("atan2(1,1)", 45)]
+    public void CommaIsDecimalWhereItCannotSeparate(string text, double expected) =>
+        Assert.Equal(expected, Expression.EvaluateConstant(text), 6);
+
+    [Theory]
+    [InlineData("4 + max(2,5)", "max(2,5)")]
+    [InlineData("max(2,5; 3)", null)]
+    [InlineData("max(2, 5)", null)]
+    [InlineData("max(B1,5)", null)]
+    [InlineData("sin(22,5)", null)]
+    [InlineData("min(max(1; 2,5), 3)", null)]
+    public void AmbiguousCommaIsPointedOut(string text, string? call) => Assert.Equal(call, Expression.AmbiguousComma(text)?.Call);
+
     [Fact]
     public void ResolvesIdentifiersAndPointCoordinates()
     {
@@ -48,6 +79,7 @@ public class ExpressionTests
     [InlineData("(1 + 2")]
     [InlineData("foo(1)")]
     [InlineData("1 $ 2")]
+    [InlineData("max(1,,5)")]
     public void RejectsInvalidSyntax(string text)
     {
         Assert.False(Expression.TryParse(text, out _, out var error));

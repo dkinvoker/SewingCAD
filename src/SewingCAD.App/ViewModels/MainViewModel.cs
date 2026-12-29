@@ -43,6 +43,45 @@ public sealed partial class MainViewModel : ViewModelBase
         if (Editor is { IsDirty: true } e) Recovery.Write(e.RecoveryId, e.Project, e.FilePath);
     }
 
+    private bool _showingError;
+
+    /// <summary>
+    /// An exception nobody expected: puts the unsaved work aside and tells the user, instead of closing the app.
+    /// Errors that repeat while the message is shown (e.g. on every redraw) are not shown again.
+    /// </summary>
+    public async Task ReportUnexpectedErrorAsync(Exception error)
+    {
+        var kept = TryWriteRecovery();
+        if (_showingError) return;
+        _showingError = true;
+        try
+        {
+            await Dialogs.ShowErrorAsync(Loc.T(kept ? "UnexpectedErrorKept" : "UnexpectedError"), error.ToString());
+        }
+        catch (Exception)
+        {
+            // the window itself may be what is broken
+        }
+        finally
+        {
+            _showingError = false;
+        }
+    }
+
+    /// <summary>Writes the recovery copy even when the project is in a state that cannot be expected; false when there is none.</summary>
+    public bool TryWriteRecovery()
+    {
+        try
+        {
+            WriteRecovery();
+            return Editor is { IsDirty: true };
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
+
     /// <summary>The user closed the project on purpose: its recovery copy is no longer needed.</summary>
     public void DiscardRecovery()
     {
@@ -52,6 +91,7 @@ public sealed partial class MainViewModel : ViewModelBase
     /// <summary>Asks to save unsaved changes before the open project is replaced; false = stay.</summary>
     public async Task<bool> ConfirmLeaveEditorAsync()
     {
+        Editor?.CommitPendingEdits();
         if (Editor is not { IsDirty: true } editor) return true;
         var answer = await Dialogs.AskSaveChangesAsync(editor.DisplayName.TrimEnd(' ', '•'));
         if (answer == null) return false;
