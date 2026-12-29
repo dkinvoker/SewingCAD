@@ -791,7 +791,7 @@
               <StackPanel Width="420" Spacing="6">
                 <TextBlock Classes="h3" Text="{Binding FitSize}" />
                 <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T FitReportHelp}" />
-                <Grid ColumnDefinitions="*,52,58,48,96" IsVisible="{Binding FitRows.Count}" Margin="0,4,0,0">
+                <Grid ColumnDefinitions="*,48,64,44,116" IsVisible="{Binding FitRows.Count}" Margin="0,4,0,0">
                   <TextBlock Grid.Column="1" Classes="muted" TextAlignment="Right" Text="{l:T FitBody}" />
                   <TextBlock Grid.Column="2" Classes="muted" TextAlignment="Right" Text="{l:T FitGarment}" />
                   <TextBlock Grid.Column="3" Classes="muted" TextAlignment="Right" Text="{l:T FitEase}" />
@@ -799,7 +799,7 @@
                 <ItemsControl ItemsSource="{Binding FitRows}" Name="FitTable">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:FitRowItem">
-                      <Grid ColumnDefinitions="*,52,58,48,96" RowDefinitions="Auto,Auto" Margin="0,0,0,6">
+                      <Grid ColumnDefinitions="*,48,64,44,116" RowDefinitions="Auto,Auto" Margin="0,0,0,6">
                         <TextBlock Text="{Binding Place}" TextWrapping="Wrap" />
                         <TextBlock Grid.Column="1" TextAlignment="Right" Text="{Binding Body}" />
                         <TextBlock Grid.Column="2" TextAlignment="Right" Text="{Binding Garment}" />
