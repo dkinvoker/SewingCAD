@@ -349,6 +349,25 @@ public sealed class McpTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task SavedPeopleAreListedWithoutValuesAndAppliedToTheProject()
+    {
+        _session.PeopleFile = Path.Combine(_dir, "people.json");
+        await Ok("new_project", new { path = File1, name = "Test", language = "pl" });
+        Assert.Contains("My measurements", await Fails("apply_person", new { name = "Ania" }));
+        var library = SewingCAD.Core.IO.PeopleLibrary.Load(_session.PeopleFile);
+        library.People.Add(new SewingCAD.Core.IO.Person { Name = "Ania", Values = { ["waist"] = 68.25 } });
+        library.Save();
+        var listed = (await Raw("list_people")).Text;
+        Assert.Contains("\"waist\"", listed);
+        Assert.DoesNotContain("68", listed);
+        Assert.DoesNotContain("Ania", File.ReadAllText(File1));
+        var applied = await Ok("apply_person", new { name = "ania" });
+        Assert.Equal("talia", applied["result"]!["applied"]![0]!.GetValue<string>());
+        Assert.Contains("68.25", File.ReadAllText(File1));
+        Assert.Contains("Ania", await Fails("apply_person", new { name = "Ola" }));
+    }
+
+    [Fact]
     public async Task DocumentationMatchesTheTools()
     {
         var tools = (await _client.ListToolsAsync(cancellationToken: TestContext.Current.CancellationToken)).Select(t => t.Name).ToHashSet();
@@ -357,7 +376,7 @@ public sealed class McpTests : IAsyncLifetime
         var readme = await File.ReadAllTextAsync(Path.Combine(root, "README.md"), TestContext.Current.CancellationToken);
         Assert.Contains($"through {tools.Count} tools", readme);
         var texts = Guide.Text + Guide.Short + await File.ReadAllTextAsync(Path.Combine(root, "docs", "agent-skill.md"), TestContext.Current.CancellationToken);
-        var mentioned = Regex.Matches(texts, @"\b(?:get|list|open|new|save|set|add|remove|update|insert|export|render|check|transfer|curve|split)_[a-z_]+\b").Select(m => m.Value).ToHashSet();
+        var mentioned = Regex.Matches(texts, @"\b(?:get|list|open|new|save|set|add|remove|update|insert|export|render|check|transfer|curve|split|apply)_[a-z_]+\b").Select(m => m.Value).ToHashSet();
         Assert.Empty(mentioned.Except(tools));
         Assert.Contains("chest=klatka", Guide.Text);
     }

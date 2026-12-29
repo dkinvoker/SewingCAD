@@ -162,7 +162,12 @@ public sealed partial class MarkdownView : UserControl
     {
         var cols = rows.Count == 0 ? 0 : rows.Max(r => r.Length);
         var grid = new Grid { Margin = new Thickness(0, 4) };
-        for (var c = 0; c < cols; c++) grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
+        // columns share the width by the length of their longest cell, so that a table never runs off a narrow page
+        for (var c = 0; c < cols; c++)
+        {
+            var longest = rows.Max(r => c < r.Length ? r[c].Length : 0);
+            grid.ColumnDefinitions.Add(new ColumnDefinition(Math.Clamp(longest, 6, 30), GridUnitType.Star));
+        }
         for (var r = 0; r < rows.Count; r++)
         {
             grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));

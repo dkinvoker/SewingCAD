@@ -2,6 +2,27 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <Styles.Resources>
     <ResourceDictionary>
+      <!-- 20×20 line icons, drawn by controls:Icon -->
+      <StreamGeometry x:Key="IconNew">M5,2 H12 L16,6 V18 H5 Z M12,2 V6 H16</StreamGeometry>
+      <StreamGeometry x:Key="IconOpen">M2,16 V4 H7 L9,6 H16 V8 M2,16 L5,8 H19 L16,16 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconSave">M3,3 H14 L17,6 V17 H3 Z M6,3 V8 H13 V3 M6,17 V11 H14 V17</StreamGeometry>
+      <StreamGeometry x:Key="IconSaveAs">M8,17 H3 V3 H13 L16,6 V8 M6,3 V7 H12 V3 M10,18 L10.8,14.8 L16,9.6 L18.4,12 L13.2,17.2 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconUndo">M7,4 L3,8 L7,12 M3,8 H12 C18,8 18,16 12,16 H8</StreamGeometry>
+      <StreamGeometry x:Key="IconRedo">M13,4 L17,8 L13,12 M17,8 H8 C2,8 2,16 8,16 H12</StreamGeometry>
+      <StreamGeometry x:Key="IconSelect">M5,2 V16 L8.5,12.5 L11,18 L13.5,17 L11,11.5 H16 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconPen">M3,17 L5,11 L13,3 L17,7 L9,15 Z M11,5 L15,9 M3,17 L8,12</StreamGeometry>
+      <StreamGeometry x:Key="IconPoint">M4,12 A3,3 0 1 0 10,12 A3,3 0 1 0 4,12 M15,3 V9 M12,6 H18</StreamGeometry>
+      <StreamGeometry x:Key="IconLine">M2,15 H5 V18 H2 Z M15,2 H18 V5 H15 Z M5,15 L15,5</StreamGeometry>
+      <StreamGeometry x:Key="IconCurve">M2,15 H5 V18 H2 Z M15,2 H18 V5 H15 Z M3.5,15 C3.5,8 8,3.5 15,3.5</StreamGeometry>
+      <StreamGeometry x:Key="IconEmbroidery">M9,11 L16,4 M15,3 C16,1.5 18.5,4 17,5 L16,4 Z M9,11 C7,13 3,12 4,15 C5,18 9,19 12,16 C14,14 17,15 17,17</StreamGeometry>
+      <StreamGeometry x:Key="IconSeam">M4,3 V17 M16,3 V17 M7.5,5 H12.5 M7.5,10 H12.5 M7.5,15 H12.5</StreamGeometry>
+      <StreamGeometry x:Key="IconDart">M2,5 H6 L10,16 L14,5 H18 M10,16 V18</StreamGeometry>
+      <StreamGeometry x:Key="IconSlash">M3,5 A2.5,2.5 0 1 0 8,5 A2.5,2.5 0 1 0 3,5 M3,15 A2.5,2.5 0 1 0 8,15 A2.5,2.5 0 1 0 3,15 M7.5,6.5 L17,15 M7.5,13.5 L17,5</StreamGeometry>
+      <StreamGeometry x:Key="IconMeasure">M2,13 L13,2 L18,7 L7,18 Z M5,10 L7.5,12.5 M8,7 L9.5,8.5 M11,4 L13.5,6.5</StreamGeometry>
+      <StreamGeometry x:Key="IconFit">M3,7 V3 H7 M13,3 H17 V7 M17,13 V17 H13 M7,17 H3 V13 M7,7 H13 V13 H7 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconZoomIn">M10,4 V16 M4,10 H16</StreamGeometry>
+      <StreamGeometry x:Key="IconZoomOut">M4,10 H16</StreamGeometry>
+      <StreamGeometry x:Key="IconPanel">M3,4 H17 V16 H3 Z M12,4 V16</StreamGeometry>
       <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Light">
           <Color x:Key="AccentColor">#4F46E5</Color>
@@ -116,9 +137,48 @@
   <Style Selector="Button.toolbar:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
   </Style>
+  <Style Selector="ToggleButton.panelToggle">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="6" />
+    <Setter Property="CornerRadius" Value="6" />
+  </Style>
+  <Style Selector="ToggleButton.panelToggle:checked /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+  </Style>
+  <Style Selector="Button.icon, ToggleButton.tool, ToggleButton.panelToggle">
+    <Setter Property="MinWidth" Value="32" />
+    <Setter Property="MinHeight" Value="32" />
+  </Style>
+  <Style Selector="Button.icon">
+    <Setter Property="Padding" Value="6" />
+  </Style>
+  <!-- the little ✕ buttons: at least 28×28 -->
+  <Style Selector="Button.remove">
+    <Setter Property="MinWidth" Value="28" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="Padding" Value="2" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.canvasHelp">
+    <Setter Property="Width" Value="28" />
+    <Setter Property="Height" Value="28" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="CornerRadius" Value="14" />
+    <Setter Property="Background" Value="{DynamicResource CanvasHintBackgroundBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource CanvasHintBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.label">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource TextStrongBrush}" />
+  </Style>
   <Style Selector="ToggleButton.tool">
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="Padding" Value="9,6" />
+    <Setter Property="Padding" Value="6" />
     <Setter Property="CornerRadius" Value="6" />
     <Setter Property="FontSize" Value="13" />
   </Style>
@@ -193,17 +253,17 @@
     <Setter Property="MinWidth" Value="0" />
     <Setter Property="Padding" Value="6,0" />
   </Style>
-  <!-- side tabs share one row (no wrapping onto a second line in narrow panels) -->
+  <!-- side tabs take the width of their words and wrap in narrow panels (nothing is cut off) -->
   <Style Selector="TabControl.side">
     <Setter Property="ItemsPanel">
       <ItemsPanelTemplate>
-        <UniformGrid Rows="1" />
+        <WrapPanel />
       </ItemsPanelTemplate>
     </Setter>
   </Style>
   <Style Selector="TabControl.side TabItem">
     <Setter Property="FontSize" Value="12.5" />
-    <Setter Property="Padding" Value="2,0" />
+    <Setter Property="Padding" Value="6,0" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
   </Style>
   <Style Selector="ListBox.plain ListBoxItem">

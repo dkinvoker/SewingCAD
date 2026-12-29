@@ -21,6 +21,8 @@ Use this skill when the user asks to design, draft, grade, modify or document a 
 2. **Measurements**: keep the standard measurements; set the user's values with `set_measurement` or add a profile per
    person/size with `set_profile` + `set_active_profile`. Put ease, lengths and derived sizes into **variables**
    (`set_variable`, e.g. `q = chest/4 + ease`) so the pattern stays parametric.
+   To sew for somebody the user saved in the app ("My measurements"), use `list_people` and `apply_person(name)` instead
+   of typing their values.
 3. **Pieces**: when a basic shape fits, start from blocks: `list_blocks`, then `insert_block` (`bodice-front`,
    `bodice-back`, then `sleeve`; `trouser-front` / `-back`; `skirt` / `skirt-back`). The answer lists the numbered edges
    for `add_seam`. Adjust their variables and points instead of drafting from zero.

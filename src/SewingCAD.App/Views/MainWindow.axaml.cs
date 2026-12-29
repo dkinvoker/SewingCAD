@@ -14,9 +14,26 @@ public partial class MainWindow : Window
         InitializeComponent();
         AddHandler(DragDrop.DropEvent, OnDrop);
         DragDrop.SetAllowDrop(this, true);
+        AddHandler(KeyDownEvent, OnShortcutListKey, Avalonia.Interactivity.RoutingStrategies.Tunnel);
     }
 
     private MainViewModel? Vm => DataContext as MainViewModel;
+
+    /// <summary>F1 lists the keyboard shortcuts anywhere; while the list is open it takes the keys.</summary>
+    private void OnShortcutListKey(object? sender, KeyEventArgs e)
+    {
+        if (Vm is not { } vm) return;
+        if (e.Key == Key.F1)
+        {
+            vm.ToggleShortcuts();
+            e.Handled = true;
+        }
+        else if (vm.ShowShortcuts)
+        {
+            if (e.Key == Key.Escape) vm.ShowShortcuts = false;
+            e.Handled = e.Key != Key.Tab && e.Key != Key.Enter && e.Key != Key.Space;
+        }
+    }
 
     private async void OnDrop(object? sender, DragEventArgs e)
     {

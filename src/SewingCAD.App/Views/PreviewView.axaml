@@ -19,7 +19,13 @@
     </Border>
 
     <Border Grid.Column="1" Classes="card" Margin="6,0,0,0">
-      <StackPanel Spacing="8">
+      <DockPanel>
+      <StackPanel DockPanel.Dock="Bottom" Spacing="8" Margin="0,10,0,0">
+        <Button Classes="secondary" Name="ResetViewButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{l:T ResetView}" Command="{Binding ResetPreviewCommand}" />
+        <Button Classes="primary" Name="SaveImageButton" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{l:T SaveImage}" Command="{Binding SavePreviewImageCommand}" />
+      </StackPanel>
+      <ScrollViewer>
+      <StackPanel Spacing="8" Margin="0,0,12,0">
         <TextBlock Classes="h3" Text="{l:T Mannequin}" IsVisible="{Binding !IsObjectProject}" />
         <ComboBox HorizontalAlignment="Stretch" IsVisible="{Binding !IsObjectProject}" ItemsSource="{x:Static vm:EditorViewModel.MannequinList}" SelectedItem="{Binding Mannequin}">
           <ComboBox.ItemTemplate>
@@ -37,17 +43,17 @@
           <Button Classes="secondary" Padding="4,6" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{l:T ViewBack}" Command="{Binding ViewBackCommand}" />
         </UniformGrid>
         <TextBlock Classes="muted small" Text="{l:T Rotation}" Margin="0,4,0,-6" />
-        <Slider Minimum="0" Maximum="360" Value="{Binding PreviewAngle}" />
+        <Slider AutomationProperties.Name="{l:T Rotation}" Minimum="0" Maximum="360" Value="{Binding PreviewAngle}" />
         <TextBlock Classes="muted small" Text="{l:T ZoomLabel}" Margin="0,0,0,-6" />
-        <Slider Minimum="0.4" Maximum="4" Value="{Binding PreviewZoom}" />
+        <Slider AutomationProperties.Name="{l:T ZoomLabel}" Minimum="0.4" Maximum="4" Value="{Binding PreviewZoom}" />
         <CheckBox Content="{l:T ShowMannequin}" IsChecked="{Binding PreviewShowMannequin}" IsVisible="{Binding !IsObjectProject}" />
         <CheckBox Content="{l:T HoodDown}" IsChecked="{Binding HoodDown}" IsVisible="{Binding HasHood}" />
         <CheckBox Content="{l:T ShowSeams}" IsChecked="{Binding PreviewShowSeams}" />
         <CheckBox Content="{l:T ShowNotions}" IsChecked="{Binding PreviewShowAccessories}" />
         <CheckBox Content="{l:T ShowEmbroidery}" IsChecked="{Binding PreviewShowEmbroidery}" />
-        <Button Classes="secondary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Margin="0,6,0,0" Content="{l:T ResetView}" Command="{Binding ResetPreviewCommand}" />
-        <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{l:T SaveImage}" Command="{Binding SavePreviewImageCommand}" />
       </StackPanel>
+      </ScrollViewer>
+      </DockPanel>
     </Border>
   </Grid>
 </UserControl>

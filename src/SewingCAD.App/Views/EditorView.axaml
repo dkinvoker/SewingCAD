@@ -28,7 +28,7 @@
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
           <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T MeasurementsFor}" />
-          <ComboBox Name="ProfileCombo" MinWidth="150" ItemsSource="{Binding ProfileChoices}" SelectedItem="{Binding ActiveProfile}" />
+          <ComboBox Name="ProfileCombo" MinWidth="130" MaxWidth="200" AutomationProperties.Name="{l:T MeasurementsFor}" ItemsSource="{Binding ProfileChoices}" SelectedItem="{Binding ActiveProfile}" />
           <Button Classes="toolbar" Name="PrintButton" Command="{Binding PrintCommand}" ToolTip.Tip="Ctrl+P">
             <TextBlock Text="{l:T Print}" />
           </Button>
@@ -43,8 +43,8 @@
               </MenuFlyout>
             </Button.Flyout>
           </Button>
-          <Button Classes="toolbar" Name="ThemeToggle" Content="◐" Command="{Binding Main.ToggleThemeCommand}" ToolTip.Tip="{l:T ToggleTheme}" />
-          <Button Classes="toolbar" Content="⚙">
+          <Button Classes="toolbar" Name="ThemeToggle" Content="◐" Command="{Binding Main.ToggleThemeCommand}" AutomationProperties.Name="{l:T ToggleTheme}" ToolTip.Tip="{l:T ToggleTheme}" />
+          <Button Classes="toolbar" Name="SettingsButton" Content="⚙" ToolTip.Tip="{l:T SettingsMenu}" AutomationProperties.Name="{l:T SettingsMenu}">
             <Button.Flyout>
               <Flyout>
                 <StackPanel Spacing="8" Width="260">
@@ -70,25 +70,28 @@
                     <RadioButton GroupName="EditorTheme" Content="{l:T ThemeLight}" IsChecked="{Binding Main.IsThemeLight}" />
                     <RadioButton GroupName="EditorTheme" Content="{l:T ThemeDark}" IsChecked="{Binding Main.IsThemeDark}" />
                   </StackPanel>
+                  <Button Classes="link" Name="ShortcutsButton" Margin="0,8,0,0" Content="{l:T ShortcutsButton}" Command="{Binding Main.ToggleShortcutsCommand}" />
                 </StackPanel>
               </Flyout>
             </Button.Flyout>
           </Button>
         </StackPanel>
-        <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
-          <Button Classes="toolbar" Name="HomeButton" Command="{Binding GoHomeCommand}" ToolTip.Tip="{l:T Home}">
+        <DockPanel VerticalAlignment="Center">
+          <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="2">
+          <Button Classes="toolbar" Name="HomeButton" AutomationProperties.Name="{l:T Home}" Command="{Binding GoHomeCommand}" ToolTip.Tip="{l:T Home}">
             <Image Source="avares://SewingCAD/Assets/logo256.png" Width="20" Height="20" />
           </Button>
-          <Button Classes="toolbar" Command="{Binding Main.NewProjectCommand}" Content="{l:T New}" />
-          <Button Classes="toolbar" Command="{Binding Main.OpenProjectCommand}" Content="{l:T Open}" />
-          <Button Classes="toolbar" Name="SaveButton" Command="{Binding SaveCommand}" Content="{l:T Save}" ToolTip.Tip="Ctrl+S" />
-          <Button Classes="toolbar" Command="{Binding SaveAsCommand}" Content="{l:T SaveAs}" />
-          <Separator Width="1" Height="22" Background="{DynamicResource BorderBrushSoft}" Margin="6,0" />
-          <Button Classes="toolbar" Name="UndoButton" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}" Content="↶" ToolTip.Tip="{l:T Undo}" FontSize="16" />
-          <Button Classes="toolbar" Name="RedoButton" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}" Content="↷" ToolTip.Tip="{l:T Redo}" FontSize="16" />
-          <Separator Width="1" Height="22" Background="{DynamicResource BorderBrushSoft}" Margin="6,0" />
-          <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" FontWeight="SemiBold" Margin="6,0" />
-        </StackPanel>
+          <Button Classes="toolbar icon" Command="{Binding Main.NewProjectCommand}" ToolTip.Tip="{l:T New}" AutomationProperties.Name="{l:T New}"><c:Icon Data="{StaticResource IconNew}" /></Button>
+          <Button Classes="toolbar icon" Command="{Binding Main.OpenProjectCommand}" ToolTip.Tip="{l:T Open}" AutomationProperties.Name="{l:T Open}"><c:Icon Data="{StaticResource IconOpen}" /></Button>
+          <Button Classes="toolbar icon" Name="SaveButton" Command="{Binding SaveCommand}" ToolTip.Tip="{l:T Save}" AutomationProperties.Name="{l:T Save}"><c:Icon Data="{StaticResource IconSave}" /></Button>
+          <Button Classes="toolbar icon" Command="{Binding SaveAsCommand}" ToolTip.Tip="{l:T SaveAs}" AutomationProperties.Name="{l:T SaveAs}"><c:Icon Data="{StaticResource IconSaveAs}" /></Button>
+          <Separator Width="1" Height="22" Background="{DynamicResource BorderBrushSoft}" Margin="4,0" />
+          <Button Classes="toolbar icon" Name="UndoButton" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}" ToolTip.Tip="{l:T Undo}" AutomationProperties.Name="{l:T Undo}"><c:Icon Data="{StaticResource IconUndo}" /></Button>
+          <Button Classes="toolbar icon" Name="RedoButton" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}" ToolTip.Tip="{l:T Redo}" AutomationProperties.Name="{l:T Redo}"><c:Icon Data="{StaticResource IconRedo}" /></Button>
+          <Separator Width="1" Height="22" Background="{DynamicResource BorderBrushSoft}" Margin="4,0" />
+          </StackPanel>
+          <TextBlock Text="{Binding DisplayName}" VerticalAlignment="Center" FontWeight="SemiBold" Margin="6,0" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding DisplayName}" />
+        </DockPanel>
       </DockPanel>
     </Border>
 
@@ -99,16 +102,16 @@
       </TabControl.Resources>
       <!-- ================= PATTERN ================= -->
       <TabItem Header="{l:T TabPattern}" Name="PatternTab">
-        <Grid>
+        <Grid Name="PatternGrid">
           <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="340" MinWidth="260" MaxWidth="600" />
+            <ColumnDefinition Width="340" MinWidth="250" MaxWidth="600" />
             <ColumnDefinition Width="6" />
             <ColumnDefinition Width="*" MinWidth="300" />
             <ColumnDefinition Width="6" />
-            <ColumnDefinition Width="380" MinWidth="300" MaxWidth="700" />
+            <ColumnDefinition Width="380" MinWidth="290" MaxWidth="700" />
           </Grid.ColumnDefinitions>
           <GridSplitter Grid.Column="1" Classes="pane" ResizeDirection="Columns" />
-          <GridSplitter Grid.Column="3" Classes="pane" ResizeDirection="Columns" />
+          <GridSplitter Grid.Column="3" Name="PropertiesSplitter" Classes="pane" ResizeDirection="Columns" />
           <!-- left side panel -->
           <Border Grid.Column="0" Classes="card" Padding="0" Margin="0,6,0,6">
             <TabControl Classes="side" Padding="8" SelectedIndex="{Binding SideTabIndex}">
@@ -159,7 +162,13 @@
 
               <TabItem Header="{l:T Measurements}" Name="MeasurementsTab">
                 <ScrollViewer>
-                  <StackPanel Spacing="4">
+                  <StackPanel Spacing="4" Margin="0,0,10,0">
+                    <StackPanel Spacing="4" Margin="0,0,0,6" IsVisible="{Binding CanFitPeople}">
+                      <TextBlock Classes="h3" Margin="0" Text="{l:T SewForHeader}" />
+                      <ComboBox Classes="small" Name="PersonCombo" HorizontalAlignment="Stretch" PlaceholderText="{l:T ChoosePerson}" AutomationProperties.Name="{l:T SewForHeader}"
+                                ItemsSource="{Binding PeopleNames}" SelectedItem="{Binding SewingFor, Mode=TwoWay}" />
+                      <Button Classes="small" Name="ManagePeopleButton" Content="{l:T ManagePeople}" Command="{Binding Main.ShowPeopleCommand}" />
+                    </StackPanel>
                     <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T MeasurementsHelp}" />
                     <Border Classes="hint" IsVisible="{Binding CanLocalizeNames}">
                       <StackPanel Spacing="6">
@@ -174,11 +183,12 @@
                     <ItemsControl ItemsSource="{Binding Measurements}">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:MeasurementRow">
-                          <Grid ColumnDefinitions="*,70,Auto" RowDefinitions="Auto,Auto" Margin="0,2" ToolTip.Tip="{Binding Description}">
-                            <TextBox Classes="formula" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" />
-                            <TextBox Grid.Column="1" Classes="formula" Margin="4,0" Classes.invalid="{Binding HasProblem}" Text="{Binding Value, UpdateSourceTrigger=LostFocus}" HorizontalContentAlignment="Right" />
-                            <Button Grid.Column="2" Classes="toolbar" Content="✕" Command="{Binding RemoveCommand}" />
-                            <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Classes="error" Margin="2,1,0,3" TextWrapping="Wrap" Text="{Binding Problem}" IsVisible="{Binding HasProblem}" />
+                          <Grid ColumnDefinitions="*,70,Auto" RowDefinitions="Auto,Auto,Auto" Margin="0,2" ToolTip.Tip="{Binding Description}">
+                            <TextBlock Grid.Row="0" Grid.ColumnSpan="3" Classes="label" Text="{Binding Label}" IsVisible="{Binding HasLabel}" TextWrapping="Wrap" Margin="2,2,0,1" />
+                            <TextBox Grid.Row="1" Classes="formula" AutomationProperties.Name="{l:T Name}" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" />
+                            <TextBox Grid.Row="1" Grid.Column="1" Classes="formula" Margin="4,0" Classes.invalid="{Binding HasProblem}" AutomationProperties.Name="{Binding Name}" Text="{Binding Value, UpdateSourceTrigger=LostFocus}" HorizontalContentAlignment="Right" />
+                            <Button Grid.Row="1" Grid.Column="2" Classes="toolbar remove" Content="✕" ToolTip.Tip="{l:T Remove}" AutomationProperties.Name="{l:T Remove}" Command="{Binding RemoveCommand}" />
+                            <TextBlock Grid.Row="2" Grid.ColumnSpan="3" Classes="error" Margin="2,1,0,3" TextWrapping="Wrap" Text="{Binding Problem}" IsVisible="{Binding HasProblem}" />
                           </Grid>
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
@@ -194,7 +204,7 @@
                             <TextBox Classes="formula" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" />
                             <TextBox Grid.Column="1" Classes="formula" Margin="4,0" Classes.invalid="{Binding HasFormulaError}" ToolTip.Tip="{Binding FormulaError}" Text="{Binding Formula, UpdateSourceTrigger=LostFocus}" />
                             <TextBlock Grid.Column="2" Classes="muted" VerticalAlignment="Center" Text="{Binding Result}" />
-                            <Button Grid.Column="3" Classes="toolbar" Content="✕" Command="{Binding RemoveCommand}" />
+                            <Button Grid.Column="3" Classes="toolbar remove" Content="✕" ToolTip.Tip="{l:T Remove}" AutomationProperties.Name="{l:T Remove}" Command="{Binding RemoveCommand}" />
                           </Grid>
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
@@ -213,7 +223,7 @@
 
               <TabItem Header="{l:T Materials}" Name="MaterialsTab">
                 <ScrollViewer>
-                  <StackPanel Spacing="6">
+                  <StackPanel Spacing="6" Margin="0,0,10,0">
                     <Button Classes="small" Content="{l:T AddMaterial}" Command="{Binding AddMaterialCommand}" HorizontalAlignment="Left" />
                     <ItemsControl ItemsSource="{Binding Materials}">
                       <ItemsControl.ItemTemplate>
@@ -223,7 +233,7 @@
                               <Grid ColumnDefinitions="Auto,*,Auto">
                                 <ColorPicker Color="{Binding AvaloniaColor}" Width="44" />
                                 <TextBox Grid.Column="1" Classes="small" Margin="6,0" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" />
-                                <Button Grid.Column="2" Classes="toolbar" Content="✕" Command="{Binding RemoveCommand}" />
+                                <Button Grid.Column="2" Classes="toolbar remove" Content="✕" ToolTip.Tip="{l:T Remove}" AutomationProperties.Name="{l:T Remove}" Command="{Binding RemoveCommand}" />
                               </Grid>
                               <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
                                 <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:EditorViewModel.FabricTypeList}" SelectedItem="{Binding Fabric}" >
@@ -256,7 +266,7 @@
 
               <TabItem Header="{l:T Notions}" Name="NotionsTab">
                 <ScrollViewer>
-                  <StackPanel Spacing="6">
+                  <StackPanel Spacing="6" Margin="0,0,10,0">
                     <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T NotionsHelp}" />
                     <ItemsControl ItemsSource="{x:Static vm:EditorViewModel.AccessoryTypeList}">
                       <ItemsControl.ItemsPanel>
@@ -277,16 +287,16 @@
                               <Grid ColumnDefinitions="Auto,*,Auto">
                                 <ColorPicker Color="{Binding AvaloniaColor}" Width="44" />
                                 <TextBox Grid.Column="1" Classes="small" Margin="6,0" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" />
-                                <Button Grid.Column="2" Classes="toolbar" Content="✕" Command="{Binding RemoveCommand}" />
+                                <Button Grid.Column="2" Classes="toolbar remove" Content="✕" ToolTip.Tip="{l:T Remove}" AutomationProperties.Name="{l:T Remove}" Command="{Binding RemoveCommand}" />
                               </Grid>
-                              <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                              <StackPanel Spacing="4">
                                 <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:EditorViewModel.AccessoryTypeList}" SelectedItem="{Binding Type}" >
 <ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=Acc_}" /></DataTemplate></ComboBox.ItemTemplate>
 </ComboBox>
-                                <ComboBox Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:EditorViewModel.FinishList}" SelectedItem="{Binding Finish}" >
+                                <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:EditorViewModel.FinishList}" SelectedItem="{Binding Finish}" >
 <ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=Fin_}" /></DataTemplate></ComboBox.ItemTemplate>
 </ComboBox>
-                              </Grid>
+                              </StackPanel>
                               <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding $parent[UserControl].((vm:EditorViewModel)DataContext).Pieces}" SelectedItem="{Binding Piece}">
                                 <ComboBox.ItemTemplate>
                                   <DataTemplate x:DataType="vm:PieceRow"><TextBlock Text="{Binding Name}" /></DataTemplate>
@@ -317,27 +327,27 @@
 
                     <TextBlock Classes="h3" Text="{l:T Embroidery}" />
                     <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T EmbroideryHelp}" />
-                    <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                    <StackPanel Spacing="4">
                       <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:EditorViewModel.StitchList}" SelectedItem="{Binding EmbroideryStitch}" >
 <ComboBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=St_}" /></DataTemplate></ComboBox.ItemTemplate>
 </ComboBox>
-                      <TextBox Grid.Column="1" Classes="formula" Text="{Binding EmbroideryColor}" />
-                    </Grid>
-                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBox Classes="formula" Text="{Binding EmbroideryColor}" />
+                    </StackPanel>
+                    <WrapPanel ItemSpacing="6">
                       <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T ThreadWidthMm}" />
                       <Slider Minimum="0.5" Maximum="8" Value="{Binding EmbroideryWidth}" Width="140" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="4">
+                    </WrapPanel>
+                    <WrapPanel ItemSpacing="4" LineSpacing="4">
                       <Button Classes="small" Content="{l:T UndoStroke}" Command="{Binding UndoLastEmbroideryStrokeCommand}" />
                       <Button Classes="small" Content="{l:T ClearEmbroidery}" Command="{Binding ClearEmbroideryCommand}" />
-                    </StackPanel>
+                    </WrapPanel>
                   </StackPanel>
                 </ScrollViewer>
               </TabItem>
 
               <TabItem Header="{l:T Seams}" Name="SeamsTab">
                 <ScrollViewer>
-                  <StackPanel Spacing="6">
+                  <StackPanel Spacing="6" Margin="0,0,10,0">
                     <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T SeamsHelp}" />
                     <Button Classes="small accent" Name="PickNewSeam" Content="{l:T NewSeamByClick}" ToolTip.Tip="{l:T ToolSeamTip}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Seam}" HorizontalAlignment="Left" />
                     <Button Classes="small" Content="{l:T AddSeam}" Command="{Binding AddSeamCommand}" HorizontalAlignment="Left" />
@@ -348,55 +358,55 @@
                             <StackPanel Spacing="4">
                               <Grid ColumnDefinitions="*,Auto">
                                 <TextBox Classes="small" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" />
-                                <Button Grid.Column="1" Classes="toolbar" Content="✕" Command="{Binding RemoveCommand}" />
+                                <Button Grid.Column="1" Classes="toolbar remove" Content="✕" ToolTip.Tip="{l:T Remove}" AutomationProperties.Name="{l:T Remove}" Command="{Binding RemoveCommand}" />
                               </Grid>
                               <Button Classes="link" Name="PickSeam" Content="{l:T PickSeam}" ToolTip.Tip="{l:T PickSeamTip}" Command="{Binding PickCommand}" />
-                              <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                              <StackPanel Spacing="3">
                                 <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding $parent[UserControl].((vm:EditorViewModel)DataContext).Pieces}" SelectedItem="{Binding PieceA}">
                                   <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:PieceRow"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
                                 </ComboBox>
-                                <ComboBox Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding EdgesA}" SelectedItem="{Binding EdgeA}" />
-                              </Grid>
+                                <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding EdgesA}" SelectedItem="{Binding EdgeA}" />
+                              </StackPanel>
                               <ItemsControl ItemsSource="{Binding MoreA}">
                                 <ItemsControl.ItemTemplate>
                                   <DataTemplate x:DataType="vm:SeamEdgeRow">
-                                    <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="4" Margin="10,0,0,4">
+                                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="3" ColumnSpacing="4" Margin="10,0,0,4">
                                       <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding $parent[UserControl].((vm:EditorViewModel)DataContext).Pieces}" SelectedItem="{Binding Piece}">
                                         <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:PieceRow"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
                                       </ComboBox>
-                                      <ComboBox Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding Edges}" SelectedItem="{Binding Edge}" />
-                                      <Button Grid.Column="2" Classes="toolbar" Content="✕" Command="{Binding RemoveCommand}" />
+                                      <ComboBox Grid.Row="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding Edges}" SelectedItem="{Binding Edge}" />
+                                      <Button Grid.Column="1" Classes="toolbar remove" Content="✕" ToolTip.Tip="{l:T Remove}" AutomationProperties.Name="{l:T Remove}" Command="{Binding RemoveCommand}" />
                                     </Grid>
                                   </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                               </ItemsControl>
                               <Button Classes="link" Name="AddEdgeA" Content="{l:T AddSeamEdge}" ToolTip.Tip="{l:T AddSeamEdgeTip}" Command="{Binding AddEdgeToACommand}" />
-                              <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
+                              <StackPanel Spacing="3">
                                 <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding $parent[UserControl].((vm:EditorViewModel)DataContext).Pieces}" SelectedItem="{Binding PieceB}">
                                   <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:PieceRow"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
                                 </ComboBox>
-                                <ComboBox Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding EdgesB}" SelectedItem="{Binding EdgeB}" />
-                              </Grid>
+                                <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding EdgesB}" SelectedItem="{Binding EdgeB}" />
+                              </StackPanel>
                               <ItemsControl ItemsSource="{Binding MoreB}">
                                 <ItemsControl.ItemTemplate>
                                   <DataTemplate x:DataType="vm:SeamEdgeRow">
-                                    <Grid ColumnDefinitions="*,*,Auto" ColumnSpacing="4" Margin="10,0,0,4">
+                                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="3" ColumnSpacing="4" Margin="10,0,0,4">
                                       <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding $parent[UserControl].((vm:EditorViewModel)DataContext).Pieces}" SelectedItem="{Binding Piece}">
                                         <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:PieceRow"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
                                       </ComboBox>
-                                      <ComboBox Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding Edges}" SelectedItem="{Binding Edge}" />
-                                      <Button Grid.Column="2" Classes="toolbar" Content="✕" Command="{Binding RemoveCommand}" />
+                                      <ComboBox Grid.Row="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding Edges}" SelectedItem="{Binding Edge}" />
+                                      <Button Grid.Column="1" Classes="toolbar remove" Content="✕" ToolTip.Tip="{l:T Remove}" AutomationProperties.Name="{l:T Remove}" Command="{Binding RemoveCommand}" />
                                     </Grid>
                                   </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                               </ItemsControl>
                               <Button Classes="link" Name="AddEdgeB" Content="{l:T AddSeamEdge}" ToolTip.Tip="{l:T AddSeamEdgeTip}" Command="{Binding AddEdgeToBCommand}" />
-                              <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="6">
+                              <Grid ColumnDefinitions="Auto,Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="6" RowSpacing="3">
                                 <ColorPicker Color="{Binding AvaloniaThreadColor}" Width="44" ToolTip.Tip="{l:T ThreadColor}" />
                                 <TextBlock Grid.Column="1" Classes="muted" VerticalAlignment="Center" Text="{l:T Topstitch}" />
                                 <TextBox Grid.Column="2" Classes="small" Text="{Binding TopstitchRows, UpdateSourceTrigger=LostFocus}" />
-                                <TextBlock Grid.Column="3" Classes="muted" VerticalAlignment="Center" Text="{Binding LengthCheck}" ToolTip.Tip="{Binding LengthDetails}" IsVisible="{Binding IsLengthOk}" />
-                                <TextBlock Grid.Column="3" Classes="error" VerticalAlignment="Center" Text="{Binding LengthCheck}" ToolTip.Tip="{Binding LengthDetails}" IsVisible="{Binding !IsLengthOk}" />
+                                <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Classes="muted" TextWrapping="Wrap" Text="{Binding LengthCheck}" ToolTip.Tip="{Binding LengthDetails}" IsVisible="{Binding IsLengthOk}" />
+                                <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Classes="error" TextWrapping="Wrap" Text="{Binding LengthCheck}" ToolTip.Tip="{Binding LengthDetails}" IsVisible="{Binding !IsLengthOk}" />
                               </Grid>
                               <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6" ToolTip.Tip="{l:T SeamEaseTip}">
                                 <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T SeamEase}" />
@@ -417,51 +427,95 @@
           <Grid Grid.Column="2" RowDefinitions="Auto,*" Margin="0,6,0,6">
             <Border Classes="card" Padding="4" Margin="0,0,0,4">
               <WrapPanel Orientation="Horizontal">
-                <ToggleButton Classes="tool" Name="ToolSelect" Content="{l:T ToolSelect}" ToolTip.Tip="{l:T ToolSelectTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Select}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Select}" />
-                <ToggleButton Classes="tool" Name="ToolPen" Content="{l:T ToolPen}" ToolTip.Tip="{l:T ToolPenTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Pen}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Pen}" />
-                <ToggleButton Classes="tool" Name="ToolPoint" Content="{l:T ToolPoint}" ToolTip.Tip="{l:T ToolPointTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Point}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Point}" />
-                <ToggleButton Classes="tool" Name="ToolLine" Content="{l:T ToolLine}" ToolTip.Tip="{l:T ToolLineTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Line}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Line}" />
-                <ToggleButton Classes="tool" Name="ToolCurve" Content="{l:T ToolCurve}" ToolTip.Tip="{l:T ToolCurveTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Curve}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Curve}" />
-                <ToggleButton Classes="tool" Name="ToolEmbroidery" Content="{l:T ToolEmbroidery}" ToolTip.Tip="{l:T ToolEmbroideryTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Embroidery}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Embroidery}" />
-                <ToggleButton Classes="tool" Name="ToolSeam" Content="{l:T ToolSeam}" ToolTip.Tip="{l:T ToolSeamTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Seam}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Seam}" />
-                <ToggleButton Classes="tool" Name="ToolDart" Content="{l:T ToolDart}" ToolTip.Tip="{l:T ToolDartTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Dart}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Dart}" />
-                <ToggleButton Classes="tool" Name="ToolSlash" Content="{l:T ToolSlash}" ToolTip.Tip="{l:T ToolSlashTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Slash}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Slash}" />
-                <ToggleButton Classes="tool" Name="ToolMeasure" Content="{l:T ToolMeasure}" ToolTip.Tip="{l:T ToolMeasureTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Measure}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Measure}" />
-                <Separator Width="1" Height="22" Background="{DynamicResource BorderBrushSoft}" Margin="6,0" />
-                <Button Classes="toolbar" Content="{l:T Fit}" Click="OnFit" ToolTip.Tip="F" />
-                <Button Classes="toolbar" Content="+" Click="OnZoomIn" />
-                <Button Classes="toolbar" Content="−" Click="OnZoomOut" />
-                <Separator Width="1" Height="22" Background="{DynamicResource BorderBrushSoft}" Margin="6,0" />
-                <CheckBox Content="{l:T ShowNames}" IsChecked="{Binding ShowPointNames}" Margin="4,0" />
-                <CheckBox Content="{l:T ShowAllowance}" IsChecked="{Binding ShowSeamAllowance}" Margin="4,0" />
-                <CheckBox Content="{l:T ShowConstruction}" IsChecked="{Binding ShowConstruction}" Margin="4,0" />
-                <CheckBox Content="{l:T ShowNotions}" IsChecked="{Binding ShowAccessories}" Margin="4,0" />
-                <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasSelectedEdge}" Name="EdgeTools">
-                  <Separator Width="1" Height="22" Background="{DynamicResource BorderBrushSoft}" Margin="6,0" />
-                  <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T EdgeTools}" />
+                <ToggleButton Classes="tool" Name="ToolSelect" AutomationProperties.Name="{l:T ToolSelect}" AutomationProperties.HelpText="{l:T ToolSelectTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Select}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Select}">
+                  <ToolTip.Tip><StackPanel MaxWidth="300" Spacing="2"><TextBlock FontWeight="SemiBold" Text="{l:T ToolSelect}" /><TextBlock Text="{l:T ToolSelectTip}" TextWrapping="Wrap" /></StackPanel></ToolTip.Tip>
+                  <c:Icon Data="{StaticResource IconSelect}" />
+                </ToggleButton>
+                <ToggleButton Classes="tool" Name="ToolPen" AutomationProperties.Name="{l:T ToolPen}" AutomationProperties.HelpText="{l:T ToolPenTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Pen}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Pen}">
+                  <ToolTip.Tip><StackPanel MaxWidth="300" Spacing="2"><TextBlock FontWeight="SemiBold" Text="{l:T ToolPen}" /><TextBlock Text="{l:T ToolPenTip}" TextWrapping="Wrap" /></StackPanel></ToolTip.Tip>
+                  <c:Icon Data="{StaticResource IconPen}" />
+                </ToggleButton>
+                <ToggleButton Classes="tool" Name="ToolPoint" AutomationProperties.Name="{l:T ToolPoint}" AutomationProperties.HelpText="{l:T ToolPointTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Point}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Point}">
+                  <ToolTip.Tip><StackPanel MaxWidth="300" Spacing="2"><TextBlock FontWeight="SemiBold" Text="{l:T ToolPoint}" /><TextBlock Text="{l:T ToolPointTip}" TextWrapping="Wrap" /></StackPanel></ToolTip.Tip>
+                  <c:Icon Data="{StaticResource IconPoint}" />
+                </ToggleButton>
+                <ToggleButton Classes="tool" Name="ToolLine" AutomationProperties.Name="{l:T ToolLine}" AutomationProperties.HelpText="{l:T ToolLineTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Line}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Line}">
+                  <ToolTip.Tip><StackPanel MaxWidth="300" Spacing="2"><TextBlock FontWeight="SemiBold" Text="{l:T ToolLine}" /><TextBlock Text="{l:T ToolLineTip}" TextWrapping="Wrap" /></StackPanel></ToolTip.Tip>
+                  <c:Icon Data="{StaticResource IconLine}" />
+                </ToggleButton>
+                <ToggleButton Classes="tool" Name="ToolCurve" AutomationProperties.Name="{l:T ToolCurve}" AutomationProperties.HelpText="{l:T ToolCurveTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Curve}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Curve}">
+                  <ToolTip.Tip><StackPanel MaxWidth="300" Spacing="2"><TextBlock FontWeight="SemiBold" Text="{l:T ToolCurve}" /><TextBlock Text="{l:T ToolCurveTip}" TextWrapping="Wrap" /></StackPanel></ToolTip.Tip>
+                  <c:Icon Data="{StaticResource IconCurve}" />
+                </ToggleButton>
+                <ToggleButton Classes="tool" Name="ToolEmbroidery" AutomationProperties.Name="{l:T ToolEmbroidery}" AutomationProperties.HelpText="{l:T ToolEmbroideryTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Embroidery}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Embroidery}">
+                  <ToolTip.Tip><StackPanel MaxWidth="300" Spacing="2"><TextBlock FontWeight="SemiBold" Text="{l:T ToolEmbroidery}" /><TextBlock Text="{l:T ToolEmbroideryTip}" TextWrapping="Wrap" /></StackPanel></ToolTip.Tip>
+                  <c:Icon Data="{StaticResource IconEmbroidery}" />
+                </ToggleButton>
+                <ToggleButton Classes="tool" Name="ToolSeam" AutomationProperties.Name="{l:T ToolSeam}" AutomationProperties.HelpText="{l:T ToolSeamTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Seam}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Seam}">
+                  <ToolTip.Tip><StackPanel MaxWidth="300" Spacing="2"><TextBlock FontWeight="SemiBold" Text="{l:T ToolSeam}" /><TextBlock Text="{l:T ToolSeamTip}" TextWrapping="Wrap" /></StackPanel></ToolTip.Tip>
+                  <c:Icon Data="{StaticResource IconSeam}" />
+                </ToggleButton>
+                <ToggleButton Classes="tool" Name="ToolDart" AutomationProperties.Name="{l:T ToolDart}" AutomationProperties.HelpText="{l:T ToolDartTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Dart}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Dart}">
+                  <ToolTip.Tip><StackPanel MaxWidth="300" Spacing="2"><TextBlock FontWeight="SemiBold" Text="{l:T ToolDart}" /><TextBlock Text="{l:T ToolDartTip}" TextWrapping="Wrap" /></StackPanel></ToolTip.Tip>
+                  <c:Icon Data="{StaticResource IconDart}" />
+                </ToggleButton>
+                <ToggleButton Classes="tool" Name="ToolSlash" AutomationProperties.Name="{l:T ToolSlash}" AutomationProperties.HelpText="{l:T ToolSlashTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Slash}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Slash}">
+                  <ToolTip.Tip><StackPanel MaxWidth="300" Spacing="2"><TextBlock FontWeight="SemiBold" Text="{l:T ToolSlash}" /><TextBlock Text="{l:T ToolSlashTip}" TextWrapping="Wrap" /></StackPanel></ToolTip.Tip>
+                  <c:Icon Data="{StaticResource IconSlash}" />
+                </ToggleButton>
+                <ToggleButton Classes="tool" Name="ToolMeasure" AutomationProperties.Name="{l:T ToolMeasure}" AutomationProperties.HelpText="{l:T ToolMeasureTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Measure}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Measure}">
+                  <ToolTip.Tip><StackPanel MaxWidth="300" Spacing="2"><TextBlock FontWeight="SemiBold" Text="{l:T ToolMeasure}" /><TextBlock Text="{l:T ToolMeasureTip}" TextWrapping="Wrap" /></StackPanel></ToolTip.Tip>
+                  <c:Icon Data="{StaticResource IconMeasure}" />
+                </ToggleButton>
+                <Separator Width="1" Height="22" Background="{DynamicResource BorderBrushSoft}" Margin="4,0" />
+                <Button Classes="toolbar icon" Name="FitButton" Click="OnFit" ToolTip.Tip="{l:T Sc_Fit}" AutomationProperties.Name="{l:T Fit}"><c:Icon Data="{StaticResource IconFit}" /></Button>
+                <Button Classes="toolbar icon" Click="OnZoomIn" ToolTip.Tip="{l:T ZoomIn}" AutomationProperties.Name="{l:T ZoomIn}"><c:Icon Data="{StaticResource IconZoomIn}" /></Button>
+                <Button Classes="toolbar icon" Click="OnZoomOut" ToolTip.Tip="{l:T ZoomOut}" AutomationProperties.Name="{l:T ZoomOut}"><c:Icon Data="{StaticResource IconZoomOut}" /></Button>
+                <Separator Width="1" Height="22" Background="{DynamicResource BorderBrushSoft}" Margin="4,0" />
+                <Button Classes="toolbar" Name="ViewMenuButton">
+                  <StackPanel Orientation="Horizontal" Spacing="4"><TextBlock Text="{l:T ViewMenu}" /><TextBlock Text="▾" /></StackPanel>
+                  <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedLeft">
+                      <StackPanel Name="ViewChecks">
+                        <CheckBox Content="{l:T ShowNames}" IsChecked="{Binding ShowPointNames}" />
+                        <CheckBox Content="{l:T ShowAllowance}" IsChecked="{Binding ShowSeamAllowance}" />
+                        <CheckBox Content="{l:T ShowConstruction}" IsChecked="{Binding ShowConstruction}" />
+                        <CheckBox Content="{l:T ShowNotions}" IsChecked="{Binding ShowAccessories}" />
+                      </StackPanel>
+                    </Flyout>
+                  </Button.Flyout>
+                </Button>
+                <ToggleButton Classes="panelToggle" Name="PropertiesToggle" IsChecked="{Binding ShowPieceProperties}" ToolTip.Tip="{l:T TogglePiecePanel}" AutomationProperties.Name="{l:T TogglePiecePanel}"><c:Icon Data="{StaticResource IconPanel}" /></ToggleButton>
+                <StackPanel IsVisible="{Binding HasSelectedEdge}" Name="EdgeTools">
+                  <WrapPanel ItemSpacing="4" LineSpacing="4">
+                                    <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T EdgeTools}" />
                   <Button Classes="small" Name="SplitEdgeButton" Content="{l:T SplitEdge}" ToolTip.Tip="{l:T SplitEdgeTip}" Command="{Binding SplitSelectedEdgeCommand}" />
                   <Button Classes="small" Name="CurveEdgeButton" Content="{l:T CurveEdge}" ToolTip.Tip="{l:T CurveEdgeTip}" Command="{Binding CurveSelectedEdgeCommand}" IsVisible="{Binding SelectedEdgeIsLine}" />
                   <Button Classes="small" Name="StraightenEdgeButton" Content="{l:T StraightenEdge}" Command="{Binding StraightenSelectedEdgeCommand}" IsVisible="{Binding SelectedEdgeIsCurve}" />
                   <Button Classes="small" Content="{l:T ToggleFold}" ToolTip.Tip="{l:T ToggleFoldTip}" Command="{Binding ToggleFoldSelectedEdgeCommand}" />
+                </WrapPanel>
                 </StackPanel>
-                <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Dart, Mode=OneWay}" Name="DartTools">
-                  <Separator Width="1" Height="22" Background="{DynamicResource BorderBrushSoft}" Margin="6,0" />
-                  <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T DartWidth}" />
+                <StackPanel IsVisible="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Dart, Mode=OneWay}" Name="DartTools">
+                  <WrapPanel ItemSpacing="4" LineSpacing="4">
+                                    <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T DartWidth}" />
                   <TextBox Classes="small" Name="DartWidthBox" Width="60" Text="{Binding DartWidth}" />
                   <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T DartDepth}" />
                   <TextBox Classes="small" Width="60" Text="{Binding DartDepth}" />
+                </WrapPanel>
                 </StackPanel>
-                <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Slash, Mode=OneWay}" Name="SlashTools">
-                  <Separator Width="1" Height="22" Background="{DynamicResource BorderBrushSoft}" Margin="6,0" />
-                  <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T SlashAmount}" ToolTip.Tip="{l:T SlashAmountTip}" />
+                <StackPanel IsVisible="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Slash, Mode=OneWay}" Name="SlashTools">
+                  <WrapPanel ItemSpacing="4" LineSpacing="4">
+                                    <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T SlashAmount}" ToolTip.Tip="{l:T SlashAmountTip}" />
                   <TextBox Classes="small" Width="70" Text="{Binding SlashAmount}" ToolTip.Tip="{l:T SlashAmountTip}" />
                   <CheckBox Content="{l:T SlashParallel}" IsChecked="{Binding SlashParallel}" ToolTip.Tip="{l:T SlashParallelTip}" Margin="4,0" />
+                </WrapPanel>
                 </StackPanel>
-                <StackPanel Orientation="Horizontal" Spacing="4" IsVisible="{Binding HasPointGroup}" Name="PointGroupTools">
-                  <Separator Width="1" Height="22" Background="{DynamicResource BorderBrushSoft}" Margin="6,0" />
-                  <TextBlock Classes="muted" VerticalAlignment="Center" Text="{Binding PointGroupText}" />
+                <StackPanel IsVisible="{Binding HasPointGroup}" Name="PointGroupTools">
+                  <WrapPanel ItemSpacing="4" LineSpacing="4">
+                                    <TextBlock Classes="muted" VerticalAlignment="Center" Text="{Binding PointGroupText}" />
                   <Button Classes="small" Name="AlignVerticalButton" Content="{l:T AlignVertical}" ToolTip.Tip="{l:T AlignVerticalTip}" Command="{Binding AlignPointsVerticallyCommand}" />
                   <Button Classes="small" Name="AlignHorizontalButton" Content="{l:T AlignHorizontal}" ToolTip.Tip="{l:T AlignHorizontalTip}" Command="{Binding AlignPointsHorizontallyCommand}" />
+                </WrapPanel>
                 </StackPanel>
               </WrapPanel>
             </Border>
@@ -472,9 +526,15 @@
                         IsVisible="{Binding CursorPosition, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
                   <TextBlock Text="{Binding CursorPosition}" FontFamily="Cascadia Mono, Consolas, DejaVu Sans Mono, monospace" />
                 </Border>
-                <Border Classes="canvasHint" Name="ToolHintBorder" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8,0,8,34" IsHitTestVisible="False">
-                  <TextBlock Text="{Binding ToolHint}" TextWrapping="Wrap" MaxWidth="560" />
-                </Border>
+                <DockPanel VerticalAlignment="Bottom" Margin="8,0,8,34">
+                  <Button DockPanel.Dock="Left" Classes="canvasHelp" Name="HintToggle" Content="?" Command="{Binding ToggleCanvasHintCommand}" VerticalAlignment="Bottom"
+                          AutomationProperties.Name="{l:T ToggleHint}">
+                    <ToolTip.Tip><StackPanel MaxWidth="420" Spacing="4"><TextBlock Text="{Binding ToolHint}" TextWrapping="Wrap" /><TextBlock Classes="muted" Text="{l:T ShortcutsButton}" /></StackPanel></ToolTip.Tip>
+                  </Button>
+                  <Border Classes="canvasHint" Name="ToolHintBorder" HorizontalAlignment="Left" Margin="6,0,0,0" IsHitTestVisible="False" IsVisible="{Binding ShowCanvasHint}">
+                    <TextBlock Name="ToolHintText" Text="{Binding ToolHint}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                  </Border>
+                </DockPanel>
                 <Border Classes="card" Name="FirstSteps" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="20" MaxWidth="440"
                         IsVisible="{Binding IsEmptyProject}" BoxShadow="0 4 18 0 #22000000">
                   <StackPanel Spacing="10">
@@ -504,7 +564,7 @@
           </Grid>
 
           <!-- right: piece properties -->
-          <Border Grid.Column="4" Classes="card" Padding="0" Margin="0,6,0,6">
+          <Border Grid.Column="4" Name="PiecePanel" Classes="card" Padding="0" Margin="0,6,0,6" IsVisible="{Binding ShowPieceProperties}">
             <ScrollViewer>
               <StackPanel Margin="12" Spacing="4" IsVisible="{Binding SelectedPiece, Converter={x:Static ObjectConverters.IsNotNull}}">
                 <TextBlock Classes="h2" Text="{Binding SelectedPiece.Name}" />
@@ -530,7 +590,7 @@
                   <TextBlock Classes="h3" Text="{l:T Points}" />
                 </DockPanel>
                 <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T PointsHelp}" />
-                <Grid ColumnDefinitions="64,*,*,30,26" Margin="0,4,0,0">
+                <Grid ColumnDefinitions="64,*,*,30,28" Margin="0,4,0,0">
                   <TextBlock Classes="muted" Text="{l:T Name}" />
                   <TextBlock Grid.Column="1" Classes="muted" Text="X" Margin="4,0" />
                   <TextBlock Grid.Column="2" Classes="muted" Text="Y" Margin="4,0" />
@@ -539,12 +599,12 @@
                 <ItemsControl ItemsSource="{Binding Points}" Name="PointsList">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:PointRow">
-                      <Grid ColumnDefinitions="64,*,*,30,26" Margin="0,1" Opacity="{Binding Opacity}" ToolTip.Tip="{Binding Value}">
+                      <Grid ColumnDefinitions="64,*,*,30,28" Margin="0,1" Opacity="{Binding Opacity}" ToolTip.Tip="{Binding Value}">
                         <TextBox Classes="formula" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" FontWeight="{Binding IsSelected, Converter={x:Static vm:Converters.BoolToBold}}" GotFocus="OnPointFocus" />
                         <TextBox Grid.Column="1" Classes="formula" Margin="4,0,0,0" Classes.invalid="{Binding HasXError}" ToolTip.Tip="{Binding XError}" Text="{Binding X, UpdateSourceTrigger=LostFocus}" GotFocus="OnPointFocus" />
                         <TextBox Grid.Column="2" Classes="formula" Margin="4,0,0,0" Classes.invalid="{Binding HasYError}" ToolTip.Tip="{Binding YError}" Text="{Binding Y, UpdateSourceTrigger=LostFocus}" GotFocus="OnPointFocus" />
                         <CheckBox Grid.Column="3" IsChecked="{Binding IsNotch}" MinWidth="0" Padding="0" Margin="6,0,0,0" ToolTip.Tip="{l:T Notch}" />
-                        <Button Grid.Column="4" Classes="toolbar" Padding="2" Content="✕" Command="{Binding RemoveCommand}" />
+                        <Button Grid.Column="4" Classes="toolbar remove" Content="✕" ToolTip.Tip="{l:T Remove}" AutomationProperties.Name="{l:T Remove}" Command="{Binding RemoveCommand}" />
                       </Grid>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
@@ -560,26 +620,26 @@
                       <Border Classes="card" Padding="6" Margin="0,0,0,4">
                         <StackPanel Spacing="3">
                           <Grid ColumnDefinitions="Auto,*,*,Auto,Auto,Auto">
-                            <Button Classes="link" Content="{Binding Number}" Command="{Binding SelectCommand}" Width="26" />
+                            <Button Classes="link" Content="{Binding Number}" AutomationProperties.Name="{Binding AccessibleName}" Command="{Binding SelectCommand}" Width="26" />
                             <ComboBox Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding PointNames}" SelectedItem="{Binding From}" />
                             <ComboBox Grid.Column="2" Classes="small" HorizontalAlignment="Stretch" Margin="4,0" ItemsSource="{Binding PointNames}" SelectedItem="{Binding To}" />
-                            <Button Grid.Column="3" Classes="toolbar" Padding="3" Content="▲" Command="{Binding MoveUpCommand}" />
-                            <Button Grid.Column="4" Classes="toolbar" Padding="3" Content="▼" Command="{Binding MoveDownCommand}" />
-                            <Button Grid.Column="5" Classes="toolbar" Padding="3" Content="✕" Command="{Binding RemoveCommand}" />
+                            <Button Grid.Column="3" Classes="toolbar remove" Content="▲" ToolTip.Tip="{l:T MoveUp}" AutomationProperties.Name="{l:T MoveUp}" Command="{Binding MoveUpCommand}" />
+                            <Button Grid.Column="4" Classes="toolbar remove" Content="▼" ToolTip.Tip="{l:T MoveDown}" AutomationProperties.Name="{l:T MoveDown}" Command="{Binding MoveDownCommand}" />
+                            <Button Grid.Column="5" Classes="toolbar remove" Content="✕" ToolTip.Tip="{l:T Remove}" AutomationProperties.Name="{l:T Remove}" Command="{Binding RemoveCommand}" />
                           </Grid>
-                          <Grid ColumnDefinitions="*,*,*" ColumnSpacing="4">
-                            <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:SegmentRow.Kinds}" SelectedItem="{Binding Kind}" >
+                          <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:SegmentRow.Kinds}" SelectedItem="{Binding Kind}" >
 <ComboBox.ItemTemplate><DataTemplate x:DataType="m:SegmentKind"><TextBlock Text="{Binding Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=Kind_}" /></DataTemplate></ComboBox.ItemTemplate>
 </ComboBox>
-                            <ComboBox Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" IsVisible="{Binding IsCurve}" ItemsSource="{Binding PointNames}" SelectedItem="{Binding Control1}" />
-                            <ComboBox Grid.Column="2" Classes="small" HorizontalAlignment="Stretch" IsVisible="{Binding IsCubic}" ItemsSource="{Binding PointNames}" SelectedItem="{Binding Control2}" />
+                                                      <Grid ColumnDefinitions="*,*" ColumnSpacing="4" IsVisible="{Binding IsCurve}">
+                            <ComboBox Classes="small" HorizontalAlignment="Stretch" IsVisible="{Binding IsCurve}" ItemsSource="{Binding PointNames}" SelectedItem="{Binding Control1}" />
+                            <ComboBox Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" IsVisible="{Binding IsCubic}" ItemsSource="{Binding PointNames}" SelectedItem="{Binding Control2}" />
                           </Grid>
-                          <Grid ColumnDefinitions="Auto,60,Auto,*,Auto" ColumnSpacing="4">
+                          <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="6" RowDefinitions="Auto,Auto" RowSpacing="3">
                             <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T SA}" ToolTip.Tip="{l:T SeamAllowance}" />
                             <TextBox Grid.Column="1" Classes="formula" Classes.invalid="{Binding HasSeamAllowanceError}" ToolTip.Tip="{Binding SeamAllowanceError}" Text="{Binding SeamAllowance, UpdateSourceTrigger=LostFocus}" />
                             <CheckBox Grid.Column="2" Content="{l:T Fold}" IsChecked="{Binding IsFold}" />
-                            <TextBox Grid.Column="3" Classes="small" Watermark="{l:T Label}" Text="{Binding Label, UpdateSourceTrigger=LostFocus}" />
-                            <TextBlock Grid.Column="4" Classes="muted" VerticalAlignment="Center" Text="{Binding Length}" />
+                            <TextBox Grid.Row="1" Grid.ColumnSpan="4" Classes="small" Watermark="{l:T Label}" AutomationProperties.Name="{l:T Label}" Text="{Binding Label, UpdateSourceTrigger=LostFocus}" />
+                            <TextBlock Grid.Column="3" Classes="muted" VerticalAlignment="Center" Text="{Binding Length}" />
                           </Grid>
                         </StackPanel>
                       </Border>
@@ -589,19 +649,19 @@
 
                 <DockPanel Margin="0,10,0,0">
                   <Button DockPanel.Dock="Right" Classes="small" Content="{l:T Add}" Command="{Binding AddInternalLineCommand}" />
-                  <TextBlock Classes="h3" Text="{l:T InternalLines}" />
+                  <TextBlock Classes="h3" Text="{l:T InternalLines}" TextWrapping="Wrap" />
                 </DockPanel>
                 <ItemsControl ItemsSource="{Binding InternalLines}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:SegmentRow">
-                      <Grid ColumnDefinitions="*,*,*,*,Auto" ColumnSpacing="4" Margin="0,1">
+                      <Grid ColumnDefinitions="*,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="4" RowSpacing="3" Margin="0,3">
                         <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding PointNames}" SelectedItem="{Binding From}" />
                         <ComboBox Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding PointNames}" SelectedItem="{Binding To}" />
-                        <ComboBox Grid.Column="2" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:SegmentRow.Kinds}" SelectedItem="{Binding Kind}" >
+                        <ComboBox Grid.Row="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:SegmentRow.Kinds}" SelectedItem="{Binding Kind}" >
 <ComboBox.ItemTemplate><DataTemplate x:DataType="m:SegmentKind"><TextBlock Text="{Binding Converter={x:Static vm:Converters.LocalizeKey}, ConverterParameter=Kind_}" /></DataTemplate></ComboBox.ItemTemplate>
 </ComboBox>
-                        <ComboBox Grid.Column="3" Classes="small" HorizontalAlignment="Stretch" IsVisible="{Binding IsCurve}" ItemsSource="{Binding PointNames}" SelectedItem="{Binding Control1}" />
-                        <Button Grid.Column="4" Classes="toolbar" Padding="3" Content="✕" Command="{Binding RemoveCommand}" />
+                        <ComboBox Grid.Row="1" Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" IsVisible="{Binding IsCurve}" ItemsSource="{Binding PointNames}" SelectedItem="{Binding Control1}" />
+                        <Button Grid.Column="2" Classes="toolbar remove" Content="✕" ToolTip.Tip="{l:T Remove}" AutomationProperties.Name="{l:T Remove}" Command="{Binding RemoveCommand}" />
                       </Grid>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>

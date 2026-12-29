@@ -41,6 +41,12 @@ public sealed partial class MeasurementRow(EditorViewModel editor, Measurement m
 {
     public Measurement Model { get; } = model;
 
+    private string Standard => NameLocalizer.Translate(Model.Name, "en");
+
+    /// <summary>A readable name for the standard measurements ("Waist"), null for the user's own.</summary>
+    public string? Label => ProjectTemplates.Standard.Any(m => m.Name == Standard) ? Loc.T("Meas_" + Standard) : null;
+    public bool HasLabel => Label != null;
+
     public string Name
     {
         get => Model.Name;
@@ -330,6 +336,7 @@ public sealed partial class SegmentRow(EditorViewModel editor, Piece piece, Segm
     public bool IsInternal { get; } = isInternal;
     public int Index { get; set; }
     public string Number => (Index + 1).ToString(CultureInfo.InvariantCulture);
+    public string AccessibleName => Loc.Instance.Format("EdgeNumber", Number);
 
     public IEnumerable<string> PointNames => Piece.Points.Select(p => p.Name);
     public static IReadOnlyList<SegmentKind> Kinds { get; } = Enum.GetValues<SegmentKind>();
