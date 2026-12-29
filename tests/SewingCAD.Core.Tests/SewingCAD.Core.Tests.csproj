@@ -8,6 +8,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/SewingCAD.Core/SewingCAD.Core.csproj" />
+    <ProjectReference Include="../../src/SewingCAD.Mcp/SewingCAD.Mcp.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

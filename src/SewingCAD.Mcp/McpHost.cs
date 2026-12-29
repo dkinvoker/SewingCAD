@@ -14,24 +14,26 @@ public static class McpHost
         builder.Logging.ClearProviders();
         builder.Logging.AddConsole(o => o.LogToStandardErrorThreshold = LogLevel.Trace);
         builder.Logging.SetMinimumLevel(LogLevel.Warning);
-        builder.Services.AddSingleton<McpSession>();
-        builder.Services
+        var session = new McpSession();
+        AddServer(builder.Services, session).WithStdioServerTransport();
+        var path = args.SkipWhile(a => a != "--mcp").Skip(1).FirstOrDefault(a => !a.StartsWith('-'));
+        var host = builder.Build();
+        if (path != null && File.Exists(path)) session.Open(path);
+        await host.RunAsync();
+        return 0;
+    }
+
+    /// <summary>Registers the server with its tools; the caller adds the transport.</summary>
+    public static IMcpServerBuilder AddServer(IServiceCollection services, McpSession session)
+    {
+        services.AddSingleton(session);
+        return services
             .AddMcpServer(o =>
             {
                 o.ServerInfo = new() { Name = "sewingcad", Version = typeof(McpHost).Assembly.GetName().Version?.ToString(3) ?? "0.0.0" };
                 o.ServerInstructions = Guide.Short;
             })
-            .WithStdioServerTransport()
-            .WithTools<SewingTools>();
-        var path = args.SkipWhile(a => a != "--mcp").Skip(1).FirstOrDefault(a => !a.StartsWith('-'));
-        var host = builder.Build();
-        if (path != null && File.Exists(path))
-        {
-            var session = host.Services.GetRequiredService<McpSession>();
-            session.Project = Core.IO.ProjectSerializer.Load(path);
-            session.Path = path;
-        }
-        await host.RunAsync();
-        return 0;
+            .WithTools<SewingTools>()
+            .WithRequestFilters(f => f.AddCallToolFilter(next => ToolGate.Wrap(next, session)));
     }
 }
