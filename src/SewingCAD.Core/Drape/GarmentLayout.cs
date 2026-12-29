@@ -262,7 +262,7 @@ public sealed class GarmentLayout
         var perim = BodyModel.EllipsePerimeter(a, b);
         var c = GroupCirc("torso", depth);
         // a wide flared skirt starts as a cone, otherwise its panels would wrap past each other
-        return Math.Clamp(c <= 0 ? 1.04 : c / perim, 1.035, 3.6);
+        return Math.Clamp(c <= 0 ? 1.04 : c / perim, 1.035, 3.1);
     }
 
     /// <summary>Maps the shoulder zone (above the shoulder line) over the top of the shoulders.</summary>
@@ -347,12 +347,16 @@ public sealed class GarmentLayout
     }
 
     /// <summary>The ring sector of a circle skirt cut on the fold or as a pair: its centre, waist radius and angle (radians).</summary>
-    private static (Vec2 Centre, double Radius, double Angle)? ConeOf(EvaluatedPiece piece)
+    /// <param name="curved">How far the hem must curve (cm).</param>
+    internal static (Vec2 Centre, double Radius, double Angle)? ConeOf(EvaluatedPiece piece, double curved = 12)
     {
         if (piece.Source.Placement.Region is not ("front" or "back") || !IsHalf(piece.Source)) return null;
-        var hem = piece.Edges.MaxBy(e => e.Points.Average(q => q.Y))!.Points;
-        var waist = piece.Edges.MinBy(e => e.Points.Average(q => q.Y))!.Points;
-        if (hem == waist || waist.Count < 3 || hem.Max(q => q.Y) - hem.Min(q => q.Y) < 12) return null;
+        // the straight sides of a quarter ring lie level with its centre
+        var curves = piece.Edges.Where(e => e.Source.Kind != SegmentKind.Line).ToList();
+        if (curves.Count < 2) return null;
+        var hem = curves.MaxBy(e => e.Points.Average(q => q.Y))!.Points;
+        var waist = curves.MinBy(e => e.Points.Average(q => q.Y))!.Points;
+        if (hem == waist || waist.Count < 3 || hem.Max(q => q.Y) - hem.Min(q => q.Y) < curved) return null;
         // the centre lies on the vertical through the lowest point of the waist edge (the centre front or back)
         var low = waist.MaxBy(q => q.Y);
         var end = waist.MaxBy(q => Vec2.Distance(q, low));
@@ -366,7 +370,9 @@ public sealed class GarmentLayout
             return d.Max() - d.Min() < 0.06 * d.Max() + 0.5;
         }
         if (!Round(waist) || !Round(hem)) return null;
-        return (centre, radius, hem.Max(q => Math.Atan2(Math.Abs(q.X - centre.X), Math.Max(1e-6, q.Y - centre.Y))));
+        double Angle(IReadOnlyList<Vec2> edge) => edge.Max(q => Math.Atan2(Math.Abs(q.X - centre.X), Math.Max(1e-6, q.Y - centre.Y)));
+        // the sides run from the waist to the hem straight away from the centre; those of a cape do not
+        return Math.Abs(Angle(waist) - Angle(hem)) < 0.12 ? (centre, radius, Angle(hem)) : null;
     }
 
     /// <summary>Extent of a piece at a row after its waist edge has been levelled.</summary>
@@ -411,14 +417,15 @@ public sealed class GarmentLayout
                     // a circle skirt: rings round the waist, spreading out as a cone
                     var around = _ev.Pieces.Where(p => p.IsValid && !p.Source.Placement.Hidden && Group(p.Source.Placement.Region) == "torso" && IsHalf(p.Source))
                         .Sum(p => ConeOf(p)?.Angle ?? 0);
-                    var steepness = Math.Sqrt(Math.Max(0.55, 1 - Math.Pow(around / Math.PI, 2)));
+                    // the fullest skirts start in folds: spread out flat they would catch on the arms
+                    var steepness = Math.Sqrt(Math.Max(0.65, 1 - Math.Pow(around / Math.PI, 2)));
                     return (x, y) =>
                     {
                         var r = Vec2.Distance(new Vec2(x, y), cone.Centre);
                         var theta = Math.Atan2(Math.Abs(x - cone.Centre.X), Math.Max(1e-6, y - cone.Centre.Y));
                         var by = _body.NeckBaseY - top - (r - cone.Radius) * steepness;
                         var (a, bb, _) = _body.TorsoSection(by);
-                        var s = Math.Clamp(2 * around * r / BodyModel.EllipsePerimeter(a, bb), 1.035, 3.6);
+                        var s = Math.Clamp(2 * around * r / BodyModel.EllipsePerimeter(a, bb), 1.035, 3.1);
                         var ang = theta / Math.Max(around, 1e-6) * 180;
                         return TorsoWrap(by, (isBack ? 180 - ang : ang) * side, s, 0.35);
                     };

@@ -37,6 +37,12 @@ internal static class Program
             if (report)
                 foreach (var issue in PatternCheck.Run(project)) Console.WriteLine($"   CHECK {issue.Message} [{string.Join(", ", issue.Sizes)}]");
             if (report)
+                foreach (var size in FitReport.Run(project))
+                {
+                    if (size.Note.Length > 0) Console.WriteLine($"   FIT {size.Size}: {size.Note}");
+                    foreach (var r in size.Rows) Console.WriteLine($"   FIT {size.Size,-4} {r.Place,-30} {r.Body,6:0.0} {r.Garment,6:0.0} {r.Opened,6:0.0}  {r.Label} ({r.Note})");
+                }
+            if (report)
                 foreach (var s in project.Seams)
                 {
                     double Len(string pid, int edge)

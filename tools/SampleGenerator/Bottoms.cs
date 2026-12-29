@@ -536,7 +536,7 @@ public static partial class Samples
 
             ## Materiały
             - canvas 400 g/m²,
-            - pasek skórzany 2,5 cm – 2,5 m, 8 nitów, 2 kółka/klamry.
+            - pasek skórzany 2,5 cm – 2,5 m (2 paski na szyję i 2 po 80 cm do wiązania), 12 nitów, 2 kółka/klamry.
 
             ## Parametry
             Szerokość i długość wynikają ze wzrostu i obwodu bioder – fartuch rośnie razem z właścicielem.
@@ -565,6 +565,8 @@ public static partial class Samples
         chest.Place("pocket", top: 18, offset: -6.5);
         ProjectEditor.AddAccessory(p, AccessoryTypes.Ribbon, apron.Id, "-bibW/2 + 2", "0", "-bibW/2 + 2", "-30", size: 2.5, color: "#5A3A22", finish: "leather", name: "Pasek na szyję");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Ribbon, apron.Id, "bibW/2 - 2", "0", "bibW/2 - 2", "-30", size: 2.5, color: "#5A3A22", finish: "leather", name: "Pasek na szyję 2");
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Ribbon, apron.Id, "SL.x + 1", "SL.y + 2", "SL.x - 80", "SL.y + 2", size: 2.5, color: "#5A3A22", finish: "leather", name: "Pasek do wiązania w talii");
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Ribbon, apron.Id, "SR.x - 1", "SR.y + 2", "SR.x + 80", "SR.y + 2", size: 2.5, color: "#5A3A22", finish: "leather", name: "Pasek do wiązania w talii 2");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Rivet, apron.Id, "-bibW/2 + 2", "2", "bibW/2 - 2", "2", count: 2, size: 1, color: "#B87333", finish: "metal", name: "Nity pasków");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Rivet, pocket.Id, "1", "1", "B.x - 1", "1", count: 4, size: 0.9, color: "#B87333", finish: "metal", name: "Nity kieszeni");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Patch, chest.Id, "6.5", "8", size: 5, color: "#2B2B2B", finish: "leather", name: "Naszywka", text: "SC");
@@ -595,8 +597,8 @@ public static partial class Samples
         Step(p, "Paski skórzane", """
             1. Końce pasków na szyję przyłóż od lewej strony śliniaka, 2 cm od rogów.
             2. Przebij otwory dziurkaczem i zamocuj nity (2 na każdy pasek).
-            3. Paski w talii przynituj do boków fartucha na wysokości łuku. Końce pasków ścięte ukośnie,
-               krawędzie skóry możesz wygładzić woskiem.
+            3. Dwa paski do wiązania (po 80 cm) przynituj do boków fartucha tuż pod łukiem, 1 cm od brzegu.
+               Zawiąż je z tyłu na kokardę. Końce pasków zetnij ukośnie, a krawędzie skóry możesz wygładzić woskiem.
             """, [apron]);
         return p;
     }

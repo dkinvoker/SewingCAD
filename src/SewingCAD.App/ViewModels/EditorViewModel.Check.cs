@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -20,6 +21,21 @@ public sealed partial class IssueRow(EditorViewModel editor, PatternIssue issue)
     private void Go() => editor.ShowIssue(Issue);
 }
 
+/// <summary>A line of the fit table.</summary>
+public sealed class FitRowItem(FitRow row)
+{
+    public string Place => row.Place;
+    public string Body => Number(row.Body);
+    /// <summary>For openings the girth with the fabric stretched and the zip open.</summary>
+    public string Garment => Number(row.IsOpening ? row.Opened : row.Garment);
+    public string Ease => row.Ease is { } e ? (e > 0 ? "+" : "") + Number(e) : "";
+    public string Label => row.Label;
+    public string Note => row.Note;
+    public bool HasNote => row.Note.Length > 0;
+    public bool IsProblem => row.IsProblem;
+    private static string Number(double? v) => v is { } x ? x.ToString("0", CultureInfo.InvariantCulture) : "–";
+}
+
 /// <summary>Pattern check of every size, run in the background after edits.</summary>
 public partial class EditorViewModel
 {
@@ -33,6 +49,29 @@ public partial class EditorViewModel
     /// <summary>Checked, not empty and nothing found.</summary>
     public bool IsPatternOk => CheckDone && Issues.Count == 0 && Project.Pieces.Count > 0;
     public string IssueSummary => Loc.Instance.Format("IssuesCount", Issues.Count);
+
+    /// <summary>The garment against the body in the size shown.</summary>
+    public ObservableCollection<FitRowItem> FitRows { get; } = [];
+    [ObservableProperty] private string _fitSize = "";
+    [ObservableProperty] private string _fitNote = "";
+    /// <summary>What does not fit in the other sizes.</summary>
+    [ObservableProperty] private string _fitOtherSizes = "";
+    [ObservableProperty] private bool _hasFitReport;
+    [ObservableProperty] private bool _hasFitProblem;
+    public string FitSummary => (HasFitProblem ? "⚠ " : "") + Loc.Instance["FitReport"];
+
+    private void ShowFit(SizeFit shown, List<SizeFit> all)
+    {
+        FitRows.Clear();
+        foreach (var r in shown.Rows) FitRows.Add(new FitRowItem(r));
+        FitSize = Loc.Instance.Format("FitInSize", shown.Size);
+        FitNote = shown.Note;
+        FitOtherSizes = string.Join("\n", all.Where(s => s.Size != shown.Size && s.Rows.Any(r => r.IsProblem))
+            .Select(s => $"{s.Size}: {string.Join(", ", s.Rows.Where(r => r.IsProblem).Select(r => $"{r.Place} – {r.Label}"))}"));
+        HasFitReport = shown.Rows.Count > 0 || shown.Note.Length > 0 && !Project.IsObject && Project.Pieces.Count > 0;
+        HasFitProblem = shown.Rows.Any(r => r.IsProblem) || FitOtherSizes.Length > 0;
+        OnPropertyChanged(nameof(FitSummary));
+    }
 
     private void ScheduleCheck()
     {
@@ -56,9 +95,18 @@ public partial class EditorViewModel
         var version = _checkVersion;
         var copy = ProjectSerializer.Clone(Project);
         List<PatternIssue> found;
+        (SizeFit Shown, List<SizeFit> All) fit;
+        var language = Loc.Instance.Language;
         try
         {
-            found = await Task.Run(() => PatternCheck.Run(copy));
+            (found, fit) = await Task.Run(() =>
+            {
+                var profile = copy.FindProfile(copy.ActiveProfile);
+                var all = FitReport.Run(copy, language);
+                var shown = all.FirstOrDefault(s => s.Size == profile?.Name)
+                    ?? FitReport.Measure(PatternCheck.EvaluateSize(copy, null), Core.Localization.CoreText.T("Default"), language);
+                return (PatternCheck.Run(copy), (shown, all));
+            });
         }
         catch (Exception ex) when (ex is InvalidOperationException or ArgumentException or KeyNotFoundException)
         {
@@ -67,6 +115,7 @@ public partial class EditorViewModel
         if (version != _checkVersion) return;
         Issues.Clear();
         foreach (var i in found) Issues.Add(new IssueRow(this, i));
+        ShowFit(fit.Shown, fit.All);
         CheckDone = true;
         OnPropertyChanged(nameof(HasIssues));
         OnPropertyChanged(nameof(IsPatternOk));

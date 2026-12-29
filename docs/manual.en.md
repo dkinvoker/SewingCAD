@@ -42,11 +42,11 @@ border; point at it to see why.
 
 ### Quick start: blocks and the pen
 - **New piece from block** inserts a ready parametric piece drafted from your measurements: bodice front/back, shirt
-  front with placket, sleeve, trouser front/back, skirt panel, rectangle, circle. Missing measurements and variables
+  front with placket, sleeve, trouser front/back, skirt panel, circle skirt (full, three-quarter, half or quarter circle; front and back with the side seam), rectangle, circle. Missing measurements and variables
   (ease, lengths) are added automatically.
 - **Draw new piece** creates an empty piece and switches to the **pen**: click = corner, *click and drag* = smooth
   curve, click the first point to close the outline, Enter/Esc ends the line.
-- Selecting an edge shows the **Selected edge** bar: *Add point*, *Make curve* / *Make straight*, *Fold*. Orange squares
+- Selecting an edge shows the **Selected edge** bar: *Add point*, *Make curve* / *Make straight*, *Fold*, and *Facing…*, which makes a facing of the given width (neckline, armhole, waist) as a new piece that follows every size. Orange squares
   are **curve handles** – drag them. New points and handles are formulas of existing points, so shapes follow size changes.
 - **Several points at once**: Shift+click, a frame drawn with Shift, or Ctrl+A. Drag the selected points together; *Same x*
   and *Same y* line them up with the one selected last.
@@ -89,7 +89,18 @@ and a value unusual for a human body (860 instead of 86) is marked in red.
 The bottom of the window tells whether the pattern fits **in every size**. SewingCAD compares the lengths of sewn edges
 (with darts closed and both sides of a fold counted), and checks outlines, fabric width, grain lines and whether sizes
 have all measurements they need and the measurements are plausible. One mistake in a formula is one entry, however many
-points use it. Click *Pattern check*, then an entry, to go to the problem.
+points use it. Edges sewn together with different seam allowances are listed too. Click *Pattern check*, then an entry, to go to the problem.
+
+### Fit
+*Fit* next to the pattern check compares the sewn garment with the body in the chosen size: girth at the chest, waist and
+hips, the ease and a plain verdict (*too tight*, *fitted*, *easy*, *loose*; knits may be smaller than the body). It also
+tells whether the neck opening goes over the head and the waist over the hips, counting the stretch of the fabric, zips,
+slits and button plackets. Problems of other sizes are listed below the table. When something cannot be measured, for
+example because no side seam joins the front and the back, the report says so and tells why. The sewing booklet has the
+same table for its size.
+
+For the report to recognise an opening, add the zip or the buttons as notions, or draw the slit as an internal line from
+the edge and call it *slit* or *opening*.
 
 ## 5. 3D preview
 

@@ -679,6 +679,59 @@ public class UiTests
     }
 
     [AvaloniaFact]
+    public async Task FitReportShowsTheChosenSizeAndProblemsOfOthers()
+    {
+        var (window, vm, _) = Open("pl");
+        vm.OpenSample("mens-polo");
+        var ed = vm.Editor!;
+        ed.ActiveProfile = "M";
+        await ed.CheckPatternAsync();
+        Assert.True(ed.HasFitReport);
+        Assert.False(ed.HasFitProblem);
+        Assert.Contains("M", ed.FitSize);
+        Assert.Equal("+12", ed.FitRows[0].Ease);
+        Dispatcher.UIThread.RunJobs();
+        var button = Find<Button>(window, "FitReportButton");
+        Assert.True(button.IsEffectivelyVisible);
+        button.Flyout!.ShowAt(button);
+        Screenshots.Save(window, "fit-report");
+        // too tight in the largest size only
+        ed.Apply(p => ProjectEditor.SetVariable(p, "q", "min(klatka/4 + 3; 24)"));
+        await ed.CheckPatternAsync();
+        Assert.True(ed.HasFitProblem);
+        Assert.StartsWith("XL: ", ed.FitOtherSizes);
+        Assert.DoesNotContain(ed.FitRows, r => r.IsProblem);
+        Screenshots.Save(window, "fit-report-problem");
+        ed.IsDirty = false;
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void FacingButtonMakesAPieceFromTheSelectedEdge()
+    {
+        var (window, vm, _) = Open("pl");
+        vm.OpenSample("womens-shift-dress");
+        var ed = vm.Editor!;
+        ed.SelectedPiece = ed.Pieces.Single(p => p.Model.Id == "front");
+        ed.SelectedEdgeIndex = 0;
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(Find<Button>(window, "FacingButton").IsEffectivelyVisible);
+        var before = ed.Pieces.Count;
+        ed.FacingWidth = "40";
+        ed.MakeFacingCommand.Execute(null);
+        Assert.True(ed.StatusIsError);
+        Assert.Equal(before, ed.Pieces.Count);
+        ed.FacingWidth = "4,5";
+        ed.MakeFacingCommand.Execute(null);
+        Assert.Equal(before + 1, ed.Pieces.Count);
+        Assert.Equal("Przód – odszycie", ed.SelectedPiece!.Model.Name);
+        ed.Undo();
+        Assert.Equal(before, ed.Pieces.Count);
+        ed.IsDirty = false;
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public void SeamCardAddsAndRemovesEdges()
     {
         var (window, vm, _) = Open();

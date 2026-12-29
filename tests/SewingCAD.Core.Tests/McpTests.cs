@@ -331,6 +331,23 @@ public sealed class McpTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task FitReportAndFacingAreTools()
+    {
+        await New("en", "women");
+        var skirt = await Ok("insert_block", new { blockId = "circle-skirt-half" });
+        Assert.Contains("circleskirtback", skirt.ToJsonString());
+        var report = await Ok("get_fit_report");
+        Assert.False(report["fits"]!.GetValue<bool>());
+        var rows = report["sizes"]![0]!["rows"]!.AsArray();
+        Assert.Contains(rows, r => r!["point"]!.GetValue<string>() == "Waist" && r["ease"]!.GetValue<double>() == 1);
+        Assert.Contains(rows, r => r!["verdict"]!.GetValue<string>() == "TooSmall");
+        await Ok("add_accessory", new { type = "zipper", piece = "circleskirt", x = "WS.x", y = "WS.y", x2 = "WS.x + 14", y2 = "WS.y + 14" });
+        Assert.DoesNotContain("TooSmall", (await Ok("get_fit_report")).ToJsonString());
+        Assert.Contains("facing", (await Ok("add_facing", new { piece = "circleskirt", edges = new[] { 0 }, width = "4" })).ToJsonString());
+        Assert.Contains("wider", await Fails("add_facing", new { piece = "circleskirt", edges = new[] { 0 }, width = "80" }));
+    }
+
+    [Fact]
     public async Task TheOverviewIsShortAndTheRestIsAvailable()
     {
         await Ok("open_sample", new { id = "mens-shirt" });
