@@ -59,24 +59,26 @@ public static partial class BookletExporter
         foreach (var (m, area, length) in bom.Fabrics)
         {
             var gsm = m.Gsm is { } g ? $", {g:0} g/m²" : "";
-            w.Swatch(m.Color, $"{m.Name} ({m.Fabric}{gsm}) — {length / 100:0.0#} m × {m.Width:0} cm  ({area:0.00} m²)");
+            w.Swatch(m.Color, $"{m.Name} ({Word(m.Fabric, pl)}{gsm}) — {Number(length / 100, pl, "0.0#")} m × {m.Width:0} cm  ({Number(area, pl, "0.00")} m²)");
         }
         foreach (var n in bom.Notions)
-            w.Swatch(n.Color, $"{n.Quantity} × {n.Name} ({n.Type}, {n.Finish}, {n.Size:0.#} cm)");
+            w.Swatch(n.Color, $"{n.Quantity} × {n.Name} ({Word(n.Type, pl)}, {Word(n.Finish, pl)}, {Number(n.Size, pl)} cm)");
         if (bom.ThreadColors.Count > 0)
             w.Swatches(bom.ThreadColors, T("Threads", "Nici"));
 
         // measurements
         w.Heading(T("Measurements", "Wymiary"), 14);
-        var measurements = project.Measurements.Select(m =>
-            $"{(string.IsNullOrEmpty(m.Description) ? m.Name : m.Description)}: {ev.Values.GetValueOrDefault(m.Name, m.Value):0.#} cm").ToList();
+        // only the measurements the pattern is made from
+        var used = PatternCheck.UsedMeasurements(project).ToHashSet();
+        var measurements = project.Measurements.Where(m => used.Count == 0 || used.Contains(m.Name)).Select(m =>
+            $"{(string.IsNullOrEmpty(m.Description) ? m.Name : m.Description)}: {Number(ev.Values.GetValueOrDefault(m.Name, m.Value), pl)} cm").ToList();
         w.Columns(measurements, 2);
 
         // ---------------------------------------------------------------- cutting plan
         var layouts = CuttingLayout.Compute(ev);
         if (layouts.Count > 0)
         {
-            w.NewPage();
+            w.Section(0.5);
             w.Heading(T("Cutting plan", "Plan krojenia"), 16);
             w.Paragraph(T("Suggested placement of all pieces on the fabric (right side up, grain parallel to the selvedge). Pieces cut on the fold are shown opened up.",
                 "Proponowane ułożenie wszystkich elementów na tkaninie (prawą stroną do góry, nitka prosta równolegle do brzegu). Elementy krojone na złożeniu pokazano rozłożone."), Body, "#4B5563");
@@ -86,15 +88,24 @@ public static partial class BookletExporter
         // ---------------------------------------------------------------- description
         if (!string.IsNullOrWhiteSpace(project.Description))
         {
-            w.NewPage();
+            w.Section(0.3);
             w.Markdown(project.Description);
         }
 
         // ---------------------------------------------------------------- steps
         if (project.Instructions.Count > 0)
         {
-            w.NewPage();
-            w.Heading(T("Sewing instructions", "Instrukcja szycia"), 18);
+            // a new page before a step that does not fit; the part's heading goes with the first step
+            void Room(int step, double height)
+            {
+                if (step == 0)
+                {
+                    if (w.Y - height - 50 < M) w.NewPage();
+                    else w.Y -= 18;
+                    w.Heading(T("Sewing instructions", "Instrukcja szycia"), 18);
+                }
+                else if (w.Y - height < M && w.Y < H - M - 60) w.NewPage();
+            }
             for (var i = 0; i < project.Instructions.Count; i++)
             {
                 var step = project.Instructions[i];
@@ -109,7 +120,7 @@ public static partial class BookletExporter
                     var textX = M + imgW + 16;
                     var textH = Writer.MeasureLines(lines, W - M - textX) + 26;
                     var blockH = Math.Max(imgH, textH) + 18;
-                    if (w.Y - blockH < M && w.Y < H - M - 60) w.NewPage();
+                    Room(i, blockH);
                     var top = w.Y;
                     w.StepTitle(i + 1, step.Title, top);
                     top -= 30;
@@ -124,7 +135,7 @@ public static partial class BookletExporter
                 // heading + text, then the illustrations in rows (small ones side by side)
                 var firstH = figures.Count > 0 ? Math.Min(figures[0].Height + 30, 260) : 0;
                 var textHeight = Writer.MeasureLines(lines, W - 2 * M) + 34;
-                if (w.Y - Math.Min(textHeight + firstH, H - 2 * M - 40) < M && w.Y < H - M - 60) w.NewPage();
+                Room(i, Math.Min(textHeight + firstH, H - 2 * M - 90));
                 w.StepTitle(i + 1, step.Title, w.Y);
                 w.Y -= 30;
                 w.DrawLines(lines, M, W - 2 * M);
@@ -219,7 +230,27 @@ public static partial class BookletExporter
         Export(project, options).Save(path);
 
     private static string Difficulty(int d, bool pl) =>
-        (pl ? "trudność " : "difficulty ") + new string('●', Math.Clamp(d, 0, 5)).Replace('●', '*') + $" ({d}/5)";
+        pl ? $"trudność {Math.Clamp(d, 0, 5)} z 5" : $"difficulty {Math.Clamp(d, 0, 5)} of 5";
+
+    internal static string Number(double value, bool pl, string format = "0.#")
+    {
+        var text = value.ToString(format, CultureInfo.InvariantCulture);
+        return pl ? text.Replace('.', ',') : text;
+    }
+
+    /// <summary>Polish names of fabric types, notion types and finishes (stored in English in the project).</summary>
+    private static string Word(string english, bool pl) => pl && PolishWords.TryGetValue(english, out var word) ? word : english;
+
+    private static readonly Dictionary<string, string> PolishWords = new(StringComparer.Ordinal)
+    {
+        ["cotton"] = "bawełna", ["linen"] = "len", ["wool"] = "wełna", ["silk"] = "jedwab", ["jersey"] = "dżersej",
+        ["fleece"] = "polar", ["leather"] = "skóra", ["corduroy"] = "sztruks", ["canvas"] = "płótno żaglowe",
+        ["flannel"] = "flanela", ["satin"] = "satyna", ["knit"] = "dzianina",
+        ["button"] = "guzik", ["zipper"] = "zamek błyskawiczny", ["ribbon"] = "taśma", ["patch"] = "naszywka",
+        ["snap"] = "napa", ["clip"] = "zapięcie", ["fringe"] = "frędzle", ["rivet"] = "nit", ["buckle"] = "sprzączka",
+        ["drawstring"] = "sznurek", ["lace"] = "koronka", ["label"] = "metka",
+        ["plastic"] = "plastik", ["wood"] = "drewno", ["horn"] = "róg", ["pearl"] = "masa perłowa", ["fabric"] = "tkanina",
+    };
 
     // ------------------------------------------------------------------ markdown → styled lines
 
@@ -310,6 +341,24 @@ public static partial class BookletExporter
         return result;
     }
 
+    internal static List<string> Wrap(string text, double size, double width)
+    {
+        var lines = new List<string>();
+        var current = "";
+        foreach (var word in text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            var candidate = current.Length == 0 ? word : current + " " + word;
+            if (PdfText.MeasureWidth(candidate, size) <= width || current.Length == 0) current = candidate;
+            else
+            {
+                lines.Add(current);
+                current = word;
+            }
+        }
+        if (current.Length > 0 || lines.Count == 0) lines.Add(current);
+        return lines;
+    }
+
     // ------------------------------------------------------------------ page writer
 
     private sealed class Writer(PdfDocument doc)
@@ -326,6 +375,13 @@ public static partial class BookletExporter
         public void Ensure(double height)
         {
             if (Y - height < M) NewPage();
+        }
+
+        /// <summary>A new part of the booklet: on the same page when enough of it is left, else on a new one.</summary>
+        public void Section(double needed)
+        {
+            if (Y - M < (H - 2 * M) * needed) NewPage();
+            else Y -= 18;
         }
 
         public void Heading(string text, double size)
@@ -388,11 +444,23 @@ public static partial class BookletExporter
         {
             var maxW = W - 2 * M;
             var scale = Math.Min(maxW / layout.FabricWidth, 2.2); // pt per cm
-            var h = layout.Length * scale;
-            Ensure(Math.Min(h, H - 2 * M - 60) + 40);
+            // shrink a little rather than leave a page half empty
+            var room = Y - M - 60;
+            if (layout.Length * scale > room)
+            {
+                if (room >= layout.Length * scale * 0.65) scale = room / layout.Length;
+                else
+                {
+                    NewPage();
+                    var whole = (Y - M - 60) / layout.Length;
+                    if (whole >= scale * 0.65) scale = Math.Min(scale, whole);
+                }
+            }
             Y -= 22;
-            Page.Text(M, Y, 11.5, $"{layout.Material.Name} — {layout.BuyLength / 100:0.0#} m × {layout.FabricWidth:0} cm", "#1F2430");
+            Page.Text(M, Y, 11.5, $"{layout.Material.Name} — {Number(layout.BuyLength / 100, pl, "0.0#")} m × {layout.FabricWidth:0} cm", "#1F2430");
             Y -= 8;
+            var (labels, legend) = PlanLabels.Place(layout.Pieces.Select(p =>
+                (p.Piece.Source.Name + (p.Mirrored ? (pl ? " (lustro)" : " (mirror)") : ""), p.LabelPoint, p.Box)).ToList(), 7 / scale);
             // split very long layouts over pages
             var startCm = 0.0;
             while (startCm < layout.Length - 0.01)
@@ -418,16 +486,16 @@ public static partial class BookletExporter
                         Page.ClosePath();
                         Page.FillColor("#FFFFFF").StrokeColor("#374151").LineWidth(0.6).FillStroke();
                     }
-                    var c = piece.LabelPoint;
-                    var label = piece.Piece.Source.Name + (piece.Mirrored ? (pl ? " (lustro)" : " (mirror)") : "");
-                    Page.Text(M + c.X * scale, top - (c.Y - startCm) * scale, 7, label, "#111827", TextAnchor.Middle);
                 }
+                foreach (var l in labels)
+                    Page.Text(M + l.At.X * scale, top - (l.At.Y - startCm) * scale, l.Size * scale, l.Text, "#111827", TextAnchor.Middle, -l.Rotation);
                 Page.Restore();
                 Page.StrokeColor("#6B7280").LineWidth(0.8).Rect(M, top - spanCm * scale, layout.FabricWidth * scale, spanCm * scale).Stroke();
                 Y = top - spanCm * scale - 6;
                 startCm += spanCm;
                 if (startCm < layout.Length - 0.01) NewPage();
             }
+            if (legend.Count > 0) Paragraph(string.Join(";  ", legend), 8, "#374151");
         }
 
         public void Markdown(string markdown)
@@ -525,24 +593,6 @@ public static partial class BookletExporter
             if (PdfText.MeasureWidth(s, size) <= width) return s;
             while (s.Length > 1 && PdfText.MeasureWidth(s + "…", size) > width) s = s[..^1];
             return s + "…";
-        }
-
-        public static List<string> Wrap(string text, double size, double width)
-        {
-            var lines = new List<string>();
-            var current = "";
-            foreach (var word in text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
-            {
-                var candidate = current.Length == 0 ? word : current + " " + word;
-                if (PdfText.MeasureWidth(candidate, size) <= width || current.Length == 0) current = candidate;
-                else
-                {
-                    lines.Add(current);
-                    current = word;
-                }
-            }
-            if (current.Length > 0 || lines.Count == 0) lines.Add(current);
-            return lines;
         }
     }
 }

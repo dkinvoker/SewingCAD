@@ -182,7 +182,8 @@ public class PatternCheckTests
         Assert.Equal(FormulaKey.Variable(p.Variables[0].Name), Assert.Single(ev.AllErrors).Key);
         // the pieces using it are known to be broken all the same
         Assert.Contains(ev.Pieces, x => x is { IsValid: false, Errors.Count: 0, DerivedErrors.Count: > 0 });
-        Assert.All(PatternCheck.Run(p), i => Assert.Equal(IssueKind.Formula, i.Kind));
+        // (the loose blocks of this project have no seams, which is a finding of its own)
+        Assert.All(PatternCheck.Run(p).Where(i => i.Kind != IssueKind.Unsewn), i => Assert.Equal(IssueKind.Formula, i.Kind));
     }
 
     [Fact]

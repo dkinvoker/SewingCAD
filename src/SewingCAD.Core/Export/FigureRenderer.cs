@@ -819,11 +819,14 @@ public static class FigureRenderer
             var color = RightSideFill(layout.Material.Color);
             foreach (var outline in placedPiece.Outlines())
                 d.Line(outline.Select(F).ToList(), true, Ink, 0.25, null, color);
-            var c = F(placedPiece.LabelPoint);
-            d.Text(c, placedPiece.Piece.Source.Name, P(0.26), Ink, TextAnchor.Middle);
         }
+        // names after all outlines, so that no piece covers another one's name
+        var (labels, legend) = PlanLabels.Place(layout.Pieces.Select(x =>
+            (x.Piece.Source.Name, F(x.LabelPoint), new Rect(x.Box.Y, x.Box.X, x.Box.Height, x.Box.Width))).ToList(), P(0.26));
+        foreach (var l in labels) d.Text(l.At, l.Text, l.Size, Ink, TextAnchor.Middle, l.Rotation);
+        for (var i = 0; i < legend.Count; i++) d.Text(new Vec2(0, w + P(0.45 + 0.4 * (i + 1))), legend[i], P(0.26), Ink);
         d.Text(new Vec2(0, -P(0.25)), T(style, "selvedge", "brzeg tkaniny"), P(0.26), Muted);
-        d.Text(new Vec2(len, w + P(0.45)), $"{len / 100:0.0#} m × {w:0} cm — {layout.Material.Name}", P(0.28), Ink, TextAnchor.End);
+        d.Text(new Vec2(len, w + P(0.45)), $"{BookletExporter.Number(len / 100, style.Language == "pl", "0.0#")} m × {w:0} cm — {layout.Material.Name}", P(0.28), Ink, TextAnchor.End);
         d.Bounds = d.ComputeBounds().Inflate(P(0.3));
         return d;
     }
