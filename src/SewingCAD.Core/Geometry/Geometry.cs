@@ -124,8 +124,16 @@ public static class Polygon
     /// Offsets a closed polygon outward with per-edge distances (mitered joins, miter limited).
     /// Edge i goes from pts[i] to pts[i+1].
     /// </summary>
-    public static List<Vec2> OffsetOutward(IReadOnlyList<Vec2> pts, IReadOnlyList<double> edgeOffsets, double miterLimit = 4)
+    public static List<Vec2> OffsetOutward(IReadOnlyList<Vec2> pts, IReadOnlyList<double> edgeOffsets, double miterLimit = 4) =>
+        OffsetOutward(pts, edgeOffsets, out _, miterLimit);
+
+    /// <param name="overlap">
+    /// The allowances of two edges lie on each other round a hole (a ring with a slit narrower than its two allowances): there
+    /// is not enough fabric for both, the outline runs down the middle.
+    /// </param>
+    public static List<Vec2> OffsetOutward(IReadOnlyList<Vec2> pts, IReadOnlyList<double> edgeOffsets, out bool overlap, double miterLimit = 4)
     {
+        overlap = false;
         var n = pts.Count;
         if (n < 3) return [.. pts];
         // outward normal direction depends on orientation
@@ -170,56 +178,116 @@ public static class Polygon
         }
         var offset = Clean(result);
         // at inner curves and corners tighter than the allowance the offset lines cross and leave small loops
-        if (!Evaluation.PatternCheck.SelfIntersects(pts)) RemoveLoops(offset);
-        return offset;
+        return Evaluation.PatternCheck.SelfIntersects(pts) ? offset : WithoutLoops(offset, pts, edgeOffsets, out overlap);
     }
 
     /// <summary>
-    /// Makes a closed outline simple: wherever two of its edges cross, the part with the smaller area (the loop) is cut
-    /// off at the crossing.
+    /// Makes an offset outline simple. It is taken apart where it crosses itself; the outer contour stays, together with holes
+    /// that are really there, which are joined to it by a cut (a slit). The loops the offset lines leave at tight inner
+    /// curves lie within the allowance and are dropped.
     /// </summary>
-    public static void RemoveLoops(List<Vec2> pts)
+    private static List<Vec2> WithoutLoops(List<Vec2> offset, IReadOnlyList<Vec2> seam, IReadOnlyList<double> edgeOffsets, out bool overlap)
     {
-        for (var i = 0; i < pts.Count && pts.Count > 3;)
+        overlap = false;
+        var crossings = new List<Vec2>();
+        var loops = Loops(offset, crossings);
+        if (loops.Count < 2) return loops.FirstOrDefault() ?? offset;
+        var sign = Math.Sign(SignedArea(seam));
+        var outer = loops.Where(l => Math.Sign(SignedArea(l)) == sign).MaxBy(Area) ?? loops.MaxBy(Area)!;
+        // a line around a hole keeps its distance to every edge, a leftover loop does not
+        bool OutsideAllowance(Vec2 p)
         {
-            var n = pts.Count;
-            Vec2 a = pts[i], b = pts[(i + 1) % n];
-            var (at, first) = (double.MaxValue, -1);
-            for (var j = i + 2; j < n; j++)
+            var nearest = double.MaxValue;
+            for (var i = 0; i < seam.Count; i++)
             {
-                if (i == 0 && j == n - 1) continue;
-                Vec2 c = pts[j], d = pts[(j + 1) % n];
-                if (Math.Max(a.X, b.X) < Math.Min(c.X, d.X) || Math.Max(c.X, d.X) < Math.Min(a.X, b.X)
-                    || Math.Max(a.Y, b.Y) < Math.Min(c.Y, d.Y) || Math.Max(c.Y, d.Y) < Math.Min(a.Y, b.Y)) continue;
-                var d1 = Vec2.Cross(b - a, c - a);
-                var d2 = Vec2.Cross(b - a, d - a);
-                var d3 = Vec2.Cross(d - c, a - c);
-                var d4 = Vec2.Cross(d - c, b - c);
-                // crossing, or one edge ending on the other (parallel ones are left to their neighbours)
-                if (Math.Abs(d3 - d4) < 1e-9 || Math.Abs(d1 - d2) < 1e-9) continue;
-                var t = d3 / (d3 - d4);
-                var u = d1 / (d1 - d2);
-                if (t < -1e-7 || t > 1 + 1e-7 || u < -1e-7 || u > 1 + 1e-7) continue;
-                if (t < at) (at, first) = (t, j);
+                var d = DistanceToSegment(p, seam[i], seam[(i + 1) % seam.Count]);
+                if (d < edgeOffsets[i] - 1e-3) return false;
+                nearest = Math.Min(nearest, d);
             }
-            if (first < 0)
-            {
-                i++;
-                continue;
-            }
-            var x = Vec2.Lerp(a, b, at);
-            var loop = pts.GetRange(i + 1, first - i);
-            loop.Insert(0, x);
-            var rest = pts.GetRange(0, i + 1);
-            if (Vec2.Distance(rest[^1], x) > 1e-7) rest.Add(x);
-            var after = pts.GetRange(first + 1, n - first - 1);
-            if (after.Count > 0 && Vec2.Distance(after[0], x) <= 1e-7) after.RemoveAt(0);
-            rest.AddRange(after);
-            var keepRest = Area(loop) <= Area(rest);
-            pts.Clear();
-            pts.AddRange(keepRest ? rest : loop);
-            // edges before i were checked already; the new ones are parts of old ones
-            if (!keepRest) i = 0;
+            return nearest < 1e-3 || !Contains(seam, p);
         }
+        var holes = loops.Where(l => l != outer && Math.Sign(SignedArea(l)) == -sign && Area(l) > 0.01
+                                     && l.Where(OutsideAllowance).Take(2).Count() == 2 && l.All(p => Contains(outer, p) || crossings.Contains(p))).ToList();
+        if (holes.Count == 0) return outer;
+        overlap = loops.Any(l => l != outer && Math.Sign(SignedArea(l)) == sign && Area(l) > 0.01);
+        foreach (var hole in holes) outer = Join(outer, hole, crossings);
+        return outer;
+    }
+
+    /// <summary>One outline out of a contour and a hole in it: cut from the contour to the hole, around it and back.</summary>
+    private static List<Vec2> Join(List<Vec2> outer, List<Vec2> hole, List<Vec2> crossings)
+    {
+        // the cut follows the slit: between the points where the allowances cross
+        List<int> Ends(List<Vec2> loop)
+        {
+            var at = Enumerable.Range(0, loop.Count).Where(i => crossings.Contains(loop[i])).ToList();
+            return at.Count > 0 ? at : Enumerable.Range(0, loop.Count).ToList();
+        }
+        var (from, to) = (from i in Ends(outer) from j in Ends(hole) select (i, j)).MinBy(e => Vec2.Distance(outer[e.i], hole[e.j]));
+        return [.. outer[..(from + 1)], .. hole[to..], .. hole[..(to + 1)], .. outer[from..]];
+    }
+
+    private static double DistanceToSegment(Vec2 p, Vec2 a, Vec2 b)
+    {
+        var d = b - a;
+        var l = Vec2.Dot(d, d);
+        return Vec2.Distance(p, l < 1e-12 ? a : a + d * Math.Clamp(Vec2.Dot(p - a, d) / l, 0, 1));
+    }
+
+    /// <summary>Takes a closed outline apart into simple loops wherever two of its edges cross; the crossings are added to the list.</summary>
+    private static List<List<Vec2>> Loops(List<Vec2> outline, List<Vec2> crossings)
+    {
+        var result = new List<List<Vec2>>();
+        var open = new Stack<(List<Vec2> Points, int From)>();
+        open.Push((outline, 0));
+        while (open.TryPop(out var next))
+        {
+            // edges before i were checked already
+            var (pts, i) = next;
+            while (i < pts.Count && pts.Count > 3)
+            {
+                if (FirstCrossing(pts, i) is not var (at, j))
+                {
+                    i++;
+                    continue;
+                }
+                crossings.Add(at);
+                List<Vec2> loop = [at], rest = pts.GetRange(0, i + 1);
+                loop.AddRange(pts.GetRange(i + 1, j - i));
+                if (Vec2.Distance(rest[^1], at) > 1e-7) rest.Add(at);
+                else rest[^1] = at;
+                rest.AddRange(pts.GetRange(j + 1, pts.Count - j - 1).SkipWhile(p => Vec2.Distance(p, at) <= 1e-7));
+                if (loop.Count > 2) open.Push((loop, 0));
+                pts = rest;
+            }
+            if (pts.Count > 2) result.Add(pts);
+        }
+        return result;
+    }
+
+    /// <summary>The first place on edge i where a later edge crosses it, and that edge.</summary>
+    private static (Vec2 At, int Edge)? FirstCrossing(List<Vec2> pts, int i)
+    {
+        var n = pts.Count;
+        Vec2 a = pts[i], b = pts[(i + 1) % n];
+        var (at, first) = (double.MaxValue, -1);
+        for (var j = i + 2; j < n; j++)
+        {
+            if (i == 0 && j == n - 1) continue;
+            Vec2 c = pts[j], d = pts[(j + 1) % n];
+            if (Math.Max(a.X, b.X) < Math.Min(c.X, d.X) || Math.Max(c.X, d.X) < Math.Min(a.X, b.X)
+                || Math.Max(a.Y, b.Y) < Math.Min(c.Y, d.Y) || Math.Max(c.Y, d.Y) < Math.Min(a.Y, b.Y)) continue;
+            var d1 = Vec2.Cross(b - a, c - a);
+            var d2 = Vec2.Cross(b - a, d - a);
+            var d3 = Vec2.Cross(d - c, a - c);
+            var d4 = Vec2.Cross(d - c, b - c);
+            // crossing, or one edge ending on the other (parallel ones are left to their neighbours)
+            if (Math.Abs(d3 - d4) < 1e-9 || Math.Abs(d1 - d2) < 1e-9) continue;
+            var t = d3 / (d3 - d4);
+            var u = d1 / (d1 - d2);
+            if (t < -1e-7 || t > 1 + 1e-7 || u < -1e-7 || u > 1 + 1e-7) continue;
+            if (t < at) (at, first) = (t, j);
+        }
+        return first < 0 ? null : (Vec2.Lerp(a, b, at), first);
     }
 }

@@ -42,8 +42,29 @@ public sealed partial class SewingTools(McpSession session)
             _batch.Add(result?.Invoke(session.Require()));
             return "";
         }
+        var before = Formulas(session.Require()).ToHashSet();
         var (ev, saved) = session.Commit(() => action(session.Require()));
-        return Ok(new { ok = true, saved, result = result?.Invoke(session.Require()), problems = Problems(ev) });
+        var warnings = CommaWarnings(Formulas(session.Require()).Where(f => !before.Contains(f)));
+        return Ok(new { ok = true, saved, notSaved = session.NotSaved, result = result?.Invoke(session.Require()), warnings, problems = Problems(ev) });
+    }
+
+    private static List<string> Formulas(Project p)
+    {
+        var all = new List<string>();
+        Renaming.RewriteFormulas(p, f =>
+        {
+            all.Add(f);
+            return f;
+        });
+        return all;
+    }
+
+    /// <summary>Formulas in which a comma was read as a separator but may have been meant as a decimal comma.</summary>
+    private static List<string>? CommaWarnings(IEnumerable<string> formulas)
+    {
+        var list = formulas.Distinct().Select(f => Core.Expressions.Expression.AmbiguousComma(f)).OfType<(string Call, string Left, string Right)>()
+            .Select(c => $"In {c.Call} the comma separates two values, {c.Left} and {c.Right}. For the number {c.Left}.{c.Right} write a point; separate values with ';' to be clear.").Distinct().ToList();
+        return list.Count == 0 ? null : list.Count <= MaxProblems ? list : [.. list.Take(MaxProblems), $"… and {list.Count - MaxProblems} more"];
     }
 
     private static List<string>? Problems(EvaluatedProject ev)
@@ -111,11 +132,11 @@ public sealed partial class SewingTools(McpSession session)
     }
 
     [McpServerTool(Name = "set_autosave")]
-    [Description("Turns auto-saving after each change on or off (default on).")]
+    [Description("Turns auto-saving after each change on or off (default on). Turning it on writes pending changes.")]
     public string SetAutoSave(bool enabled)
     {
-        session.AutoSave = enabled;
-        return Ok(new { ok = true, autosave = enabled });
+        session.SetAutoSave(enabled);
+        return Ok(new { ok = true, autosave = enabled, notSaved = session.NotSaved });
     }
 
     [McpServerTool(Name = "get_project", ReadOnly = true)]
@@ -140,7 +161,7 @@ public sealed partial class SewingTools(McpSession session)
         var ev = ProjectEvaluator.Evaluate(p);
         return Ok(new
         {
-            file = session.Path,
+            file = session.Path, notSaved = session.NotSaved,
             p.Name, p.Summary, p.Category, p.Audience, p.Kind, p.Difficulty, p.ActiveProfile, session.Language,
             measurements = p.Measurements.ToDictionary(m => m.Name, m => Math.Round(ev.Values.GetValueOrDefault(m.Name, m.Value), 2)),
             variables = p.Variables.Select(v => $"{v.Name} = {v.Formula}" + (ev.Values.TryGetValue(v.Name, out var x) ? $" → {N(x)}" : " → error") + (full && v.Description.Length > 0 ? $" ({v.Description})" : "")),
@@ -296,7 +317,7 @@ public sealed partial class SewingTools(McpSession session)
     {
         var p = session.Require();
         var pc = piece == null ? null : ProjectEditor.GetPiece(p, piece);
-        return Ok(new { ok = true, value = ProjectEvaluator.EvaluateFormula(p, formula, pc) });
+        return Ok(new { ok = true, value = ProjectEvaluator.EvaluateFormula(p, formula, pc), warnings = CommaWarnings([formula]) });
     }
 
     // ------------------------------------------------------------------ pieces
@@ -335,7 +356,7 @@ public sealed partial class SewingTools(McpSession session)
         Mutate(p =>
         {
             var pc = ProjectEditor.GetPiece(p, piece);
-            if (name != null) pc.Name = name;
+            if (name != null) Renaming.RenamePiece(p, pc, name);
             if (materialId != null) ProjectEditor.AssignMaterial(p, pc.Id, materialId);
             if (cutCount != null) pc.CutCount = InRange(cutCount.Value, "cutCount", 1, 100);
             if (cutOnFold != null) pc.CutOnFold = cutOnFold.Value;
@@ -345,8 +366,8 @@ public sealed partial class SewingTools(McpSession session)
             if (layoutX != null) pc.LayoutX = layoutX.Value;
             if (layoutY != null) pc.LayoutY = layoutY.Value;
             if (region != null) pc.Placement.Region = OneOf(region, "region", Core.Rendering.GarmentRenderer.Regions);
-            if (top != null) pc.Placement.Top = top.Value;
-            if (offset != null) pc.Placement.Offset = offset.Value;
+            if (top != null) pc.Placement.Top = InRange(top.Value, "top", -Core.Drape.GarmentDrape.MaxPlacement, Core.Drape.GarmentDrape.MaxPlacement);
+            if (offset != null) pc.Placement.Offset = InRange(offset.Value, "offset", -Core.Drape.GarmentDrape.MaxPlacement, Core.Drape.GarmentDrape.MaxPlacement);
             if (mirror != null) pc.Placement.Mirror = mirror.Value;
             if (hidden3D != null) pc.Placement.Hidden = hidden3D.Value;
             if (folded != null) pc.Placement.Folded = folded.Value;
@@ -787,7 +808,7 @@ public sealed partial class SewingTools(McpSession session)
         var ev = ProjectEvaluator.Evaluate(p, measurements);
         return Ok(new
         {
-            ok = !ev.AllErrors.Any(),
+            ok = !ev.AllErrors.Any(), notSaved = session.NotSaved,
             problems = Problems(ev),
             pieces = ev.Pieces.Select(x => new
             {
@@ -805,7 +826,7 @@ public sealed partial class SewingTools(McpSession session)
     }
 
     [McpServerTool(Name = "check_pattern", ReadOnly = true)]
-    [Description("Checks the pattern in the default measurements and in every size: formulas, closed outlines, seam lengths (several edges, darts and intended ease included), pieces wider than the fabric, missing grain lines, parts without seams, edges sewn twice, sizes lacking a measurement the pattern uses. Run it before exporting.")]
+    [Description("Checks the pattern in the default measurements and in every size: formulas, closed outlines, seam lengths (several edges, darts and intended ease included), pieces wider than the fabric, missing grain lines, allowances overlapping at a slit, parts without seams, edges sewn twice, sizes lacking a measurement the pattern uses. Run it before exporting.")]
     public string CheckPattern()
     {
         var issues = PatternCheck.Run(session.Require());
@@ -816,7 +837,7 @@ public sealed partial class SewingTools(McpSession session)
 
     [McpServerTool(Name = "export_pdf")]
     [Description("Exports the pattern as a printable 1:1 PDF (tiled on A4/A3/Letter sheets with an assembly map and a 5 cm test square, or one large Plotter page). Uses the active profile unless `profile` is given; with `nested` every measurement profile (size) is drawn on one nested pattern, each in its own colour and line style.")]
-    public string ExportPdf(string path, [Description("A4, A3, Letter or Plotter")] string paper = "A4", bool landscape = false,
+    public string ExportPdf(string path, [Description("A4, A3, Letter or Plotter")] string paper = "A4", [Description("Default: whichever way needs fewer sheets")] bool? landscape = null,
         string? profile = null, [Description("pl or en (default: the project's)")] string? language = null,
         [Description("Print all sizes (measurement profiles) nested on one pattern")] bool nested = false)
     {
@@ -824,16 +845,19 @@ public sealed partial class SewingTools(McpSession session)
         var clone = ProjectSerializer.Clone(p);
         if (profile != null) ProjectEditor.SetActiveProfile(clone, profile);
         var ev = ProjectEvaluator.Evaluate(clone);
-        var doc = PrintExporter.Export(ev, new PrintOptions
+        var options = new PrintOptions
         {
             Paper = Enum.Parse<PaperSize>(OneOf(paper, "paper", Enum.GetNames<PaperSize>())),
-            Landscape = landscape, Language = ExportLanguage(language),
+            Landscape = landscape ?? false, Language = ExportLanguage(language),
             ProfileName = nested ? string.Join(", ", clone.Profiles.Select(x => x.Name)) : string.IsNullOrEmpty(clone.ActiveProfile) ? null : clone.ActiveProfile,
             NestedSizes = nested ? (clone.Profiles.Count >= 2 ? NestedSizes.Evaluate(clone) : throw new EditException("Nested printing needs at least two measurement profiles.")) : null,
-        });
+        };
+        var sheets = PrintExporter.SheetCounts(ev, options);
+        options.Landscape = landscape ?? sheets.Landscape < sheets.Portrait;
+        var doc = PrintExporter.Export(ev, options);
         path = Out(path);
         doc.Save(path);
-        return Ok(new { ok = true, path, pages = doc.Pages.Count });
+        return Ok(new { ok = true, path, pages = doc.Pages.Count, options.Landscape, sheets = options.Paper == PaperSize.Plotter ? null : new { portrait = sheets.Portrait, landscape = sheets.Landscape } });
     }
 
     [McpServerTool(Name = "export_projector_pdf")]
@@ -867,14 +891,14 @@ public sealed partial class SewingTools(McpSession session)
 
     [McpServerTool(Name = "export_booklet_pdf")]
     [Description("Exports an A4 sewing booklet PDF: cover with 3D renders, shopping list (fabric lengths from a cutting layout, notions, threads), measurements, cutting plan, the project description and every instruction step illustrated in 3D.")]
-    public string ExportBookletPdf(string path, string? profile = null, [Description("pl or en (default: the project's)")] string? language = null)
+    public string ExportBookletPdf(string path, string? profile = null, [Description("pl or en (default: the project's)")] string? language = null, CancellationToken cancel = default)
     {
         var p = session.Require();
         var clone = ProjectSerializer.Clone(p);
         if (profile != null) ProjectEditor.SetActiveProfile(clone, profile);
         var doc = BookletExporter.Export(ProjectEvaluator.Evaluate(clone), new BookletOptions
         {
-            Language = ExportLanguage(language), ProfileName = string.IsNullOrEmpty(clone.ActiveProfile) ? null : clone.ActiveProfile,
+            Language = ExportLanguage(language), ProfileName = string.IsNullOrEmpty(clone.ActiveProfile) ? null : clone.ActiveProfile, Cancel = cancel,
         });
         path = Out(path);
         doc.Save(path);
@@ -910,7 +934,7 @@ public sealed partial class SewingTools(McpSession session)
 
     [McpServerTool(Name = "render_preview")]
     [Description("Renders a PNG image: view='pattern' (2D pieces with point names) or view='3d' (garment on the mannequin with fabric textures, stitches, notions and embroidery). angle = rotation around the body in degrees (0 = front, 180 = back). Returns the path; read the image to check your design visually.")]
-    public string RenderPreview(string path, string view = "3d", double angle = 20, int width = 900, int height = 1100, int? step = null)
+    public string RenderPreview(string path, string view = "3d", double angle = 20, int width = 900, int height = 1100, int? step = null, CancellationToken cancel = default)
     {
         var p = session.Require();
         InRange(width, "width", 100, 4000);
@@ -919,7 +943,7 @@ public sealed partial class SewingTools(McpSession session)
         path = Out(path);
         var png = OneOf(view, "view", ["pattern", "3d"]) == "pattern"
             ? Core.Rendering.PatternImage.RenderPng(ProjectEvaluator.Evaluate(p), width, height)
-            : Core.Rendering.GarmentRenderer.RenderPng(p, width, height, angle, step);
+            : Core.Rendering.GarmentRenderer.RenderPng(p, width, height, angle, step, cancel);
         File.WriteAllBytes(path, png);
         return Ok(new { ok = true, path });
     }

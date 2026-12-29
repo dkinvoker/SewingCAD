@@ -682,6 +682,28 @@ public static class FigureRenderer
         return d;
     }
 
+    /// <summary>What to write under a figure that has no caption of its own: "Ustawienia maszyny: ścieg prosty".</summary>
+    public static string DefaultCaption(EvaluatedProject ev, StepFigure figure, FigureStyle style)
+    {
+        switch (figure.Kind)
+        {
+            case FigureKinds.Machine:
+                var stitch = figure.Machine?.Stitch ?? "straight";
+                var name = stitch switch
+                {
+                    "straight" => T(style, "straight stitch", "ścieg prosty"),
+                    "stretch" => T(style, "stretch stitch", "ścieg elastyczny"),
+                    "blind-hem" => T(style, "blind hem stitch", "ścieg kryty"),
+                    _ => StitchName(stitch, style),
+                };
+                return T(style, "Machine settings: ", "Ustawienia maszyny: ") + name;
+            case FigureKinds.Cutting:
+                return T(style, "Cutting plan", "Plan krojenia") + (ev.Source.FindMaterial(figure.MaterialId ?? "") is { } m ? ": " + m.Name : "");
+            default:
+                return "";
+        }
+    }
+
     public static string StitchName(string stitch, FigureStyle style) => stitch switch
     {
         "straight" => T(style, "straight", "prosty"),

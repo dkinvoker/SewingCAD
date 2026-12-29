@@ -48,6 +48,8 @@ public static class CoreText
         ["The seam refers to an edge that no longer exists"] = "Szew wskazuje krawędź, której już nie ma",
         ["{0}: {1} is {2:0.0} cm too long"] = "{0}: {1} – o {2:0.0} cm za długo",
         ["Sizes without their own value (the default is used): {0}"] = "Rozmiar nie ma własnej wartości (użyto domyślnej): {0}",
+        ["{0}: the seam allowances overlap at the slit – the piece can only be cut with narrower ones (open the slit wider or join the piece from two parts)"] =
+            "{0}: naddatki na szew nachodzą na siebie przy rozcięciu – element da się wyciąć tylko z węższymi (rozsuń rozcięcie albo zszyj element z dwóch części)",
         ["{0}: the outline crosses itself"] = "{0}: kontur przecina sam siebie",
         ["{0} is wider ({1:0} cm) than the fabric {2} ({3:0} cm)"] = "{0} jest szerszy ({1:0} cm) niż tkanina {2} ({3:0} cm)",
         ["{0} – used in {1} places: {2}"] = "{0} – liczba miejsc: {1} ({2})",
@@ -160,6 +162,7 @@ public static class CoreText
         ["Unexpected '{0}' at position {1}"] = "Nieoczekiwany znak „{0}” na pozycji {1}",
         ["Unexpected end of expression"] = "Formuła urywa się w połowie",
         ["Expected '{0}'"] = "Brakuje „{0}”",
+        ["round: the number of decimal places must be 0 to 15"] = "round: liczba miejsc po przecinku musi być od 0 do 15",
         ["Wrong number of arguments for '{0}'"] = "Zła liczba argumentów funkcji „{0}”",
     };
 }

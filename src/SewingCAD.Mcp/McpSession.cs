@@ -24,7 +24,8 @@ public sealed class McpSession
 
     public Project? Project { get; private set; }
     public string? Path { get; private set; }
-    public bool AutoSave { get; set; } = true;
+    public bool AutoSave { get; private set; } = true;
+    private string? _startNote;
     /// <summary>The user's saved people (read only here).</summary>
     public string PeopleFile { get; set; } = PeopleLibrary.DefaultPath;
     /// <summary>The file was changed by someone else while this session had unsaved edits: nothing is written until the agent decides.</summary>
@@ -32,6 +33,42 @@ public sealed class McpSession
 
     public Project Require() =>
         Project ?? throw new EditException("No project is open. Call new_project, open_project or open_sample first.");
+
+    /// <summary>Why the current state is not in the file, or null when it is.</summary>
+    public string? NotSaved =>
+        Project == null ? null
+        : Path == null ? "The project has no file yet: save_project with a path."
+        : !_unsaved ? null
+        : Conflict ? "The file was changed outside this session: open_project takes that version, save_project with overwrite=true keeps yours, another path keeps both."
+        : "Autosave is off: save_project writes the changes.";
+
+    /// <summary>Turning it on also writes what is pending.</summary>
+    public void SetAutoSave(bool enabled)
+    {
+        AutoSave = enabled;
+        if (enabled && _unsaved && Path != null && !Conflict) Write();
+    }
+
+    /// <summary>Opens the file given on the command line. A file that cannot be read must not end the server: the first call tells why.</summary>
+    public void OpenAtStart(string path)
+    {
+        try
+        {
+            Open(path);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            _startNote = $"Note: the project given at start, {path}, could not be opened ({ex.Message}). No project is open: call open_project or new_project.";
+        }
+    }
+
+    /// <summary>The note about the start, once.</summary>
+    public string? TakeStartNote()
+    {
+        var note = _startNote;
+        _startNote = null;
+        return note;
+    }
 
     /// <summary>"pl" when the project uses Polish measurement names, otherwise "en".</summary>
     public string Language => Project is { Measurements.Count: > 0 } p && BlockLibrary.UsesPolishNames(p) ? "pl" : "en";

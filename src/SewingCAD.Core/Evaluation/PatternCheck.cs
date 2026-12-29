@@ -7,7 +7,7 @@ using SewingCAD.Core.Model;
 
 namespace SewingCAD.Core.Evaluation;
 
-public enum IssueKind { Formula, SeamLength, SeamEdge, Outline, FabricWidth, SizeMeasurements, Grainline, MeasurementValue, MeasurementRange, Unsewn }
+public enum IssueKind { Formula, SeamLength, SeamEdge, Outline, FabricWidth, SizeMeasurements, Grainline, MeasurementValue, MeasurementRange, Unsewn, Allowance }
 
 /// <summary>One problem of the pattern, with every size (measurement profile) it occurs in.</summary>
 public sealed record PatternIssue(IssueKind Kind, string Message, string? PieceId, string? SeamId, IReadOnlyList<string> Sizes, bool AllSizes)
@@ -113,6 +113,8 @@ public static class PatternCheck
         if (piece.SeamLine.Count < 3) return;
         if (SelfIntersects(piece.SeamLine))
             add("o:" + src.Id, IssueKind.Outline, CoreText.F("{0}: the outline crosses itself", src.Name), src.Id, null, size, 0);
+        if (piece.AllowancesOverlap)
+            add("a:" + src.Id, IssueKind.Allowance, CoreText.F("{0}: the seam allowances overlap at the slit – the piece can only be cut with narrower ones (open the slit wider or join the piece from two parts)", src.Name), src.Id, null, size, 0);
         if (project.FindMaterial(src.MaterialId) is { Width: > 0 } mat)
         {
             var narrow = AcrossGrain(piece);
@@ -137,7 +139,7 @@ public static class PatternCheck
 
         // small parts (pockets, cuffs, linings) may be described in the instructions only; the body of the garment may not
         var body = project.Pieces.Where(p => p.Outline.Count > 0 && !p.Placement.Hidden
-            && (project.IsObject ? p.Placement.Region is not ("flat" or "strap") : p.Placement.Region is "front" or "back" or "sleeve-left" or "sleeve-right" or "leg-front" or "leg-back" or "hood")).ToList();
+            && (project.IsObject ? p.Placement.Region is not ("flat" or "strap") : p.Placement.Region is "front" or "back" or "sleeve-left" or "sleeve-right" or "leg-front" or "leg-back" or "waistband" or "hood")).ToList();
         if (body.Count < 2) return;
         var sewn = project.Seams.SelectMany(s => s.AllEdges()).Select(e => e.Piece).ToHashSet();
         foreach (var piece in body.Where(p => !sewn.Contains(p.Id)))

@@ -37,7 +37,7 @@ Every point coordinate is a formula, e.g. `waist/4 + 2`, `NS.x + shoulder`, `max
 number. An edge can be a line, a Bézier curve (control points) or a **fold**, and can have its own allowance (e.g. 3 cm
 for a hem). Construction (control) points are not printed.
 Fractions may be typed with a decimal comma (`2,5`). Separate the arguments of a function with a semicolon:
-`max(2,5; 3)` – without one, `max(2,5)` means the two numbers 2 and 5. A box whose formula cannot be calculated has a red
+`max(2,5; 3)` – without one, `max(2,5)` means the two numbers 2 and 5, while `min(waist; 2,5)` and `min(waist, 2,5)` compare waist and 2.5. A box whose formula cannot be calculated has a red
 border; point at it to see why.
 
 ### Quick start: blocks and the pen
@@ -87,7 +87,7 @@ and a value unusual for a human body (860 instead of 86) is marked in red.
 
 ### Pattern check
 The bottom of the window tells whether the pattern fits **in every size**. SewingCAD compares the lengths of sewn edges
-(with darts closed and both sides of a fold counted), and checks outlines, fabric width, grain lines and whether sizes
+(with darts closed and both sides of a fold counted), and checks outlines, fabric width, grain lines, allowances that overlap at a narrow slit and whether sizes
 have all measurements they need and the measurements are plausible. One mistake in a formula is one entry, however many
 points use it. Click *Pattern check*, then an entry, to go to the problem.
 
@@ -140,7 +140,7 @@ Afterwards *Open folder* appears at the bottom of the window. If a file of that 
 there and export again.
 The PDF has a cover page with the measurements, a piece list, a sheet assembly map and a **5 cm test square** – measure
 it after printing. Pieces are arranged to use as few sheets as possible (some may be turned a quarter), blank sheets are
-left out (grey on the map), and diamonds with the neighbour's number show how to join them. A4, A3, Letter and a single
+left out (grey on the map), and diamonds with the neighbour's number show how to join them. The name of a piece is kept on one sheet when the piece leaves room for it. A4, A3, Letter and a single
 plotter sheet are available.
 In the print settings (⚙), *All sizes nested on one pattern* prints every measurement profile (e.g. S–XL) at once,
 each in its own colour and line style – like a magazine pattern sheet.

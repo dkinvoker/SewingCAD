@@ -1,3 +1,4 @@
+using SewingCAD.Core.Geometry;
 using SewingCAD.Core.Editing;
 using SewingCAD.Core.Evaluation;
 using SewingCAD.Core.IO;
@@ -255,5 +256,66 @@ public class PatternCheckTests
         var sleeve = BlockLibrary.Insert(p, "sleeve");
         var s = ProjectEditor.AddSeam(p, sleeve.Id, 1, front.Id, 2);
         Assert.True(SeamCheck.Measure(ProjectEvaluator.Evaluate(p), s).Ok);
+    }
+
+    [Theory]
+    [InlineData("asin(2)")]
+    [InlineData("round(1; 40)")]
+    public void AnAllowanceThatIsNoNumberIsReportedAndTheFileStillOpens(string allowance)
+    {
+        var p = new Project();
+        p.Materials.Add(new Material { Id = "m" });
+        Blocks.Rect(p, "a", "A", "m", "30", "12");
+        p.Pieces[0].Outline[0].SeamAllowance = allowance;
+        p.Pieces[0].SeamAllowance = allowance;
+        p = IO.ProjectSerializer.Deserialize(IO.ProjectSerializer.Serialize(p));
+        var piece = Assert.Single(ProjectEvaluator.Evaluate(p).Pieces);
+        Assert.Equal(2, piece.Errors.Count);
+        Assert.All(piece.CutLine, q => Assert.True(double.IsFinite(q.X) && double.IsFinite(q.Y)));
+    }
+
+    [Fact]
+    public void AnUnsewnWaistbandIsReported()
+    {
+        var p = IO.SampleLibrary.Load("mens-chinos");
+        var band = p.Pieces.First(x => x.Placement.Region == "waistband").Id;
+        Assert.DoesNotContain(PatternCheck.Run(p), i => i.Kind == IssueKind.Unsewn);
+        p.Seams.RemoveAll(s => s.AllEdges().Any(e => e.Piece == band));
+        Assert.Contains(PatternCheck.Run(p), i => i.Kind == IssueKind.Unsewn && i.PieceId == band);
+    }
+
+    /// <summary>A circle skirt or a facing cut open: the hole stays a hole, however narrow the slit.</summary>
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(1, true)]
+    [InlineData(3, false)]
+    public void ARingWithASlitKeepsItsHole(double slit, bool overlaps)
+    {
+        const double inner = 12, outer = 40, allowance = 1;
+        var p = new Project();
+        p.Materials.Add(new Material { Id = "m" });
+        var ring = new Piece { Id = "ring", Name = "Ring", MaterialId = "m", SeamAllowance = "1" };
+        p.Pieces.Add(ring);
+        // two circles of 72 points, open at the top
+        string At(double r, int i, double from, double to) => FormattableString.Invariant($"{r * Math.Sin(from + (to - from) * i / 71)}|{-r * Math.Cos(from + (to - from) * i / 71)}");
+        foreach (var (name, r, back) in new[] { ("O", outer, false), ("I", inner, true) })
+            for (var i = 0; i < 72; i++)
+            {
+                var half = Math.Asin(slit / 2 / r);
+                var at = (back ? At(r, i, 2 * Math.PI - half, half) : At(r, i, half, 2 * Math.PI - half)).Split('|');
+                ring.Points.Add(new PatternPoint { Name = name + i, X = decimal.Parse(at[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture).ToString("0.######", System.Globalization.CultureInfo.InvariantCulture), Y = decimal.Parse(at[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture).ToString("0.######", System.Globalization.CultureInfo.InvariantCulture) });
+            }
+        ProjectEditor.SetOutlineFromPoints(p, "ring", ring.Points.Select(x => x.Name).ToList());
+
+        var piece = Assert.Single(ProjectEvaluator.Evaluate(p).Pieces);
+        // cut line: both circles moved by the allowance, only a slit that is wide enough stays open
+        var expected = Math.PI * ((outer + allowance) * (outer + allowance) - (inner - allowance) * (inner - allowance)) - (slit > 2 ? (slit - 2) * (outer - inner + 2) : 0);
+        Assert.InRange(piece.CutArea, expected * 0.99, expected * 1.01);
+        Assert.False(Polygon.Contains(piece.CutLine, new Vec2(0.01, 0.02)));
+        Assert.False(Polygon.Contains(piece.CutLine, new Vec2(5, 8)));
+        Assert.True(Polygon.Contains(piece.CutLine, new Vec2(5, 20)));
+        Assert.True(Polygon.Contains(piece.SeamLine, Export.PatternRenderer.LabelPoint(piece)));
+        Assert.Equal(overlaps, PatternCheck.Run(p).Any(i => i.Kind == IssueKind.Allowance));
+        Assert.DoesNotContain(PatternCheck.Run(p), i => i.IsError);
     }
 }

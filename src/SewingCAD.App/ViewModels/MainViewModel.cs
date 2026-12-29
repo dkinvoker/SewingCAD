@@ -272,7 +272,7 @@ public sealed partial class MainViewModel : ViewModelBase
             Start.Refresh();
             return true;
         }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or System.Text.Json.JsonException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is not OutOfMemoryException) // whatever is wrong with the file, the app stays usable
         {
             StatusMessage = Loc.Instance.Format("ErrorOpening", Path.GetFileName(path), ex.Message);
             Start.Error = StatusMessage;

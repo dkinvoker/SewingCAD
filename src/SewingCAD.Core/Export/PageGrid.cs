@@ -26,33 +26,119 @@ public static class PageGrid
         {
             indices.OrderByDescending(i => variants[i][0].Box.Width * variants[i][0].Box.Height).ToArray(),
             indices.OrderByDescending(i => Math.Max(variants[i][0].Box.Width, variants[i][0].Box.Height)).ToArray(),
+            indices.OrderByDescending(i => Math.Min(variants[i][0].Box.Width, variants[i][0].Box.Height)).ToArray(),
+            indices.OrderByDescending(i => variants[i][0].Box.Width + variants[i][0].Box.Height).ToArray(),
         };
 
-        (int Sheets, double Extent, (int Variant, Vec2 Offset)[] Places)? best = null;
-        for (var columns = minColumns; columns < minColumns + 5; columns++)
-        foreach (var order in orders)
+        var best = Best((from columns in Enumerable.Range(minColumns, 5) from order in orders select (order, columns)).ToList())!.Value;
+        // then change the best order a little, as long as that helps (always the same way: the same pattern gives the same sheets)
+        var random = new Random(1);
+        for (var round = 0; round < 12 && parts.Count > 2; round++)
         {
-            var result = Pack(variants, order, columns, sheetW, sheetH);
-            if (best is not { } b || result.Sheets < b.Sheets || result.Sheets == b.Sheets && result.Extent < b.Extent - 0.1)
-                best = result;
+            var tries = Enumerable.Range(0, 8).Select(_ =>
+            {
+                var order = best.Order.ToList();
+                var from = random.Next(order.Count);
+                var part = order[from];
+                order.RemoveAt(from);
+                order.Insert(random.Next(from + 1), part);
+                return (order.ToArray(), Math.Max(minColumns, best.Columns + random.Next(-1, 2)));
+            }).ToList();
+            if (Best(tries) is { } better && Fewer(better, best)) best = better;
         }
 
-        var drawing = new Drawing();
+        var placed = new List<List<Primitive>>();
         for (var i = 0; i < parts.Count; i++)
         {
-            var (v, offset) = best!.Value.Places[i];
-            foreach (var item in variants[i][v].Drawing.Items) drawing.Items.Add(Move(item, offset));
+            var (v, offset) = best.Places[i];
+            placed.Add(variants[i][v].Drawing.Items.Select(item => Move(item, offset)).ToList());
         }
+        KeepLabelsWhole(placed, sheetW, sheetH);
+        var drawing = new Drawing();
+        foreach (var items in placed) drawing.Items.AddRange(items);
         drawing.Bounds = drawing.ComputeBounds();
         return drawing;
+
+        Packing? Best(List<(int[] Order, int Columns)> tries)
+        {
+            var results = new Packing[tries.Count];
+            Parallel.For(0, tries.Count, i => results[i] = Pack(variants, tries[i].Order, tries[i].Columns, sheetW, sheetH));
+            Packing? first = null;
+            foreach (var r in results)
+                if (first is not { } b || Fewer(r, b)) first = r;
+            return first;
+        }
     }
 
-    private static (int Sheets, double Extent, (int, Vec2)[] Places) Pack(Variant[][] variants, int[] order, int columns, double sheetW, double sheetH)
+    private static bool Fewer(Packing a, Packing b) => a.Sheets < b.Sheets || a.Sheets == b.Sheets && a.Extent < b.Extent - 0.1;
+
+    private readonly record struct Packing(int Sheets, double Extent, (int Variant, Vec2 Offset)[] Places, int[] Order, int Columns);
+
+    /// <summary>
+    /// A label that runs over the edge of a sheet is moved, within its piece, onto one sheet: the name can then be read before
+    /// the sheets are joined.
+    /// </summary>
+    private static void KeepLabelsWhole(List<List<Primitive>> parts, double sheetW, double sheetH)
+    {
+        // a label must not need a sheet of its own
+        var lines = new Drawing();
+        lines.Items.AddRange(parts.SelectMany(p => p).Where(i => i is not TextPrimitive { IsLabel: true }));
+        foreach (var part in parts)
+        {
+            var label = part.OfType<TextPrimitive>().Where(t => t.IsLabel).ToList();
+            if (label.Count == 0) continue;
+            var box = Rect.FromPoints(label.SelectMany(TextBox));
+            bool OnOneSheet(Rect r) => (int)(r.X / sheetW) == (int)(r.Right / sheetW) && (int)(r.Y / sheetH) == (int)(r.Bottom / sheetH);
+            if (OnOneSheet(box) || box.Width > sheetW - 0.4 || box.Height > sheetH - 0.4) continue;
+
+            var drawn = part.OfType<PolylinePrimitive>().ToList();
+            var outlines = drawn.Where(l => l.Closed && Polygon.Contains(l.Points, box.Center)).ToList();
+            if (outlines.Count == 0) continue;
+            var area = Rect.FromPoints(outlines[0].Points);
+            var free = new List<(double Far, Vec2 By)>();
+            for (var row = Math.Max(0, (int)(area.Y / sheetH)); row * sheetH < area.Bottom; row++)
+            for (var column = Math.Max(0, (int)(area.X / sheetW)); column * sheetW < area.Right; column++)
+            {
+                var sheet = new Rect(column * sheetW, row * sheetH, sheetW, sheetH);
+                if (!HasInk(lines, sheet)) continue;
+                foreach (var x in Steps(sheet.X + 0.2, sheet.Right - 0.2 - box.Width, box.X))
+                foreach (var y in Steps(sheet.Y + 0.2, sheet.Bottom - 0.2 - box.Height, box.Y))
+                    free.Add((Math.Abs(x - box.X) + Math.Abs(y - box.Y), new Vec2(x - box.X, y - box.Y)));
+            }
+            foreach (var (_, by) in free.OrderBy(f => f.Far))
+            {
+                var r = new Rect(box.X + by.X, box.Y + by.Y, box.Width, box.Height);
+                if (!outlines.All(l => Polygon.Contains(l.Points, r.Center)) || drawn.Any(l => Crosses(l, r.Inflate(0.15)))) continue;
+                for (var i = 0; i < part.Count; i++)
+                    if (part[i] is TextPrimitive { IsLabel: true } t) part[i] = Move(t, by);
+                break;
+            }
+        }
+
+        // from the place nearest to where it is now, every centimetre
+        static IEnumerable<double> Steps(double from, double to, double now)
+        {
+            var start = Math.Clamp(now, from, to);
+            yield return start;
+            for (var x = start - 1; x >= from; x--) yield return x;
+            for (var x = start + 1; x <= to; x++) yield return x;
+        }
+    }
+
+    private static bool Crosses(PolylinePrimitive line, Rect r)
+    {
+        for (var i = 1; i < line.Points.Count; i++)
+            if (Touches(line.Points[i - 1], line.Points[i], r)) return true;
+        return line.Closed && line.Points.Count > 2 && Touches(line.Points[^1], line.Points[0], r);
+    }
+
+    private static Packing Pack(Variant[][] variants, int[] order, int columns, double sheetW, double sheetH)
     {
         var cells = (int)Math.Floor(columns * sheetW / Cell);
         var grid = new CuttingLayout.FabricGrid(cells);
-        var used = new HashSet<(int Row, int Column)>();
+        var used = new SheetSet();
         var places = new (int, Vec2)[variants.Length];
+        var bands = new List<(int Row, double Lo, double Hi)>();
         int bottom = 0, right = 0;
         foreach (var index in order)
         {
@@ -68,9 +154,12 @@ public static class PageGrid
                 {
                     var top = y * Cell + part.Pad;
                     var row = (int)((top + part.Box.Height - 1e-6) / sheetH);
+                    // needs no new sheet already: nothing lower down can be better
+                    if (best is { New: 0 } found && row > found.Row) break;
+                    part.Bands(top, sheetH, bands);
                     for (var x = 0; x <= maxX; x += Step)
                     {
-                        var fresh = part.Sheets(x * Cell + part.Pad, top, sheetW, sheetH, used, null);
+                        var fresh = Variant.Sheets(x * Cell + part.Pad, bands, sheetW, used, add: false);
                         if (best is { } b && (fresh, row, y + part.Mask.Height, x).CompareTo((b.New, b.Row, b.Y + variants[index][b.Variant].Mask.Height, b.X)) >= 0) continue;
                         if (grid.Fits(part.Mask, x, y)) best = (fresh, row, y, x, v);
                     }
@@ -80,12 +169,13 @@ public static class PageGrid
             var chosen = variants[index][bv];
             grid.Add(chosen.Mask, bx, by);
             var corner = new Vec2(bx * Cell + chosen.Pad, by * Cell + chosen.Pad);
-            chosen.Sheets(corner.X, corner.Y, sheetW, sheetH, used, used);
+            chosen.Bands(corner.Y, sheetH, bands);
+            Variant.Sheets(corner.X, bands, sheetW, used, add: true);
             places[index] = (bv, corner - new Vec2(chosen.Box.X, chosen.Box.Y));
             bottom = Math.Max(bottom, by + chosen.Mask.Height);
             right = Math.Max(right, bx + chosen.Mask.Width);
         }
-        return (used.Count, (double)bottom * right * Cell * Cell, places);
+        return new Packing(Printed(variants, places, sheetW, sheetH), (double)bottom * right * Cell * Cell, places, order, columns);
     }
 
     /// <summary>One orientation of a part: its raster for nesting and, per raster row, how far it reaches.</summary>
@@ -136,10 +226,10 @@ public static class PageGrid
                 }
         }
 
-        /// <summary>Number of sheets not in <paramref name="used"/> that the part covers with its corner at (x, y).</summary>
-        public int Sheets(double x, double y, double sheetW, double sheetH, HashSet<(int, int)> used, HashSet<(int, int)>? add)
+        /// <summary>How far the part reaches to the left and right (from the corner of its box) in each row of sheets, with its corner at y.</summary>
+        public void Bands(double y, double sheetH, List<(int Row, double Lo, double Hi)> bands)
         {
-            var count = 0;
+            bands.Clear();
             for (var row = (int)(y / sheetH); row * sheetH < y + Box.Height - 1e-6; row++)
             {
                 var first = Math.Max(0, (int)((row * sheetH - y) / Cell));
@@ -150,16 +240,65 @@ public static class PageGrid
                     lo = Math.Min(lo, _lo[r]);
                     hi = Math.Max(hi, _hi[r]);
                 }
-                if (lo > hi) continue;
+                if (lo <= hi) bands.Add((row, lo, hi));
+            }
+        }
+
+        /// <summary>Number of sheets not in <paramref name="used"/> that a part with these bands covers with its corner at x.</summary>
+        public static int Sheets(double x, List<(int Row, double Lo, double Hi)> bands, double sheetW, SheetSet used, bool add)
+        {
+            var count = 0;
+            foreach (var (row, lo, hi) in bands)
                 for (var column = (int)((x + lo) / sheetW); column * sheetW < x + hi - 1e-6; column++)
                 {
-                    if (used.Contains((row, column))) continue;
+                    if (used.Contains(row, column)) continue;
                     count++;
-                    add?.Add((row, column));
+                    if (add) used.Add(row, column);
                 }
-            }
             return count;
         }
+    }
+
+    private sealed class SheetSet
+    {
+        private readonly List<List<bool>> _rows = [];
+        public int Count { get; private set; }
+
+        public bool Contains(int row, int column) => row < _rows.Count && column < _rows[row].Count && _rows[row][column];
+
+        public void Add(int row, int column)
+        {
+            if (Contains(row, column)) return;
+            while (_rows.Count <= row) _rows.Add([]);
+            while (_rows[row].Count <= column) _rows[row].Add(false);
+            _rows[row][column] = true;
+            Count++;
+        }
+    }
+
+    /// <summary>The sheets that have anything on them; the middle of a large piece may be left out (labels are moved off it later).</summary>
+    private static int Printed(Variant[][] variants, (int Variant, Vec2 Offset)[] places, double sheetW, double sheetH)
+    {
+        var sheets = new SheetSet();
+        void Add(Vec2 p) => sheets.Add(Math.Max(0, (int)(p.Y / sheetH)), Math.Max(0, (int)(p.X / sheetW)));
+        for (var i = 0; i < places.Length; i++)
+        {
+            var (v, by) = places[i];
+            foreach (var item in variants[i][v].Drawing.Items)
+            {
+                var points = item switch { PolylinePrimitive l => l.Points, TextPrimitive { IsLabel: false } t => TextBox(t), _ => [] };
+                var closed = item is PolylinePrimitive { Closed: true } or TextPrimitive;
+                for (var k = 0; k < points.Count - (closed ? 0 : 1); k++)
+                {
+                    Vec2 a = points[k] + by, b = points[(k + 1) % points.Count] + by;
+                    var steps = (int)(Vec2.Distance(a, b) / Cell);
+                    Add(a);
+                    for (var j = 1; j <= steps; j++) Add(Vec2.Lerp(a, b, j / (steps + 1.0)));
+                    if (k == points.Count - 2) Add(b);
+                }
+            }
+        }
+        return sheets.Count;
     }
 
     /// <summary>

@@ -23,7 +23,24 @@ public sealed class PieceMesh
 /// <summary>Builds <see cref="PieceMesh"/>es: boundary sampled along each edge, a triangular lattice inside, Delaunay triangulation.</summary>
 public static class PieceMesher
 {
-    public static PieceMesh? Build(EvaluatedPiece piece, double spacing, bool folded)
+    /// <summary>The finest spacing narrow pieces are meshed with.</summary>
+    private const double Finest = 0.45;
+
+    /// <summary>Narrow pieces (bands, cuffs) need finer triangles to have a few rows across.</summary>
+    private static double Fine(double spacing, double area, double perimeter, double coarser) =>
+        Math.Min(spacing, Math.Max(Finest, (perimeter > 0 ? 2 * area / perimeter : spacing) / 2.5) * coarser);
+
+    /// <summary>About how many vertices <see cref="Build"/> makes.</summary>
+    public static double Estimate(EvaluatedPiece piece, double spacing, bool folded, double coarser)
+    {
+        var area = piece.Area * (folded ? 0.5 : 1);
+        var perimeter = Polygon.Length(piece.SeamLine, true);
+        var s = Fine(spacing, area, perimeter, coarser);
+        return area / (0.866 * s * s) + perimeter / s / 2;
+    }
+
+    /// <param name="coarser">Factor on the spacing narrow pieces get, above 1 for very large garments.</param>
+    public static PieceMesh? Build(EvaluatedPiece piece, double spacing, bool folded, double coarser = 1, CancellationToken cancel = default)
     {
         var edges = piece.Edges;
         if (edges.Count < 2) return null;
@@ -31,12 +48,9 @@ public static class PieceMesher
         // work in the rest shape (folded pieces are halved in height); texture coordinates are mapped back
         Vec2 ToRest(Vec2 p) => folded ? new Vec2(p.X, b.Y + (p.Y - b.Y) * 0.5) : p;
         var restEdges = edges.Select(e => e.Points.Select(ToRest).ToList()).ToList();
-        // narrow pieces (bands, cuffs) need finer triangles to have a few rows across
         var perimeter = restEdges.Sum(e => Polygon.Length(e, false));
         var restArea = Math.Abs(Polygon.SignedArea(restEdges.SelectMany(e => e.Take(e.Count - 1)).ToList()));
-        var width = perimeter > 0 ? 2 * restArea / perimeter : spacing;
-        spacing = Math.Min(spacing, Math.Max(0.45, width / 2.5));
-
+        spacing = Fine(spacing, restArea, perimeter, coarser);
 
         // ---- boundary
         var uv = new List<Vector2>();
@@ -76,6 +90,7 @@ public static class PieceMesher
         var row = 0;
         for (var y = minY + rowH * 0.5f; y < maxY; y += rowH, row++)
         {
+            cancel.ThrowIfCancellationRequested();
             for (var x = minX + (row % 2 == 0 ? h * 0.25f : h * 0.75f); x < maxX; x += h)
             {
                 var p = new Vector2(x, y);
@@ -86,7 +101,7 @@ public static class PieceMesher
         }
 
         // ---- triangulate
-        var tris = Delaunay(uv);
+        var tris = Delaunay(uv, cancel);
         var indices = new List<int>(tris.Count * 3);
         foreach (var (i0, i1, i2) in tris)
         {
@@ -188,7 +203,7 @@ public static class PieceMesher
         public bool Dead;
     }
 
-    private static List<(int, int, int)> Delaunay(List<Vector2> pts)
+    private static List<(int, int, int)> Delaunay(List<Vector2> pts, CancellationToken cancel)
     {
         var n = pts.Count;
         double minX = pts.Min(p => p.X), minY = pts.Min(p => p.Y), maxX = pts.Max(p => p.X), maxY = pts.Max(p => p.Y);
@@ -224,6 +239,7 @@ public static class PieceMesher
         var alive = new List<int>();
         foreach (var i in order)
         {
+            if (i % 256 == 0) cancel.ThrowIfCancellationRequested();
             edges.Clear();
             alive.Clear();
             for (var t = 0; t < tris.Count; t++)
