@@ -64,7 +64,7 @@ rękawa albo kołnierza). Przeciągnięcie punktu myszą **poprawia formułę** 
 na liczbę. Krawędź może być linią, krzywą Béziera (punkty kontrolne) lub **złożeniem**; może mieć własny naddatek
 (np. 3 cm na podwinięcie dołu). Punkty pomocnicze (kontrolne) nie są drukowane.
 Ułamki możesz pisać z przecinkiem (`2,5`). Argumenty funkcji rozdzielaj średnikiem: `max(2,5; 3)` – bez średnika
-`max(2,5)` oznacza dwie liczby, 2 i 5. Pole z formułą, której nie da się obliczyć, ma czerwoną ramkę; po najechaniu
+`max(2,5)` oznacza dwie liczby, 2 i 5, a `min(talia; 2,5)` albo `min(talia, 2,5)` – talię i 2,5. Pole z formułą, której nie da się obliczyć, ma czerwoną ramkę; po najechaniu
 widać powód.
 
 ## 3. Wymiary, rozmiary i zmienne
@@ -95,7 +95,7 @@ przyjmowane, a wartość nietypowa dla ludzkiego ciała (np. 860 zamiast 86) jes
 
 ### Kontrola wykroju
 Na dole okna widać, czy wykrój pasuje **we wszystkich rozmiarach**. Program porównuje długości zszywanych krawędzi
-(po zszyciu zaszewek i z obu stron złożenia), sprawdza kontury, szerokość tkaniny, nitkę prostą i to, czy rozmiary mają
+(po zszyciu zaszewek i z obu stron złożenia), sprawdza kontury, szerokość tkaniny, nitkę prostą, naddatki, które nachodzą na siebie przy wąskim rozcięciu, i to, czy rozmiary mają
 wszystkie potrzebne wymiary, a wymiary są prawdopodobne. Jeden błąd w formule to jedna pozycja, nawet gdy korzysta
 z niej wiele punktów. Kliknij *Uwagi do wykroju*, a potem pozycję z listy, aby przejść do miejsca z problemem.
 
@@ -156,7 +156,7 @@ i wyeksportuj ponownie.
 PDF ma stronę tytułową z wymiarami, listę elementów, mapę sklejania kartek i **kwadrat kontrolny 5 cm** – zmierz go
 po wydruku. Elementy są układane tak, by zużyć jak najmniej kartek (niektóre
 bywają obrócone o ćwierć obrotu), puste arkusze są pomijane (na mapie szare), a romby z numerem sąsiada pokazują,
-jak je skleić. Dostępne formaty: A4, A3, Letter i jeden arkusz ploterowy.
+jak je skleić. Nazwa elementu mieści się na jednej kartce, jeśli tylko element zostawia na nią miejsce. Dostępne formaty: A4, A3, Letter i jeden arkusz ploterowy.
 W ustawieniach wydruku (⚙) opcja *Wszystkie rozmiary na jednym wykroju* drukuje wszystkie zestawy wymiarów (np. S–XL)
 naraz, każdy inną linią i kolorem – jak arkusz z wykrojami w gazecie.
 

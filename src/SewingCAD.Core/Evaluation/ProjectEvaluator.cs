@@ -44,6 +44,8 @@ public sealed class EvaluatedPiece
     public List<Vec2> SeamLine { get; set; } = [];
     /// <summary>Closed cutting line (seam line + allowances).</summary>
     public List<Vec2> CutLine { get; set; } = [];
+    /// <summary>The allowances on both sides of a slit are wider than the slit: the cutting line runs down its middle.</summary>
+    public bool AllowancesOverlap { get; set; }
     /// <summary>What is wrong in this piece itself.</summary>
     public List<EvaluationError> Errors { get; } = [];
     /// <summary>Formulas that fail only because they use a value listed as an error elsewhere.</summary>
@@ -240,7 +242,12 @@ public static class ProjectEvaluator
                 cleanOff.Add(offsets[k]);
             }
             ev.SeamLine = cleanPts;
-            ev.CutLine = cleanPts.Count >= 3 ? Polygon.OffsetOutward(cleanPts, cleanOff) : cleanPts;
+            if (cleanPts.Count >= 3)
+            {
+                ev.CutLine = Polygon.OffsetOutward(cleanPts, cleanOff, out var overlap);
+                ev.AllowancesOverlap = overlap;
+            }
+            else ev.CutLine = cleanPts;
         }
         return ev;
     }
@@ -323,7 +330,20 @@ public static class ProjectEvaluator
 
         public bool TryResolve(string name, out double value) => _measurements.TryGetValue(name, out value);
 
-        public double Eval(string formula, Piece? piece) => Expression.Parse(formula).Evaluate(new Resolver(this, piece));
+        /// <summary>Every failure is an <see cref="ExpressionException"/>, so a wrong formula is reported and never stops the evaluation.</summary>
+        public double Eval(string formula, Piece? piece)
+        {
+            double value;
+            try
+            {
+                value = Expression.Parse(formula).Evaluate(new Resolver(this, piece));
+            }
+            catch (Exception ex) when (ex is ArithmeticException or ArgumentException)
+            {
+                throw new ExpressionException(ex.Message);
+            }
+            return double.IsFinite(value) ? value : throw new ExpressionException(CoreText.T("Result is not a finite number"));
+        }
 
         public double EvalVariable(Variable v) => Cached(FormulaKey.Variable(v.Name), () => Eval(v.Formula, null));
 

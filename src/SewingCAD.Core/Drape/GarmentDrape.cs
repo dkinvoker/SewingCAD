@@ -14,6 +14,8 @@ public sealed class DrapeOptions
     /// <summary>Simulated frames (1/60 s each).</summary>
     public int Frames { get; set; } = 150;
     public int Substeps { get; set; } = 10;
+    /// <summary>Very large garments are meshed more coarsely, so that they stay below about this many particles.</summary>
+    public int MaxParticles { get; set; } = 18000;
     public CancellationToken Cancel { get; set; }
     /// <summary>Called from the simulation thread with intermediate shapes (progress 0..1).</summary>
     public Action<DrapeResult, float>? Progress { get; set; }
@@ -100,8 +102,35 @@ public sealed partial class GarmentDrape
 
     private GarmentDrape(Project project, DrapeOptions options)
     {
-        _project = project;
+        _project = WithinReach(project);
         _o = options;
+    }
+
+    /// <summary>Pieces may lie this far from the neck base and from the centre line, cm.</summary>
+    public const double MaxPlacement = 300;
+
+    /// <summary>A placement far away from the body (a slip of the pen) would only cost time.</summary>
+    private static Project WithinReach(Project project)
+    {
+        static bool Far(Placement p) => Math.Abs(p.Top) > MaxPlacement || Math.Abs(p.Offset) > MaxPlacement;
+        if (!project.Pieces.Any(p => Far(p.Placement))) return project;
+        project = ProjectSerializer.Clone(project);
+        foreach (var p in project.Pieces.Select(p => p.Placement))
+            (p.Top, p.Offset) = (Math.Clamp(p.Top, -MaxPlacement, MaxPlacement), Math.Clamp(p.Offset, -MaxPlacement, MaxPlacement));
+        return project;
+    }
+
+    /// <summary>How much coarser than wanted the mesh has to be to stay within <see cref="DrapeOptions.MaxParticles"/>.</summary>
+    private double Coarser(IReadOnlyList<PieceInstance> instances)
+    {
+        var k = 1.0;
+        for (var i = 0; i < 20; i++)
+        {
+            var particles = instances.Sum(x => PieceMesher.Estimate(x.Piece, _o.Spacing * k, x.Piece.Source.Placement.Folded, k));
+            if (particles <= _o.MaxParticles) break;
+            k *= Math.Max(1.02, Math.Sqrt(particles / _o.MaxParticles));
+        }
+        return k;
     }
 
     public static DrapeResult Simulate(Project project, DrapeOptions? options = null) => new GarmentDrape(project, options ?? new DrapeOptions()).Run();
@@ -131,7 +160,7 @@ public sealed partial class GarmentDrape
         var json = ProjectSerializer.Serialize(clone);
         var hash = System.Security.Cryptography.SHA1.HashData(System.Text.Encoding.UTF8.GetBytes(json));
         var o = options ?? new DrapeOptions();
-        return Convert.ToHexString(hash) + $"|{o.Spacing}|{o.Frames}|{o.Substeps}";
+        return Convert.ToHexString(hash) + $"|{o.Spacing}|{o.Frames}|{o.Substeps}|{o.MaxParticles}";
     }
 
     /// <summary>Simulates or returns a cached result for the same garment.</summary>
@@ -183,12 +212,22 @@ public sealed partial class GarmentDrape
         var instances = _object ? ObjectLayout.BuildInstances(_project, _ev) : new GarmentLayout(_project, _ev, _body).BuildInstances();
         _phase.Add(("layout", sw.Elapsed.TotalMilliseconds));
 
+        var coarser = Coarser(instances);
         var meshes = new Dictionary<string, PieceMesh?>();
         foreach (var inst in instances)
         {
             var key = inst.Piece.Source.Id;
             if (!meshes.TryGetValue(key, out var mesh))
-                meshes[key] = mesh = PieceMesher.Build(inst.Piece, _o.Spacing, inst.Piece.Source.Placement.Folded);
+            {
+                try
+                {
+                    meshes[key] = mesh = PieceMesher.Build(inst.Piece, _o.Spacing * coarser, inst.Piece.Source.Placement.Folded, coarser, _o.Cancel);
+                }
+                catch (OperationCanceledException)
+                {
+                    return new DrapeResult { Mannequin = _man, Pieces = [], IsObject = _object };
+                }
+            }
             if (mesh == null) continue;
             var pos = new Vector3[mesh.VertexCount];
             var nrm = new Vector3[mesh.VertexCount];
@@ -270,7 +309,7 @@ public sealed partial class GarmentDrape
                 }
             WriteBack();
             UpdateNormals(pockets);
-            if (_object) result.Straps.AddRange(ObjectStraps.Build(_project, _ev, _pieces, _o.Spacing));
+            if (_object) result.Straps.AddRange(ObjectStraps.Build(_project, _ev, _pieces, _o.Spacing * coarser));
             result.Complete = true;
             double Ms(long t) => t * 1000.0 / Stopwatch.Frequency;
             result.Log.Add("phases: " + string.Join(", ", _phase.Select(ph => $"{ph.Item1} {ph.Item2:0}")));

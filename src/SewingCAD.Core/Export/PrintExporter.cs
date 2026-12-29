@@ -101,6 +101,20 @@ public static class PrintExporter
         return new PrintLayout(drawing, tiles, tiles.Max(t => t.Row) + 1, tiles.Max(t => t.Column) + 1, w, h);
     }
 
+    /// <summary>
+    /// The number of sheets with the paper upright and on its side; which one needs fewer depends on the pieces. The plotter
+    /// prints one page, so there both are 1.
+    /// </summary>
+    public static (int Portrait, int Landscape) SheetCounts(EvaluatedProject project, PrintOptions options)
+    {
+        if (options.Paper == PaperSize.Plotter) return (1, 1);
+        int Count(bool landscape) => Layout(project, new PrintOptions
+        {
+            Paper = options.Paper, Landscape = landscape, Margin = options.Margin, Render = options.Render, Language = options.Language, NestedSizes = options.NestedSizes,
+        }).Tiles.Count;
+        return (Count(false), Count(true));
+    }
+
     private static RenderOptions Localized(PrintOptions options)
     {
         var r = options.Render;
@@ -279,8 +293,9 @@ public static class PrintExporter
         Line((pl ? $"Arkusze do wydruku: {count}. " : $"Sheets to print: {count}. ")
              + (pl ? "Drukuj w skali 100% (bez dopasowywania do strony) i zmierz kwadrat 5 × 5 cm."
                    : "Print at 100% (no fit to page) and measure the 5 × 5 cm square."), 10, "#111827");
-        if (!string.IsNullOrEmpty(options.ProfileName))
-            Line((pl ? "Rozmiar / osoba: " : "Size / person: ") + options.ProfileName, 10, "#4B5563");
+        var own = options.ProfileName is null or "" or "Default" or "Domyślne";
+        if (!own || options.NestedSizes == null)
+            Line(own ? (pl ? "Wymiary: domyślne" : "Measurements: default") : (pl ? "Rozmiar / osoba: " : "Size / person: ") + options.ProfileName, 10, "#4B5563");
 
         var used = PatternCheck.UsedMeasurements(project.Source).ToHashSet();
         var measurements = project.Source.Measurements.Where(x => used.Count == 0 || used.Contains(x.Name)).Select(x =>

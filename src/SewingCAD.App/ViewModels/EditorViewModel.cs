@@ -388,7 +388,7 @@ public sealed partial class EditorViewModel : ViewModelBase
         {
             edit(Project);
         }
-        catch (Exception ex) when (ex is EditException or ExpressionException or ArgumentException)
+        catch (Exception ex) when (ex is EditException or ExpressionException or ArgumentException or ArithmeticException or InvalidOperationException)
         {
             if (ProjectSerializer.Serialize(Project) != snapshot)
             {

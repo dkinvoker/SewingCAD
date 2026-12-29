@@ -18,7 +18,7 @@ public static class McpHost
         AddServer(builder.Services, session).WithStdioServerTransport();
         var path = args.SkipWhile(a => a != "--mcp").Skip(1).FirstOrDefault(a => !a.StartsWith('-'));
         var host = builder.Build();
-        if (path != null && File.Exists(path)) session.Open(path);
+        if (path != null) session.OpenAtStart(path);
         await host.RunAsync();
         return 0;
     }

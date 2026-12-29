@@ -31,6 +31,7 @@ public static class Guide
 - **People** the user saved in the app: `list_people`, then `apply_person(name)` drafts the open project for one of them.
 - The user may edit the same file in the app: a note on a tool result says when it was reloaded.
 - `undo` takes back edits; `batch` runs many edits in one call, all or nothing. A failed call changes nothing.
+- `notSaved` in an answer says why the file does not hold your changes; `warnings` list formulas that may have been misread.
 
 ## Fast start
 `list_blocks`, then `insert_block` front and back before `sleeve`: complete pieces with numbered, labelled edges.
@@ -39,7 +40,7 @@ Join them with `add_seam`, change ease and lengths with `set_variable`, reshape 
 ## Formulas
 Numbers, + - * / ^ %, parentheses, measurement/variable names, point coordinates `A.x`, `A.y` (same piece) or
 `pieceId.A.x` (other piece). Functions: sqrt abs min max sin cos tan asin acos atan atan2 (degrees) hypot round floor
-ceil pow clamp; constant `pi`. Example: x = `chest/4 + ease/4`, y = `backLength + 2`.
+ceil pow clamp; constant `pi`. Write decimals with a point. A plain number may be given as a number. Example: x = `chest/4 + ease/4`, y = `backLength + 2`.
 
 ## Pieces
 1. `add_piece(name, id)` – use short ids like `front`, `back`, `sleeve`, `collar`, `cuff`, `yoke`, `pocket`.
@@ -81,6 +82,6 @@ seams, collar, sleeves, side seams, hems, buttonholes, pressing. `set_step_pose`
 
 ## Checking
 `check_pattern` (all sizes: seam lengths, parts without seams, outlines, missing measurements), `evaluate` (sizes, edge lengths), `get_piece` (one piece), `render_preview(view="pattern"|"3d")` then read the PNG,
-`export_pdf` for printing, `export_projector_pdf` for cutting with a projector, `export_dxf` for plotters and cutting machines, `export_booklet_pdf` for an illustrated sewing booklet, `get_shopping_list` for fabric lengths and notions. Study `list_samples` / `open_sample` (e.g. men's shirt) to copy proven drafting.
+`export_pdf` for printing (turns the paper the way that needs fewer sheets), `export_projector_pdf` for cutting with a projector, `export_dxf` for plotters and cutting machines, `export_booklet_pdf` for an illustrated sewing booklet, `get_shopping_list` for fabric lengths and notions. Study `list_samples` / `open_sample` (e.g. men's shirt) to copy proven drafting.
 """;
 }
