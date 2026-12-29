@@ -174,10 +174,11 @@
                     <ItemsControl ItemsSource="{Binding Measurements}">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:MeasurementRow">
-                          <Grid ColumnDefinitions="*,70,Auto" Margin="0,2" ToolTip.Tip="{Binding Description}">
+                          <Grid ColumnDefinitions="*,70,Auto" RowDefinitions="Auto,Auto" Margin="0,2" ToolTip.Tip="{Binding Description}">
                             <TextBox Classes="formula" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" />
-                            <TextBox Grid.Column="1" Classes="formula" Margin="4,0" Text="{Binding Value, UpdateSourceTrigger=LostFocus}" HorizontalContentAlignment="Right" />
+                            <TextBox Grid.Column="1" Classes="formula" Margin="4,0" Classes.invalid="{Binding HasProblem}" Text="{Binding Value, UpdateSourceTrigger=LostFocus}" HorizontalContentAlignment="Right" />
                             <Button Grid.Column="2" Classes="toolbar" Content="✕" Command="{Binding RemoveCommand}" />
+                            <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Classes="error" Margin="2,1,0,3" TextWrapping="Wrap" Text="{Binding Problem}" IsVisible="{Binding HasProblem}" />
                           </Grid>
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
@@ -191,7 +192,7 @@
                         <DataTemplate x:DataType="vm:VariableRow">
                           <Grid ColumnDefinitions="80,*,60,Auto" Margin="0,2" ToolTip.Tip="{Binding Description}">
                             <TextBox Classes="formula" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" />
-                            <TextBox Grid.Column="1" Classes="formula" Margin="4,0" Text="{Binding Formula, UpdateSourceTrigger=LostFocus}" />
+                            <TextBox Grid.Column="1" Classes="formula" Margin="4,0" Classes.invalid="{Binding HasFormulaError}" ToolTip.Tip="{Binding FormulaError}" Text="{Binding Formula, UpdateSourceTrigger=LostFocus}" />
                             <TextBlock Grid.Column="2" Classes="muted" VerticalAlignment="Center" Text="{Binding Result}" />
                             <Button Grid.Column="3" Classes="toolbar" Content="✕" Command="{Binding RemoveCommand}" />
                           </Grid>
@@ -517,7 +518,7 @@
                   <TextBlock Grid.Row="2" Classes="muted" VerticalAlignment="Center" Text="{l:T CutCount}" />
                   <NumericUpDown Grid.Row="2" Grid.Column="1" Classes="small" Minimum="1" Maximum="20" Increment="1" FormatString="0" Value="{Binding SelectedPiece.CutCount}" />
                   <TextBlock Grid.Row="3" Classes="muted" VerticalAlignment="Center" Text="{l:T SeamAllowance}" />
-                  <TextBox Grid.Row="3" Grid.Column="1" Classes="formula" Text="{Binding SelectedPiece.SeamAllowance, UpdateSourceTrigger=LostFocus}" />
+                  <TextBox Grid.Row="3" Grid.Column="1" Classes="formula" Classes.invalid="{Binding SelectedPiece.HasSeamAllowanceError, FallbackValue=False}" ToolTip.Tip="{Binding SelectedPiece.SeamAllowanceError}" Text="{Binding SelectedPiece.SeamAllowance, UpdateSourceTrigger=LostFocus}" />
                   <WrapPanel Grid.Row="4" Grid.ColumnSpan="2" Orientation="Horizontal" ItemSpacing="12">
                     <CheckBox Content="{l:T CutOnFold}" IsChecked="{Binding SelectedPiece.CutOnFold}" />
                     <CheckBox Content="{l:T MirroredPair}" IsChecked="{Binding SelectedPiece.MirroredPair}" />
@@ -540,8 +541,8 @@
                     <DataTemplate x:DataType="vm:PointRow">
                       <Grid ColumnDefinitions="64,*,*,30,26" Margin="0,1" Opacity="{Binding Opacity}" ToolTip.Tip="{Binding Value}">
                         <TextBox Classes="formula" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" FontWeight="{Binding IsSelected, Converter={x:Static vm:Converters.BoolToBold}}" GotFocus="OnPointFocus" />
-                        <TextBox Grid.Column="1" Classes="formula" Margin="4,0,0,0" Text="{Binding X, UpdateSourceTrigger=LostFocus}" GotFocus="OnPointFocus" />
-                        <TextBox Grid.Column="2" Classes="formula" Margin="4,0,0,0" Text="{Binding Y, UpdateSourceTrigger=LostFocus}" GotFocus="OnPointFocus" />
+                        <TextBox Grid.Column="1" Classes="formula" Margin="4,0,0,0" Classes.invalid="{Binding HasXError}" ToolTip.Tip="{Binding XError}" Text="{Binding X, UpdateSourceTrigger=LostFocus}" GotFocus="OnPointFocus" />
+                        <TextBox Grid.Column="2" Classes="formula" Margin="4,0,0,0" Classes.invalid="{Binding HasYError}" ToolTip.Tip="{Binding YError}" Text="{Binding Y, UpdateSourceTrigger=LostFocus}" GotFocus="OnPointFocus" />
                         <CheckBox Grid.Column="3" IsChecked="{Binding IsNotch}" MinWidth="0" Padding="0" Margin="6,0,0,0" ToolTip.Tip="{l:T Notch}" />
                         <Button Grid.Column="4" Classes="toolbar" Padding="2" Content="✕" Command="{Binding RemoveCommand}" />
                       </Grid>
@@ -575,7 +576,7 @@
                           </Grid>
                           <Grid ColumnDefinitions="Auto,60,Auto,*,Auto" ColumnSpacing="4">
                             <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T SA}" ToolTip.Tip="{l:T SeamAllowance}" />
-                            <TextBox Grid.Column="1" Classes="formula" Text="{Binding SeamAllowance, UpdateSourceTrigger=LostFocus}" />
+                            <TextBox Grid.Column="1" Classes="formula" Classes.invalid="{Binding HasSeamAllowanceError}" ToolTip.Tip="{Binding SeamAllowanceError}" Text="{Binding SeamAllowance, UpdateSourceTrigger=LostFocus}" />
                             <CheckBox Grid.Column="2" Content="{l:T Fold}" IsChecked="{Binding IsFold}" />
                             <TextBox Grid.Column="3" Classes="small" Watermark="{l:T Label}" Text="{Binding Label, UpdateSourceTrigger=LostFocus}" />
                             <TextBlock Grid.Column="4" Classes="muted" VerticalAlignment="Center" Text="{Binding Length}" />
@@ -713,7 +714,8 @@
           </Button.Flyout>
         </Button>
         <TextBlock DockPanel.Dock="Right" Classes="muted" Name="PatternOkText" Text="{l:T PatternOk}" IsVisible="{Binding IsPatternOk}" VerticalAlignment="Center" />
-        <TextBlock Classes="muted" Name="StatusText" Text="{Binding Status}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <Button DockPanel.Dock="Right" Classes="link" Name="OpenFolderButton" Content="{l:T OpenFolder}" Command="{Binding OpenExportFolderCommand}" IsVisible="{Binding HasExportedFile}" Margin="8,0,12,0" />
+        <TextBlock Classes="muted" Classes.error="{Binding StatusIsError}" Name="StatusText" Text="{Binding Status}" ToolTip.Tip="{Binding Status}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
       </DockPanel>
     </Border>
   </Grid>

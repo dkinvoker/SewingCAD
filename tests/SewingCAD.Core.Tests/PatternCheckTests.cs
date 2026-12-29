@@ -167,6 +167,85 @@ public class PatternCheckTests
         Assert.Empty(p.Seams);
     }
 
+    private static List<PatternIssue> Formulas(Project p) => PatternCheck.Run(p).Where(i => i.Kind == IssueKind.Formula).ToList();
+
+    [Fact]
+    public void OneBrokenVariableIsOneIssue()
+    {
+        var p = ProjectTemplates.Blank(polish: false);
+        foreach (var block in BlockLibrary.All) BlockLibrary.Insert(p, block.Id);
+        Assert.Empty(ProjectEvaluator.Evaluate(p).AllErrors);
+        ProjectEditor.SetVariable(p, p.Variables[0].Name, "nothing + 1");
+        var issue = Assert.Single(Formulas(p));
+        Assert.Contains(p.Variables[0].Name, issue.Message);
+        var ev = ProjectEvaluator.Evaluate(p);
+        Assert.Equal(FormulaKey.Variable(p.Variables[0].Name), Assert.Single(ev.AllErrors).Key);
+        // the pieces using it are known to be broken all the same
+        Assert.Contains(ev.Pieces, x => x is { IsValid: false, Errors.Count: 0, DerivedErrors.Count: > 0 });
+        // (the loose blocks of this project have no seams, which is a finding of its own)
+        Assert.All(PatternCheck.Run(p).Where(i => i.Kind != IssueKind.Unsewn), i => Assert.Equal(IssueKind.Formula, i.Kind));
+    }
+
+    [Fact]
+    public void MissingNameUsedInManyPlacesIsOneIssue()
+    {
+        var p = TwoRects();
+        foreach (var id in new[] { "a", "b", "c" }) ProjectEditor.SetPoint(p, id, "B", "gone/2", "0");
+        var issue = Assert.Single(Formulas(p));
+        Assert.Contains("used in 3 places: A.B.x, B.B.x, C.B.x", issue.Message);
+    }
+
+    [Fact]
+    public void EveryIndependentMistakeAndCircleIsReportedOnce()
+    {
+        var p = TwoRects();
+        ProjectEditor.SetVariable(p, "u", "v + 1");
+        ProjectEditor.SetVariable(p, "v", "w + 1");
+        ProjectEditor.SetVariable(p, "w", "v + 1");
+        ProjectEditor.SetPoint(p, "a", "B", "1/0", "sqrt(0 - 1)");
+        Assert.Equal(["Division by zero", "sqrt of negative number"], Formulas(p).Where(i => i.PieceId == "a").Select(i => i.Message.Split(": ")[1]).Order());
+        Assert.StartsWith("Variable v: Circular", Assert.Single(Formulas(p), i => i.PieceId == null).Message);
+        // through the length of an edge, which is not a formula itself
+        p = TwoRects();
+        ProjectEditor.SetPoint(p, "a", "B", "A.len + 1", "0");
+        Assert.Contains("A.B.x", Assert.Single(Formulas(p)).Message);
+        ProjectEditor.SetVariable(p, "first", "a.A.len");
+        Assert.NotEmpty(Formulas(p));
+    }
+
+    [Fact]
+    public void ImplausibleMeasurementsAreFlagged()
+    {
+        var p = TwoRects();
+        ProjectEditor.SetMeasurement(p, "talia", 86);
+        Assert.DoesNotContain(PatternCheck.Run(p), i => i.Kind is IssueKind.MeasurementRange or IssueKind.MeasurementValue);
+        ProjectEditor.SetMeasurement(p, "talia", 860);
+        ProjectEditor.SetProfile(p, "S", new Dictionary<string, double> { ["talia"] = 70 });
+        var issue = Assert.Single(PatternCheck.Run(p), i => i.Kind == IssueKind.MeasurementRange);
+        Assert.False(issue.IsError);
+        Assert.Equal(["Default"], issue.Sizes);
+        // a file can still contain anything
+        p.Measurements[0].Value = 0;
+        Assert.True(Assert.Single(PatternCheck.Run(p), i => i.Kind == IssueKind.MeasurementValue).IsError);
+        // a bag may well have a "waist" of 20 cm
+        p.Kind = ProjectKinds.Object;
+        p.Measurements[0].Value = 20;
+        Assert.DoesNotContain(PatternCheck.Run(p), i => i.Kind is IssueKind.MeasurementRange or IssueKind.MeasurementValue);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-50)]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    public void ImpossibleMeasurementsAreRefused(double value)
+    {
+        var p = ProjectTemplates.Blank(polish: false);
+        Assert.Throws<EditException>(() => ProjectEditor.SetMeasurement(p, "chest", value));
+        Assert.Throws<EditException>(() => ProjectEditor.SetProfile(p, "S", new Dictionary<string, double> { ["chest"] = value }));
+        Assert.Empty(p.Profiles);
+    }
+
     [Fact]
     public void SleeveBlockFitsTheBodiceBlocks()
     {

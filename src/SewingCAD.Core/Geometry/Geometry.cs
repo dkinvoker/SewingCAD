@@ -168,6 +168,58 @@ public static class Polygon
             }
             else result.Add(x);
         }
-        return Clean(result);
+        var offset = Clean(result);
+        // at inner curves and corners tighter than the allowance the offset lines cross and leave small loops
+        if (!Evaluation.PatternCheck.SelfIntersects(pts)) RemoveLoops(offset);
+        return offset;
+    }
+
+    /// <summary>
+    /// Makes a closed outline simple: wherever two of its edges cross, the part with the smaller area (the loop) is cut
+    /// off at the crossing.
+    /// </summary>
+    public static void RemoveLoops(List<Vec2> pts)
+    {
+        for (var i = 0; i < pts.Count && pts.Count > 3;)
+        {
+            var n = pts.Count;
+            Vec2 a = pts[i], b = pts[(i + 1) % n];
+            var (at, first) = (double.MaxValue, -1);
+            for (var j = i + 2; j < n; j++)
+            {
+                if (i == 0 && j == n - 1) continue;
+                Vec2 c = pts[j], d = pts[(j + 1) % n];
+                if (Math.Max(a.X, b.X) < Math.Min(c.X, d.X) || Math.Max(c.X, d.X) < Math.Min(a.X, b.X)
+                    || Math.Max(a.Y, b.Y) < Math.Min(c.Y, d.Y) || Math.Max(c.Y, d.Y) < Math.Min(a.Y, b.Y)) continue;
+                var d1 = Vec2.Cross(b - a, c - a);
+                var d2 = Vec2.Cross(b - a, d - a);
+                var d3 = Vec2.Cross(d - c, a - c);
+                var d4 = Vec2.Cross(d - c, b - c);
+                // crossing, or one edge ending on the other (parallel ones are left to their neighbours)
+                if (Math.Abs(d3 - d4) < 1e-9 || Math.Abs(d1 - d2) < 1e-9) continue;
+                var t = d3 / (d3 - d4);
+                var u = d1 / (d1 - d2);
+                if (t < -1e-7 || t > 1 + 1e-7 || u < -1e-7 || u > 1 + 1e-7) continue;
+                if (t < at) (at, first) = (t, j);
+            }
+            if (first < 0)
+            {
+                i++;
+                continue;
+            }
+            var x = Vec2.Lerp(a, b, at);
+            var loop = pts.GetRange(i + 1, first - i);
+            loop.Insert(0, x);
+            var rest = pts.GetRange(0, i + 1);
+            if (Vec2.Distance(rest[^1], x) > 1e-7) rest.Add(x);
+            var after = pts.GetRange(first + 1, n - first - 1);
+            if (after.Count > 0 && Vec2.Distance(after[0], x) <= 1e-7) after.RemoveAt(0);
+            rest.AddRange(after);
+            var keepRest = Area(loop) <= Area(rest);
+            pts.Clear();
+            pts.AddRange(keepRest ? rest : loop);
+            // edges before i were checked already; the new ones are parts of old ones
+            if (!keepRest) i = 0;
+        }
     }
 }

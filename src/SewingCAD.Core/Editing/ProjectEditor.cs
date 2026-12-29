@@ -30,6 +30,11 @@ public static partial class ProjectEditor
             throw new EditException(CoreText.F("Invalid formula for {0}: {1}", CoreText.T(what), error));
     }
 
+    private static void RequirePossible(string measurement, double value)
+    {
+        if (!MeasurementRange.IsPossible(value)) throw new EditException(MeasurementRange.Problem(null, measurement, value)!);
+    }
+
     private static bool NameTaken(Project p, string name) =>
         p.Measurements.Any(m => m.Name == name) || p.Variables.Any(v => v.Name == name);
 
@@ -38,6 +43,7 @@ public static partial class ProjectEditor
     public static Measurement SetMeasurement(Project p, string name, double value, string? description = null)
     {
         RequireName(name, "measurement");
+        RequirePossible(name, value);
         var m = p.Measurements.FirstOrDefault(x => x.Name == name);
         if (m == null)
         {
@@ -80,18 +86,19 @@ public static partial class ProjectEditor
     public static MeasurementProfile SetProfile(Project p, string name, IReadOnlyDictionary<string, double> values, bool activate = false)
     {
         if (string.IsNullOrWhiteSpace(name)) throw new EditException(CoreText.T("Profile name is required"));
+        foreach (var kv in values)
+        {
+            if (p.Measurements.All(m => m.Name != kv.Key))
+                throw new EditException(CoreText.F("Unknown measurement '{0}'", kv.Key));
+            RequirePossible(kv.Key, kv.Value);
+        }
         var profile = p.FindProfile(name);
         if (profile == null)
         {
             profile = new MeasurementProfile { Name = name };
             p.Profiles.Add(profile);
         }
-        foreach (var kv in values)
-        {
-            if (p.Measurements.All(m => m.Name != kv.Key))
-                throw new EditException(CoreText.F("Unknown measurement '{0}'", kv.Key));
-            profile.Values[kv.Key] = kv.Value;
-        }
+        foreach (var kv in values) profile.Values[kv.Key] = kv.Value;
         if (activate) p.ActiveProfile = name;
         return profile;
     }

@@ -7,7 +7,22 @@ namespace SewingCAD.Core.Evaluation;
 
 public sealed record EvaluationError(string Location, string Message)
 {
+    /// <summary>The formula that failed, see <see cref="FormulaKey"/>.</summary>
+    public string? Key { get; init; }
+    /// <summary>The name that is not a measurement, variable or point, when that is the reason.</summary>
+    public string? UnknownName { get; init; }
+
     public override string ToString() => $"{Location}: {Message}";
+}
+
+/// <summary>Identifies a formula of the project, to show an error at the field it was typed in.</summary>
+public static class FormulaKey
+{
+    public static string Variable(string name) => "var:" + name;
+    /// <param name="axis">'x' or 'y'.</param>
+    public static string Point(string pieceId, string point, char axis) => $"pt:{pieceId}:{point}.{axis}";
+    public static string SeamAllowance(string pieceId) => "sa:" + pieceId;
+    public static string EdgeSeamAllowance(string pieceId, int edge) => $"sa:{pieceId}:{edge}";
 }
 
 public sealed class EvaluatedSegment
@@ -29,11 +44,14 @@ public sealed class EvaluatedPiece
     public List<Vec2> SeamLine { get; set; } = [];
     /// <summary>Closed cutting line (seam line + allowances).</summary>
     public List<Vec2> CutLine { get; set; } = [];
+    /// <summary>What is wrong in this piece itself.</summary>
     public List<EvaluationError> Errors { get; } = [];
+    /// <summary>Formulas that fail only because they use a value listed as an error elsewhere.</summary>
+    public List<EvaluationError> DerivedErrors { get; } = [];
     public Rect Bounds => Rect.FromPoints(CutLine.Count > 0 ? CutLine : Points.Values);
     public double Area => SeamLine.Count > 2 ? Polygon.Area(SeamLine) : 0;
     public double CutArea => CutLine.Count > 2 ? Polygon.Area(CutLine) : 0;
-    public bool IsValid => Errors.Count == 0 && SeamLine.Count >= 3;
+    public bool IsValid => Errors.Count == 0 && DerivedErrors.Count == 0 && SeamLine.Count >= 3;
 }
 
 public sealed class EvaluatedProject
@@ -44,7 +62,11 @@ public sealed class EvaluatedProject
     public Dictionary<string, double> Values { get; } = new(StringComparer.Ordinal);
     public List<EvaluatedPiece> Pieces { get; } = [];
     public List<EvaluationError> Errors { get; } = [];
+    /// <summary>The causes; formulas that merely use a broken value are not repeated (<see cref="EvaluatedPiece.DerivedErrors"/>).</summary>
     public IEnumerable<EvaluationError> AllErrors => Errors.Concat(Pieces.SelectMany(p => p.Errors));
+
+    /// <summary>What is wrong with one formula (see <see cref="FormulaKey"/>), or null.</summary>
+    public string? ErrorAt(string key) => AllErrors.FirstOrDefault(e => e.Key == key)?.Message;
 
     public EvaluatedPiece? Piece(string idOrName) =>
         Pieces.FirstOrDefault(p => p.Source.Id == idOrName) ?? Pieces.FirstOrDefault(p => p.Source.Name == idOrName);
@@ -82,14 +104,44 @@ public static class ProjectEvaluator
             }
             catch (ExpressionException ex)
             {
-                result.Errors.Add(new EvaluationError(CoreText.F("Variable {0}", variable.Name), ex.Message));
+                var key = FormulaKey.Variable(variable.Name);
+                if (IsCause(ex, key)) result.Errors.Add(Error(CoreText.F("Variable {0}", variable.Name), ex, key));
             }
         }
 
         foreach (var piece in project.Pieces)
             result.Pieces.Add(EvaluatePiece(piece, scope));
 
+        foreach (var acc in project.Accessories)
+            if (project.FindPiece(acc.PieceId) is { } owner) CheckAccessory(acc, owner, scope, result.Errors);
+
         return result;
+    }
+
+    /// <summary>False when the formula fails only because it uses the value of another broken formula.</summary>
+    private static bool IsCause(ExpressionException ex, string key) => ex.Origin == null || ex.Origin == key;
+
+    private static EvaluationError Error(string location, ExpressionException ex, string? key = null) =>
+        new(location, ex.Message) { Key = key, UnknownName = ex.UnknownName };
+
+    private static void Report(EvaluatedPiece ev, string location, ExpressionException ex, string key) =>
+        (IsCause(ex, key) ? ev.Errors : ev.DerivedErrors).Add(Error(location, ex, key));
+    /// <summary>A notion with a broken position is simply not drawn, so its formulas are reported.</summary>
+    private static void CheckAccessory(Accessory acc, Piece owner, Scope scope, List<EvaluationError> errors)
+    {
+        foreach (var (axis, formula) in new[] { ("x", acc.X), ("y", acc.Y), ("x2", acc.X2), ("y2", acc.Y2) })
+        {
+            if (formula == null) continue;
+            try
+            {
+                scope.Eval(formula, owner);
+            }
+            catch (ExpressionException ex)
+            {
+                var location = $"{owner.Name}, {(acc.Name.Length > 0 ? acc.Name : acc.Type)}.{axis}";
+                if (IsCause(ex, location)) errors.Add(Error(location, ex, location));
+            }
+        }
     }
 
     private static EvaluatedPiece EvaluatePiece(Piece piece, Scope scope)
@@ -97,14 +149,21 @@ public static class ProjectEvaluator
         var ev = new EvaluatedPiece { Source = piece };
         foreach (var p in piece.Points)
         {
-            try
+            // both coordinates are tried, so that every wrong formula is listed
+            double? Axis(char axis)
             {
-                ev.Points[p.Name] = scope.EvalPoint(piece, p);
+                try
+                {
+                    return scope.Coord(piece, p, axis);
+                }
+                catch (ExpressionException ex)
+                {
+                    Report(ev, $"{piece.Name}.{p.Name}.{axis}", ex, FormulaKey.Point(piece.Id, p.Name, axis));
+                    return null;
+                }
             }
-            catch (ExpressionException ex)
-            {
-                ev.Errors.Add(new EvaluationError($"{piece.Name}.{p.Name}", ex.Message));
-            }
+            var (x, y) = (Axis('x'), Axis('y'));
+            if (x != null && y != null) ev.Points[p.Name] = new Vec2(x.Value, y.Value);
         }
 
         double defaultSa;
@@ -114,7 +173,7 @@ public static class ProjectEvaluator
         }
         catch (ExpressionException ex)
         {
-            ev.Errors.Add(new EvaluationError(CoreText.F("{0} seam allowance", piece.Name), ex.Message));
+            Report(ev, CoreText.F("{0} seam allowance", piece.Name), ex, FormulaKey.SeamAllowance(piece.Id));
             defaultSa = 1;
         }
 
@@ -133,7 +192,7 @@ public static class ProjectEvaluator
                 }
                 catch (ExpressionException ex)
                 {
-                    ev.Errors.Add(new EvaluationError(CoreText.F("{0} edge {1} seam allowance", piece.Name, i + 1), ex.Message));
+                    Report(ev, CoreText.F("{0} edge {1} seam allowance", piece.Name, i + 1), ex, FormulaKey.EdgeSeamAllowance(piece.Id, i));
                 }
             }
             ev.Edges.Add(new EvaluatedSegment { Source = seg, Points = flat, SeamAllowance = Math.Max(0, sa) });
@@ -200,7 +259,9 @@ public static class ProjectEvaluator
         }
         catch (ExpressionException ex)
         {
-            ev.Errors.Add(new EvaluationError(location, ex.Message));
+            // a point that exists has its own error
+            var broken = new[] { seg.From, seg.To, seg.Control1, seg.Control2 }.Any(n => n != null && !ev.Points.ContainsKey(n) && ev.Source.FindPoint(n) != null);
+            (broken ? ev.DerivedErrors : ev.Errors).Add(Error(location, ex));
             return null;
         }
     }
@@ -245,6 +306,7 @@ public static class ProjectEvaluator
         private readonly Dictionary<string, double> _measurements = new(StringComparer.Ordinal);
         private readonly Dictionary<string, Variable> _variables = new(StringComparer.Ordinal);
         private readonly Dictionary<string, double> _cache = new(StringComparer.Ordinal);
+        private readonly Dictionary<string, ExpressionException> _failed = new(StringComparer.Ordinal);
         private readonly HashSet<string> _inProgress = new(StringComparer.Ordinal);
 
         public Scope(Project project, IReadOnlyDictionary<string, double>? overrides)
@@ -263,35 +325,46 @@ public static class ProjectEvaluator
 
         public double Eval(string formula, Piece? piece) => Expression.Parse(formula).Evaluate(new Resolver(this, piece));
 
-        public double EvalVariable(Variable v) => Cached("var:" + v.Name, () => Eval(v.Formula, null));
+        public double EvalVariable(Variable v) => Cached(FormulaKey.Variable(v.Name), () => Eval(v.Formula, null));
 
         public Vec2 EvalPoint(Piece piece, PatternPoint p) =>
             new(Coord(piece, p, 'x'), Coord(piece, p, 'y'));
 
-        private double Coord(Piece piece, PatternPoint p, char axis) =>
-            Cached($"pt:{piece.Id}:{p.Name}.{axis}", () => Eval(axis == 'x' ? p.X : p.Y, piece));
+        public double Coord(Piece piece, PatternPoint p, char axis) =>
+            Cached(FormulaKey.Point(piece.Id, p.Name, axis), () => Eval(axis == 'x' ? p.X : p.Y, piece));
 
         private Piece? FindPiece(string idOrName) =>
             _project.Pieces.FirstOrDefault(x => x.Id == idOrName)
             ?? _project.Pieces.FirstOrDefault(x => x.Name.Replace(" ", "") == idOrName);
 
-        private double EdgeLength(Piece piece, Segment seg) => Cached($"len:{piece.Id}:{seg.From}", () =>
+        private double EdgeLength(Piece piece, Segment seg) => Cached($"{EdgeLengthKey}{piece.Id}:{seg.From}", () =>
         {
             Vec2 Get(string? name) => EvalPoint(piece, piece.FindPoint(name ?? "") ?? throw new ExpressionException(CoreText.F("Unknown point '{0}'", name)));
             return Polygon.Length(FlattenPoints(seg, Get), false);
         });
 
+        /// <summary>An edge length is not a formula of its own: its failure belongs to the formula that uses it.</summary>
+        private const string EdgeLengthKey = "len:";
+
         private double Cached(string key, Func<double> compute)
         {
             if (_cache.TryGetValue(key, out var v)) return v;
+            if (_failed.TryGetValue(key, out var failure)) throw failure;
+            var origin = key.StartsWith(EdgeLengthKey, StringComparison.Ordinal) ? null : key;
             if (!_inProgress.Add(key))
-                throw new ExpressionException(CoreText.F("Circular reference involving '{0}'", key[(key.IndexOf(':') + 1)..]));
+                throw new ExpressionException(CoreText.F("Circular reference involving '{0}'", key[(key.IndexOf(':') + 1)..])) { Origin = origin };
             try
             {
                 v = compute();
                 if (double.IsNaN(v) || double.IsInfinity(v)) throw new ExpressionException(CoreText.T("Result is not a finite number"));
                 _cache[key] = v;
                 return v;
+            }
+            catch (ExpressionException ex)
+            {
+                ex.Origin ??= origin;
+                _failed[key] = ex;
+                throw;
             }
             finally
             {
@@ -329,8 +402,28 @@ public static class ProjectEvaluator
                     var other = scope.FindPiece(parts[0]);
                     if (other != null) return TryPoint(other, parts[1], parts[2], out value);
                 }
+                if (Suggest(parts) is { } hint)
+                    throw new ExpressionException(CoreText.F("Unknown identifier '{0}' – did you mean '{1}'?", identifier, hint));
                 value = 0;
                 return false;
+            }
+
+            /// <summary>The known name closest to an unknown one ("waist" in a project that calls it "talia").</summary>
+            private string? Suggest(string[] parts)
+            {
+                if (parts.Length == 1)
+                    return parts[0].Equals("pi", StringComparison.OrdinalIgnoreCase) ? null : NameHint.Nearest(parts[0], scope._measurements.Keys.Concat(scope._variables.Keys));
+                if (parts.Length > 3 || !(IsAxis(parts[^1]) || parts[^1] == "len")) return null;
+                var prefix = "";
+                var owner = piece;
+                if (parts.Length == 3)
+                {
+                    owner = scope.FindPiece(parts[0]);
+                    if (owner == null)
+                        return NameHint.Nearest(parts[0], scope._project.Pieces.Select(x => x.Id)) is { } id ? $"{id}.{parts[1]}.{parts[2]}" : null;
+                    prefix = parts[0] + ".";
+                }
+                return owner != null && NameHint.Nearest(parts[^2], owner.Points.Select(x => x.Name)) is { } point ? $"{prefix}{point}.{parts[^1]}" : null;
             }
 
             private static bool IsAxis(string s) => s is "x" or "y" or "X" or "Y";

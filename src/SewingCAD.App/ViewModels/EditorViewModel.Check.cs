@@ -87,7 +87,12 @@ public partial class EditorViewModel
             HighlightSeam(issue.SeamId);
             if (Seams.FirstOrDefault(s => s.IsHighlighted) is { } row) SeamShown?.Invoke(this, row);
         }
-        else SideTabIndex = issue.Kind == IssueKind.SizeMeasurements ? 1 : 0;
+        else
+        {
+            // measurements and variables are on the second tab
+            var measurement = issue.Kind is IssueKind.SizeMeasurements or IssueKind.MeasurementRange or IssueKind.MeasurementValue;
+            SideTabIndex = measurement || issue.Kind == IssueKind.Formula && issue.PieceId == null ? 1 : 0;
+        }
     }
 
     /// <summary>Asks the view to scroll a seam card into view.</summary>

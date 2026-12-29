@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
 using SewingCAD.App.ViewModels;
 using SewingCAD.App.Views;
 
@@ -30,9 +31,29 @@ public partial class App : Application
             }
             var vm = new MainViewModel();
             desktop.MainWindow = new MainWindow { DataContext = vm };
+            CatchUnexpectedErrors(vm);
+            // other threads: the process ends, but the work is kept
+            AppDomain.CurrentDomain.UnhandledException += (_, _) => vm.TryWriteRecovery();
             var file = StartupArgs.FirstOrDefault(a => !a.StartsWith('-') && File.Exists(a));
             if (file != null) vm.OpenFile(file);
         }
         base.OnFrameworkInitializationCompleted();
+    }
+
+    /// <summary>An error in an event handler or a command is reported and the app goes on. Returns how to stop that.</summary>
+    public static Action CatchUnexpectedErrors(MainViewModel vm)
+    {
+        void Handle(object? sender, DispatcherUnhandledExceptionEventArgs e)
+        {
+            if (e.Exception is OutOfMemoryException)
+            {
+                vm.TryWriteRecovery();
+                return;
+            }
+            e.Handled = true;
+            _ = vm.ReportUnexpectedErrorAsync(e.Exception);
+        }
+        Dispatcher.UIThread.UnhandledException += Handle;
+        return () => Dispatcher.UIThread.UnhandledException -= Handle;
     }
 }

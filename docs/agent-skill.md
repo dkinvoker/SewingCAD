@@ -13,17 +13,23 @@ Use this skill when the user asks to design, draft, grade, modify or document a 
 
 1. **Start**: call `get_guide` once. For a garment type that exists among the samples, call `list_samples` and
    `open_sample` (e.g. `mens-shirt`, `mens-jeans`, `mens-hoodie`, `womens-a-line-skirt`) and either adapt it or study its
-   pieces with `get_project` – proven drafting is better than inventing from scratch. Otherwise `new_project(path,
+   pieces with `get_piece` – proven drafting is better than inventing from scratch. Otherwise `new_project(path,
    name, audience, language)` – always give a file path so the work is saved (and the open editor reloads it live).
+   Existing files are only replaced with `overwrite: true`; a mistake is taken back with `undo`.
+   With `language: "pl"` (and in every sample) measurements and variables have Polish names – `klatka`, `talia`,
+   `biodra`, `luz`; `get_guide` lists the pairs. The English formulas below then need those names.
 2. **Measurements**: keep the standard measurements; set the user's values with `set_measurement` or add a profile per
    person/size with `set_profile` + `set_active_profile`. Put ease, lengths and derived sizes into **variables**
    (`set_variable`, e.g. `q = chest/4 + ease`) so the pattern stays parametric.
-3. **Pieces**: draft half pieces with the **centre line at x = 0** (side seam at positive x, y down from the neck
+3. **Pieces**: when a basic shape fits, start from blocks: `list_blocks`, then `insert_block` (`bodice-front`,
+   `bodice-back`, then `sleeve`; `trouser-front` / `-back`; `skirt` / `skirt-back`). The answer lists the numbered edges
+   for `add_seam`. Adjust their variables and points instead of drafting from zero.
+   Otherwise draft half pieces with the **centre line at x = 0** (side seam at positive x, y down from the neck
    base or waist). Use `set_points` with formulas only (never hard-code sizes that depend on the body), `set_outline`,
    then `set_edge` for curves (necklines, armholes, crotch, hems) and fold edges, per-edge seam allowances (hems 2–4 cm),
    `set_markings` for notches and the grainline, `add_segment(internal: true)` for darts, pockets, fold lines.
    Set `cutCount`, `cutOnFold` / `mirroredPair` and 3D placement with `set_piece_properties` (region, top, offset,
-   folded for rib bands/cuffs/waistbands; waist ≈ 45 cm below the neck base for men, 41 for women).
+   folded for rib bands/cuffs/waistbands; blocks hang at the right height by themselves, elsewhere waist ≈ 45 cm below the neck base for men, 41 for women).
    Not a garment (bag, pouch, pillow, toy, blanket)? `set_project_info(kind: "object")`: no mannequin, a piece cut 2×
    is front + back, only listed seams are sewn (same edge = front↔back, two edges of one piece = boxed corner),
    handles get region `strap` with `offset` = distance of the ends from the middle.
@@ -33,7 +39,8 @@ Use this skill when the user asks to design, draft, grade, modify or document a 
    `add_accessory` for buttons (use `count` with x2/y2 to space them), zippers, rivets, patches, drawstrings, labels…
 5. **Seams**: `add_seam` for every seam with thread colour and topstitching rows; `moreA` / `moreB` continue a side on
    further edges (waistband to front + back), `ease` is an intended difference (cm or `-15%`). Draft bands and sleeve
-   caps from edge lengths (`front.SH.len`), then run `check_pattern`: it must report no issues in any size.
+   caps from edge lengths (`front.SH.len`). The answer compares the two lengths; correct a wrong seam with `update_seam`
+   (edges, ease, thread) or `remove_seam` instead of adding another – an edge is sewn once. Then run `check_pattern`: it must report no issues in any size.
 6. **Embroidery**: `add_text_embroidery` for lettering/monograms, `add_embroidery_stroke` for shapes (satin, chain,
    stem, running, cross, french-knot, fill). Coordinates are piece cm.
 7. **Instructions**: `add_instruction_step` in sewing order (cutting & interfacing → darts/pockets → shoulders →
@@ -41,10 +48,18 @@ Use this skill when the user asks to design, draft, grade, modify or document a 
    list the pieces of each step and use `set_step_pose` to turn or pull pieces away when it clarifies the step.
    Fill the project description (`set_project_info`) with materials, quantities and fitting notes.
 8. **Check visually**: `render_preview(path, view="pattern")` and `render_preview(path, view="3d", angle=20 / 200)` and look at
-   the PNG images; fix gaps, overlaps or wrong placements before finishing. `evaluate` must report no problems.
+   the PNG images; fix gaps, overlaps or wrong placements before finishing. `check_pattern` must report no issues.
 9. **Deliver**: `save_project`; `export_pdf` (1:1 tiled pattern for the chosen profile, or `nested=true` for all sizes on one sheet), `export_projector_pdf` (cutting with a projector), `export_dxf` (plotters, cutting machines), `export_booklet_pdf`
    (illustrated booklet with cutting plan and shopping list) and `get_shopping_list` when the user wants to buy
    materials. Tell the user where the files are and which measurements/profile were used.
+
+## Working with the tools
+
+- Group edits with `batch`: `[{"tool": "set_point", "args": {…}}, …]` is applied completely or not at all.
+- `get_project` is a short overview, `get_piece` one piece in full; `detail: "full"` returns everything and is long.
+- A failed call returns `ok: false` with the reason and changes nothing; `problems` lists formulas that do not work yet.
+- A note that the file "was changed outside this session" means the user edited it in the app: read the pieces again
+  before you go on. Never overwrite the user's version without asking.
 
 ## Rules of thumb
 

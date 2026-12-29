@@ -47,6 +47,10 @@ public sealed partial class EditorViewModel : ViewModelBase
     /// <summary>Pointer position on the canvas in the coordinates of the selected piece (as used in point formulas).</summary>
     [ObservableProperty] private string _cursorPosition = "";
 
+    // the boxes of the old tab disappear together with what is typed in them
+    partial void OnSelectedTabIndexChanging(int value) => CommitPendingEdits();
+    partial void OnSideTabIndexChanging(int value) => CommitPendingEdits();
+
     [RelayCommand]
     private void SelectTab(string index)
     {
@@ -212,16 +216,16 @@ public sealed partial class EditorViewModel : ViewModelBase
     [RelayCommand]
     private async Task SavePreviewImage()
     {
-        var path = await Main.Dialogs.SaveFileAsync(L["SaveImage"], SafeFileName(Project.Name) + "-3d.png", ".png", "PNG");
+        var path = await AskExportPath("SaveImage", "-3d", ".png", "PNG");
         if (path == null) return;
-        var png = Core.Rendering.GarmentRenderer.Render(Project, new Core.Rendering.GarmentRenderOptions
+        var project = ProjectSerializer.Clone(Project);
+        var options = new Core.Rendering.GarmentRenderOptions
         {
             Width = 1600, Height = 2000, Angle = PreviewAngle, Elevation = PreviewElevation, Zoom = PreviewZoom,
             ShowMannequin = PreviewShowMannequin, ShowSeams = PreviewShowSeams,
             ShowAccessories = PreviewShowAccessories, ShowEmbroidery = PreviewShowEmbroidery,
-        }).ToPng();
-        await File.WriteAllBytesAsync(path, png);
-        Status = Loc.Instance.Format("ExportedTo", path);
+        };
+        await TryExportAsync(path, file => File.WriteAllBytes(file, Core.Rendering.GarmentRenderer.Render(project, options).ToPng()));
     }
     public static IReadOnlyList<string> AudienceList { get; } = ["men", "women", "unisex", "kids"];
 
@@ -374,10 +378,18 @@ public sealed partial class EditorViewModel : ViewModelBase
         }
         catch (Exception ex) when (ex is EditException or ExpressionException or ArgumentException)
         {
-            // restore model (edit may have partially applied)
-            Project = ProjectSerializer.Deserialize(snapshot);
-            Status = ex.Message;
-            RefreshAfterEdit();
+            if (ProjectSerializer.Serialize(Project) != snapshot)
+            {
+                // restore the model (the edit was partially applied) and keep the selection
+                var (piece, point, edge, step) = (CurrentPiece?.Id, SelectedPointName, SelectedEdgeIndex, SelectedStepModelIndex);
+                Project = ProjectSerializer.Deserialize(snapshot);
+                RefreshAfterEdit();
+                if (Pieces.FirstOrDefault(p => p.Model.Id == piece) is { } row) SelectedPiece = row;
+                (SelectedPointName, SelectedEdgeIndex) = (point, edge);
+                if (step >= 0 && step < Steps.Count) SelectedStep = Steps[step];
+            }
+            else RebuildAll(); // the controls show the old value again
+            ShowError(ex.Message);
             return false;
         }
 
@@ -573,6 +585,7 @@ public sealed partial class EditorViewModel : ViewModelBase
     [RelayCommand]
     public async Task<bool> Save()
     {
+        CommitPendingEdits();
         if (FilePath == null) return await SaveAs();
         return SaveTo(FilePath);
     }
@@ -580,6 +593,7 @@ public sealed partial class EditorViewModel : ViewModelBase
     [RelayCommand]
     public async Task<bool> SaveAs()
     {
+        CommitPendingEdits();
         var path = await Main.Dialogs.SaveFileAsync(L["SaveProject"], SafeFileName(Project.Name) + Project.FileExtension, Project.FileExtension, "SewingCAD");
         return path != null && SaveTo(path);
     }
@@ -599,7 +613,7 @@ public sealed partial class EditorViewModel : ViewModelBase
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Status = ex.Message;
+            ShowError(FileProblem(path, SafeFile.IsLocked(path, replacing: true) ? new SafeFile.LockedException(path) : ex));
             return false;
         }
     }
@@ -635,84 +649,86 @@ public sealed partial class EditorViewModel : ViewModelBase
     [RelayCommand]
     private async Task ExportPdf()
     {
-        var path = await Main.Dialogs.SaveFileAsync(L["ExportPdf"], SafeFileName(Project.Name) + ".pdf", ".pdf", "PDF");
+        var path = await AskExportPath("ExportPdf", "", ".pdf", "PDF");
         if (path == null) return;
         ExportPdfTo(path);
     }
 
-    public void ExportPdfTo(string path)
-    {
-        PrintExporter.Save(Evaluated, path, BuildPrintOptions());
-        Status = Loc.Instance.Format("ExportedTo", path);
-    }
+    public bool ExportPdfTo(string path) => TryExport(path, file => PrintExporter.Save(Evaluated, file, BuildPrintOptions()));
 
     [RelayCommand]
     private async Task ExportSvg()
     {
-        var path = await Main.Dialogs.SaveFileAsync(L["ExportSvg"], SafeFileName(Project.Name) + ".svg", ".svg", "SVG");
+        var path = await AskExportPath("ExportSvg", "", ".svg", "SVG");
         if (path == null) return;
         var render = new RenderOptions { Title = Project.Name };
-        SvgExporter.Save(NestSizes && CanNestSizes ? NestedSizes.Render(NestedSizes.Evaluate(Project), render) : PatternRenderer.Render(Evaluated, render), path);
-        Status = Loc.Instance.Format("ExportedTo", path);
+        TryExport(path, file => SvgExporter.Save(NestSizes && CanNestSizes
+            ? NestedSizes.Render(NestedSizes.Evaluate(Project), render)
+            : PatternRenderer.Render(Evaluated, render), file));
     }
 
     [RelayCommand]
     private async Task ExportProjector()
     {
-        var path = await Main.Dialogs.SaveFileAsync(L["ExportProjector"], SafeFileName(Project.Name) + "-projektor.pdf", ".pdf", "PDF");
+        var path = await AskExportPath("ExportProjector", "-projektor", ".pdf", "PDF");
         if (path == null) return;
         ExportProjectorTo(path);
     }
 
-    public void ExportProjectorTo(string path)
+    public bool ExportProjectorTo(string path) => TryExport(path, file => ProjectorExporter.Save(Evaluated, file, new ProjectorOptions
     {
-        ProjectorExporter.Save(Evaluated, path, new ProjectorOptions
-        {
-            Dark = ProjectorDark,
-            Language = Loc.Instance.Language,
-            ProfileName = string.IsNullOrEmpty(Project.ActiveProfile) ? null : Project.ActiveProfile,
-        });
-        Status = Loc.Instance.Format("ExportedTo", path);
-    }
+        Dark = ProjectorDark,
+        Language = Loc.Instance.Language,
+        ProfileName = string.IsNullOrEmpty(Project.ActiveProfile) ? null : Project.ActiveProfile,
+    }));
 
     [RelayCommand]
     private async Task ExportDxf()
     {
-        var path = await Main.Dialogs.SaveFileAsync(L["ExportDxf"], SafeFileName(Project.Name) + ".dxf", ".dxf", "DXF");
+        var path = await AskExportPath("ExportDxf", "", ".dxf", "DXF");
         if (path == null) return;
         ExportDxfTo(path);
     }
 
-    public void ExportDxfTo(string path)
-    {
-        DxfExporter.Save(NestSizes && CanNestSizes ? NestedSizes.Evaluate(Project) : [new SizeVariant(Project.ActiveProfile, Evaluated)], path);
-        Status = Loc.Instance.Format("ExportedTo", path);
-    }
+    public bool ExportDxfTo(string path) => TryExport(path, file =>
+        DxfExporter.Save(NestSizes && CanNestSizes ? NestedSizes.Evaluate(Project) : [new SizeVariant(Project.ActiveProfile, Evaluated)], file));
 
     [RelayCommand]
     private async Task ExportBooklet()
     {
-        var path = await Main.Dialogs.SaveFileAsync(L["ExportBooklet"], SafeFileName(Project.Name) + "-instrukcja.pdf", ".pdf", "PDF");
+        var path = await AskExportPath("ExportBooklet", "-instrukcja", ".pdf", "PDF");
         if (path == null) return;
-        Status = L["Working"];
         var project = ProjectSerializer.Clone(Project);
         var options = new BookletOptions
         {
             Language = Loc.Instance.Language,
             ProfileName = string.IsNullOrEmpty(Project.ActiveProfile) ? null : Project.ActiveProfile,
         };
-        await Task.Run(() => BookletExporter.Save(ProjectEvaluator.Evaluate(project), path, options));
-        Status = Loc.Instance.Format("ExportedTo", path);
+        await TryExportAsync(path, file => BookletExporter.Save(ProjectEvaluator.Evaluate(project), file, options));
     }
 
     /// <summary>Generates a temporary PDF and opens it in the system viewer for printing.</summary>
     [RelayCommand]
     private void Print()
     {
-        var path = Path.Combine(Path.GetTempPath(), "SewingCAD", SafeFileName(Project.Name) + "-print.pdf");
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        ExportPdfTo(path);
-        Shell.Open(path);
+        CommitPendingEdits();
+        string path;
+        try
+        {
+            path = SafeFile.NewPrintPath(SafeFileName(Project.Name));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            ShowError(FileProblem(Path.GetTempPath(), ex));
+            return;
+        }
+        if (!ExportPdfTo(path)) return;
+        if (Main.Dialogs.OpenExternally(path)) ShowExported(L["PrintOpened"], path);
+        else
+        {
+            ShowExported(Loc.Instance.Format("NoPdfViewer", path), path);
+            StatusIsError = true;
+        }
     }
 
     public string FabricUsage

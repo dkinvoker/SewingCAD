@@ -3,6 +3,35 @@
 All notable changes to SewingCAD. Versions are `major.minor.build`; the build number is assigned by CI on every push to `main`.
 The newest section is used as the GitHub release notes.
 
+## [0.21] – 2026-12-29
+
+### Added
+- **Printing uses far fewer sheets.** Pieces are nested to fit the paper and blank sheets are not printed: the shirt takes 23 A4
+  sheets instead of 32, the wizard robe 45 instead of 80. Sheets join with diamonds that show the neighbour's number, and
+  a larger map shows piece names and skipped sheets.
+- AI agents can correct and remove seams, sizes and notions, **undo** their edits and make many changes in one
+  all-or-nothing step. MCP: `update_seam`, `remove_seam`, `remove_profile`, `update_accessory`, `get_piece`, `undo`, `batch`.
+- A back block for skirts.
+- *Open folder* appears after an export.
+
+### Improved
+- Enter confirms a typed value; saving, printing, exporting, closing or switching tabs no longer loses what you just typed.
+- Impossible measurements (0, −50, “abc”) are refused with an explanation, unusual ones (860 instead of 86) are marked in red.
+- One mistake in a formula is one entry in the pattern check, and the field that causes it has a red border. The check also
+  finds edges sewn twice, garment parts without seams and notions with a broken position.
+- The printed cover and the sewing booklet are fully translated, use decimal commas in Polish, say how to cut each piece
+  and list only the measurements the pattern uses.
+- An agent's wrong values are refused with the allowed ones, and mistyped names get a suggestion. It reloads a file you
+  changed in the meantime and never replaces an existing one unasked.
+
+### Fixed
+- Exporting to a file open in another program no longer crashes the application. After any unexpected error the application
+  stays open and puts a copy of unsaved work aside.
+- **Decimal commas inside brackets and functions** were misread: `(2,5 + 3)*4`, `sin(22,5)` and `max(2,5; 3)` now work.
+- Damaged project files no longer crash the application, and a seam entered twice no longer breaks the 3D preview.
+- Cutting lines no longer form little loops at tight inner curves; the test square no longer covers the pattern; pieces too
+  wide for the fabric are reported; very long plotter pages open correctly.
+
 ## [0.20] – 2026-12-22
 
 ### Added

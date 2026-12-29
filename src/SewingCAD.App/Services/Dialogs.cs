@@ -13,6 +13,12 @@ public interface IDialogs
     Task<string?> OpenImageAsync();
     /// <summary>"Save changes to …?": true = save, false = don't save, null = cancel.</summary>
     Task<bool?> AskSaveChangesAsync(string documentName);
+    /// <summary>Opens a file in its default program; false when there is none.</summary>
+    bool OpenExternally(string path) => Shell.Open(path);
+    /// <summary>Shows a file in the file manager; false when that is not possible.</summary>
+    bool ShowInFolder(string path) => Shell.ShowInFolder(path);
+    /// <summary>Tells the user about an unexpected error.</summary>
+    Task ShowErrorAsync(string message, string details) => Task.CompletedTask;
 }
 
 public sealed class AvaloniaDialogs : IDialogs
@@ -55,6 +61,11 @@ public sealed class AvaloniaDialogs : IDialogs
         };
     }
 
+    public async Task ShowErrorAsync(string message, string details)
+    {
+        if (Top is Window { IsVisible: true } window) await Views.ConfirmDialog.ShowErrorAsync(window, message, details);
+    }
+
     public async Task<string?> OpenImageAsync()
     {
         if (Top is not { } top) return null;
@@ -70,15 +81,25 @@ public sealed class AvaloniaDialogs : IDialogs
 /// <summary>Opens files/URLs with the OS default handler.</summary>
 public static class Shell
 {
-    public static void Open(string pathOrUrl)
+    /// <summary>False when no program is registered for it.</summary>
+    public static bool Open(string pathOrUrl) => Start(new System.Diagnostics.ProcessStartInfo(pathOrUrl) { UseShellExecute = true });
+
+    /// <summary>Opens the folder of a file, with the file selected where the system can do that.</summary>
+    public static bool ShowInFolder(string path) =>
+        OperatingSystem.IsWindows() && File.Exists(path)
+            ? Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", $"/select,\"{Path.GetFullPath(path)}\""))
+            : Path.GetDirectoryName(Path.GetFullPath(path)) is { } folder && Open(folder);
+
+    private static bool Start(System.Diagnostics.ProcessStartInfo info)
     {
         try
         {
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(pathOrUrl) { UseShellExecute = true });
+            using var _ = System.Diagnostics.Process.Start(info);
+            return true;
         }
         catch (Exception)
         {
-            // ignore: no handler available (e.g. headless tests)
+            return false;
         }
     }
 }

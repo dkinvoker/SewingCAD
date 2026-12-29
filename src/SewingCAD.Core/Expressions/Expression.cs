@@ -7,7 +7,13 @@ namespace SewingCAD.Core.Expressions;
 /// <summary>
 /// Thrown when an expression cannot be parsed or evaluated.
 /// </summary>
-public sealed class ExpressionException(string message) : Exception(message);
+public sealed class ExpressionException(string message) : Exception(message)
+{
+    /// <summary>The name that could not be resolved, when that is the reason.</summary>
+    public string? UnknownName { get; init; }
+    /// <summary>Formula of the project that caused the failure (set by the evaluator); formulas using its value fail with it.</summary>
+    internal string? Origin { get; set; }
+}
 
 /// <summary>
 /// Resolves identifiers (measurements, variables, point coordinates such as <c>A.x</c>) during evaluation.
@@ -22,6 +28,8 @@ public interface IIdentifierResolver
 /// identifiers (letters, digits, '_' and '.', e.g. <c>waist</c>, <c>A.x</c>), and functions:
 /// sqrt, abs, min, max, sin, cos, tan, asin, acos, atan, atan2, round, floor, ceil, pow, hypot, clamp.
 /// Trigonometric functions work in degrees. Constants: pi.
+/// Arguments are separated by ';' or ','. A comma between two digits is a decimal comma (Polish users type 2,5), except in a
+/// call that takes several arguments and has no ';': there max(1,5) means 1 and 5.
 /// </summary>
 public abstract class Expression
 {
@@ -76,6 +84,24 @@ public abstract class Expression
         }
     }
 
+    /// <summary>
+    /// The first call in which a comma between two digits separates arguments although it may have been meant as a decimal
+    /// comma, e.g. "max(2,5)"; null when there is none.
+    /// </summary>
+    public static (string Call, string Left, string Right)? AmbiguousComma(string text)
+    {
+        try
+        {
+            var parser = new Parser(text ?? "");
+            parser.ParseAll();
+            return parser.Ambiguous;
+        }
+        catch (ExpressionException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>Evaluates a constant expression (no identifiers).</summary>
     public static double EvaluateConstant(string text) => Parse(text).Evaluate(EmptyResolver.Instance);
 
@@ -109,7 +135,7 @@ internal sealed class IdentifierNode(string name) : Expression
     {
         if (resolver.TryResolve(Name, out var v)) return v;
         if (Name.Equals("pi", StringComparison.OrdinalIgnoreCase)) return Math.PI;
-        throw new ExpressionException(CoreText.F("Unknown identifier '{0}'", Name));
+        throw new ExpressionException(CoreText.F("Unknown identifier '{0}'", Name)) { UnknownName = Name };
     }
 
     public override void CollectIdentifiers(ISet<string> into)
@@ -193,6 +219,11 @@ internal sealed class FunctionNode(string name, IReadOnlyList<Expression> args) 
         foreach (var a in args) a.CollectIdentifiers(into);
     }
 
+    public static readonly HashSet<string> OneArgument = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "sqrt", "abs", "sin", "cos", "tan", "asin", "acos", "atan", "floor", "ceil",
+    };
+
     public static readonly HashSet<string> Known = new(StringComparer.OrdinalIgnoreCase)
     {
         "sqrt", "abs", "min", "max", "sin", "cos", "tan", "asin", "acos", "atan", "atan2",
@@ -203,6 +234,10 @@ internal sealed class FunctionNode(string name, IReadOnlyList<Expression> args) 
 internal sealed class Parser(string text)
 {
     private int _pos;
+    /// <summary>Whether a comma between two digits separates arguments, for the brackets around the current position.</summary>
+    private bool _commaSeparates;
+
+    public (string Call, string Left, string Right)? Ambiguous { get; private set; }
 
     public Expression ParseAll()
     {
@@ -274,11 +309,14 @@ internal sealed class Parser(string text)
         if (c == '(')
         {
             _pos++;
+            var outer = _commaSeparates;
+            _commaSeparates = false;
             var inner = ParseAdditive();
             Expect(')');
+            _commaSeparates = outer;
             return inner;
         }
-        if (char.IsDigit(c) || (c is '.' or ',' && _pos + 1 < text.Length && char.IsDigit(text[_pos + 1])))
+        if (char.IsDigit(c) || ((c == '.' || c == ',' && !_commaSeparates) && _pos + 1 < text.Length && char.IsDigit(text[_pos + 1])))
             return ParseNumber();
         if (char.IsLetter(c) || c == '_')
         {
@@ -287,7 +325,11 @@ internal sealed class Parser(string text)
             if (Peek('('))
             {
                 if (!FunctionNode.Known.Contains(name)) throw new ExpressionException(CoreText.F("Unknown function '{0}'", name));
+                var start = _pos - name.Length;
                 _pos++;
+                var outer = _commaSeparates;
+                _commaSeparates = CommaSeparates(name, _pos, out var end);
+                if (_commaSeparates) NoteAmbiguity(start, _pos, end);
                 var args = new List<Expression>();
                 SkipWs();
                 if (!Peek(')'))
@@ -305,6 +347,7 @@ internal sealed class Parser(string text)
                     }
                 }
                 Expect(')');
+                _commaSeparates = outer;
                 return new FunctionNode(name, args);
             }
             return new IdentifierNode(name);
@@ -327,7 +370,7 @@ internal sealed class Parser(string text)
             }
             // A comma directly followed by a digit inside a number is treated as a decimal separator
             // (Polish users type 2,5) unless it is used as a function argument separator.
-            else if (c == ',' && !seenDot && _pos + 1 < text.Length && char.IsDigit(text[_pos + 1]) && !InsideFunctionArgs())
+            else if (c == ',' && !seenDot && _pos + 1 < text.Length && char.IsDigit(text[_pos + 1]) && !_commaSeparates)
             {
                 seenDot = true;
                 sb.Append('.');
@@ -338,19 +381,49 @@ internal sealed class Parser(string text)
         return new NumberNode(double.Parse(sb.ToString(), NumberStyles.Float, CultureInfo.InvariantCulture));
     }
 
-    private bool InsideFunctionArgs()
+    /// <summary>
+    /// Decides what "digit,digit" means directly inside the call whose arguments start at <paramref name="from"/>. With a ';'
+    /// in the call, or in a function of one argument, it can only be a decimal comma.
+    /// </summary>
+    private bool CommaSeparates(string name, int from, out int end)
     {
         var depth = 0;
-        for (var i = _pos - 1; i >= 0; i--)
+        var semicolon = false;
+        var lastComma = -1;
+        for (end = from; end < text.Length; end++)
         {
-            if (text[i] == ')') depth++;
-            else if (text[i] == '(')
-            {
-                if (depth == 0) return true;
-                depth--;
-            }
+            var c = text[end];
+            if (c == '(') depth++;
+            else if (c == ')' && depth-- == 0) break;
+            else if (depth == 0 && c == ';') semicolon = true;
+            else if (depth == 0 && c == ',') lastComma = end;
         }
-        return false;
+        if (semicolon || FunctionNode.OneArgument.Contains(name)) return false;
+        if (!name.Equals("round", StringComparison.OrdinalIgnoreCase) || lastComma < 0) return true;
+        // round(x) or round(x, digits): "round(waist/4,1)" rounds to 1 digit, "round(2,5)" and "round(2,5*3)" round 2.5…
+        var number = text[from..lastComma].Trim().TrimStart('-', '+');
+        var digits = text[(lastComma + 1)..end].Trim();
+        return digits.All(char.IsDigit) && !number.All(char.IsDigit);
+    }
+
+    /// <summary>Remembers "digit,digit" directly inside the call, see <see cref="Expression.AmbiguousComma"/>.</summary>
+    private void NoteAmbiguity(int start, int from, int end)
+    {
+        if (Ambiguous != null) return;
+        var depth = 0;
+        for (var i = from; i < end; i++)
+        {
+            if (text[i] == '(') depth++;
+            else if (text[i] == ')') depth--;
+            if (depth != 0 || text[i] != ',' || i + 1 >= end || !char.IsDigit(text[i + 1]) || !char.IsDigit(text[i - 1])) continue;
+            int a = i, b = i + 1;
+            while (a > from && (char.IsDigit(text[a - 1]) || text[a - 1] == '.')) a--;
+            while (b < end && (char.IsDigit(text[b]) || text[b] == '.')) b++;
+            // "B1,5": the digit belongs to a name; "2.5,3": already has a decimal point
+            if (a > from && (char.IsLetter(text[a - 1]) || text[a - 1] == '_') || text[a..i].Contains('.')) continue;
+            Ambiguous = (text[start..Math.Min(end + 1, text.Length)], text[a..i], text[(i + 1)..b]);
+            return;
+        }
     }
 
     private string ParseIdentifier()

@@ -1,3 +1,5 @@
+using SewingCAD.Core.Editing;
+using SewingCAD.Core.Export;
 using SewingCAD.Core.Expressions;
 using SewingCAD.Core.Geometry;
 using SewingCAD.Core.Localization;
@@ -5,13 +7,13 @@ using SewingCAD.Core.Model;
 
 namespace SewingCAD.Core.Evaluation;
 
-public enum IssueKind { Formula, SeamLength, SeamEdge, Outline, FabricWidth, SizeMeasurements, Grainline }
+public enum IssueKind { Formula, SeamLength, SeamEdge, Outline, FabricWidth, SizeMeasurements, Grainline, MeasurementValue, MeasurementRange, Unsewn }
 
 /// <summary>One problem of the pattern, with every size (measurement profile) it occurs in.</summary>
 public sealed record PatternIssue(IssueKind Kind, string Message, string? PieceId, string? SeamId, IReadOnlyList<string> Sizes, bool AllSizes)
 {
     /// <summary>Errors make the pattern unusable; the rest is worth a look before cutting.</summary>
-    public bool IsError => Kind is IssueKind.Formula or IssueKind.SeamEdge or IssueKind.Outline;
+    public bool IsError => Kind is IssueKind.Formula or IssueKind.SeamEdge or IssueKind.Outline or IssueKind.MeasurementValue;
 }
 
 /// <summary>Checks the pattern in the default measurements and in every measurement profile.</summary>
@@ -36,19 +38,18 @@ public static class PatternCheck
         foreach (var (name, profile) in all)
         {
             var ev = EvaluateSize(project, profile);
-            foreach (var e in ev.Errors) Add("f:" + e, IssueKind.Formula, e.ToString(), null, null, name);
-            foreach (var piece in ev.Pieces)
-            {
-                foreach (var e in piece.Errors) Add("f:" + e, IssueKind.Formula, e.ToString(), piece.Source.Id, null, name);
-                CheckPiece(project, piece, name, Add);
-            }
+            CheckFormulas(ev, name, Add);
+            foreach (var m in project.Measurements)
+                if (ev.Values.TryGetValue(m.Name, out var value) && MeasurementRange.Problem(project, m.Name, value) is { } problem)
+                    Add("v:" + m.Name + problem, MeasurementRange.IsPossible(value) ? IssueKind.MeasurementRange : IssueKind.MeasurementValue, problem, null, null, name);
+            foreach (var piece in ev.Pieces) CheckPiece(project, piece, name, Add);
             foreach (var seam in project.Seams)
             {
                 var m = SeamCheck.Measure(ev, seam);
                 if (m.Error != null)
                 {
                     // a broken formula is already listed for its piece
-                    if (seam.AllEdges().All(x => ev.Piece(x.Piece) is { Errors.Count: 0 }) || seam.AllEdges().Any(x => ev.Piece(x.Piece) == null))
+                    if (!m.ErrorIsDerived && seam.AllEdges().All(x => ev.Piece(x.Piece) is { Errors.Count: 0, DerivedErrors.Count: 0 }) || seam.AllEdges().Any(x => ev.Piece(x.Piece) == null))
                         Add("e:" + seam.Id, IssueKind.SeamEdge, $"{seam.Name}: {m.Error}", null, seam.Id, name);
                 }
                 else if (!m.Ok)
@@ -59,6 +60,8 @@ public static class PatternCheck
                 }
             }
         }
+
+        CheckSewing(project, all.Select(a => a.Name).ToList(), Add);
 
         var used = UsedMeasurements(project);
         foreach (var profile in project.Profiles)
@@ -85,6 +88,25 @@ public static class PatternCheck
         return ProjectEvaluator.Evaluate(project, values);
     }
 
+    /// <summary>
+    /// Lists the wrong formulas. A name that no longer exists (a deleted or renamed measurement) is one mistake, however many
+    /// formulas use it.
+    /// </summary>
+    private static void CheckFormulas(EvaluatedProject ev, string size, Action<string, IssueKind, string, string?, string?, string, double> add)
+    {
+        var errors = ev.Errors.Select(e => (Error: e, Piece: (string?)null))
+            .Concat(ev.Pieces.SelectMany(p => p.Errors.Select(e => (Error: e, Piece: (string?)p.Source.Id))));
+        // "A.x" is a point of the piece it is used in; other names are the same everywhere
+        foreach (var same in errors.GroupBy(e => e.Error.UnknownName is not { } name ? e.Error + e.Piece : name.Contains('.') ? name + e.Piece : name))
+        {
+            var (first, piece) = same.First();
+            var places = same.Select(e => e.Error.Location).ToList();
+            var message = places.Count == 1 ? first.ToString()
+                : CoreText.F("{0} – used in {1} places: {2}", first.Message, places.Count, string.Join(", ", places.Take(4)) + (places.Count > 4 ? "…" : ""));
+            add("f:" + message, IssueKind.Formula, message, piece, null, size, 0);
+        }
+    }
+
     private static void CheckPiece(Project project, EvaluatedPiece piece, string size, Action<string, IssueKind, string, string?, string?, string, double> add)
     {
         var src = piece.Source;
@@ -93,9 +115,7 @@ public static class PatternCheck
             add("o:" + src.Id, IssueKind.Outline, CoreText.F("{0}: the outline crosses itself", src.Name), src.Id, null, size, 0);
         if (project.FindMaterial(src.MaterialId) is { Width: > 0 } mat)
         {
-            // pieces may be turned across the fabric only by hand, so compare the smaller dimension
-            var fold = src.CutOnFold || src.Outline.Any(s => s.IsFold);
-            var narrow = Math.Min(piece.Bounds.Width * (fold ? 2 : 1), piece.Bounds.Height);
+            var narrow = AcrossGrain(piece);
             if (narrow > mat.Width)
                 add("w:" + src.Id, IssueKind.FabricWidth, CoreText.F("{0} is wider ({1:0} cm) than the fabric {2} ({3:0} cm)", src.Name, narrow, mat.Name, mat.Width), src.Id, null, size, narrow);
         }
@@ -103,8 +123,44 @@ public static class PatternCheck
             add("g:" + src.Id, IssueKind.Grainline, CoreText.F("{0} has no grain line", src.Name), src.Id, null, size, 0);
     }
 
+    /// <summary>Edges sewn twice and garment parts that no seam holds. Neither depends on the size.</summary>
+    private static void CheckSewing(Project project, List<string> sizes, Action<string, IssueKind, string, string?, string?, string, double> add)
+    {
+        void AddAll(string key, IssueKind kind, string message, string? piece, string? seam)
+        {
+            foreach (var size in sizes) add(key, kind, message, piece, seam, size, 0);
+        }
+
+        foreach (var (first, second, pieceId, edge) in ProjectEditor.EdgesSewnTwice(project))
+            AddAll($"d:{first.Id}:{second.Id}", IssueKind.SeamEdge,
+                CoreText.F("{0}: edge {1} of {2} is already sewn by the seam {3}", second.Name, edge + 1, project.FindPiece(pieceId)?.Name, first.Name), pieceId, second.Id);
+
+        // small parts (pockets, cuffs, linings) may be described in the instructions only; the body of the garment may not
+        var body = project.Pieces.Where(p => p.Outline.Count > 0 && !p.Placement.Hidden
+            && (project.IsObject ? p.Placement.Region is not ("flat" or "strap") : p.Placement.Region is "front" or "back" or "sleeve-left" or "sleeve-right" or "leg-front" or "leg-back" or "hood")).ToList();
+        if (body.Count < 2) return;
+        var sewn = project.Seams.SelectMany(s => s.AllEdges()).Select(e => e.Piece).ToHashSet();
+        foreach (var piece in body.Where(p => !sewn.Contains(p.Id)))
+            AddAll("n:" + piece.Id, IssueKind.Unsewn, CoreText.F("{0} is not sewn to anything (add its seams)", piece.Name), piece.Id, null);
+    }
+
+    /// <summary>
+    /// How much of the fabric width the piece needs: its extent across the grain line (opened up when cut on the fold).
+    /// A piece without a grain line may be turned, so then the smaller side counts.
+    /// </summary>
+    private static double AcrossGrain(EvaluatedPiece piece)
+    {
+        var fold = piece.Source.CutOnFold || piece.Source.Outline.Any(s => s.IsFold);
+        var whole = WholePiece.Of(piece, fold);
+        if (whole.Grainline is not { } g || Vec2.Distance(g.From, g.To) < 1e-6)
+            return Math.Min(whole.Bounds.Width, whole.Bounds.Height);
+        var across = (g.To - g.From).Normalized.Perp;
+        var at = whole.Cut.SelectMany(o => o).Select(q => Vec2.Dot(q, across)).ToList();
+        return at.Count == 0 ? 0 : at.Max() - at.Min();
+    }
+
     /// <summary>Measurements the pattern depends on, directly or through variables.</summary>
-    private static List<string> UsedMeasurements(Project p)
+    internal static List<string> UsedMeasurements(Project p)
     {
         var used = new HashSet<string>();
         var variables = p.Variables.GroupBy(v => v.Name).ToDictionary(g => g.Key, g => g.Last().Formula);
@@ -117,6 +173,9 @@ public static class PatternCheck
         foreach (var piece in p.Pieces)
         {
             Visit(piece.SeamAllowance);
+            // accessory positions count too (they are placed by formulas)
+            foreach (var a in p.Accessories.Where(a => a.PieceId == piece.Id))
+                foreach (var formula in new[] { a.X, a.Y, a.X2, a.Y2 }) Visit(formula);
             foreach (var pt in piece.Points)
             {
                 Visit(pt.X);

@@ -1,3 +1,4 @@
+using SewingCAD.Core.Evaluation;
 using SewingCAD.Core.Localization;
 using SewingCAD.Core.Model;
 
@@ -19,13 +20,14 @@ public static class BlockLibrary
 {
     public static readonly BlockInfo[] All =
     [
-        new("bodice-front", "Bodice front", "Przód korpusu", "Half front from chest, neck and shoulder; cut on fold.", "Połowa przodu z obwodu klatki, szyi i ramienia; krojona z zagięcia."),
-        new("bodice-back", "Bodice back", "Tył korpusu", "Half back with higher neckline; cut on fold.", "Połowa tyłu z wyższym dekoltem; krojona z zagięcia."),
+        new("bodice-front", "Bodice front", "Przód korpusu", "Half front from chest, neck and shoulder; cut on fold.", "Połowa przodu z obwodu klatki, szyi i ramienia; krojona na złożeniu."),
+        new("bodice-back", "Bodice back", "Tył korpusu", "Half back with higher neckline; cut on fold.", "Połowa tyłu z wyższym dekoltem; krojona na złożeniu."),
         new("shirt-front", "Shirt front with placket", "Przód koszuli z listwą", "Front with button extension, cut as a pair.", "Przód z zakładką na guziki, krojony w parze."),
         new("sleeve", "Sleeve", "Rękaw", "Set-in sleeve from upper arm and arm length.", "Rękaw wszywany z obwodu ramienia i długości ręki."),
         new("trouser-front", "Trouser front", "Przód spodni", "Front leg from waist, hip, rise and inseam.", "Przód nogawki z talii, bioder, głębokości siedzenia i długości nogi."),
         new("trouser-back", "Trouser back", "Tył spodni", "Back leg with deeper crotch.", "Tył nogawki z głębszym krokiem."),
-        new("skirt", "Skirt panel", "Panel spódnicy", "A-line half panel with a dart; cut on fold.", "Połowa panelu spódnicy w literę A z zaszewką; krojona z zagięcia."),
+        new("skirt", "Skirt front", "Przód spódnicy", "Half front of an A-line skirt with a dart; cut on fold.", "Połowa przodu spódnicy w literę A z zaszewką; krojona na złożeniu."),
+        new("skirt-back", "Skirt back", "Tył spódnicy", "Half back with a longer dart and a dipped waist; cut on fold.", "Połowa tyłu z dłuższą zaszewką i obniżoną talią; krojona na złożeniu."),
         new("rectangle", "Rectangle", "Prostokąt", "Band, cuff, pocket or any rectangular piece.", "Pasek, mankiet, kieszeń lub inny prostokątny element."),
         new("circle", "Circle / round piece", "Koło", "Round piece (bottom of a bag, patch) from a radius.", "Okrągły element (dno torby, łata) z promienia."),
     ];
@@ -70,6 +72,8 @@ public static class BlockLibrary
         piece.MaterialId = material;
         piece.Id = UniqueId(target, blockId.Replace("-", ""));
         piece.Name = UniqueName(target, pieceName);
+        if (blockId.StartsWith("skirt", StringComparison.Ordinal) || blockId.StartsWith("trouser", StringComparison.Ordinal))
+            piece.Placement.Top = WaistOf(target);
         // place to the right of the existing pieces
         piece.LayoutX = target.Pieces.Count == 0 ? 0 : target.Pieces.Max(p => p.LayoutX) + 70;
         piece.LayoutY = 0;
@@ -90,6 +94,14 @@ public static class BlockLibrary
             if (!Exists(target, v.Name)) target.Variables.Add(v);
         target.Pieces.Add(piece);
         return piece;
+    }
+
+    /// <summary>Distance from the neck base to the waist, where skirts and trousers hang (cm).</summary>
+    private static double WaistOf(Project p)
+    {
+        var name = p.Measurements.FirstOrDefault(m => NameLocalizer.Translate(m.Name, "en") == "backLength")?.Name;
+        if (name != null && ProjectEvaluator.Evaluate(p).Values.GetValueOrDefault(name) is > 0 and var length) return length;
+        return p.Audience == "women" ? 41 : 45;
     }
 
     /// <summary>Formula of half the armhole of the bodice blocks in the project, so that a sleeve cap fits it.</summary>
@@ -119,15 +131,21 @@ public static class BlockLibrary
             case "trouser-back":
                 return Blocks.Trouser(p, "piece", name, material, back: true).Allowance("1").Cut(2, pair: true);
             case "skirt":
+            case "skirt-back":
+            {
+                var back = id == "skirt-back";
+                // the dart opens on the sloping waist line
+                string dartY(string x) => $"W0.y + (WS.y - W0.y)*({x})/WS.x";
                 return Blocks.Piece(p, "piece", name, material)
-                    .Pt("W0", "0", "0").Pt("WS", "waist/4 + dart + 0.5", "-0.8").Pt("H", "hip/4 + 0.5", "20")
+                    .Pt("W0", "0", back ? "0.7" : "0").Pt("WS", "waist/4 + dart + 0.5", "-0.8").Pt("H", "hip/4 + 0.5", "20")
                     .Pt("HM", "hip/4 + flare", "skirtLen").Pt("C0", "0", "skirtLen + 0.5")
                     .Pt("h1", "hip/4 + 0.4", "8", true).Pt("hc", "hip/8 + flare/2", "skirtLen + 1", true)
                     .Outline("W0", "WS", "H", "HM", "C0").Q("WS", "h1").Q("HM", "hc").Fold("C0")
                     .Label("W0", CoreText.T("waist")).Label("WS", CoreText.T("side")).Label("HM", CoreText.T("hem")).Sa("HM", "3")
-                    .Pt("D1", "waist/8 - dart/2", "0").Pt("D2", "waist/8", "10").Pt("D3", "waist/8 + dart/2", "0")
+                    .Pt("D1", "waist/8 - dart/2", dartY("waist/8 - dart/2")).Pt("D2", "waist/8", back ? "13" : "10").Pt("D3", "waist/8 + dart/2", dartY("waist/8 + dart/2"))
                     .Line("D1", "D2").Line("D2", "D3")
-                    .Grain("hip/8", "10", "skirtLen - 8").Place("front").Allowance("1.5");
+                    .Grain("hip/8", "10", "skirtLen - 8").Place(back ? "back" : "front").Allowance("1.5");
+            }
             case "rectangle":
                 return Blocks.Rect(p, "piece", name, material, "30", "10").Allowance("1");
             case "circle":

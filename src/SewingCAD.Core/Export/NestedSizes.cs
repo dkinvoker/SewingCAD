@@ -50,17 +50,12 @@ public static class NestedSizes
     public static Drawing Render(IReadOnlyList<SizeVariant> sizes, RenderOptions? options = null)
     {
         options ??= new RenderOptions();
-        if (sizes.Count == 0) throw new ArgumentException("No sizes to nest.", nameof(sizes));
+        var (legend, pieces) = Parts(sizes, options);
         var drawing = new Drawing();
-        var middle = sizes[sizes.Count / 2].Project;
-        var pieceIds = middle.Pieces.Where(p => p.SeamLine.Count >= 3)
-            .Where(p => options.PieceIds == null || options.PieceIds.Contains(p.Source.Id))
-            .Select(p => p.Source.Id).ToList();
 
         // pack by the union of all sizes, so the biggest size never runs into a neighbour
-        var unions = pieceIds.ToDictionary(id => id, id => Rect.FromPoints(sizes
-            .Select(s => s.Project.Piece(id)).Where(p => p != null && p.CutLine.Count >= 3).SelectMany(p => p!.CutLine)));
-        var offsets = Pack(pieceIds, unions, options);
+        var unions = pieces.ToDictionary(p => p.Id, p => p.Union);
+        var offsets = Pack(pieces.Select(p => p.Id).ToList(), unions, options);
 
         var y0 = 0.0;
         if (!string.IsNullOrEmpty(options.Title))
@@ -69,48 +64,63 @@ public static class NestedSizes
             if (!string.IsNullOrEmpty(options.Subtitle)) drawing.Text(new Vec2(0, 2.2), options.Subtitle, 0.5, "#444444");
             y0 = 3.5;
         }
+        drawing.Items.AddRange(legend.Items.Select(i => PageGrid.Move(i, new Vec2(0, y0))));
+        y0 += 2;
+
+        foreach (var (id, part, _) in pieces)
+            drawing.Items.AddRange(part.Items.Select(i => PageGrid.Move(i, offsets[id] + new Vec2(0, y0))));
+        drawing.Bounds = drawing.ComputeBounds();
+        return drawing;
+    }
+
+    /// <summary>The legend of sizes and every piece (all its sizes on top of each other, in piece coordinates).</summary>
+    internal static (Drawing Legend, List<(string Id, Drawing Drawing, Rect Union)> Pieces) Parts(IReadOnlyList<SizeVariant> sizes, RenderOptions options)
+    {
+        if (sizes.Count == 0) throw new ArgumentException("No sizes to nest.", nameof(sizes));
+        var middle = sizes[sizes.Count / 2].Project;
+
         // legend: one line sample per size
+        var legend = new Drawing();
         for (var i = 0; i < sizes.Count; i++)
         {
             var (color, dash) = StyleOf(i);
-            var x = i * 6.0;
-            drawing.Line([new Vec2(x, y0 + 0.5), new Vec2(x + 3, y0 + 0.5)], false, color, 0.5, dash);
-            drawing.Text(new Vec2(x + 3.4, y0 + 0.7), sizes[i].Name, 0.5, color);
+            var x = i * 3.0;
+            legend.Line([new Vec2(x, 0.5), new Vec2(x + 1.5, 0.5)], false, color, 0.5, dash);
+            legend.Text(new Vec2(x + 1.7, 0.7), sizes[i].Name, 0.5, color);
         }
-        y0 += 2;
 
-        foreach (var id in pieceIds)
+        var pieces = new List<(string, Drawing, Rect)>();
+        foreach (var mid in middle.Pieces.Where(p => p.SeamLine.Count >= 3)
+                     .Where(p => options.PieceIds == null || options.PieceIds.Contains(p.Source.Id)))
         {
-            var offset = offsets[id] + new Vec2(0, y0);
+            var id = mid.Source.Id;
+            var drawing = new Drawing();
+            var union = Rect.FromPoints(sizes.Select(s => s.Project.Piece(id)).Where(p => p != null && p.CutLine.Count >= 3).SelectMany(p => p!.CutLine));
             for (var i = 0; i < sizes.Count; i++)
             {
                 var piece = sizes[i].Project.Piece(id);
                 if (piece == null || piece.CutLine.Count < 3) continue;
                 var (color, dash) = StyleOf(i);
                 var width = i >= Styles.Length ? 0.6 : 0.4;
-                var cut = piece.CutLine.Select(p => p + offset).ToList();
-                drawing.Line(cut, true, color, width, dash);
+                drawing.Line(piece.CutLine, true, color, width, dash);
                 // size name at the lowest point of its cut line (the sizes spread most at the hem)
-                var low = cut.MaxBy(p => p.Y);
+                var low = piece.CutLine.MaxBy(p => p.Y);
                 drawing.Text(low + new Vec2(0.2, -0.15), sizes[i].Name, 0.35, color);
                 foreach (var n in piece.Source.Notches)
-                    if (PatternRenderer.NotchLine(piece, n) is var (from, to)) drawing.Line([from + offset, to + offset], false, color, 0.4);
+                    if (PatternRenderer.NotchLine(piece, n) is var (from, to)) drawing.Line([from, to], false, color, 0.4);
             }
             // grainline and label from the middle size
-            var mid = middle.Piece(id)!;
-            var labelOptions = new RenderOptions { ShowCutLine = false, ShowSeamLine = false, ShowLabels = options.ShowLabels };
+            var labelOptions = new RenderOptions { ShowCutLine = false, ShowSeamLine = false, ShowLabels = options.ShowLabels, Language = options.Language };
             var trimmed = new EvaluatedPiece { Source = mid.Source };
             // notches are drawn per size above, so leave their points out here
             foreach (var kv in mid.Points.Where(kv => !mid.Source.Notches.Contains(kv.Key) || mid.Source.Grainline.Contains(kv.Key)))
                 trimmed.Points[kv.Key] = kv.Value;
             trimmed.SeamLine = mid.SeamLine;
             trimmed.Edges.AddRange(mid.Edges.Where(e => e.Source.IsFold));
-            var sub = new Drawing();
-            PatternRenderer.DrawPiece(sub, middle.Source, trimmed, offset, labelOptions);
-            foreach (var item in sub.Items) drawing.Items.Add(item);
+            PatternRenderer.DrawPiece(drawing, middle.Source, trimmed, new Vec2(0, 0), labelOptions);
+            pieces.Add((id, drawing, union));
         }
-        drawing.Bounds = drawing.ComputeBounds();
-        return drawing;
+        return (legend, pieces);
     }
 
     private static Dictionary<string, Vec2> Pack(List<string> ids, Dictionary<string, Rect> bounds, RenderOptions options)

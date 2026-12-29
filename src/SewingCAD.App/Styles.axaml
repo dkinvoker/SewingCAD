@@ -180,6 +180,13 @@
     <Setter Property="MinHeight" Value="26" />
     <Setter Property="Padding" Value="6,3" />
   </Style>
+  <!-- a value that is refused or a formula that cannot be calculated -->
+  <Style Selector="TextBox.invalid, TextBox.invalid:pointerover, TextBox.invalid:focus">
+    <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}" />
+  </Style>
+  <Style Selector="TextBox.invalid /template/ Border#PART_BorderElement, TextBox.invalid:pointerover /template/ Border#PART_BorderElement, TextBox.invalid:focus /template/ Border#PART_BorderElement">
+    <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}" />
+  </Style>
   <Style Selector="TabControl.side TabItem">
     <Setter Property="FontSize" Value="13" />
     <Setter Property="MinHeight" Value="32" />

@@ -1,0 +1,192 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+using SewingCAD.Core.Editing;
+using SewingCAD.Core.Evaluation;
+using SewingCAD.Core.IO;
+using SewingCAD.Core.Model;
+
+namespace SewingCAD.Mcp;
+
+/// <summary>
+/// State shared by all tool calls of one MCP session: the open project, its file and the undo history.
+/// The file is shared with the desktop app, so it is read again when somebody else has written it.
+/// </summary>
+public sealed class McpSession
+{
+    private const int MaxUndoSteps = 30;
+    /// <summary>Photos are part of the snapshots: older ones are dropped above this many characters.</summary>
+    private const long MaxUndoSize = 100_000_000;
+
+    private readonly List<string> _undo = [];
+    /// <summary>Hash of the file as this session last read or wrote it.</summary>
+    private string? _knownHash;
+    private bool _unsaved;
+
+    public Project? Project { get; private set; }
+    public string? Path { get; private set; }
+    public bool AutoSave { get; set; } = true;
+    /// <summary>The file was changed by someone else while this session had unsaved edits: nothing is written until the agent decides.</summary>
+    public bool Conflict { get; private set; }
+
+    public Project Require() =>
+        Project ?? throw new EditException("No project is open. Call new_project, open_project or open_sample first.");
+
+    /// <summary>"pl" when the project uses Polish measurement names, otherwise "en".</summary>
+    public string Language => Project is { Measurements.Count: > 0 } p && BlockLibrary.UsesPolishNames(p) ? "pl" : "en";
+
+    /// <summary>Reads a project file and proves that it can be evaluated before it replaces anything.</summary>
+    public static Project Load(string path) => Parse(File.ReadAllText(path));
+
+    public static Project Parse(string json)
+    {
+        try
+        {
+            var project = ProjectSerializer.Deserialize(json);
+            ProjectEvaluator.Evaluate(project);
+            foreach (var seam in project.Seams) _ = seam.AllEdges().Count();
+            return project;
+        }
+        catch (Exception ex) when (ex is NullReferenceException or ArgumentException or InvalidOperationException)
+        {
+            throw new InvalidDataException("The project JSON is damaged or incomplete: " + ex.Message);
+        }
+        catch (JsonException ex)
+        {
+            throw new InvalidDataException("Not a valid project JSON: " + ex.Message);
+        }
+    }
+
+    /// <summary>Opens a file.</summary>
+    public void Open(string path)
+    {
+        path = System.IO.Path.GetFullPath(path);
+        var hash = HashFile(path);
+        SetProject(Load(path), path);
+        _knownHash = hash;
+    }
+
+    /// <summary>Makes a project from elsewhere current; with a path it is written there at once.</summary>
+    public void Start(Project project, string? path, bool overwrite)
+    {
+        if (path != null)
+        {
+            path = System.IO.Path.GetFullPath(path);
+            RequireFree(path, overwrite);
+            ProjectSerializer.Save(project, path);
+        }
+        SetProject(project, path);
+        _knownHash = path == null ? null : HashFile(path);
+    }
+
+    private void SetProject(Project project, string? path)
+    {
+        Project = project;
+        Path = path;
+        _undo.Clear();
+        _unsaved = false;
+        Conflict = false;
+    }
+
+    private static void RequireFree(string path, bool overwrite)
+    {
+        if (!overwrite && File.Exists(path)) throw new EditException($"{path} already exists. Choose another path, open_project to edit it, or pass overwrite=true to replace it.");
+    }
+
+    public void Save(string? path, bool overwrite)
+    {
+        var target = path == null ? Path ?? throw new EditException("No path: pass a path") : System.IO.Path.GetFullPath(path);
+        if (target != Path) RequireFree(target, overwrite);
+        else if (Conflict && !overwrite)
+            throw new EditException("The file was changed by someone else meanwhile. open_project takes their version, save_project with overwrite=true keeps yours, another path keeps both.");
+        Path = target;
+        Write();
+    }
+
+    private void Write()
+    {
+        ProjectSerializer.Save(Require(), Path!);
+        _knownHash = HashFile(Path!);
+        _unsaved = false;
+        Conflict = false;
+    }
+
+    /// <summary>
+    /// Runs an edit: all or nothing. The result is evaluated before it is written, so a project that breaks the evaluation
+    /// never reaches the file. The state before the edit becomes an undo step.
+    /// </summary>
+    public (EvaluatedProject Evaluated, bool Saved) Commit(Action edit)
+    {
+        var before = ProjectSerializer.Serialize(Require());
+        EvaluatedProject evaluated;
+        bool saved;
+        var unsaved = _unsaved;
+        try
+        {
+            edit();
+            evaluated = ProjectEvaluator.Evaluate(Require());
+            _unsaved = true;
+            saved = AutoSave && Path != null && !Conflict;
+            if (saved) Write();
+        }
+        catch
+        {
+            Project = ProjectSerializer.Deserialize(before);
+            _unsaved = unsaved;
+            throw;
+        }
+        _undo.Add(before);
+        while (_undo.Count > MaxUndoSteps || _undo.Count > 1 && _undo.Sum(s => (long)s.Length) > MaxUndoSize) _undo.RemoveAt(0);
+        return (evaluated, saved);
+    }
+
+    /// <summary>Replaces the whole project as an ordinary, undoable edit.</summary>
+    public (EvaluatedProject Evaluated, bool Saved) Replace(Project project) => Commit(() => Project = project);
+
+    /// <summary>Goes back over the last edits; returns how many steps are left.</summary>
+    public int Undo(int steps)
+    {
+        Require();
+        if (steps < 1 || steps > _undo.Count)
+            throw new EditException(_undo.Count == 0 ? "Nothing to undo in this session." : $"steps must be 1 to {_undo.Count}");
+        var kept = _undo[..^steps];
+        Replace(ProjectSerializer.Deserialize(_undo[^steps]));
+        _undo.Clear();
+        _undo.AddRange(kept);
+        return kept.Count;
+    }
+
+    /// <summary>
+    /// Takes over a file that was changed outside this session. Returns a note for the agent, or null when nothing changed.
+    /// </summary>
+    public string? Refresh()
+    {
+        if (Path == null || Conflict || !File.Exists(Path)) return null;
+        string hash;
+        try
+        {
+            hash = HashFile(Path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return null; // being written right now: the next call sees it
+        }
+        if (hash == _knownHash) return null;
+        if (!_unsaved)
+        {
+            try
+            {
+                Open(Path);
+                return "Note: the project file was changed outside this session (probably by the user in SewingCAD) and was reloaded before this call. Undo starts anew; re-read what you rely on.";
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+            {
+                Conflict = true;
+                return $"Note: the project file was changed outside this session and cannot be read ({ex.Message}). Your version is kept in memory only; save_project with overwrite=true or another path writes it.";
+            }
+        }
+        Conflict = true;
+        return "Note: the project file was changed outside this session while you had unsaved edits. Nothing is written until you choose: open_project takes the file, save_project with overwrite=true keeps yours, another path keeps both.";
+    }
+
+    private static string HashFile(string path) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
+}

@@ -18,7 +18,7 @@ namespace SewingCAD.UI.Tests;
 
 public class UiTests
 {
-    private static (MainWindow Window, MainViewModel Vm, FakeDialogs Dialogs) Open(string lang = "en")
+    internal static (MainWindow Window, MainViewModel Vm, FakeDialogs Dialogs) Open(string lang = "en")
     {
         var dialogs = new FakeDialogs();
         var vm = new MainViewModel(dialogs, Screenshots.TempSettings()) { Language = lang };
@@ -28,7 +28,7 @@ public class UiTests
         return (window, vm, dialogs);
     }
 
-    private static T Find<T>(Visual root, string name) where T : Control =>
+    internal static T Find<T>(Visual root, string name) where T : Control =>
         root.GetVisualDescendants().OfType<T>().FirstOrDefault(c => c.Name == name)
         ?? throw new InvalidOperationException($"Control '{name}' not found");
 
@@ -38,7 +38,7 @@ public class UiTests
         Dispatcher.UIThread.RunJobs();
     }
 
-    private static void Click(Button b)
+    internal static void Click(Button b)
     {
         if (b.Command != null) b.Command.Execute(b.CommandParameter);
         else b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));

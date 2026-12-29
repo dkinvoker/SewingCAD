@@ -8,6 +8,8 @@ namespace SewingCAD.Core.Evaluation;
 /// garment (a band around it), otherwise of one half.</summary>
 public sealed record SeamLengths(double A, double B, double Ease, bool Whole, string? Error = null)
 {
+    /// <summary>The error is a consequence of another formula that is reported on its own.</summary>
+    public bool ErrorIsDerived { get; init; }
     /// <summary>Difference that is not intended.</summary>
     public double Excess => A - B - Ease;
     public bool Ok => Error == null && Math.Abs(Excess) <= Tolerance;
@@ -65,7 +67,7 @@ public static class SeamCheck
             }
             catch (ExpressionException ex)
             {
-                return new SeamLengths(lenA, lenB, 0, whole, ex.Message);
+                return new SeamLengths(lenA, lenB, 0, whole, ex.Message) { ErrorIsDerived = ex.Origin != null };
             }
         }
         return new SeamLengths(lenA, lenB, ease, whole);
