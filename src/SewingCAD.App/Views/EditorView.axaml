@@ -24,7 +24,8 @@
   </UserControl.KeyBindings>
   <Grid RowDefinitions="Auto,*,Auto">
     <!-- ======================= toolbar ======================= -->
-    <Border Grid.Row="0" Classes="panel" BorderThickness="0,0,0,1" Padding="8,6">
+    <StackPanel Grid.Row="0">
+    <Border Classes="panel" BorderThickness="0,0,0,1" Padding="8,6">
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
           <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T MeasurementsFor}" />
@@ -94,6 +95,16 @@
         </DockPanel>
       </DockPanel>
     </Border>
+
+    <Border Name="ConflictBar" Classes="hint" CornerRadius="0" Padding="12,6" IsVisible="{Binding HasDiskConflict}">
+      <WrapPanel ItemSpacing="8" LineSpacing="4">
+        <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="{l:T DiskConflict}" TextWrapping="Wrap" />
+        <Button Classes="small" Name="LoadFromDiskButton" Content="{l:T ConflictReload}" ToolTip.Tip="{l:T ConflictReloadTip}" Command="{Binding LoadFromDiskCommand}" />
+        <Button Classes="small" Name="KeepMineButton" Content="{l:T ConflictKeep}" ToolTip.Tip="{l:T ConflictKeepTip}" Command="{Binding KeepMineCommand}" />
+        <Button Classes="small" Name="ConflictSaveAsButton" Content="{l:T SaveAs}" Command="{Binding SaveAsCommand}" />
+      </WrapPanel>
+    </Border>
+    </StackPanel>
 
     <!-- ======================= main tabs ======================= -->
     <TabControl Grid.Row="1" Name="MainTabs" SelectedIndex="{Binding SelectedTabIndex}" Padding="0" Margin="8,0,8,0">
@@ -586,8 +597,8 @@
                   <ComboBox Grid.Row="1" Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding Materials}" SelectedItem="{Binding SelectedPiece.Material}">
                     <ComboBox.ItemTemplate><DataTemplate x:DataType="vm:MaterialRow"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
                   </ComboBox>
-                  <TextBlock Grid.Row="2" Classes="muted" VerticalAlignment="Center" Text="{l:T CutCount}" />
-                  <NumericUpDown Grid.Row="2" Grid.Column="1" Classes="small" Minimum="1" Maximum="20" Increment="1" FormatString="0" Value="{Binding SelectedPiece.CutCount}" />
+                  <TextBlock Grid.Row="2" Name="CutCountLabel" Classes="muted" Background="Transparent" VerticalAlignment="Center" Text="{l:T CutCount}" ToolTip.Tip="{l:T CutCountHelp}" />
+                  <NumericUpDown Grid.Row="2" Grid.Column="1" Classes="small" Minimum="1" Maximum="20" Increment="1" FormatString="0" Value="{Binding SelectedPiece.CutCount}" ToolTip.Tip="{l:T CutCountHelp}" />
                   <TextBlock Grid.Row="3" Classes="muted" VerticalAlignment="Center" Text="{l:T SeamAllowance}" />
                   <TextBox Grid.Row="3" Grid.Column="1" Classes="formula" Classes.invalid="{Binding SelectedPiece.HasSeamAllowanceError, FallbackValue=False}" ToolTip.Tip="{Binding SelectedPiece.SeamAllowanceError}" Text="{Binding SelectedPiece.SeamAllowance, UpdateSourceTrigger=LostFocus}" />
                   <WrapPanel Grid.Row="4" Grid.ColumnSpan="2" Orientation="Horizontal" ItemSpacing="12">
@@ -605,15 +616,15 @@
                   <TextBlock Classes="muted" Text="{l:T Name}" />
                   <TextBlock Grid.Column="1" Classes="muted" Text="X" Margin="4,0" />
                   <TextBlock Grid.Column="2" Classes="muted" Text="Y" Margin="4,0" />
-                  <TextBlock Grid.Column="3" Classes="muted" Text="⊿" ToolTip.Tip="{l:T Notch}" />
+                  <TextBlock Grid.Column="3" Name="NotchHeader" Classes="muted" Text="⊿" Background="Transparent" TextAlignment="Center" AutomationProperties.Name="{l:T Notch}" ToolTip.Tip="{l:T NotchHelp}" />
                 </Grid>
                 <ItemsControl ItemsSource="{Binding Points}" Name="PointsList">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:PointRow">
                       <Grid ColumnDefinitions="64,*,*,30,28" Margin="0,1" Opacity="{Binding Opacity}" ToolTip.Tip="{Binding Value}">
                         <TextBox Classes="formula" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" FontWeight="{Binding IsSelected, Converter={x:Static vm:Converters.BoolToBold}}" GotFocus="OnPointFocus" />
-                        <TextBox Grid.Column="1" Classes="formula" Margin="4,0,0,0" Classes.invalid="{Binding HasXError}" ToolTip.Tip="{Binding XError}" Text="{Binding X, UpdateSourceTrigger=LostFocus}" GotFocus="OnPointFocus" />
-                        <TextBox Grid.Column="2" Classes="formula" Margin="4,0,0,0" Classes.invalid="{Binding HasYError}" ToolTip.Tip="{Binding YError}" Text="{Binding Y, UpdateSourceTrigger=LostFocus}" GotFocus="OnPointFocus" />
+                        <TextBox Grid.Column="1" Classes="formula" Margin="4,0,0,0" Classes.invalid="{Binding HasXError}" ToolTip.Tip="{Binding XTip}" Text="{Binding X, UpdateSourceTrigger=LostFocus}" GotFocus="OnPointFocus" />
+                        <TextBox Grid.Column="2" Classes="formula" Margin="4,0,0,0" Classes.invalid="{Binding HasYError}" ToolTip.Tip="{Binding YTip}" Text="{Binding Y, UpdateSourceTrigger=LostFocus}" GotFocus="OnPointFocus" />
                         <CheckBox Grid.Column="3" IsChecked="{Binding IsNotch}" MinWidth="0" Padding="0" Margin="6,0,0,0" ToolTip.Tip="{l:T Notch}" />
                         <Button Grid.Column="4" Classes="toolbar remove" Content="✕" ToolTip.Tip="{l:T Remove}" AutomationProperties.Name="{l:T Remove}" Command="{Binding RemoveCommand}" />
                       </Grid>
