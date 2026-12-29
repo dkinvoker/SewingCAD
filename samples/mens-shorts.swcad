@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 2,
   "summary": "Wakacyjne szorty z lnu z paskiem na gumie i sznurkiem oraz kieszeniami w szwach bocznych.",
-  "description": "# Szorty lniane\n\nPrzewiewne szorty z **lnu**, z paskiem na gumie i ozdobnym sznurkiem. Kieszenie ukryte w szwach bocznych.\n\n## Materia\u0142y\n- len 180 g/m\u00B2, guma 3,5 cm \u00D7 obw\u00F3d talii, sznurek 120 cm.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Len granatowy (150 cm) | 1,2 m | 1,2 m | 1,2 m | 1,2 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Szorty lniane\n\nPrzewiewne szorty z **lnu**, z paskiem na gumie i ozdobnym sznurkiem. Kieszenie ukryte w szwach bocznych.\n\n## Materia\u0142y\n- len 180 g/m\u00B2, guma 3,5 cm \u00D7 obw\u00F3d talii, sznurek 120 cm.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Len granatowy (150 cm) | 1,1 m | 1,2 m | 1,2 m | 1,2 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -92,14 +92,9 @@
       "description": "D\u0142ugo\u015B\u0107 od talii do do\u0142u"
     },
     {
-      "name": "po\u0142Kolana",
-      "formula": "14",
-      "description": "Po\u0142owa szeroko\u015Bci w kolanie"
-    },
-    {
       "name": "po\u0142Do\u0142u",
-      "formula": "14",
-      "description": "Po\u0142owa szeroko\u015Bci do\u0142u"
+      "formula": "udo*0.24",
+      "description": "Po\u0142owa szeroko\u015Bci przodu u do\u0142u"
     },
     {
       "name": "szerPaska",
@@ -228,12 +223,6 @@
           "isConstruction": true
         },
         {
-          "name": "KO",
-          "x": "CR.x \u002B po\u0142Kolana",
-          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B (d\u0142Spodni - g\u0142\u0119boko\u015B\u0107Siedzenia)*0.48",
-          "isConstruction": false
-        },
-        {
           "name": "HO",
           "x": "CR.x \u002B po\u0142Do\u0142u",
           "y": "d\u0142Spodni",
@@ -243,12 +232,6 @@
           "name": "HI",
           "x": "CR.x - po\u0142Do\u0142u",
           "y": "d\u0142Spodni",
-          "isConstruction": false
-        },
-        {
-          "name": "KI",
-          "x": "CR.x - po\u0142Kolana",
-          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B (d\u0142Spodni - g\u0142\u0119boko\u015B\u0107Siedzenia)*0.48",
           "isConstruction": false
         },
         {
@@ -276,9 +259,15 @@
           "isConstruction": true
         },
         {
+          "name": "kc",
+          "x": "CX.x \u002B (HI.y - CX.y)*0.2*tan(2)",
+          "y": "CX.y \u002B (HI.y - CX.y)*0.2",
+          "isConstruction": true
+        },
+        {
           "name": "ki",
-          "x": "CR.x - po\u0142Kolana*1.15",
-          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B 8",
+          "x": "HI.x",
+          "y": "HI.y - (HI.y - CX.y)*0.45",
           "isConstruction": true
         },
         {
@@ -314,13 +303,6 @@
         {
           "kind": "Line",
           "from": "H",
-          "to": "KO",
-          "isFold": false,
-          "label": "bok"
-        },
-        {
-          "kind": "Line",
-          "from": "KO",
           "to": "HO",
           "isFold": false,
           "label": "bok"
@@ -334,17 +316,11 @@
           "label": "d\u00F3\u0142"
         },
         {
-          "kind": "Line",
+          "kind": "Cubic",
           "from": "HI",
-          "to": "KI",
-          "isFold": false,
-          "label": "szew wewn."
-        },
-        {
-          "kind": "Quadratic",
-          "from": "KI",
           "to": "CX",
           "control1": "ki",
+          "control2": "kc",
           "isFold": false,
           "label": "szew wewn."
         },
@@ -366,8 +342,7 @@
       ],
       "internalLines": [],
       "notches": [
-        "H",
-        "KI"
+        "H"
       ],
       "grainline": [
         "G1",
@@ -391,7 +366,7 @@
       "mirroredPair": true,
       "seamAllowance": "1",
       "notes": "",
-      "layoutX": 57,
+      "layoutX": 57.1,
       "layoutY": 7.1,
       "points": [
         {
@@ -419,12 +394,6 @@
           "isConstruction": true
         },
         {
-          "name": "KO",
-          "x": "CR.x \u002B (po\u0142Kolana \u002B 2.7)",
-          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B (d\u0142Spodni - g\u0142\u0119boko\u015B\u0107Siedzenia)*0.48",
-          "isConstruction": false
-        },
-        {
           "name": "HO",
           "x": "CR.x \u002B (po\u0142Do\u0142u \u002B 2.7)",
           "y": "d\u0142Spodni",
@@ -437,15 +406,9 @@
           "isConstruction": false
         },
         {
-          "name": "KI",
-          "x": "CR.x - (po\u0142Kolana \u002B 2.7)",
-          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B (d\u0142Spodni - g\u0142\u0119boko\u015B\u0107Siedzenia)*0.48",
-          "isConstruction": false
-        },
-        {
           "name": "CX",
           "x": "-(biodra/8 \u002B 0.5)",
-          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B 0.7",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B 0.4",
           "isConstruction": false
         },
         {
@@ -463,13 +426,19 @@
         {
           "name": "cc",
           "x": "-1",
-          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B 0.7",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B 0.4",
+          "isConstruction": true
+        },
+        {
+          "name": "kc",
+          "x": "CX.x \u002B (HI.y - CX.y)*0.2*tan(10)",
+          "y": "CX.y \u002B (HI.y - CX.y)*0.2",
           "isConstruction": true
         },
         {
           "name": "ki",
-          "x": "CR.x - (po\u0142Kolana \u002B 2.7)*1.15",
-          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B 8",
+          "x": "HI.x",
+          "y": "HI.y - (HI.y - CX.y)*0.45",
           "isConstruction": true
         },
         {
@@ -505,13 +474,6 @@
         {
           "kind": "Line",
           "from": "H",
-          "to": "KO",
-          "isFold": false,
-          "label": "bok"
-        },
-        {
-          "kind": "Line",
-          "from": "KO",
           "to": "HO",
           "isFold": false,
           "label": "bok"
@@ -525,17 +487,11 @@
           "label": "d\u00F3\u0142"
         },
         {
-          "kind": "Line",
+          "kind": "Cubic",
           "from": "HI",
-          "to": "KI",
-          "isFold": false,
-          "label": "szew wewn."
-        },
-        {
-          "kind": "Quadratic",
-          "from": "KI",
           "to": "CX",
           "control1": "ki",
+          "control2": "kc",
           "isFold": false,
           "label": "szew wewn."
         },
@@ -557,8 +513,7 @@
       ],
       "internalLines": [],
       "notches": [
-        "H",
-        "KI"
+        "H"
       ],
       "grainline": [
         "G1",
@@ -717,20 +672,12 @@
         {
           "piece": "front",
           "edge": 2
-        },
-        {
-          "piece": "front",
-          "edge": 3
         }
       ],
       "moreB": [
         {
           "piece": "back",
           "edge": 2
-        },
-        {
-          "piece": "back",
-          "edge": 3
         }
       ],
       "threadColor": "",
@@ -742,21 +689,11 @@
       "id": "seam2",
       "name": "Szew wewn\u0119trzny",
       "pieceA": "front",
-      "edgeA": 5,
+      "edgeA": 4,
       "pieceB": "back",
-      "edgeB": 5,
-      "moreA": [
-        {
-          "piece": "front",
-          "edge": 6
-        }
-      ],
-      "moreB": [
-        {
-          "piece": "back",
-          "edge": 6
-        }
-      ],
+      "edgeB": 4,
+      "moreA": [],
+      "moreB": [],
       "threadColor": "",
       "topstitchRows": 0,
       "topstitchDistance": 0.6,
@@ -766,9 +703,9 @@
       "id": "seam3",
       "name": "Krok przodu",
       "pieceA": "front",
-      "edgeA": 7,
+      "edgeA": 5,
       "pieceB": "front",
-      "edgeB": 7,
+      "edgeB": 5,
       "moreA": [],
       "moreB": [],
       "threadColor": "",
@@ -780,9 +717,9 @@
       "id": "seam4",
       "name": "Krok ty\u0142u",
       "pieceA": "back",
-      "edgeA": 7,
+      "edgeA": 5,
       "pieceB": "back",
-      "edgeB": 7,
+      "edgeB": 5,
       "moreA": [],
       "moreB": [],
       "threadColor": "",
@@ -926,14 +863,6 @@
               "to": 1
             },
             {
-              "pieceId": "front",
-              "edge": 3,
-              "offset": -1,
-              "style": "seam",
-              "from": 0,
-              "to": 1
-            },
-            {
               "pieceId": "back",
               "edge": 1,
               "offset": -1,
@@ -944,14 +873,6 @@
             {
               "pieceId": "back",
               "edge": 2,
-              "offset": -1,
-              "style": "seam",
-              "from": 0,
-              "to": 1
-            },
-            {
-              "pieceId": "back",
-              "edge": 3,
               "offset": -1,
               "style": "seam",
               "from": 0,
@@ -982,7 +903,7 @@
           "caption": "Szew wewn\u0119trzny",
           "pieces": [
             {
-              "pieceId": "front",
+              "pieceId": "back",
               "side": "right",
               "edge": -1,
               "rotation": 0,
@@ -992,9 +913,10 @@
               "dy": 0
             },
             {
-              "pieceId": "back",
-              "side": "right",
-              "edge": -1,
+              "pieceId": "front",
+              "side": "wrong",
+              "alignTo": "back:4",
+              "edge": 4,
               "rotation": 0,
               "mirror": false,
               "interfacing": false,
@@ -1005,31 +927,7 @@
           "stitches": [
             {
               "pieceId": "front",
-              "edge": 5,
-              "offset": -1,
-              "style": "seam",
-              "from": 0,
-              "to": 1
-            },
-            {
-              "pieceId": "front",
-              "edge": 6,
-              "offset": -1,
-              "style": "seam",
-              "from": 0,
-              "to": 1
-            },
-            {
-              "pieceId": "back",
-              "edge": 5,
-              "offset": -1,
-              "style": "seam",
-              "from": 0,
-              "to": 1
-            },
-            {
-              "pieceId": "back",
-              "edge": 6,
+              "edge": 4,
               "offset": -1,
               "style": "seam",
               "from": 0,
@@ -1037,7 +935,7 @@
             }
           ],
           "marks": [],
-          "pins": false
+          "pins": true
         },
         {
           "kind": "diagram",
@@ -1057,7 +955,7 @@
           "stitches": [
             {
               "pieceId": "front",
-              "edge": 7,
+              "edge": 5,
               "offset": -1,
               "style": "seam",
               "from": 0,
@@ -1065,7 +963,7 @@
             },
             {
               "pieceId": "front",
-              "edge": 7,
+              "edge": 5,
               "offset": -1,
               "style": "seam",
               "from": 0,
@@ -1073,7 +971,7 @@
             },
             {
               "pieceId": "front",
-              "edge": 7,
+              "edge": 5,
               "offset": -1,
               "style": "seam",
               "from": 0,
@@ -1081,7 +979,7 @@
             },
             {
               "pieceId": "front",
-              "edge": 7,
+              "edge": 5,
               "offset": -1,
               "style": "seam",
               "from": 0,

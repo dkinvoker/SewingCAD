@@ -103,7 +103,7 @@
     },
     {
       "name": "szerDekoltu",
-      "formula": "szyja/6 \u002B 1.5",
+      "formula": "szyja/6 \u002B 2",
       "description": "Po\u0142owa szeroko\u015Bci dekoltu"
     },
     {
@@ -117,13 +117,13 @@
       "description": "Szeroko\u015B\u0107 r\u0119kawa"
     },
     {
-      "name": "podkr\u00F3jPachy",
-      "formula": "(front.SH.len \u002B back.SH.len)/2",
-      "description": "Podkr\u00F3j pachy (\u015Brednia przodu i ty\u0142u)"
+      "name": "szczytG\u0142\u00F3wki",
+      "formula": "szerR\u0119kawa/2 \u002B ((back.SH.len/1.027)^2 - (front.SH.len/1.04)^2)/(2*szerR\u0119kawa)",
+      "description": "Szczyt g\u0142\u00F3wki od tylnej pachy"
     },
     {
       "name": "wysG\u0142\u00F3wki",
-      "formula": "sqrt(max((podkr\u00F3jPachy/1.016)^2 - (szerR\u0119kawa/2)^2; 16))",
+      "formula": "sqrt(max((back.SH.len/1.027)^2 - szczytG\u0142\u00F3wki^2; 16))",
       "description": "Wysoko\u015B\u0107 g\u0142\u00F3wki dopasowana do podkroju"
     },
     {
@@ -231,12 +231,12 @@
       "seamAllowance": "1",
       "notes": "",
       "layoutX": 0,
-      "layoutY": 1.3,
+      "layoutY": 1.2,
       "points": [
         {
           "name": "CN",
           "x": "0",
-          "y": "szerDekoltu \u002B 2",
+          "y": "szerDekoltu \u002B 3",
           "isConstruction": false
         },
         {
@@ -247,8 +247,8 @@
         },
         {
           "name": "SH",
-          "x": "NS.x \u002B rami\u0119 \u002B 1",
-          "y": "4.5",
+          "x": "NS.x \u002B (rami\u0119 \u002B 0.5)*cos(21)",
+          "y": "(rami\u0119 \u002B 0.5)*sin(21)",
           "isConstruction": false
         },
         {
@@ -260,7 +260,7 @@
         {
           "name": "HS",
           "x": "q \u002B 0.5",
-          "y": "d\u0142ugo\u015B\u0107",
+          "y": "d\u0142ugo\u015B\u0107 - (0.5)*HS.x*0.3/((d\u0142ugo\u015B\u0107) - AP.y)",
           "isConstruction": false
         },
         {
@@ -271,26 +271,38 @@
         },
         {
           "name": "nc",
-          "x": "NS.x",
+          "x": "NS.x*0.6",
           "y": "CN.y",
           "isConstruction": true
         },
         {
+          "name": "ns",
+          "x": "NS.x - CN.y*0.6*tan(21)",
+          "y": "CN.y*0.6",
+          "isConstruction": true
+        },
+        {
           "name": "a1",
-          "x": "SH.x - 0.6",
-          "y": "SH.y \u002B (AP.y - SH.y) * 0.45",
+          "x": "SH.x - (AP.y - SH.y)*0.35*tan(21)",
+          "y": "SH.y \u002B (AP.y - SH.y)*0.35",
           "isConstruction": true
         },
         {
           "name": "a2",
-          "x": "AP.x - (AP.x - SH.x) * 0.9 - 0.5",
+          "x": "AP.x - (AP.x - SH.x)*0.2 - (AP.y - SH.y)*0.35",
           "y": "AP.y",
           "isConstruction": true
         },
         {
+          "name": "hs",
+          "x": "HS.x*(1 - 0.3)",
+          "y": "HS.y \u002B HS.x*0.3*(HS.x - AP.x)/(HS.y - AP.y)",
+          "isConstruction": true
+        },
+        {
           "name": "hc",
-          "x": "q * 0.55",
-          "y": "d\u0142ugo\u015B\u0107 \u002B 0",
+          "x": "HS.x*0.35",
+          "y": "CH.y",
           "isConstruction": true
         },
         {
@@ -304,14 +316,22 @@
           "x": "q * 0.45",
           "y": "d\u0142ugo\u015B\u0107 - 8",
           "isConstruction": true
+        },
+        {
+          "name": "N1",
+          "x": "SH.x*0.024 \u002B a1.x*0.1774 \u002B a2.x*0.4381 \u002B AP.x*0.3606",
+          "y": "SH.y*0.024 \u002B a1.y*0.1774 \u002B a2.y*0.4381 \u002B AP.y*0.3606",
+          "isConstruction": true
         }
       ],
       "outline": [
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "CN",
           "to": "NS",
           "control1": "nc",
+          "control2": "ns",
+          "seamAllowance": "0.7",
           "isFold": false,
           "label": "dekolt"
         },
@@ -339,10 +359,11 @@
           "label": "bok"
         },
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "HS",
           "to": "CH",
-          "control1": "hc",
+          "control1": "hs",
+          "control2": "hc",
           "seamAllowance": "2.5",
           "isFold": false,
           "label": "d\u00F3\u0142"
@@ -357,7 +378,8 @@
       ],
       "internalLines": [],
       "notches": [
-        "AP"
+        "AP",
+        "N1"
       ],
       "grainline": [
         "G1",
@@ -382,7 +404,7 @@
       "seamAllowance": "1",
       "notes": "",
       "layoutX": 37,
-      "layoutY": 1.3,
+      "layoutY": 1.1,
       "points": [
         {
           "name": "CN",
@@ -398,8 +420,8 @@
         },
         {
           "name": "SH",
-          "x": "NS.x \u002B rami\u0119 \u002B 1",
-          "y": "4.5",
+          "x": "NS.x \u002B (rami\u0119 \u002B 0.5)*cos(15)",
+          "y": "(rami\u0119 \u002B 0.5)*sin(15)",
           "isConstruction": false
         },
         {
@@ -411,7 +433,7 @@
         {
           "name": "HS",
           "x": "q \u002B 0.5",
-          "y": "d\u0142ugo\u015B\u0107",
+          "y": "d\u0142ugo\u015B\u0107 - (0.5)*HS.x*0.3/((d\u0142ugo\u015B\u0107) - AP.y)",
           "isConstruction": false
         },
         {
@@ -422,26 +444,38 @@
         },
         {
           "name": "nc",
-          "x": "NS.x",
+          "x": "NS.x*0.6",
           "y": "CN.y",
           "isConstruction": true
         },
         {
+          "name": "ns",
+          "x": "NS.x - CN.y*0.6*tan(15)",
+          "y": "CN.y*0.6",
+          "isConstruction": true
+        },
+        {
           "name": "a1",
-          "x": "SH.x - 0.6",
-          "y": "SH.y \u002B (AP.y - SH.y) * 0.45",
+          "x": "SH.x - (AP.y - SH.y)*0.35*tan(15)",
+          "y": "SH.y \u002B (AP.y - SH.y)*0.35",
           "isConstruction": true
         },
         {
           "name": "a2",
-          "x": "AP.x - (AP.x - SH.x) * 0.9 - 0.5",
+          "x": "AP.x - (AP.x - SH.x)*0.2 - (AP.y - SH.y)*0.2",
           "y": "AP.y",
           "isConstruction": true
         },
         {
+          "name": "hs",
+          "x": "HS.x*(1 - 0.3)",
+          "y": "HS.y \u002B HS.x*0.3*(HS.x - AP.x)/(HS.y - AP.y)",
+          "isConstruction": true
+        },
+        {
           "name": "hc",
-          "x": "q * 0.55",
-          "y": "d\u0142ugo\u015B\u0107 \u002B 0",
+          "x": "HS.x*0.35",
+          "y": "CH.y",
           "isConstruction": true
         },
         {
@@ -455,14 +489,28 @@
           "x": "q * 0.45",
           "y": "d\u0142ugo\u015B\u0107 - 8",
           "isConstruction": true
+        },
+        {
+          "name": "N2",
+          "x": "SH.x*0.0382 \u002B a1.x*0.2256 \u002B a2.x*0.4444 \u002B AP.x*0.2918",
+          "y": "SH.y*0.0382 \u002B a1.y*0.2256 \u002B a2.y*0.4444 \u002B AP.y*0.2918",
+          "isConstruction": true
+        },
+        {
+          "name": "N3",
+          "x": "SH.x*0.0541 \u002B a1.x*0.2669 \u002B a2.x*0.4387 \u002B AP.x*0.2404",
+          "y": "SH.y*0.0541 \u002B a1.y*0.2669 \u002B a2.y*0.4387 \u002B AP.y*0.2404",
+          "isConstruction": true
         }
       ],
       "outline": [
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "CN",
           "to": "NS",
           "control1": "nc",
+          "control2": "ns",
+          "seamAllowance": "0.7",
           "isFold": false,
           "label": "dekolt"
         },
@@ -490,10 +538,11 @@
           "label": "bok"
         },
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "HS",
           "to": "CH",
-          "control1": "hc",
+          "control1": "hs",
+          "control2": "hc",
           "seamAllowance": "2.5",
           "isFold": false,
           "label": "d\u00F3\u0142"
@@ -508,7 +557,9 @@
       ],
       "internalLines": [],
       "notches": [
-        "AP"
+        "AP",
+        "N2",
+        "N3"
       ],
       "grainline": [
         "G1",
@@ -532,7 +583,7 @@
       "mirroredPair": true,
       "seamAllowance": "1",
       "notes": "",
-      "layoutX": 75.2,
+      "layoutX": 75.3,
       "layoutY": 1,
       "points": [
         {
@@ -543,7 +594,7 @@
         },
         {
           "name": "CT",
-          "x": "szerR\u0119kawa/2",
+          "x": "szczytG\u0142\u00F3wki",
           "y": "0",
           "isConstruction": false
         },
@@ -567,26 +618,26 @@
         },
         {
           "name": "l1",
-          "x": "szerR\u0119kawa*0.2",
-          "y": "wysG\u0142\u00F3wki*0.8",
+          "x": "CT.x*0.4",
+          "y": "wysG\u0142\u00F3wki*0.93",
           "isConstruction": true
         },
         {
           "name": "l2",
-          "x": "szerR\u0119kawa*0.3",
+          "x": "CT.x*0.6",
           "y": "0",
           "isConstruction": true
         },
         {
           "name": "r1",
-          "x": "szerR\u0119kawa*0.7",
+          "x": "CT.x \u002B (R.x - CT.x)*0.42",
           "y": "0",
           "isConstruction": true
         },
         {
           "name": "r2",
-          "x": "szerR\u0119kawa*0.8",
-          "y": "wysG\u0142\u00F3wki*0.8",
+          "x": "CT.x \u002B (R.x - CT.x)*0.52",
+          "y": "wysG\u0142\u00F3wki*0.98",
           "isConstruction": true
         },
         {
@@ -599,6 +650,24 @@
           "name": "G2",
           "x": "szerR\u0119kawa/2",
           "y": "d\u0142R\u0119kawa - 5",
+          "isConstruction": true
+        },
+        {
+          "name": "N1",
+          "x": "CT.x*0.0144 \u002B r1.x*0.1346 \u002B r2.x*0.4181 \u002B R.x*0.4329",
+          "y": "CT.y*0.0144 \u002B r1.y*0.1346 \u002B r2.y*0.4181 \u002B R.y*0.4329",
+          "isConstruction": true
+        },
+        {
+          "name": "N2",
+          "x": "L.x*0.411 \u002B l1.x*0.4254 \u002B l2.x*0.1467 \u002B CT.x*0.0169",
+          "y": "L.y*0.411 \u002B l1.y*0.4254 \u002B l2.y*0.1467 \u002B CT.y*0.0169",
+          "isConstruction": true
+        },
+        {
+          "name": "N3",
+          "x": "L.x*0.3497 \u002B l1.x*0.44 \u002B l2.x*0.1846 \u002B CT.x*0.0258",
+          "y": "L.y*0.3497 \u002B l1.y*0.44 \u002B l2.y*0.1846 \u002B CT.y*0.0258",
           "isConstruction": true
         }
       ],
@@ -646,7 +715,10 @@
       ],
       "internalLines": [],
       "notches": [
-        "CT"
+        "CT",
+        "N1",
+        "N2",
+        "N3"
       ],
       "grainline": [
         "G1",
@@ -670,7 +742,7 @@
       "mirroredPair": false,
       "seamAllowance": "0.7",
       "notes": "Z\u0142\u00F3\u017C wzd\u0142u\u017C na p\u00F3\u0142 (praw\u0105 stron\u0105 na zewn\u0105trz). Wszywaj lekko naci\u0105gaj\u0105c.",
-      "layoutX": 122.1,
+      "layoutX": 122.2,
       "layoutY": 0.7,
       "points": [
         {
@@ -889,7 +961,7 @@
   "instructions": [
     {
       "title": "Przygotowanie i krojenie",
-      "body": "1. **Zdekatyzuj dzianin\u0119**: wypierz j\u0105 i wysusz tak, jak b\u0119dziesz pra\u0107 gotow\u0105 koszulk\u0119 \u2013 bawe\u0142na kurczy si\u0119 nawet o 5%.\n2. Z\u0142\u00F3\u017C dzianin\u0119 wzd\u0142u\u017C, **praw\u0105 stron\u0105 do \u015Brodka**, tak \u017Ceby brzegi fabryczne le\u017Ca\u0142y r\u00F3wno jeden na drugim.\n   Kolumienki (oczka) musz\u0105 biec prosto, r\u00F3wnolegle do z\u0142o\u017Cenia.\n3. Prz\u00F3d i ty\u0142 przy\u0142\u00F3\u017C **kraw\u0119dzi\u0105 \u015Brodka do z\u0142o\u017Cenia**, r\u0119kawy u\u0142\u00F3\u017C obok \u2013 nitka prosta wzd\u0142u\u017C kolumienek.\n4. \u015Aci\u0105gacz wytnij tak, \u017Ceby **najwi\u0119ksza rozci\u0105gliwo\u015B\u0107 sz\u0142a wzd\u0142u\u017C** paska.\n5. Zaznacz naci\u0119cia: \u015Brodek g\u0142\u00F3wki r\u0119kawa, \u015Brodek przodu i ty\u0142u na dekolcie (ma\u0142e naci\u0119cie 3 mm w naddatku).\n\n\u003E Tnij no\u017Cem kr\u0105\u017Ckowym na macie \u2013 no\u017Cyczki ci\u0105gn\u0105 dzianin\u0119 i kraw\u0119dzie wychodz\u0105 faliste.",
+      "body": "1. **Zdekatyzuj dzianin\u0119**: wypierz j\u0105 i wysusz tak, jak b\u0119dziesz pra\u0107 gotow\u0105 koszulk\u0119 \u2013 bawe\u0142na kurczy si\u0119 nawet o 5%.\n2. Z\u0142\u00F3\u017C dzianin\u0119 wzd\u0142u\u017C, **praw\u0105 stron\u0105 do \u015Brodka**, tak \u017Ceby brzegi fabryczne le\u017Ca\u0142y r\u00F3wno jeden na drugim.\n   Kolumienki (oczka) musz\u0105 biec prosto, r\u00F3wnolegle do z\u0142o\u017Cenia.\n3. Prz\u00F3d i ty\u0142 przy\u0142\u00F3\u017C **kraw\u0119dzi\u0105 \u015Brodka do z\u0142o\u017Cenia**, r\u0119kawy u\u0142\u00F3\u017C obok \u2013 nitka prosta wzd\u0142u\u017C kolumienek.\n4. \u015Aci\u0105gacz wytnij tak, \u017Ceby **najwi\u0119ksza rozci\u0105gliwo\u015B\u0107 sz\u0142a wzd\u0142u\u017C** paska.\n5. Zaznacz naci\u0119cia (3 mm w naddatku): \u015Brodek g\u0142\u00F3wki r\u0119kawa, \u015Brodek przodu i ty\u0142u na dekolcie oraz znaki na\n   podkrojach pach i g\u0142\u00F3wce \u2013 **jedno naci\u0119cie to prz\u00F3d, dwa to ty\u0142**.\n\n\u003E Tnij no\u017Cem kr\u0105\u017Ckowym na macie \u2013 no\u017Cyczki ci\u0105gn\u0105 dzianin\u0119 i kraw\u0119dzie wychodz\u0105 faliste.",
       "pieces": [
         "front",
         "back",
@@ -1019,7 +1091,7 @@
     },
     {
       "title": "Wszyj \u015Bci\u0105gacz w dekolt",
-      "body": "1. Zszyj kr\u00F3tkie boki \u015Bci\u0105gacza w obw\u00F3d (szew 0,7 cm), rozprasuj naddatki.\n2. Z\u0142\u00F3\u017C \u015Bci\u0105gacz wzd\u0142u\u017C na p\u00F3\u0142, **praw\u0105 stron\u0105 na zewn\u0105trz**, i zaprasuj na parze bez naci\u0105gania.\n3. Podziel na \u0107wiartki \u015Bci\u0105gacz i dekolt, zaznacz szpilkami. Szew \u015Bci\u0105gacza ustaw na lewym ramieniu.\n4. Przypnij \u015Bci\u0105gacz do **prawej strony** dekoltu, surowe brzegi razem, dopasowuj\u0105c \u0107wiartki.\n5. Szyj od strony \u015Bci\u0105gacza, **naci\u0105gaj\u0105c tylko \u015Bci\u0105gacz** \u2013 dekolt le\u017Cy swobodnie.\n6. Naddatki zaprasuj w stron\u0119 koszulki i przestebnuj **podw\u00F3jn\u0105 ig\u0142\u0105** 6 mm od szwu.\n\n\u003E Je\u015Bli \u015Bci\u0105gacz po wszyciu odstaje \u2013 by\u0142 za d\u0142ugi. Skr\u00F3\u0107 go o 1\u20132 cm: zmniejsz mno\u017Cnik \u00600.87\u0060 w d\u0142ugo\u015Bci elementu *\u015Aci\u0105gacz dekoltu*.",
+      "body": "1. Zszyj kr\u00F3tkie boki \u015Bci\u0105gacza w obw\u00F3d (szew 0,7 cm), rozprasuj naddatki.\n2. Z\u0142\u00F3\u017C \u015Bci\u0105gacz wzd\u0142u\u017C na p\u00F3\u0142, **praw\u0105 stron\u0105 na zewn\u0105trz**, i zaprasuj na parze bez naci\u0105gania.\n3. Podziel na \u0107wiartki \u015Bci\u0105gacz i dekolt, zaznacz szpilkami. Szew \u015Bci\u0105gacza ustaw na lewym ramieniu.\n4. Przypnij \u015Bci\u0105gacz do **prawej strony** dekoltu, surowe brzegi razem, dopasowuj\u0105c \u0107wiartki.\n5. Szyj na 0,7 cm od strony \u015Bci\u0105gacza, **naci\u0105gaj\u0105c tylko \u015Bci\u0105gacz** \u2013 dekolt le\u017Cy swobodnie.\n6. Naddatki zaprasuj w stron\u0119 koszulki i przestebnuj **podw\u00F3jn\u0105 ig\u0142\u0105** 6 mm od szwu.\n\n\u003E Je\u015Bli \u015Bci\u0105gacz po wszyciu odstaje \u2013 by\u0142 za d\u0142ugi. Skr\u00F3\u0107 go o 1\u20132 cm: zmniejsz mno\u017Cnik \u00600.87\u0060 w d\u0142ugo\u015Bci elementu *\u015Aci\u0105gacz dekoltu*.",
       "pieces": [
         "band",
         "front",
@@ -1107,7 +1179,7 @@
     },
     {
       "title": "Wszyj r\u0119kawy na p\u0142asko",
-      "body": "1. Roz\u0142\u00F3\u017C korpus praw\u0105 stron\u0105 do g\u00F3ry. R\u0119kaw po\u0142\u00F3\u017C **praw\u0105 stron\u0105 w d\u00F3\u0142**.\n2. Naci\u0119cie na \u015Brodku g\u0142\u00F3wki przypnij do szwu ramienia, potem ko\u0144ce g\u0142\u00F3wki do ko\u0144c\u00F3w podkroju pachy.\n3. Roz\u0142\u00F3\u017C luz r\u00F3wnomiernie mi\u0119dzy szpilkami \u2013 g\u0142\u00F3wka T-shirtu ma ma\u0142y luz i nie wymaga marszczenia.\n4. Zszyj owerlokiem od strony r\u0119kawa. Naddatki zaprasuj w stron\u0119 r\u0119kawa.\n\nWszywanie *na p\u0142asko* (przed zszyciem bok\u00F3w) jest du\u017Co \u0142atwiejsze ni\u017C wszywanie w okr\u0105g\u0142o.",
+      "body": "1. Roz\u0142\u00F3\u017C korpus praw\u0105 stron\u0105 do g\u00F3ry. R\u0119kaw po\u0142\u00F3\u017C **praw\u0105 stron\u0105 w d\u00F3\u0142**.\n2. Naci\u0119cie na szczycie g\u0142\u00F3wki przypnij do szwu ramienia, potem ko\u0144ce g\u0142\u00F3wki do ko\u0144c\u00F3w podkroju pachy.\n3. Dopasuj naci\u0119cia: pojedyncze do przodu, podw\u00F3jne do ty\u0142u. G\u0142\u00F3wka jest tak d\u0142uga jak podkr\u00F3j, nie trzeba jej marszczy\u0107.\n4. Zszyj owerlokiem od strony r\u0119kawa. Naddatki zaprasuj w stron\u0119 r\u0119kawa.\n\nWszywanie *na p\u0142asko* (przed zszyciem bok\u00F3w) jest du\u017Co \u0142atwiejsze ni\u017C wszywanie w okr\u0105g\u0142o.",
       "pieces": [
         "sleeve",
         "front",
@@ -1268,9 +1340,9 @@
               "type": "arrow",
               "pieceId": "sleeve",
               "x": 28.85,
-              "y": 17.64747179231358,
+              "y": 19.11913475047361,
               "x2": 8.149999999999999,
-              "y2": 17.64747179231358,
+              "y2": 19.11913475047361,
               "text": ""
             }
           ],

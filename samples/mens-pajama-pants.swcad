@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 1,
   "summary": "Najprostsze spodnie: dwie cz\u0119\u015Bci nogawek, tunel na gum\u0119, bawe\u0142na w paski.",
-  "description": "# Spodnie od pi\u017Camy\n\nProjekt na pierwsze spodnie: **tylko dwa elementy** (prz\u00F3d i ty\u0142, ka\u017Cdy \u00D72), tunel na gum\u0119 i podwini\u0119cie.\n\n## Materia\u0142y\n- bawe\u0142na lub flanela, guma 2,5 cm (obw\u00F3d talii minus 4 cm).\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Bawe\u0142na w paski (150 cm) | 1,2 m | 1,7 m | 2,4 m | 2,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Spodnie od pi\u017Camy\n\nProjekt na pierwsze spodnie: **tylko dwa elementy** (prz\u00F3d i ty\u0142, ka\u017Cdy \u00D72), tunel na gum\u0119 i podwini\u0119cie.\n\n## Materia\u0142y\n- bawe\u0142na lub flanela, guma 2,5 cm (obw\u00F3d talii minus 4 cm).\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Bawe\u0142na w paski (150 cm) | 1,2 m | 1,6 m | 2,4 m | 2,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -93,13 +93,13 @@
     },
     {
       "name": "po\u0142Kolana",
-      "formula": "14",
-      "description": "Po\u0142owa szeroko\u015Bci w kolanie"
+      "formula": "udo*0.24",
+      "description": "Po\u0142owa szeroko\u015Bci przodu w kolanie"
     },
     {
       "name": "po\u0142Do\u0142u",
-      "formula": "13",
-      "description": "Po\u0142owa szeroko\u015Bci do\u0142u"
+      "formula": "udo*0.225",
+      "description": "Po\u0142owa szeroko\u015Bci przodu u do\u0142u"
     },
     {
       "name": "szerPaska",
@@ -276,9 +276,15 @@
           "isConstruction": true
         },
         {
+          "name": "kc",
+          "x": "CX.x \u002B (KI.y - CX.y)*0.2*tan(2)",
+          "y": "CX.y \u002B (KI.y - CX.y)*0.2",
+          "isConstruction": true
+        },
+        {
           "name": "ki",
-          "x": "CR.x - po\u0142Kolana*1.15",
-          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B 8",
+          "x": "KI.x \u002B (KI.x - HI.x)*0.35",
+          "y": "KI.y - (HI.y - KI.y)*0.35",
           "isConstruction": true
         },
         {
@@ -341,10 +347,11 @@
           "label": "szew wewn."
         },
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "KI",
           "to": "CX",
           "control1": "ki",
+          "control2": "kc",
           "isFold": false,
           "label": "szew wewn."
         },
@@ -391,7 +398,7 @@
       "mirroredPair": true,
       "seamAllowance": "1",
       "notes": "",
-      "layoutX": 57.6,
+      "layoutX": 57.1,
       "layoutY": 6.6,
       "points": [
         {
@@ -420,25 +427,25 @@
         },
         {
           "name": "KO",
-          "x": "CR.x \u002B po\u0142Kolana",
+          "x": "CR.x \u002B (po\u0142Kolana \u002B 0.75)",
           "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B (d\u0142Spodni - g\u0142\u0119boko\u015B\u0107Siedzenia)*0.48",
           "isConstruction": false
         },
         {
           "name": "HO",
-          "x": "CR.x \u002B po\u0142Do\u0142u",
+          "x": "CR.x \u002B (po\u0142Do\u0142u \u002B 0.75)",
           "y": "d\u0142Spodni",
           "isConstruction": false
         },
         {
           "name": "HI",
-          "x": "CR.x - po\u0142Do\u0142u",
+          "x": "CR.x - (po\u0142Do\u0142u \u002B 0.75)",
           "y": "d\u0142Spodni",
           "isConstruction": false
         },
         {
           "name": "KI",
-          "x": "CR.x - po\u0142Kolana",
+          "x": "CR.x - (po\u0142Kolana \u002B 0.75)",
           "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B (d\u0142Spodni - g\u0142\u0119boko\u015B\u0107Siedzenia)*0.48",
           "isConstruction": false
         },
@@ -467,9 +474,15 @@
           "isConstruction": true
         },
         {
+          "name": "kc",
+          "x": "CX.x \u002B (KI.y - CX.y)*0.2*tan(10)",
+          "y": "CX.y \u002B (KI.y - CX.y)*0.2",
+          "isConstruction": true
+        },
+        {
           "name": "ki",
-          "x": "CR.x - po\u0142Kolana*1.15",
-          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B 8",
+          "x": "KI.x \u002B (KI.x - HI.x)*0.35",
+          "y": "KI.y - (HI.y - KI.y)*0.35",
           "isConstruction": true
         },
         {
@@ -532,10 +545,11 @@
           "label": "szew wewn."
         },
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "KI",
           "to": "CX",
           "control1": "ki",
+          "control2": "kc",
           "isFold": false,
           "label": "szew wewn."
         },

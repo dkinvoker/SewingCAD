@@ -196,7 +196,7 @@ public static class Kit
         var layouts = sizes.Select(s => SewingCAD.Core.Export.CuttingLayout.Compute(SewingCAD.Core.Evaluation.PatternCheck.EvaluateSize(p, s))).ToList();
         var pl = System.Globalization.CultureInfo.GetCultureInfo("pl-PL");
         var sb = new System.Text.StringBuilder("\n\n## Ile materiału kupić\n");
-        sb.Append("| Materiał (szerokość) |" + string.Concat(sizes.Select(s => $" {s?.Name ?? "Ilość"} |")) + "\n");
+        sb.Append("| Materiał (szerokość) |" + string.Concat(sizes.Select(s => $" {s?.Name ?? "Długość"} |")) + "\n");
         sb.Append("|---|" + string.Concat(sizes.Select(_ => "---|")) + "\n");
         foreach (var m in layouts[0])
             sb.Append($"| {m.Material.Name} ({m.FabricWidth:0} cm) |"

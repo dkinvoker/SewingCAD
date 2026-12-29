@@ -93,7 +93,7 @@
     },
     {
       "name": "rozkloszowanie",
-      "formula": "9",
+      "formula": "8.5",
       "description": "Poszerzenie do\u0142u (na bok)"
     },
     {
@@ -196,7 +196,7 @@
       "seamAllowance": "1.5",
       "notes": "",
       "layoutX": 0,
-      "layoutY": 2.3,
+      "layoutY": 1.8,
       "points": [
         {
           "name": "W0",
@@ -212,20 +212,20 @@
         },
         {
           "name": "H",
-          "x": "biodra/4 \u002B 0.5",
+          "x": "biodra/4 \u002B 1",
           "y": "20",
           "isConstruction": false
         },
         {
           "name": "HM",
-          "x": "biodra/4 \u002B rozkloszowanie",
-          "y": "d\u0142Sp\u00F3dnicy",
+          "x": "H.x \u002B rozkloszowanie",
+          "y": "d\u0142Sp\u00F3dnicy - (rozkloszowanie)*HM.x*0.3/(d\u0142Sp\u00F3dnicy - H.y)",
           "isConstruction": false
         },
         {
           "name": "C0",
           "x": "0",
-          "y": "d\u0142Sp\u00F3dnicy \u002B 0.5",
+          "y": "d\u0142Sp\u00F3dnicy",
           "isConstruction": false
         },
         {
@@ -235,9 +235,15 @@
           "isConstruction": true
         },
         {
+          "name": "hs",
+          "x": "HM.x*(1 - 0.3)",
+          "y": "HM.y \u002B HM.x*0.3*(HM.x - H.x)/(HM.y - H.y)",
+          "isConstruction": true
+        },
+        {
           "name": "hc",
-          "x": "biodra/8 \u002B rozkloszowanie/2",
-          "y": "d\u0142Sp\u00F3dnicy \u002B 1",
+          "x": "HM.x*0.35",
+          "y": "C0.y",
           "isConstruction": true
         },
         {
@@ -276,6 +282,7 @@
           "kind": "Line",
           "from": "W0",
           "to": "WS",
+          "seamAllowance": "1",
           "isFold": false,
           "label": "talia"
         },
@@ -295,10 +302,11 @@
           "label": ""
         },
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "HM",
           "to": "C0",
-          "control1": "hc",
+          "control1": "hs",
+          "control2": "hc",
           "seamAllowance": "3",
           "isFold": false,
           "label": "d\u00F3\u0142"
@@ -350,8 +358,8 @@
       "mirroredPair": false,
       "seamAllowance": "1.5",
       "notes": "",
-      "layoutX": 44.2,
-      "layoutY": 2.4,
+      "layoutX": 44.7,
+      "layoutY": 1.9,
       "points": [
         {
           "name": "W0",
@@ -367,20 +375,20 @@
         },
         {
           "name": "H",
-          "x": "biodra/4 \u002B 0.5",
+          "x": "biodra/4 \u002B 1",
           "y": "20",
           "isConstruction": false
         },
         {
           "name": "HM",
-          "x": "biodra/4 \u002B rozkloszowanie",
-          "y": "d\u0142Sp\u00F3dnicy",
+          "x": "H.x \u002B rozkloszowanie",
+          "y": "d\u0142Sp\u00F3dnicy - (rozkloszowanie)*HM.x*0.3/(d\u0142Sp\u00F3dnicy - H.y)",
           "isConstruction": false
         },
         {
           "name": "C0",
           "x": "0",
-          "y": "d\u0142Sp\u00F3dnicy \u002B 0.5",
+          "y": "d\u0142Sp\u00F3dnicy",
           "isConstruction": false
         },
         {
@@ -390,9 +398,15 @@
           "isConstruction": true
         },
         {
+          "name": "hs",
+          "x": "HM.x*(1 - 0.3)",
+          "y": "HM.y \u002B HM.x*0.3*(HM.x - H.x)/(HM.y - H.y)",
+          "isConstruction": true
+        },
+        {
           "name": "hc",
-          "x": "biodra/8 \u002B rozkloszowanie/2",
-          "y": "d\u0142Sp\u00F3dnicy \u002B 1",
+          "x": "HM.x*0.35",
+          "y": "C0.y",
           "isConstruction": true
         },
         {
@@ -431,6 +445,7 @@
           "kind": "Line",
           "from": "W0",
           "to": "WS",
+          "seamAllowance": "1",
           "isFold": false,
           "label": "talia"
         },
@@ -450,10 +465,11 @@
           "label": ""
         },
         {
-          "kind": "Quadratic",
+          "kind": "Cubic",
           "from": "HM",
           "to": "C0",
-          "control1": "hc",
+          "control1": "hs",
+          "control2": "hc",
           "seamAllowance": "3",
           "isFold": false,
           "label": "d\u00F3\u0142"
@@ -505,7 +521,7 @@
       "mirroredPair": false,
       "seamAllowance": "1",
       "notes": "",
-      "layoutX": 89.4,
+      "layoutX": 90.3,
       "layoutY": 1,
       "points": [
         {
