@@ -64,6 +64,13 @@ border; point at it to see why.
   shows the old and the new one.
 - Selecting an edge shows the **Selected edge** bar: its length (type another for a straight edge, such as `18.5` or `waist/4 + 2`), *Add point*, *Make curve* / *Make straight*, *Fold*, and *Facing…*, which makes a facing of the given width (neckline, armhole, waist) as a new piece that follows every size. Dragging an edge moves both its ends; Delete removes it and joins its neighbours. Orange squares
   are **curve handles** – drag them. New points and handles are formulas of existing points, so shapes follow size changes.
+- For a piece that starts at the waist the bar has three more buttons:
+  - *Waistband…* (waist edge) drafts a waistband as long as the whole waist with its darts closed, with an overlap for the button and
+    notches at the centres and sides, and sews it on. Sew the side seams first, so that it goes round the front and the back.
+  - *Pocket…* (waist or side of the front) cuts a slanted pocket opening and makes the facing and both bags. Its sizes are then
+    among the variables.
+  - *Fly…* (centre front of a pair) makes the facing and the shield, draws the topstitching and adds the zip. The centre seam
+    starts where the fly ends.
 - **Several points at once**: Shift+click, a frame drawn with Shift, or Ctrl+A. Drag the selected points together; *Same x*
   and *Same y* line them up with the one selected last.
 - **Dart** (D): click an edge to draw a dart of the given width and length. To **move** an existing one (a bust dart from
@@ -84,6 +91,9 @@ pattern, e.g. `ease`) and **profiles** – measurement sets for people or sizes.
 (*Measurements:*) and the pattern, 3D preview and print update instantly. *Save as person* creates a profile from the
 current values. Enter, or moving to another box, takes over what you typed. Zero, negative numbers and text are refused,
 and a value unusual for a human body (860 instead of 86) is marked in red.
+
+**Standard sizes** at the bottom of the tab add ready measurements: women 34–52, men XS–3XL and children 80–164. Tick the ones
+you need and click *Add sizes*; with none ticked you get the whole table. Sizes already in the project do not change.
 
 ## 4. Materials, notions, seams
 

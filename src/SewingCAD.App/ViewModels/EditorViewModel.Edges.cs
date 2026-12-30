@@ -65,6 +65,7 @@ public partial class EditorViewModel
         OnPropertyChanged(nameof(SelectedEdgeIsLine));
         OnPropertyChanged(nameof(SelectedEdgeLength));
         OnPropertyChanged(nameof(ToolHint));
+        NotifyAssistants();
         foreach (var e in Edges) e.SelectionChanged();
     }
 

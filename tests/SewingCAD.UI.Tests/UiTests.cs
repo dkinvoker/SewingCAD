@@ -772,6 +772,96 @@ public class UiTests
     }
 
     [AvaloniaFact]
+    public void StandardSizesAreAddedInTheMeasurementsTab()
+    {
+        var (window, vm, _) = Open("pl");
+        vm.OpenSample("womens-a-line-skirt");
+        var ed = vm.Editor!;
+        ed.Project.Profiles.RemoveAll(p => p.Name != "40");
+        Dispatcher.UIThread.RunJobs();
+        Find<TabItem>(window, "MeasurementsTab").IsSelected = true;
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(0, Find<ComboBox>(window, "SizeTableCombo").SelectedIndex);
+        Assert.Equal(["40"], ed.SizeChoices.Where(c => c.IsPresent).Select(c => c.Name));
+        ed.SizeChoices.Single(c => c.Name == "36").IsChosen = true;
+        ed.SizeChoices.Single(c => c.Name == "44").IsChosen = true;
+        var button = Find<Button>(window, "AddSizesButton");
+        button.BringIntoView();
+        Dispatcher.UIThread.RunJobs();
+        ScreenshotTo(window, "sizes");
+        button.Command!.Execute(null);
+        Assert.Equal(["36", "40", "44"], ed.Project.Profiles.Select(p => p.Name));
+        Assert.Contains("36, 44", ed.Status);
+        Assert.Contains("36", ed.ProfileChoices);
+        ed.SizeTableIndex = 1;
+        Assert.Contains(ed.SizeChoices, c => c.Name == "XXL");
+        ed.Undo();
+        Assert.Equal(["40"], ed.Project.Profiles.Select(p => p.Name));
+        ed.IsDirty = false;
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void PocketFlyAndWaistbandStartFromAnEdge()
+    {
+        var (window, vm, _) = Open("pl");
+        vm.OpenSample("mens-pajama-pants");
+        var ed = vm.Editor!;
+        void Select(string piece, string from)
+        {
+            ed.SelectedPiece = ed.Pieces.Single(p => p.Model.Id == piece);
+            ed.SelectedEdgeIndex = ed.CurrentPiece!.Outline.FindIndex(s => s.From == from);
+            Dispatcher.UIThread.RunJobs();
+        }
+        bool Shows(string name) => Find<Button>(window, name).IsEffectivelyVisible;
+        Select("front", "HI");
+        Assert.False(Shows("PocketButton") || Shows("FlyButton") || Shows("WaistbandButton"));
+        Select("front", "WS");
+        Assert.True(Shows("PocketButton"));
+        Assert.False(Shows("WaistbandButton"));
+        Find<Button>(window, "PocketButton").Flyout!.ShowAt(Find<Button>(window, "PocketButton"));
+        ScreenshotTo(window, "pocket");
+        Find<Button>(window, "PocketButton").Flyout!.Hide();
+        ed.PocketDown = "15,5";
+        ed.MakeSlantPocketCommand.Execute(null);
+        Assert.False(ed.StatusIsError, ed.Status);
+        Assert.Equal("Obłożenie kieszeni", ed.SelectedPiece!.Model.Name);
+        ScreenshotTo(window, "pocket-made");
+
+        Select("front", "P3");
+        Select("front", "C0");
+        Assert.True(Shows("FlyButton"));
+        ed.MakeFlyCommand.Execute(null);
+        Assert.False(ed.StatusIsError, ed.Status);
+        Assert.Contains(ed.Project.Pieces, p => p.Name == "Obłożenie rozporka");
+
+        Select("front", "W0");
+        Assert.True(Shows("WaistbandButton"));
+        Assert.False(Shows("PocketButton")); // it has one
+        Find<Button>(window, "WaistbandButton").Flyout!.ShowAt(Find<Button>(window, "WaistbandButton"));
+        ScreenshotTo(window, "waistband");
+        Find<Button>(window, "WaistbandButton").Flyout!.Hide();
+        ed.MakeWaistbandCommand.Execute(null);
+        Assert.False(ed.StatusIsError, ed.Status);
+        Assert.Equal("Pasek", ed.SelectedPiece!.Model.Name);
+        // round the front, the pocket and the back
+        Assert.Equal(3, ed.Project.Seams.Single(s => s.Name == "Pasek").SideB().Count());
+        for (var i = 0; i < 3; i++) ed.Undo();
+        Assert.Equal(2, ed.Project.Pieces.Count);
+        ed.IsDirty = false;
+        window.Close();
+    }
+
+    /// <summary>Saves the window when SEWINGCAD_ASSISTANT_SHOTS names a folder.</summary>
+    private static void ScreenshotTo(Window window, string name)
+    {
+        if (Environment.GetEnvironmentVariable("SEWINGCAD_ASSISTANT_SHOTS") is not { Length: > 0 } dir) return;
+        for (var i = 0; i < 3; i++) Dispatcher.UIThread.RunJobs();
+        using var frame = window.CaptureRenderedFrame();
+        frame?.Save(Path.Combine(Directory.CreateDirectory(dir).FullName, name + ".png"));
+    }
+
+    [AvaloniaFact]
     public void SeamCardAddsAndRemovesEdges()
     {
         var (window, vm, _) = Open();

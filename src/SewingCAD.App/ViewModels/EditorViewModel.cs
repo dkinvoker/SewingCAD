@@ -584,6 +584,7 @@ public sealed partial class EditorViewModel : ViewModelBase
             SyncStrings(Errors, Evaluated.AllErrors.Select(e => e.ToString()).ToList());
             ScheduleCheck();
             OnPropertyChanged(nameof(ProfileChoices));
+            NotifySizes();
             OnPropertyChanged(nameof(MannequinChoices));
             OnPropertyChanged(nameof(MannequinIndex));
             OnPropertyChanged(nameof(ActiveProfile));

@@ -129,6 +129,31 @@ public static partial class ProjectEditor
         }
     }
 
+    /// <summary>
+    /// A seam whose two sides are the same several edges (the whole crotch in one seam) means that each edge is sewn to its mirror
+    /// image: it becomes one seam per edge. Returns the seams it consists of now.
+    /// </summary>
+    public static List<Seam> SplitMirrorSeam(Project p, Seam seam)
+    {
+        var edges = seam.SideA().Distinct().ToList();
+        if (edges.Count < 2 || !edges.ToHashSet().SetEquals(seam.SideB())) return [seam];
+        var (result, name) = (new List<Seam> { seam }, seam.Name);
+        seam.SetEdges([edges[0]], [edges[0]]);
+        foreach (var edge in edges.Skip(1))
+        {
+            var extra = Serialization.CloneObject(seam);
+            extra.Id = Guid.NewGuid().ToString("N")[..8];
+            extra.SetEdges([edge], [edge]);
+            p.Seams.Insert(p.Seams.IndexOf(result[^1]) + 1, extra);
+            foreach (var step in p.Instructions.Where(s => s.Seams.Contains(seam.Id))) step.Seams.Add(extra.Id);
+            result.Add(extra);
+        }
+        // front and back get a name each, so that the seams can be told apart
+        if (result.Select(x => x.PieceA).Distinct().Count() > 1)
+            foreach (var s in result) s.Name = $"{name} – {p.FindPiece(s.PieceA)?.Name}";
+        return result;
+    }
+
     public static void RemoveSeam(Project p, Seam seam)
     {
         p.Seams.Remove(seam);

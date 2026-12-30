@@ -37,6 +37,7 @@ public static class Guide
 
 ## Fast start
 `list_blocks`, then `insert_block` front and back before `sleeve`: complete pieces with numbered, labelled edges. `add_facing` makes a facing from edges of a piece, `add_shape_piece` a pocket, flap or tab from width and height (straight, pointed or rounded bottom, half on the fold).
+`add_sizes` adds standard sizes (women 34-52, men XS-3XL, children 80-164). `add_waistband`, `add_slant_pocket` and `add_fly` draft and sew those parts for skirts and trousers; make the panel seams first and the waistband last.
 Join them with `add_seam`, change ease and lengths with `set_variable`, reshape with set_point / set_edge.
 
 ## Formulas
@@ -52,6 +53,7 @@ ceil pow clamp; constant `pi`. Write decimals with a point. A plain number may b
    Quadratic|Cubic, control1, control2)` for curves (armholes, necklines, crotch, hems), `seamAllowance` per edge
    (e.g. hem "3", fold edges get none automatically with `fold: true`).
 4. `set_markings` – notches (points on the outline to match) and grainline (two points, usually construction points).
+   Later changes: `cut_corner` takes a corner off, `add_segment(index)` inserts an edge; both keep the seams and curves of the other edges.
 5. `add_segment(internal: true)` – darts, pocket placement, fold lines.
 6. `set_piece_properties` – cutCount, cutOnFold, mirroredPair, material, seam allowance (default 1 cm), and 3D placement:
    region (front, back, sleeve-left, sleeve-right, collar, cuff-left, cuff-right, waistband, hood, leg-front, leg-back,
@@ -74,6 +76,7 @@ The 3D preview mirrors fold/pair pieces automatically.
   automatically. The answer compares both lengths. Wrong edge? `update_seam` or `remove_seam`.
 - Formulas can use edge lengths: `front.SH.len` is the length of the edge of piece `front` that starts at point SH.
   Draft bands and sleeve caps from them (`(front.CN.len + back.CN.len)*2*0.87`) so that every size fits.
+- Trousers: the crotch is sewn front to front and back to back (the same edge on both sides), never front to back.
 - `add_accessory` – buttons (count + x2,y2 to space them), zipper, ribbon, patch (with text), snap, clip, fringe, rivet,
   buckle, drawstring, lace, label.
 - `add_embroidery_stroke` (free-hand polyline) or `add_text_embroidery` (lettering/monograms).
