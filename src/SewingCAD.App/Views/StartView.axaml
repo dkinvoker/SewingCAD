@@ -59,7 +59,9 @@
           <TextBlock Classes="muted" Text="{Binding AssociationStatus}" TextWrapping="Wrap" />
           <TextBlock Classes="h3" Text="MCP" />
           <TextBlock Classes="muted" Text="{l:T McpHelp}" TextWrapping="Wrap" />
-          <SelectableTextBlock FontFamily="Cascadia Mono, Consolas, monospace" FontSize="11" Text="{Binding McpCommand}" TextWrapping="Wrap" />
+          <Expander Name="McpExpander" Header="{l:T McpShowConfig}" HorizontalAlignment="Stretch">
+            <SelectableTextBlock FontFamily="Cascadia Mono, Consolas, monospace" FontSize="11" Text="{Binding McpCommand}" TextWrapping="Wrap" />
+          </Expander>
         </StackPanel>
       </ScrollViewer>
     </Border>

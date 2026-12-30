@@ -254,7 +254,7 @@ internal static class PdfText
 
     public static byte Encode(char c)
     {
-        c = c switch { '„' or '”' or '“' or '«' or '»' => '"', '’' or '‘' or '‚' => '\'', '…' => '.', '×' => 'x', _ => c };
+        c = c switch { '„' or '”' or '“' or '«' or '»' => '"', '’' or '‘' or '‚' => '\'', '…' => '.', _ => c };
         var idx = Array.IndexOf(ExtraChars, c);
         if (idx >= 0) return (byte)(128 + idx);
         if (c is >= ' ' and <= '~') return (byte)c;
