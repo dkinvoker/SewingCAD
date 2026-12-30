@@ -29,9 +29,6 @@
         <TextBlock Classes="h3" Text="{l:T Mannequin}" IsVisible="{Binding !IsObjectProject}" />
         <ComboBox Name="MannequinCombo" HorizontalAlignment="Stretch" IsVisible="{Binding !IsObjectProject}" AutomationProperties.Name="{l:T Mannequin}"
                   ItemsSource="{Binding MannequinChoices}" SelectedIndex="{Binding MannequinIndex}" />
-        <TextBlock Classes="h3" Text="{l:T Measurements}" />
-        <ComboBox HorizontalAlignment="Stretch" AutomationProperties.Name="{l:T Measurements}" ItemsSource="{Binding ProfileChoices}" SelectedItem="{Binding ActiveProfile}" />
-
         <TextBlock Classes="h3" Text="{l:T Tab3D}" Margin="0,8,0,0" />
         <UniformGrid Columns="3">
           <Button Classes="secondary" Padding="4,6" Margin="0,0,4,0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{l:T ViewFront}" Command="{Binding ViewFrontCommand}" />

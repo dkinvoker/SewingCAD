@@ -102,6 +102,7 @@ public class UiTests
     {
         var (window, vm, _) = Open();
         Click(Find<Button>(window, "NewButton"));
+        Click(Find<Button>(window, "CreateProjectButton"));
         var editor = Assert.IsType<EditorViewModel>(vm.Content);
         Assert.Empty(editor.Project.Pieces);
 

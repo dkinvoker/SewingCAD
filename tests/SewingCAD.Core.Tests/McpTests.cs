@@ -379,6 +379,7 @@ public sealed class McpTests : IAsyncLifetime
     {
         await Ok("open_sample", new { id = "mens-tshirt" });
         await Fails("draft_instructions", new { });
+        await Ok("draft_instructions", new { complete = true, language = "en" });
         await Ok("draft_instructions", new { replace = true, language = "en" });
         var json = await Ok("get_project", new { });
         Assert.Contains("Cutting", json.ToJsonString());
@@ -719,5 +720,21 @@ public sealed class McpTests : IAsyncLifetime
         var mentioned = Regex.Matches(texts, @"\b(?:get|list|open|new|save|set|add|remove|update|insert|export|render|check|transfer|curve|split|apply|cut)_[a-z_]+\b").Select(m => m.Value).ToHashSet();
         Assert.Empty(mentioned.Except(tools));
         Assert.Contains("chest=klatka", Guide.Text);
+    }
+
+    [Fact]
+    public async Task AWaistbandGoesRoundTheWholeWaistOrWarns()
+    {
+        await Ok("new_project", new { path = File1, name = "Skirt", audience = "women", language = "en", size = "42" });
+        await Ok("insert_block", new { blockId = "skirt" });
+        await Ok("insert_block", new { blockId = "skirt-back" });
+        var alone = (await Ok("add_waistband", new { edges = new[] { "skirt:0" } }))["result"]!;
+        Assert.Contains("too short", alone["warning"]!.GetValue<string>());
+        await Ok("undo");
+        await Ok("add_seam", new { pieceA = "skirt", edgeA = 1, pieceB = "skirtback", edgeB = 1 });
+        var made = (await Ok("add_waistband", new { edges = new[] { "skirt:0" } }))["result"]!;
+        Assert.Equal(["skirt:0", "skirtback:0"], made["waist"]!.AsArray().Select(e => e!.GetValue<string>()).Order());
+        Assert.DoesNotContain("too short", made["warning"]!.GetValue<string>());
+        Assert.NotNull(made["interfacing"]);
     }
 }

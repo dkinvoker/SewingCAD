@@ -184,6 +184,27 @@ public sealed class InstructionStep
     public Dictionary<string, PieceTransform> Poses { get; set; } = [];
     /// <summary>Illustrations of the step (drawn from the pattern, cross-sections, machine settings, pictures).</summary>
     public List<StepFigure> Figures { get; set; } = [];
+    /// <summary>What the step was written for, see <see cref="StepRoles"/>; null for a step of the author.</summary>
+    public string? Role { get; set; }
+}
+
+/// <summary>What a step written by the program is about. It finds the step again to complete it, also when it was renamed.</summary>
+public static class StepRoles
+{
+    public const string Cutting = "cutting";
+    public const string Interfacing = "interfacing";
+    public const string Darts = "darts";
+    public const string Pocket = "pocket";
+    public const string Zip = "zip";
+    public const string Fly = "fly";
+    public const string Waistband = "waistband";
+    public const string Seam = "seam";
+    public const string OtherPieces = "pieces";
+    public const string Notions = "notions";
+    public const string Finishing = "finishing";
+
+    /// <summary>Written by an assistant that made the pieces: a new draft cannot replace what it says.</summary>
+    public static bool IsAssistant(string? role) => role is Pocket or Zip or Fly or Waistband;
 }
 
 /// <summary>Kinds of <see cref="StepFigure"/>.</summary>

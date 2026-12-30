@@ -54,8 +54,33 @@ public enum StyleRank { Length, Hem, Ease, Detail }
 /// <summary>Which variables of a project are choices of style, and which only serve the drafting.</summary>
 public static partial class StyleSettings
 {
-    [GeneratedRegex(@"[\p{L}_][\p{L}\p{Nd}_]*\.[\p{L}_]|\(")]
-    private static partial Regex PointsOrFunctions();
+    [GeneratedRegex(@"[\p{L}_][\p{L}\p{Nd}_]*\.[\p{L}_]")]
+    private static partial Regex Points();
+
+    [GeneratedRegex(@"[\p{L}_][\p{L}\p{Nd}_]*")]
+    private static partial Regex Names();
+
+    [GeneratedRegex(@"^(promień|radius)\b|\bradius\b", RegexOptions.IgnoreCase)]
+    private static partial Regex RadiusWord();
+
+    [GeneratedRegex(@"^(połowa szer(okości|\.)|half the|half)\s+", RegexOptions.IgnoreCase)]
+    private static partial Regex HalfWord();
+
+    /// <summary>A variable that holds half a width is shown as the whole width: that is what a tape measure shows.</summary>
+    public static bool IsHalf(Variable v) => HalfWord().IsMatch(v.Description);
+
+    /// <summary>The description, for a half width that of the whole one.</summary>
+    public static string LabelOf(Variable v)
+    {
+        if (HalfWord().Match(v.Description) is not { Success: true } half) return v.Description;
+        var rest = v.Description[half.Length..];
+        return half.Value.StartsWith("po", StringComparison.OrdinalIgnoreCase) ? "Szerokość " + rest : char.ToUpperInvariant(rest[0]) + rest[1..];
+    }
+
+    private static readonly string[] Girths = ["chest", "waist", "hip", "neck", "upperArm", "wrist", "thigh", "head"];
+
+    /// <summary>Follows how far round the body is: the length of a band or an arc, which must fit, and no length to choose.</summary>
+    private static bool FollowsGirth(string formula) => Names().Matches(formula).Any(m => Girths.Contains(NameLocalizer.Translate(m.Value, "en")));
 
     [GeneratedRegex(@"^(długość|dług|length)\b", RegexOptions.IgnoreCase)]
     private static partial Regex LengthWord();
@@ -76,9 +101,11 @@ public static partial class StyleSettings
     private static StyleRank? Rank(Variable v, List<string> formulas)
     {
         // without a description there is no readable name, and what follows from drawn points is not chosen
-        if (string.IsNullOrWhiteSpace(v.Description) || PointsOrFunctions().IsMatch(v.Formula)) return null;
+        if (string.IsNullOrWhiteSpace(v.Description) || Points().IsMatch(v.Formula)) return null;
         var number = FormulaMath.IsNumber(v.Formula);
-        if (LengthWord().IsMatch(v.Description)) return StyleRank.Length;
+        // the radius of a hem follows from the waist and the length
+        if (!number && RadiusWord().IsMatch(v.Description)) return null;
+        if (LengthWord().IsMatch(v.Description)) return !number && FollowsGirth(v.Formula) ? null : StyleRank.Length;
         if (HemWord().IsMatch(v.Description)) return StyleRank.Hem;
         if (!number) return null;
         // "pi*angle", "waist*share": an angle or a factor, not a length
@@ -94,11 +121,12 @@ public sealed partial class StyleRow(EditorViewModel editor, Variable model) : R
     public Variable Model { get; private set; } = model;
     internal void Bind(Variable variable) => Model = variable;
 
-    public string Label => Model.Description;
+    private double Scale => StyleSettings.IsHalf(Model) ? 2 : 1;
+    public string Label => StyleSettings.LabelOf(Model);
     public string Tip => $"{Model.Name} = {Model.Formula}";
     public string LessName => Loc.Instance.Format("StyleShorter", Label);
     public string MoreName => Loc.Instance.Format("StyleLonger", Label);
-    private double? Current => Editor.Evaluated.Values.TryGetValue(Model.Name, out var v) && double.IsFinite(v) ? v : null;
+    private double? Current => Editor.Evaluated.Values.TryGetValue(Model.Name, out var v) && double.IsFinite(v) ? v * Scale : null;
 
     public string Value
     {
@@ -108,7 +136,7 @@ public sealed partial class StyleRow(EditorViewModel editor, Variable model) : R
             if (value == Value || Current is not { } now) return;
             if (!TryNumber(value, out var v)) Editor.ShowError(Loc.Instance.Format("NotANumber", value ?? ""));
             else if (v < 0 && now > 0) Editor.ShowError(Loc.T("MustBePositive"));
-            else Editor.ShiftVariable(Model, v - now);
+            else Editor.ShiftVariable(Model, (v - now) / Scale);
         }
     }
 
@@ -125,6 +153,6 @@ public sealed partial class StyleRow(EditorViewModel editor, Variable model) : R
         var step = Math.Abs(now) < 10 ? 0.5 : 1;
         var next = way > 0 ? Math.Floor(now / step + 1e-6) * step + step : Math.Ceiling(now / step - 1e-6) * step - step;
         if (next < 0 && now >= 0) next = 0;
-        if (next != now) Editor.ShiftVariable(Model, next - now, step: true);
+        if (next != now) Editor.ShiftVariable(Model, (next - now) / Scale, step: true);
     }
 }

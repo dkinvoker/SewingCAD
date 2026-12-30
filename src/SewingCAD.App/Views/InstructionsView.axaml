@@ -71,6 +71,7 @@
           <Button Classes="small" Content="▲" Command="{Binding MoveStepUpCommand}" ToolTip.Tip="{l:T MoveUp}" AutomationProperties.Name="{l:T MoveUp}" />
           <Button Classes="small" Content="▼" Command="{Binding MoveStepDownCommand}" ToolTip.Tip="{l:T MoveDown}" AutomationProperties.Name="{l:T MoveDown}" />
           <Button Classes="small" Content="{l:T Delete}" Command="{Binding RemoveStepCommand}" />
+          <Button Classes="small" Name="CompleteStepsButton" Content="{l:T CompleteSteps}" ToolTip.Tip="{l:T CompleteStepsTip}" Command="{Binding CompleteStepsCommand}" />
         </WrapPanel>
         <ListBox Classes="plain" Name="StepList" ItemsSource="{Binding Steps}" SelectedItem="{Binding SelectedStep}">
           <ListBox.ItemTemplate>

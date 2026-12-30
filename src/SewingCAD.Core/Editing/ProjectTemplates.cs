@@ -49,6 +49,30 @@ public static class ProjectTemplates
         return p;
     }
 
+    /// <summary>
+    /// A new project for a size of the standard table (women 34–52, men XS–3XL, children 80–164): its measurements are the defaults,
+    /// and the size is the active one.
+    /// </summary>
+    public static Project ForSize(bool polish, string audience, string size, bool localizedNames = true)
+    {
+        var p = Blank(polish, audience, localizedNames);
+        var table = SizeTables.For(p);
+        var name = SizeTables.Add(p, table, [size]).Added.Single();
+        var values = SizeTables.Values(table, name);
+        foreach (var m in p.Measurements) m.Value = values[NameLocalizer.Translate(m.Name, "en")];
+        p.ActiveProfile = name;
+        return p;
+    }
+
+    /// <summary>A new project for somebody from "My measurements"; a person shorter than 150 cm gets the defaults of a child.</summary>
+    public static Project ForPerson(bool polish, IO.Person person)
+    {
+        var child = person.Values.TryGetValue("height", out var height) && height < 150;
+        var p = Blank(polish, child ? "kids" : person.Female ? "women" : "men");
+        IO.PeopleLibrary.Apply(p, person);
+        return p;
+    }
+
     /// <summary>Adds the standard measurements that are missing (in either language). <paramref name="only"/> uses English names.</summary>
     public static void AddStandardMeasurements(Project p, bool polish, bool female, IEnumerable<string>? only = null, bool localizedNames = true)
     {

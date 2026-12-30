@@ -16,6 +16,9 @@
     <DataTemplate DataType="vm:PeopleViewModel">
       <v:PeopleView />
     </DataTemplate>
+    <DataTemplate DataType="vm:NewProjectViewModel">
+      <v:NewProjectView />
+    </DataTemplate>
     <DataTemplate DataType="vm:EditorViewModel">
       <v:EditorView />
     </DataTemplate>
@@ -23,6 +26,7 @@
   <Panel>
     <ContentControl Name="Page" Content="{Binding Content}" IsVisible="{Binding PeoplePage, Converter={x:Static ObjectConverters.IsNull}}" />
     <ContentControl Name="PeopleHost" Content="{Binding PeoplePage}" IsVisible="{Binding PeoplePage, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <ContentControl Name="NewProjectHost" Content="{Binding NewProjectPage}" IsVisible="{Binding NewProjectPage, Converter={x:Static ObjectConverters.IsNotNull}}" />
     <Border Name="Shortcuts" Background="#99000000" IsVisible="{Binding ShowShortcuts}">
       <Border Classes="card" Width="520" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="20">
         <StackPanel Spacing="6">

@@ -1309,6 +1309,32 @@ public sealed partial class EditorViewModel : ViewModelBase
         Status = Loc.Instance.Format("DraftMade", Steps.Count);
     }
 
+    /// <summary>Adds steps for the pieces, seams and notions the instructions leave out; what is written stays.</summary>
+    [RelayCommand]
+    private void CompleteSteps()
+    {
+        CommitPendingEdits();
+        if (Project.Pieces.Count == 0)
+        {
+            ShowError(L["DraftNeedsPiece"]);
+            return;
+        }
+        if (InstructionDraft.IsComplete(Project, Loc.Instance.IsPolish))
+        {
+            Status = L["StepsComplete"];
+            return;
+        }
+        var old = Project.Instructions.ToHashSet();
+        var added = 0;
+        if (!Apply(p =>
+        {
+            old = p.Instructions.ToHashSet();
+            added = InstructionDraft.Complete(p, Loc.Instance.IsPolish);
+        })) return;
+        SelectedStep = Steps.FirstOrDefault(s => !old.Contains(s.Model)) ?? SelectedStep ?? Steps.FirstOrDefault();
+        Status = added == 0 ? L["StepsCuttingUpdated"] : Loc.Instance.Format("StepsCompleted", added);
+    }
+
     [RelayCommand]
     private void AddStep()
     {
