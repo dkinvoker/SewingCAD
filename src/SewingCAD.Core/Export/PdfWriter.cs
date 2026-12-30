@@ -237,10 +237,22 @@ internal static class PdfText
     [
         "aogonek", "Aogonek", "cacute", "Cacute", "eogonek", "Eogonek", "lslash", "Lslash",
         "nacute", "Nacute", "sacute", "Sacute", "zacute", "Zacute", "zdotaccent", "Zdotaccent", "bullet", "endash", "emdash",
+        "quotedblbase", "quotedblright", "quotedblleft", "quotesinglbase", "quoteright", "quoteleft", "ellipsis", "minus",
     ];
 
     private static readonly char[] ExtraChars =
-        ['ą', 'Ą', 'ć', 'Ć', 'ę', 'Ę', 'ł', 'Ł', 'ń', 'Ń', 'ś', 'Ś', 'ź', 'Ź', 'ż', 'Ż', '•', '–', '—'];
+        ['ą', 'Ą', 'ć', 'Ć', 'ę', 'Ę', 'ł', 'Ł', 'ń', 'Ń', 'ś', 'Ś', 'ź', 'Ź', 'ż', 'Ż', '•', '–', '—',
+         '„', '”', '“', '‚', '’', '‘', '…', '−'];
+
+    /// <summary>Helvetica widths of the characters beyond ASCII that differ from the 556 of most letters.</summary>
+    private static readonly Dictionary<char, int> OtherWidths = new()
+    {
+        ['Ą'] = 667, ['Ć'] = 722, ['Ę'] = 667, ['Ń'] = 722, ['Ś'] = 667, ['Ź'] = 611, ['Ż'] = 611, ['Ó'] = 778,
+        ['ć'] = 500, ['ś'] = 500, ['ź'] = 500, ['ż'] = 500, ['ł'] = 222,
+        ['•'] = 350, ['—'] = 1000, ['„'] = 333, ['”'] = 333, ['“'] = 333, ['‚'] = 222, ['’'] = 222, ['‘'] = 222, ['…'] = 1000,
+        ['−'] = 584, ['×'] = 584, ['±'] = 584, ['°'] = 400, ['²'] = 333, ['³'] = 333, ['·'] = 278, ['½'] = 834, ['¼'] = 834, ['¾'] = 834,
+        ['\u00A0'] = 278,
+    };
 
     private static readonly int[] HelveticaWidths =
     [
@@ -254,7 +266,6 @@ internal static class PdfText
 
     public static byte Encode(char c)
     {
-        c = c switch { '„' or '”' or '“' or '«' or '»' => '"', '’' or '‘' or '‚' => '\'', '…' => '.', _ => c };
         var idx = Array.IndexOf(ExtraChars, c);
         if (idx >= 0) return (byte)(128 + idx);
         if (c is >= ' ' and <= '~') return (byte)c;
@@ -269,7 +280,7 @@ internal static class PdfText
         foreach (var c in text)
         {
             var b = Encode(c);
-            w += b is >= 32 and <= 126 ? HelveticaWidths[b - 32] : 556;
+            w += b is >= 32 and <= 126 ? HelveticaWidths[b - 32] : OtherWidths.GetValueOrDefault(c, 556);
         }
         return w * size / 1000;
     }

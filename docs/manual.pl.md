@@ -247,7 +247,7 @@ Zakładka **Opis** to dłuższy, sformatowany opis projektu.
 **Ilustracje jak w książce do szycia.** Do każdego kroku dodasz rysunki (sekcja *Ilustracje*):
 - *Rysunek kroku* – elementy prawą stroną (kolor) lub lewą (białe, kreskowane), złożone prawymi stronami do siebie,
   z linią szycia, kierunkiem szycia i szpilkami; każdy element możesz obrócić, odwrócić, oznaczyć flizeliną,
-- *Przekrój* – 18 przekrojów szwów i wykończeń (szew francuski, zakładkowy, podwinięcie podwójne, lamówka…),
+- *Przekrój* – 21 przekrojów szwów i wykończeń (szew francuski, zakładkowy, podwinięcie podwójne, zamek kryty, lamówka…),
 - *Ustawienia maszyny* – ścieg, długość, szerokość, igła, stopka, uwagi,
 - *Plan krojenia* i *Zdjęcie / obrazek* (JPEG, PNG – np. zdjęcie zszywania).
 Prawa kolumna pokazuje krok tak, jak wydrukuje się w książeczce (*Eksport → Książeczka PDF*). Wszystkie przykładowe

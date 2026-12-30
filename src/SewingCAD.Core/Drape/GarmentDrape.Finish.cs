@@ -18,7 +18,8 @@ public sealed partial class GarmentDrape
     /// <param name="H">Distance from that edge in the flat piece.</param>
     /// <param name="End">Distance to the nearer end of the collar.</param>
     /// <param name="Away">Direction along the edge that leads away from that end (+1 or -1).</param>
-    private readonly record struct CollarPlace(float S, float H, float End, float Away);
+    /// <param name="Past">How far beyond that end it lies, along the edge: the point of a collar.</param>
+    private readonly record struct CollarPlace(float S, float H, float End, float Away, float Past);
 
     private readonly List<CollarShape> _collars = [];
 
@@ -57,7 +58,7 @@ public sealed partial class GarmentDrape
             var o = c.Piece.Offset;
             for (var v = 0; v < c.Piece.Mesh.VertexCount; v++)
             {
-                var (s, h, end, away) = c.At[v];
+                var (s, h, end, away, past) = c.At[v];
                 var smooth = Smooth(s);
                 var start = Vector3.Lerp(Line(s), smooth, Math.Min(1, h / 1.5f));
                 var outward = new Vector3(smooth.X - centre.X, 0, smooth.Z - centre.Z);
@@ -65,6 +66,7 @@ public sealed partial class GarmentDrape
                 // the points of a collar spread apart at the front
                 var along = Smooth(Math.Clamp(s + away * 1.5f, 0, length)) - smooth;
                 var spread = along.LengthSquared() > 1e-6f ? Vector3.Normalize(along) * (0.75f * Math.Clamp(1 - end / 9, 0, 1)) : Vector3.Zero;
+                if (past > 0 && along.LengthSquared() > 1e-6f) start -= Vector3.Normalize(along) * past;
                 _x[o + v] = CollarPoint(start, outward, spread, h, c.Rolls, c.OnStand);
             }
             if (final && c.Rolls) LiftOffCloth(c);
@@ -88,11 +90,12 @@ public sealed partial class GarmentDrape
         var angle = Math.Min(MathF.PI, left / radius);
         p += outward * (radius * (1 - MathF.Cos(angle))) + up * (radius * MathF.Sin(angle));
         left -= MathF.PI * radius;
+        // falls at least as far out as the stand under it slopes, so that the two do not cross
         const float step = 0.25f;
         while (left > 0)
         {
             var ds = Math.Min(step, left);
-            var next = KeepOff(p + Vector3.Normalize(outward * (onStand ? 0.12f : 0.22f) - Vector3.UnitY + spread) * ds, onStand ? 1f : 1.5f, 10);
+            var next = KeepOff(p + Vector3.Normalize(outward * (onStand ? 0.36f : 0.22f) - Vector3.UnitY + spread) * ds, onStand ? 1f : 1.5f, 10);
             var d = next - p;
             if (d.LengthSquared() < 1e-8f) break;
             p += Vector3.Normalize(d) * ds;
