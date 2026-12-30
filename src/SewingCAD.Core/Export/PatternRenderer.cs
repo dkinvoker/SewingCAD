@@ -220,9 +220,28 @@ public static class PatternRenderer
     {
         if (!piece.Points.TryGetValue(point, out var p) || piece.SeamLine.Count < 3 || piece.CutLine.Count < 3) return null;
         var (onSeam, normal) = ClosestOnPolygon(piece.SeamLine, p);
-        var (onCut, _) = ClosestOnPolygon(piece.CutLine, onSeam);
+        // straight out from the edge the point is on: where another edge has a wider allowance (a casing), the
+        // nearest cutting line can belong to the neighbouring edge
+        var onCut = FirstCrossing(piece.CutLine, onSeam, normal.Normalized) ?? ClosestOnPolygon(piece.CutLine, onSeam).Point;
         var inward = Vec2.Distance(onCut, onSeam) > 0.05 ? (onSeam - onCut).Normalized : normal * -1;
         return (onCut, onCut + inward * 0.6);
+    }
+
+    private static Vec2? FirstCrossing(IReadOnlyList<Vec2> poly, Vec2 from, Vec2 dir)
+    {
+        static double Cross(Vec2 a, Vec2 b) => a.X * b.Y - a.Y * b.X;
+        double? best = null;
+        for (var i = 0; i < poly.Count; i++)
+        {
+            var a = poly[i];
+            var edge = poly[(i + 1) % poly.Count] - a;
+            var den = Cross(dir, edge);
+            if (Math.Abs(den) < 1e-12) continue;
+            var t = Cross(a - from, edge) / den;
+            var u = Cross(a - from, dir) / den;
+            if (t >= -1e-6 && u is >= -1e-6 and <= 1 + 1e-6 && (best == null || t < best)) best = t;
+        }
+        return best is { } d ? from + dir * d : null;
     }
 
     private static void Arrow(Drawing d, Vec2 from, Vec2 tip)

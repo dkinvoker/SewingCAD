@@ -36,12 +36,12 @@ public static partial class BookletExporter
 
         // ---------------------------------------------------------------- cover
         w.NewPage();
-        w.Page.Text(M, H - M - 20, 24, project.Name, "#1F2430");
+        w.Page.Text(M, H - M - 20, 24, Times(project.Name), "#1F2430");
         var sub = string.Join(" · ", new[] { project.Category, Difficulty(project.Difficulty, pl), options.ProfileName }
             .Where(s => !string.IsNullOrEmpty(s)));
         w.Page.Text(M, H - M - 40, 11, sub, "#6B7280");
         w.Y = H - M - 60;
-        if (!string.IsNullOrEmpty(project.Summary)) w.Paragraph(project.Summary, 11, "#374151");
+        if (!string.IsNullOrEmpty(project.Summary)) w.Paragraph(Times(project.Summary), 11, "#374151");
         if (options.Illustrations)
         {
             var imgW = (W - 2 * M - 12) / 2;
@@ -104,7 +104,7 @@ public static partial class BookletExporter
         if (!string.IsNullOrWhiteSpace(project.Description))
         {
             w.Section(0.3);
-            w.Markdown(project.Description);
+            w.Markdown(ForPaper(project));
         }
 
         // ---------------------------------------------------------------- steps
@@ -261,7 +261,7 @@ public static partial class BookletExporter
     internal static string NotionText(string type, string name, string finish, double size, int quantity, bool pl)
     {
         bool Says(params string[] stems) => stems.Any(s => name.Split(' ').Any(w => w.StartsWith(s, StringComparison.OrdinalIgnoreCase)));
-        name = name.Trim();
+        name = Times(name.Trim());
         var word = Word(type, pl);
         var parts = new List<string>();
         // names are written like a list entry, "Guziki listwy"; abbreviations ("YKK") stay as they are
@@ -300,6 +300,48 @@ public static partial class BookletExporter
         ["drawstring"] = "sznurek", ["lace"] = "koronka", ["label"] = "metka",
         ["plastic"] = "plastik", ["wood"] = "drewno", ["horn"] = "róg", ["pearl"] = "masa perłowa", ["fabric"] = "tkanina",
     };
+
+    /// <summary>
+    /// The description as it is printed: without the notes about formula names ("`ease` – …"), which only mean something
+    /// in the app and would leak identifiers like "wydłużenieTyłu" into the booklet.
+    /// </summary>
+    internal static string ForPaper(Project project)
+    {
+        var names = project.Variables.Select(v => v.Name).Concat(project.Measurements.Select(m => m.Name)).ToHashSet(StringComparer.Ordinal);
+        var lines = (project.Description ?? "").Replace("\r", "").Split('\n').ToList();
+        // paragraphs and list items (with their continuation lines); a heading is a block of its own
+        var blocks = new List<List<string>>();
+        foreach (var line in lines)
+        {
+            var starts = blocks.Count == 0 || line.Trim().Length == 0 || blocks[^1][0].Trim().Length == 0 || line.StartsWith('#')
+                || blocks[^1][0].StartsWith('#') || ItemStart().IsMatch(line);
+            if (starts) blocks.Add([]);
+            blocks[^1].Add(CodeInBrackets().Replace(line, ""));
+        }
+        // what still names a formula identifier cannot be read on paper
+        bool Names(string text) => CodeSpan().Matches(text).Any(m => Identifier().Matches(m.Groups[1].Value).Any(i => names.Contains(i.Value)));
+        var kept = blocks.Where(b => !Names(string.Join(' ', b))).SelectMany(b => b).ToList();
+        // a heading left with nothing under it
+        for (var i = kept.Count - 1; i >= 0; i--)
+        {
+            if (!kept[i].StartsWith('#')) continue;
+            var next = kept.Skip(i + 1).FirstOrDefault(l => l.Trim().Length > 0);
+            if (next == null || next.StartsWith('#')) kept.RemoveAt(i);
+        }
+        return string.Join('\n', kept);
+    }
+
+    [GeneratedRegex(@"^\s*(?:[-*+]|\d+\.|>)\s")]
+    private static partial Regex ItemStart();
+
+    [GeneratedRegex(@"`([^`]*)`")]
+    private static partial Regex CodeSpan();
+
+    [GeneratedRegex(@"[\p{L}_][\p{L}\p{Nd}_]*")]
+    private static partial Regex Identifier();
+
+    [GeneratedRegex(@"\s*\(`[^`]*`\)")]
+    private static partial Regex CodeInBrackets();
 
     // ------------------------------------------------------------------ markdown → styled lines
 
@@ -501,11 +543,17 @@ public static partial class BookletExporter
             double[] right = [M + 165, M + 225, M + 268];
             void Line(string place, string[] numbers, string verdict, string color)
             {
-                Ensure(14);
+                // a long note goes on under the verdict instead of being cut off
+                var notes = Wrap(verdict, 9, W - 2 * M - 284).ToList();
+                Ensure(14 + 11 * Math.Max(0, notes.Count - 1));
                 Y -= 13;
                 Page.Text(M, Y, 9, place, color);
                 for (var i = 0; i < right.Length; i++) Page.Text(right[i] - PdfText.MeasureWidth(numbers[i], 9), Y, 9, numbers[i], color);
-                Page.Text(M + 284, Y, 9, Truncate(verdict, 9, W - 2 * M - 284), color);
+                for (var i = 0; i < notes.Count; i++)
+                {
+                    if (i > 0) Y -= 11;
+                    Page.Text(M + 284, Y, 9, notes[i], color);
+                }
             }
             Line("", pl ? ["ciało (cm)", "ubranie (cm)", "luz (cm)"] : ["body (cm)", "garment (cm)", "ease (cm)"], "", "#6B7280");
             string N(double? v) => v is { } x ? Number(Math.Round(x), pl) : "–";
