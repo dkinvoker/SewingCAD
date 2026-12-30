@@ -38,6 +38,23 @@ public static class Darts
         return result;
     }
 
+    /// <summary>Darts inside a piece (a waist dart of a dress): four lines in a slim rhombus, one after the other. The corners in order.</summary>
+    public static List<Vec2[]> Diamonds(EvaluatedPiece piece)
+    {
+        var result = new List<Vec2[]>();
+        var lines = piece.InternalLines.Where(l => l.Source.Kind == SegmentKind.Line).Select(l => l.Source).ToList();
+        foreach (var one in lines)
+        {
+            // the start of each line is the end of the one before
+            Segment? Next(Segment s) => lines.FirstOrDefault(l => l.From == s.To);
+            if (Next(one) is not { } two || Next(two) is not { } three || Next(three) is not { } four || four.To != one.From) continue;
+            Vec2[] c = [piece.Points[one.From], piece.Points[two.From], piece.Points[three.From], piece.Points[four.From]];
+            // the two tips are the corners that lie farthest apart; each dart is found once, from its upper tip
+            if (Vec2.Distance(c[0], c[2]) > 3 * Vec2.Distance(c[1], c[3]) && (c[0].Y, c[0].X).CompareTo((c[2].Y, c[2].X)) < 0) result.Add(c);
+        }
+        return result;
+    }
+
     /// <summary>Length of the edge once its darts are sewn.</summary>
     public static double SewnLength(EvaluatedPiece piece, int edge) =>
         piece.Edges[edge].Length - Find(piece).Where(d => d.Edge == edge).Sum(d => d.Width);

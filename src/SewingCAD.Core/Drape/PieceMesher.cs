@@ -16,8 +16,61 @@ public sealed class PieceMesh
     public required int[][] EdgeVertices { get; init; }
     /// <summary>Arc length (cm, rest shape) of each vertex along its edge, parallel to <see cref="EdgeVertices"/>.</summary>
     public required float[][] EdgeArc { get; init; }
+    /// <summary>Vertex pairs along the two legs of every dart: the wedge between them is cut out and the pairs are sewn together.</summary>
+    public (int A, int B)[][] Darts { get; init; } = [];
     public int BoundaryCount { get; init; }
     public int VertexCount => Rest.Length;
+}
+
+/// <summary>A dart as the mesher needs it: both legs from the mouth (or the upper tip) to the lower tip.</summary>
+internal sealed class SewnDart
+{
+    /// <summary>Outline edge with the mouth, -1 for a dart inside the piece.</summary>
+    public int Edge { get; private init; } = -1;
+    /// <summary>Where the mouth begins and ends along that edge, cm.</summary>
+    public double From { get; private init; }
+    public double To { get; private init; }
+    public required Vec2[] LegA { get; init; }
+    public required Vec2[] LegB { get; init; }
+    public int MouthA { get; set; }
+    public int MouthB { get; set; }
+
+    public static List<SewnDart> Of(EvaluatedPiece piece)
+    {
+        var result = new List<SewnDart>();
+        bool Apart(Vec2[] shape) => shape.All(q => Polygon.Contains(piece.SeamLine, q)) &&
+            !result.Any(d => d.LegA.Concat(d.LegB).Any(q => Polygon.Contains(shape, q)) || shape.Any(q => Polygon.Contains([.. d.LegA, .. d.LegB.Reverse()], q)));
+        foreach (var d in Darts.Find(piece))
+        {
+            var line = piece.Edges[d.Edge].Points;
+            var tip = piece.Points[d.Tip];
+            var (a, b) = (Nearest(line, piece.Points[d.LegA]), Nearest(line, piece.Points[d.LegB]));
+            var turned = a.S > b.S;
+            if (turned) (a, b) = (b, a);
+            if (a.S < 0.3 || b.S > piece.Edges[d.Edge].Length - 0.3 || b.S - a.S < 0.1 || !Apart([tip])) continue;
+            if (result.Any(o => o.Edge == d.Edge && o.From < b.S + 0.3 && a.S < o.To + 0.3)) continue;
+            result.Add(new SewnDart { Edge = d.Edge, From = a.S, To = b.S, LegA = [a.P, tip], LegB = [b.P, tip] });
+        }
+        foreach (var c in Darts.Diamonds(piece))
+            if (Vec2.Distance(c[1], c[3]) > 0.1 && Apart(c)) result.Add(new SewnDart { LegA = [c[0], c[1], c[2]], LegB = [c[0], c[3], c[2]] });
+        return result;
+    }
+
+    private static (double S, Vec2 P) Nearest(IReadOnlyList<Vec2> line, Vec2 p)
+    {
+        var best = (S: 0.0, P: line[0]);
+        var (at, bestD) = (0.0, double.MaxValue);
+        for (var i = 0; i + 1 < line.Count; i++)
+        {
+            var d = line[i + 1] - line[i];
+            var len = Vec2.Distance(line[i], line[i + 1]);
+            var t = len < 1e-9 ? 0 : Math.Clamp(Vec2.Dot(p - line[i], d) / (len * len), 0, 1);
+            var q = line[i] + d * t;
+            if (Vec2.Distance(p, q) < bestD) (bestD, best) = (Vec2.Distance(p, q), (at + t * len, q));
+            at += len;
+        }
+        return best;
+    }
 }
 
 /// <summary>Builds <see cref="PieceMesh"/>es: boundary sampled along each edge, a triangular lattice inside, Delaunay triangulation.</summary>
@@ -57,15 +110,29 @@ public static class PieceMesher
         var edgeVerts = new int[edges.Count][];
         var edgeArc = new float[edges.Count][];
         var cornerIndex = new int[edges.Count];
+        // a folded band has no darts; the others lose the wedge that is sewn away
+        var darts = folded ? [] : SewnDart.Of(piece);
         for (var e = 0; e < edges.Count; e++)
         {
             cornerIndex[e] = uv.Count;
             var pts = restEdges[e];
             var len = Polygon.Length(pts, false);
-            var n = Math.Max(1, (int)Math.Round(len / spacing));
-            if (len < 1e-6) n = 1;
             uv.Add(V(pts[0]));
-            for (var k = 1; k < n; k++) uv.Add(V(PointAt(pts, len * k / n)));
+            // a tight curve (a neckline) needs more points to look round
+            var step = pts.Count > 2 && Turn(pts) / (len / spacing) > 0.07 ? spacing * 0.6 : spacing;
+            double from = 0;
+            foreach (var d in darts.Where(d => d.Edge == e).OrderBy(d => d.From).Append(null))
+            {
+                var to = d?.From ?? len;
+                var n = Math.Max(1, (int)Math.Round((to - from) / step));
+                for (var k = 1; k < n; k++) uv.Add(V(PointAt(pts, from + (to - from) * k / n)));
+                if (d == null) break;
+                d.MouthA = uv.Count;
+                uv.Add(V(d.LegA[0]));
+                d.MouthB = uv.Count;
+                uv.Add(V(d.LegB[0]));
+                from = d.To;
+            }
         }
         for (var e = 0; e < edges.Count; e++)
         {
@@ -79,6 +146,39 @@ public static class PieceMesher
         var boundaryCount = uv.Count;
         var poly = uv.Take(boundaryCount).ToList();
         if (Math.Abs(SignedArea(poly)) < 1) return null;
+
+        // ---- darts: the same number of vertices along both legs
+        var sewn = new List<(int A, int B)[]>();
+        var wedges = new List<List<Vector2>>();
+        foreach (var d in darts)
+        {
+            var pairs = new List<(int, int)>();
+            var (rim, otherRim) = (new List<Vector2>(), new List<Vector2>());
+            for (var leg = 0; leg + 1 < d.LegA.Length; leg++)
+            {
+                var (a0, a1, b0, b1) = (d.LegA[leg], d.LegA[leg + 1], d.LegB[leg], d.LegB[leg + 1]);
+                var steps = Math.Max(2, (int)Math.Round((Vec2.Distance(a0, a1) + Vec2.Distance(b0, b1)) / 2 / spacing));
+                for (var k = leg == 0 ? 0 : 1; k <= steps; k++)
+                {
+                    var (pa, pb) = (V(Vec2.Lerp(a0, a1, k / (double)steps)), V(Vec2.Lerp(b0, b1, k / (double)steps)));
+                    rim.Add(pa);
+                    otherRim.Add(pb);
+                    if (k == 0 && d.Edge >= 0)
+                    {
+                        pairs.Add((d.MouthA, d.MouthB));
+                        continue;
+                    }
+                    var tip = Vector2.DistanceSquared(pa, pb) < 1e-6f;
+                    pairs.Add((uv.Count, tip ? uv.Count : uv.Count + 1));
+                    uv.Add(pa);
+                    if (!tip) uv.Add(pb);
+                }
+            }
+            otherRim.Reverse();
+            wedges.Add([.. rim, .. otherRim]);
+            sewn.Add([.. pairs]);
+        }
+        var fixedCount = uv.Count;
 
         // ---- interior lattice
         var h = (float)spacing;
@@ -95,7 +195,7 @@ public static class PieceMesher
             {
                 var p = new Vector2(x, y);
                 if (!Inside(poly, p)) continue;
-                if (DistanceToPolygon(poly, p) < h * 0.55f) continue;
+                if (DistanceToPolygon(poly, p) < h * 0.55f || wedges.Any(w => Inside(w, p) || DistanceToPolygon(w, p) < h * 0.55f)) continue;
                 uv.Add(p);
             }
         }
@@ -106,7 +206,7 @@ public static class PieceMesher
         foreach (var (i0, i1, i2) in tris)
         {
             var c = (uv[i0] + uv[i1] + uv[i2]) / 3;
-            if (!Inside(poly, c)) continue;
+            if (!Inside(poly, c) || wedges.Any(w => Inside(w, c))) continue;
             // drop slivers along the boundary (three boundary vertices with a tiny area)
             var area = Cross(uv[i1] - uv[i0], uv[i2] - uv[i0]);
             if (Math.Abs(area) < h * h * 0.02f) continue;
@@ -126,7 +226,7 @@ public static class PieceMesher
                 if (!adj[c].Contains(a)) adj[c].Add(a);
             }
         for (var it = 0; it < 3; it++)
-            for (var i = boundaryCount; i < uv.Count; i++)
+            for (var i = fixedCount; i < uv.Count; i++)
             {
                 if (adj[i].Count == 0) continue;
                 var s = Vector2.Zero;
@@ -140,10 +240,24 @@ public static class PieceMesher
         for (var e = 0; e < edges.Count; e++)
         {
             var arc = new float[edgeVerts[e].Length];
-            for (var k = 1; k < arc.Length; k++) arc[k] = arc[k - 1] + Vector2.Distance(rest[edgeVerts[e][k]], rest[edgeVerts[e][k - 1]]);
+            // the mouth of a dart does not count: sewn up, its two corners meet
+            for (var k = 1; k < arc.Length; k++)
+                arc[k] = arc[k - 1] + (darts.Any(d => d.Edge == e && d.MouthB == edgeVerts[e][k]) ? 0 : Vector2.Distance(rest[edgeVerts[e][k]], rest[edgeVerts[e][k - 1]]));
             edgeArc[e] = arc;
         }
-        return new PieceMesh { Rest = rest, Uv = uvArr, Indices = indices.ToArray(), EdgeVertices = edgeVerts, EdgeArc = edgeArc, BoundaryCount = boundaryCount };
+        return new PieceMesh { Rest = rest, Uv = uvArr, Indices = indices.ToArray(), EdgeVertices = edgeVerts, EdgeArc = edgeArc, Darts = [.. sewn], BoundaryCount = boundaryCount };
+    }
+
+    /// <summary>How much a line turns in all, radians.</summary>
+    private static double Turn(List<Vec2> pts)
+    {
+        double sum = 0;
+        for (var i = 1; i + 1 < pts.Count; i++)
+        {
+            Vec2 a = pts[i] - pts[i - 1], b = pts[i + 1] - pts[i];
+            sum += Math.Abs(Math.Atan2(a.X * b.Y - a.Y * b.X, Vec2.Dot(a, b)));
+        }
+        return sum;
     }
 
     private static Vector2 V(Vec2 p) => new((float)p.X, (float)p.Y);

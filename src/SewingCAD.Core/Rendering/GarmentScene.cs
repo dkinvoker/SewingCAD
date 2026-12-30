@@ -183,6 +183,8 @@ public static class GarmentScene
             }
         }
 
+        if (o.ShowSeams) PaintInnerLines(canvas, project, dp, baseColor);
+
         // a motif across the fold continues on the other half; a back is seen from behind, so there the drawn half is the other one
         float? fold = null;
         if (piece.Edges.FirstOrDefault(e => e.Source.IsFold) is { } foldEdge && Math.Abs(foldEdge.Points[0].X - foldEdge.Points[^1].X) < 0.1)
@@ -214,6 +216,119 @@ public static class GarmentScene
             }
         canvas.MirrorAt = null;
         return canvas;
+    }
+
+    private static bool Says(string label, params string[] words) => words.Any(w => label.Contains(w, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>What the lines drawn inside a piece look like when it is sewn: darts are seams, pocket lines are openings with a welt or a stitched edge.</summary>
+    private static void PaintInnerLines(OverlayCanvas canvas, Project project, DrapedPiece dp, Vector3 fabric)
+    {
+        var piece = dp.Instance.Piece;
+        foreach (var dart in dp.Mesh.Darts)
+            foreach (var leg in new[] { dart.Select(d => dp.Mesh.Uv[d.A]).ToList(), dart.Select(d => dp.Mesh.Uv[d.B]).ToList() })
+            {
+                // straight pieces in one go: overlapping ends would show as a row of dots
+                var from = 0;
+                for (var i = 1; i < leg.Count; i++)
+                {
+                    if (i + 1 < leg.Count && PieceMesher.DistanceToSegment(leg[i], leg[from], leg[i + 1]) < 0.02f) continue;
+                    canvas.Groove(leg[from], leg[i], 0.3f, 0.35f);
+                    from = i;
+                }
+            }
+
+        var thread = ColorSpace.HexToLinear(project.ThreadColor);
+        void Stitch(List<Vector2> line) => canvas.Polyline(line, 0.075f, thread, 1, 0.5f, 0.24f, 0.06f);
+        foreach (var line in piece.InternalLines.Where(l => l.Points.Count > 1))
+        {
+            var label = line.Source.Label;
+            if (!Says(label, "kiesze", "pocket") || Says(label, "obłoż", "facing", "worek", "bag", "przegród", "divider")) continue;
+            var pts = line.Points.Select(V).ToList();
+            bool AtEdge(Vector2 q) => piece.Edges.Any(e => e.Points.Zip(e.Points.Skip(1)).Any(l => PieceMesher.DistanceToSegment(q, V(l.First), V(l.Second)) < 0.6f));
+            var onEdge = AtEdge(pts[0]) || AtEdge(pts[^1]);
+            var slit = fabric * 0.18f;
+            if (onEdge)
+            {
+                // a slanted front pocket: its folded edge lies on the part below, stitched along the side of the panel
+                var centre = V(piece.SeamLine.Aggregate(new Vec2(0, 0), (sum, q) => sum + q) * (1.0 / piece.SeamLine.Count));
+                canvas.Polyline(pts, 0.14f, slit, 0.9f, -0.5f);
+                foreach (var d in new[] { 0.35f, 0.95f }) Stitch(Beside(pts, centre, d));
+                continue;
+            }
+            foreach (var (from, to, fromEnd, toEnd) in AcrossDarts(dp.Mesh, pts[0], pts[^1])) Welt(from, to, fromEnd, toEnd);
+
+            void Welt(Vector2 a, Vector2 b, bool aEnd, bool bEnd)
+            {
+                var along = Vector2.Normalize(b - a);
+                var up = new Vector2(along.Y, -along.X);
+                if (up.Y > 0) up = -up;
+                List<Vector2> Box(float low, float high) => [a + up * low, b + up * low, b + up * high, a + up * high];
+                var ends = new[] { (At: a, Way: along, Real: aEnd), (At: b, Way: -along, Real: bEnd) }.Where(e => e.Real).ToList();
+                if (dp.Instance.Region.StartsWith("leg", StringComparison.Ordinal))
+                {
+                    // a double welt (jetted) pocket: two narrow lips meeting in the slit
+                    canvas.FillPolygon(Box(-0.6f, 0.6f), fabric * 0.93f, 1, 0.55f);
+                    canvas.Segment(a, b, 0.13f, slit, 1, -0.6f);
+                    foreach (var side in new[] { -0.6f, 0.6f }) canvas.Segment(a + up * side, b + up * side, 0.09f, fabric * 0.55f, 0.75f, -0.3f);
+                    foreach (var end in ends) canvas.Segment(end.At - up * 0.6f, end.At + up * 0.6f, 0.09f, fabric * 0.55f, 0.75f, -0.3f);
+                    return;
+                }
+                // a single welt standing up from the line it is sewn to, its ends stitched down
+                const float height = 2.2f;
+                canvas.FillPolygon(Box(0, height), fabric * 0.95f, 1, 0.6f);
+                canvas.Segment(a, b, 0.1f, fabric * 0.5f, 0.8f, -0.3f);
+                canvas.Segment(a + up * height, b + up * height, 0.13f, slit, 1, -0.6f);
+                foreach (var (at, way, _) in ends)
+                {
+                    canvas.Segment(at, at + up * height, 0.1f, fabric * 0.5f, 0.8f, -0.3f);
+                    Stitch([at + way * 0.2f + up * 0.1f, at + way * 0.2f + up * (height - 0.1f)]);
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// A pocket is marked on the piece after its darts have been sewn: a line across a dart is drawn in two parts, turned so
+    /// that they make one straight line when the dart is closed.
+    /// </summary>
+    private static List<(Vector2 From, Vector2 To, bool FromEnd, bool ToEnd)> AcrossDarts(PieceMesh mesh, Vector2 a, Vector2 b)
+    {
+        static Vector2 Turned(Vector2 v, float angle) => new(v.X * MathF.Cos(angle) - v.Y * MathF.Sin(angle), v.X * MathF.Sin(angle) + v.Y * MathF.Cos(angle));
+        foreach (var dart in mesh.Darts.Where(d => d[0].A != d[0].B))
+        {
+            var tip = mesh.Uv[dart[^1].A];
+            var legs = new[] { mesh.Uv[dart[0].A], mesh.Uv[dart[0].B] };
+            float? Along(Vector2 mouth, out float t)
+            {
+                Vector2 r = b - a, s = mouth - tip;
+                var cross = r.X * s.Y - r.Y * s.X;
+                t = MathF.Abs(cross) < 1e-6f ? -1 : ((tip.X - a.X) * s.Y - (tip.Y - a.Y) * s.X) / cross;
+                var u = MathF.Abs(cross) < 1e-6f ? -1 : ((tip.X - a.X) * r.Y - (tip.Y - a.Y) * r.X) / cross;
+                return t is > 0 and < 1 && u is > 0 and < 1 ? u * s.Length() : null;
+            }
+            if (Along(legs[0], out var t0) is not { } r0 || Along(legs[1], out var t1) is not { } r1) continue;
+            if (t0 > t1) legs = [legs[1], legs[0]];
+            var reach = (r0 + r1) / 2;
+            Vector2 first = Vector2.Normalize(legs[0] - tip), second = Vector2.Normalize(legs[1] - tip);
+            var half = MathF.Atan2(first.X * second.Y - first.Y * second.X, Vector2.Dot(first, second)) / 2;
+            var way = b - a;
+            Vector2 p = tip + first * reach, q = tip + second * reach;
+            return [(p - Turned(way, -half) * Math.Min(t0, t1), p, true, false), (q, q + Turned(way, half) * (1 - Math.Max(t0, t1)), false, true)];
+        }
+        return [(a, b, true, true)];
+    }
+
+    /// <summary>A line moved by d cm to the side where a place lies.</summary>
+    private static List<Vector2> Beside(List<Vector2> line, Vector2 towards, float d)
+    {
+        var way = line[^1] - line[0];
+        var across = new Vector2(-way.Y, way.X);
+        var sign = Vector2.Dot(towards - line[0], across) >= 0 ? 1 : -1;
+        return line.Select((q, i) =>
+        {
+            var t = line[Math.Min(line.Count - 1, i + 1)] - line[Math.Max(0, i - 1)];
+            return t.LengthSquared() < 1e-9f ? q : q + Vector2.Normalize(new Vector2(-t.Y, t.X)) * (d * sign);
+        }).ToList();
     }
 
     /// <summary>Edge polyline moved into the piece by d cm.</summary>

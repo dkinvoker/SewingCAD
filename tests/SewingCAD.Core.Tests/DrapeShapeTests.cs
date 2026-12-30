@@ -186,4 +186,129 @@ public class DrapeShapeTests
         Assert.True(Top("mens-chinos") < 0, "the head is outside the picture");
         Assert.True(Top("mens-tshirt") > 0, "the head is in the picture");
     }
+
+    [Theory]
+    [InlineData("kids-rocket-tee")]
+    [InlineData("womens-shift-dress")]
+    public void RoundNecklinesStayRound(string id)
+    {
+        var d = Drape(id, 150);
+        var front = d.Pieces.Where(p => p.Instance.Region == "front").ToList();
+        var half = Edge(front[0], 0);
+        var other = Edge(front[1], 0);
+        // measured from the centre (the first point): a point would leave it steeply on both sides
+        for (var k = 1; k < 4; k++)
+        {
+            var (a, b) = (half[k] - half[0], other[k] - other[0]);
+            Assert.True(MathF.Abs(a.X - b.X) > 0.1f, "both halves");
+            foreach (var v in new[] { a, b }) Assert.True(v.Y < 0.3f * MathF.Abs(v.X), $"rises {v.Y:0.00} over {v.X:0.00}");
+        }
+    }
+
+    [Theory]
+    [InlineData("kids-hoodie")]
+    [InlineData("mens-hoodie")]
+    [InlineData("wizard-robe")]
+    public void HoodEdgesRunInAnEvenLine(string id)
+    {
+        foreach (var hood in Drape(id, 150).Pieces.Where(p => p.Instance.Region == "hood"))
+        {
+            var e = Edge(hood, 0);
+            for (var k = 1; k + 1 < e.Length; k++)
+                Assert.True(Vector3.Dot(Vector3.Normalize(e[k] - e[k - 1]), Vector3.Normalize(e[k + 1] - e[k])) > 0.75f, $"{id}: corner at {e[k]}");
+        }
+    }
+
+    [Theory]
+    [InlineData("kids-hoodie")]
+    [InlineData("wizard-robe")]
+    public void AHoodThatIsDownHangsOnTheBack(string id)
+    {
+        var p = SampleLibrary.Load(id);
+        p.Preview.HoodDown = true;
+        var d = GarmentDrape.Simulate(p, new DrapeOptions { Frames = 150 });
+        var hood = d.Pieces.Where(x => x.Instance.Region == "hood").SelectMany(x => x.Positions).Min(q => q.Z);
+        var back = d.Pieces.Where(x => x.Instance.Region == "back").SelectMany(x => x.Positions).Min(q => q.Z);
+        Assert.True(back - hood < 3, $"{id}: stands {back - hood:0.0} cm off the back");
+    }
+
+    [Theory]
+    [InlineData("womens-wide-trousers", "back", 0)]
+    [InlineData("mens-chinos", "back", 0)]
+    [InlineData("womens-shift-dress", "front", 3)]
+    [InlineData("womens-shift-dress", "back", -1)]
+    public void DartsAreSewnShut(string id, string piece, int edge)
+    {
+        var d = Drape(id, 60);
+        var p = d.Pieces.First(x => x.Instance.Piece.Source.Id == piece);
+        var dart = Assert.Single(p.Mesh.Darts);
+        Assert.All(dart, q => Assert.True(Vector3.Distance(p.Positions[q.A], p.Positions[q.B]) < 0.15f));
+        // the wedge is cut out of the mesh and nothing else is
+        double area = 0;
+        for (var t = 0; t < p.Indices.Length; t += 3)
+        {
+            Vector2 a = p.Mesh.Rest[p.Indices[t]], b = p.Mesh.Rest[p.Indices[t + 1]], c = p.Mesh.Rest[p.Indices[t + 2]];
+            area += Math.Abs((b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X)) / 2;
+        }
+        double wedge = 0;
+        for (var k = 0; k + 1 < dart.Length; k++)
+        {
+            Vector2 a = p.Mesh.Rest[dart[k].A], b = p.Mesh.Rest[dart[k].B], a2 = p.Mesh.Rest[dart[k + 1].A], b2 = p.Mesh.Rest[dart[k + 1].B];
+            wedge += (Vector2.Distance(a, b) + Vector2.Distance(a2, b2)) / 2 * Vector2.Distance((a + b) / 2, (a2 + b2) / 2);
+        }
+        Assert.InRange(area + wedge, p.Instance.Piece.Area * 0.99, p.Instance.Piece.Area * 1.01);
+        // the edge with the mouth is as long as the seam it goes into
+        if (edge >= 0) Assert.Equal(SewingCAD.Core.Evaluation.Darts.SewnLength(p.Instance.Piece, edge), p.Mesh.EdgeArc[edge][^1], 0.3);
+    }
+
+    [Fact]
+    public void WeltPocketsAreDrawnOnBothSides()
+    {
+        foreach (var (id, piece) in new[] { ("mens-chinos", "back"), ("mens-waistcoat", "front") })
+        {
+            var p = SampleLibrary.Load(id);
+            var d = GarmentDrape.Simulate(p, new DrapeOptions { Frames = 1 });
+            var name = p.FindPiece(piece)!.Name;
+            int[] Dark() => GarmentScene.Build(p, d, new GarmentSceneOptions { ShowAccessories = false }).Objects.Where(o => o.Name == name)
+                .Select(o => o.Material.Overlay is { } t ? Enumerable.Range(0, t.Width * t.Height).Count(i => t.Levels[0].Data[i * 4 + 3] > 200) : 0).ToArray();
+            var with = Dark();
+            p.FindPiece(piece)!.InternalLines.RemoveAll(l => l.Label.Contains("kiesze"));
+            d.Pieces.ForEach(x => x.Instance.Piece.InternalLines.RemoveAll(l => l.Source.Label.Contains("kiesze")));
+            var without = Dark();
+            Assert.Equal(2, with.Length);
+            for (var k = 0; k < 2; k++) Assert.True(with[k] > without[k] + 200, $"{id}: {with[k]} / {without[k]}");
+        }
+    }
+
+    [Fact]
+    public void AScarfHasVolumeRoundTheNeck()
+    {
+        var d = Drape("fringed-scarf");
+        var body = d.Mannequin.Body;
+        var neck = d.Pieces.Single().Positions.Where(q => q.Z < -2 && MathF.Abs(q.X) < 3).ToList();
+        // the folds at the back stand off the neck by several centimetres
+        Assert.True(neck.Min(q => q.Z) < -body.NeckRadius - 3.5, $"{neck.Min(q => q.Z)}");
+        Assert.All(d.Pieces.Single().Positions, q => Assert.True(d.Mannequin.Distance(q) > 0.2f, $"{q} in the body"));
+        // gathered: its ends are much narrower than the cloth
+        var low = d.Pieces.Single().Positions.Where(q => q.X > 0 && q.Y < body.ChestY - 10).ToList();
+        Assert.InRange(low.Max(q => q.X) - low.Min(q => q.X), 10, 22);
+    }
+
+    [Fact]
+    public void ACollarLiesOnTheShirtAllRound()
+    {
+        var d = Drape("mens-shirt", 60);
+        var cloth = d.Pieces.Where(p => p.Instance.Region is "front" or "back").SelectMany(p => p.Positions).ToList();
+        var collar = d.Pieces.Where(p => p.Instance.Region == "collar").MaxBy(p => p.Layer)!;
+        var edge = Enumerable.Range(0, collar.Mesh.EdgeVertices.Length).Select(e => Edge(collar, e)).MinBy(e => e.Average(q => q.Y))!;
+        Assert.All(edge.Where(q => q.Z < 0), q => Assert.True(cloth.Min(c => Vector3.Distance(c, q)) < 1.4f, $"{q}: {cloth.Min(c => Vector3.Distance(c, q))}"));
+    }
+
+    [Fact]
+    public void TheDrapeIsTheSameEveryTime()
+    {
+        var a = Drape("mens-hoodie", 40);
+        var b = Drape("mens-hoodie", 40);
+        for (var k = 0; k < a.Pieces.Count; k++) Assert.Equal(a.Pieces[k].Positions, b.Pieces[k].Positions);
+    }
 }

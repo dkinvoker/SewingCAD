@@ -536,15 +536,8 @@ public static class FitReport
                 Vec2 a = piece.Points[d.LegA], b = piece.Points[d.LegB], tip = piece.Points[d.Tip];
                 if (Vertical([(a + b) / 2, tip])) Add(a, b, tip);
             }
-            var lines = piece.InternalLines.Where(l => l.Source.Kind == SegmentKind.Line).Select(l => l.Source).ToList();
-            foreach (var one in lines)
-            {
-                // four lines in a slim rhombus: the start of each is the end of the one before
-                Segment? Next(Segment s) => lines.FirstOrDefault(l => l.From == s.To);
-                if (Next(one) is not { } two || Next(two) is not { } three || Next(three) is not { } four || four.To != one.From) continue;
-                Vec2[] c = [piece.Points[one.From], piece.Points[two.From], piece.Points[three.From], piece.Points[four.From]];
+            foreach (var c in Darts.Diamonds(piece))
                 if (c[0].Y < Math.Min(c[1].Y, c[3].Y) && c[2].Y > Math.Max(c[1].Y, c[3].Y) && c[2].Y - c[0].Y > 3 * Math.Abs(c[1].X - c[3].X)) Add(c);
-            }
             return sum;
         }
 
