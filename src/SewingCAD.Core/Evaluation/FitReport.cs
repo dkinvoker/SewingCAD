@@ -562,7 +562,11 @@ public static class FitReport
             }
             if (found.Count == 0) return null;
             var best = found.MinBy(s => s.Front.Top);
-            while (found.Where(s => s.Front.Top > best.Front.Top && s.Front.Top > best.Front.Bottom - 3 && s.Back.Top > best.Back.Bottom - 3)
+            // a skirt is placed at the same height in every size: one sewn to the bodice belongs under it wherever its place is
+            bool SewnTo(EvaluatedPiece upper, EvaluatedPiece lower) => upper != lower
+                && _project.Seams.Any(s => Sides(s).Any(x => x.Mine.Any(e => e.Piece == upper && !Vertical(upper.Edges[e.Edge].Points)) && x.Other.Any(e => e.Piece == lower)));
+            while (found.Where(s => s.Front.Top > best.Front.Top && (s.Front.Top > best.Front.Bottom - 3 && s.Back.Top > best.Back.Bottom - 3
+                           || !best.Front.Pieces.Contains(s.Front.First) && SewnTo(best.Front.Last, s.Front.First) && SewnTo(best.Back.Last, s.Back.First)))
                        .OrderBy(s => s.Front.Top).FirstOrDefault() is { Front: not null } next)
                 best = (best.Front.Then(next.Front), best.Back.Then(next.Back));
             return best;
@@ -686,7 +690,8 @@ public static class FitReport
         public bool IsCover(EvaluatedPiece piece) => Parts.Any(p => p.Piece == piece && p.Cover);
         /// <summary>Heights below the neck base between which the panels are joined.</summary>
         public double Top => Parts.Where(p => p.Piece == First).Min(p => Height(p.Piece, p.Line[0].Y));
-        public double Bottom => Parts.Where(p => p.Piece == Last).Max(p => Height(p.Piece, p.Line[^1].Y));
+        /// <summary>A bust dart in the side is sewn up, so the panel ends higher than it is drawn.</summary>
+        public double Bottom => Parts.Where(p => p.Piece == Last).Max(p => Height(p.Piece, p.Line[^1].Y)) - Parts.Where(p => p.Piece == Last).Sum(p => p.Darts.Sum(d => d.To - d.From));
 
         /// <summary>How far down the seam one panel ends and the next begins.</summary>
         public IEnumerable<double> Joints()

@@ -475,6 +475,10 @@
                                 <TextBox Grid.Column="1" Classes="formula" Text="{Binding X2, UpdateSourceTrigger=LostFocus}" />
                                 <TextBox Grid.Column="2" Classes="formula" Text="{Binding Y2, UpdateSourceTrigger=LostFocus}" />
                               </Grid>
+                              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="4" IsVisible="{Binding IsCutToLength}" ToolTip.Tip="{l:T CutLengthHelp}">
+                                <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T CutLength}" />
+                                <TextBox Grid.Column="1" Classes="formula" Watermark="{l:T CutLengthDrawn}" Text="{Binding CutLength, UpdateSourceTrigger=LostFocus}" />
+                              </Grid>
                               <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="4">
                                 <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T SizeCm}" />
                                 <TextBox Grid.Column="1" Classes="small" Text="{Binding Size, UpdateSourceTrigger=LostFocus}" />

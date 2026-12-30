@@ -181,7 +181,7 @@ public sealed partial class SewingTools(McpSession session)
                 ep.Source.Id, ep.Source.Name, material = ep.Source.MaterialId, cut = CutText(ep.Source), ep.Source.Placement.Region, size = SizeText(ep), edges = ep.Source.Outline.Count,
             }),
             seams = p.Seams.Select(SeamInfo),
-            accessories = p.Accessories.Select(a => new { a.Id, a.Type, a.Name, piece = a.PieceId, a.X, a.Y, a.X2, a.Y2, a.Count, a.Size, a.Color, a.Finish }),
+            accessories = p.Accessories.Select(a => new { a.Id, a.Type, a.Name, piece = a.PieceId, a.X, a.Y, a.X2, a.Y2, length = a.CutLength, a.Count, a.Size, a.Color, a.Finish }),
             embroideries = p.Embroideries.Select(e => new { e.Id, e.Name, piece = e.PieceId, strokes = e.Strokes.Count }),
             instructions = p.Instructions.Select((s, i) => $"{i}: {s.Title}"),
             underlay = UnderlayInfo(p),
@@ -472,12 +472,12 @@ public sealed partial class SewingTools(McpSession session)
         Mutate(p => ProjectEditor.AddSegment(p, piece, from, to, ParseKind(kind), control1, control2, @internal, seamAllowance, fold, label, index));
 
     [McpServerTool(Name = "list_blocks", ReadOnly = true)]
-    [Description("Lists ready parametric blocks (bodice, sleeve, trousers, skirt, …) for insert_block.")]
+    [Description("Lists ready parametric blocks (bodice, women's fitted bodice with bust and waist darts, sleeve, trousers, skirt, …) for insert_block.")]
     public static string ListBlocks() =>
         string.Join("\n", BlockLibrary.All.Select(b => $"{b.Id}: {b.NameEn} – {b.DescriptionEn}"));
 
     [McpServerTool(Name = "insert_block")]
-    [Description("Inserts a block from list_blocks as a new piece drafted from the project's measurements; missing measurements and variables (ease, lengths…) are added, named in the project's language. Returns the piece id and its numbered edges, ready for add_seam. Insert bodice blocks before the sleeve so that its cap fits. A circle-skirt block (full, three-quarter, half, quarter) also makes the back (`also`) and the side seam.")]
+    [Description("Inserts a block from list_blocks as a new piece drafted from the project's measurements; missing measurements and variables (ease, lengths…) are added, named in the project's language. Returns the piece id and its numbered edges, ready for add_seam. Insert bodice blocks before the sleeve so that its cap fits. The fitted bodice ends in the waist, which has the length of the waist of the skirt blocks: sew them together for a dress and open it with add_zip. A circle-skirt block (full, three-quarter, half, quarter) also makes the back (`also`) and the side seam.")]
     public string InsertBlock(string blockId, string? name = null, string? materialId = null)
     {
         Piece? piece = null;
@@ -739,22 +739,24 @@ public sealed partial class SewingTools(McpSession session)
     }
 
     [McpServerTool(Name = "add_accessory")]
-    [Description("Adds a notion on a piece. type: button, zipper, ribbon, patch, snap, clip, fringe, rivet, buckle, drawstring, lace, label, elastic. x,y are formulas in piece coordinates; zipper, ribbon, fringe, lace, drawstring and elastic also need x2,y2 (for elastic the distance is the length to cut and size its width; put the width in the name); count>1 repeats evenly from (x,y) to (x2,y2). finish: plastic, metal, wood, horn, pearl, fabric, leather.")]
+    [Description("Adds a notion on a piece. type: button, zipper, ribbon, patch, snap, clip, fringe, rivet, buckle, drawstring, lace, label, elastic. x,y are formulas in piece coordinates; zipper, ribbon, fringe, lace, drawstring and elastic also need x2,y2 (size is their width; the distance is the length to cut unless `length` gives another); count>1 repeats evenly from (x,y) to (x2,y2). finish: plastic, metal, wood, horn, pearl, fabric, leather.")]
     public string AddAccessory(string type, string piece, string x, string y, string? x2 = null, string? y2 = null, int count = 1,
         [Description("Diameter / width in cm")] double size = 1.2, string color = "#F2F2F2", string finish = "plastic", string? name = null, string? text = null,
-        [Description("How many finished parts get these (2 for one button on each of two cuffs); the shopping list counts count × sets")] int sets = 1) =>
+        [Description("How many finished parts get these (2 for one button on each of two cuffs); the shopping list counts count × sets")] int sets = 1,
+        [Description("Formula of the length to cut of a ribbon, lace, drawstring, fringe or elastic when it is longer than drawn ('140' for a cord through a tunnel, 'waist - 5'); '0' = made of the fabric, nothing to buy")] string? length = null) =>
         Mutate(p =>
         {
             InRange(count, "count", 1, 500);
             var added = ProjectEditor.AddAccessory(p, type, piece, x, y, x2, y2, count, size, color, finish, name, text);
             added.Sets = (int)InRange(sets, "sets", 1, 100);
+            if (!string.IsNullOrWhiteSpace(length)) added.CutLength = Formula(length, "length");
             CheckAccessory(added);
         }, p => new { id = p.Accessories[^1].Id });
 
     [McpServerTool(Name = "update_accessory")]
-    [Description("Changes a notion by id; only given values change.")]
+    [Description("Changes a notion by id; only given values change. length '' = as drawn again.")]
     public string UpdateAccessory(string id, string? type = null, string? piece = null, string? x = null, string? y = null, string? x2 = null, string? y2 = null, int? count = null,
-        double? size = null, string? color = null, string? finish = null, string? name = null, string? text = null, int? sets = null) =>
+        double? size = null, string? color = null, string? finish = null, string? name = null, string? text = null, int? sets = null, string? length = null) =>
         Mutate(p =>
         {
             var a = p.Accessories.FirstOrDefault(z => z.Id == id) ?? throw new EditException($"No accessory '{id}'");
@@ -771,6 +773,8 @@ public sealed partial class SewingTools(McpSession session)
             if (name != null) a.Name = name;
             if (text != null) a.Text = text;
             if (sets != null) a.Sets = (int)InRange(sets.Value, "sets", 1, 100);
+            if (length != null) a.CutLength = length.Trim().Length == 0 ? null : Formula(length, "length");
+            else if (type != null && !AccessoryTypes.IsCutToLength(a.Type)) a.CutLength = null;
             CheckAccessory(a);
         });
 
@@ -1061,7 +1065,7 @@ public sealed partial class SewingTools(McpSession session)
     }
 
     [McpServerTool(Name = "get_shopping_list", ReadOnly = true)]
-    [Description("Bill of materials: fabric needed per material (length to buy from a cutting layout on the fabric width, how the fabric is laid and what it takes opened flat when that is less, area), notions (sizeCm of a zip = the length to buy, of an elastic = the length to cut) with quantities, embroidery stabilisers the instructions ask for (kind and size of the piece to cut) and thread colours.")]
+    [Description("Bill of materials: fabric needed per material (length to buy from a cutting layout on the fabric width, how the fabric is laid and what it takes opened flat when that is less, area), notions (sizeCm of a zip = the length to buy, of an elastic = the length to cut; what is cut to length also has widthCm and the lengthCm of one piece) with quantities, embroidery stabilisers the instructions ask for (kind and size of the piece to cut) and thread colours.")]
     public string GetShoppingList(string? profile = null)
     {
         var p = session.Require();
@@ -1074,7 +1078,7 @@ public sealed partial class SewingTools(McpSession session)
         {
             fabrics = bom.Fabrics.Select(f => new { laid = layouts[f.Material] is { Folded: true } l ? l.SelvedgesMeetAt == null ? "folded once" : "both selvedges to the middle" : "one layer", flatLengthCm = layouts[f.Material].FlatBuyLength, material = f.Material.Name, id = f.Material.Id, fabric = f.Material.Fabric, color = f.Material.Color,
                 widthCm = f.Material.Width, shrinkagePercent = f.Material.Shrinkage, lengthToBuyCm = f.LengthCm, areaM2 = Math.Round(f.AreaM2, 2) }),
-            notions = bom.Notions.Select(n => new { n.Type, n.Name, n.Color, n.Finish, sizeCm = n.Size, n.Quantity }),
+            notions = bom.Notions.Select(n => new { n.Type, n.Name, n.Color, n.Finish, sizeCm = n.Size, n.Quantity, widthCm = AccessoryTypes.IsCutToLength(n.Type) ? n.Width : (double?)null, lengthCm = n.Length }),
             stabilisers = bom.Stabilisers.Select(s => new { s.Kind, widthCm = s.Width, heightCm = s.Height, s.Quantity }),
             threads = bom.ThreadColors,
         });

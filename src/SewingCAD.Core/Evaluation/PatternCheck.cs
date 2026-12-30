@@ -7,7 +7,7 @@ using SewingCAD.Core.Model;
 
 namespace SewingCAD.Core.Evaluation;
 
-public enum IssueKind { Formula, SeamLength, SeamEdge, Outline, FabricWidth, SizeMeasurements, Grainline, MeasurementValue, MeasurementRange, Unsewn, Allowance, SeamAllowance, Crotch }
+public enum IssueKind { Formula, SeamLength, SeamEdge, Outline, FabricWidth, SizeMeasurements, Grainline, MeasurementValue, MeasurementRange, Unsewn, Allowance, SeamAllowance, Crotch, Notion }
 
 /// <summary>One problem of the pattern, with every size (measurement profile) it occurs in.</summary>
 public sealed record PatternIssue(IssueKind Kind, string Message, string? PieceId, string? SeamId, IReadOnlyList<string> Sizes, bool AllSizes)
@@ -35,9 +35,11 @@ public static class PatternCheck
         // the measurements shown when no size is chosen are a size of their own
         var defaultName = CoreText.T("Default");
         var all = new[] { (Name: defaultName, Profile: (MeasurementProfile?)null) }.Concat(project.Profiles.Select(p => (p.Name, (MeasurementProfile?)p))).ToList();
+        EvaluatedProject? first = null;
         foreach (var (name, profile) in all)
         {
             var ev = EvaluateSize(project, profile);
+            first ??= ev;
             CheckFormulas(ev, name, Add);
             foreach (var m in project.Measurements)
                 if (ev.Values.TryGetValue(m.Name, out var value) && MeasurementRange.Problem(project, m.Name, value) is { } problem)
@@ -68,7 +70,7 @@ public static class PatternCheck
             }
         }
 
-        CheckSewing(project, all.Select(a => a.Name).ToList(), Add);
+        CheckSewing(first!, all.Select(a => a.Name).ToList(), Add);
 
         var used = UsedMeasurements(project);
         foreach (var profile in project.Profiles)
@@ -169,8 +171,9 @@ public static class PatternCheck
     }
 
     /// <summary>Edges sewn twice and garment parts that no seam holds. Neither depends on the size.</summary>
-    private static void CheckSewing(Project project, List<string> sizes, Action<string, IssueKind, string, string?, string?, string, double> add)
+    private static void CheckSewing(EvaluatedProject ev, List<string> sizes, Action<string, IssueKind, string, string?, string?, string, double> add)
     {
+        var project = ev.Source;
         void AddAll(string key, IssueKind kind, string message, string? piece, string? seam)
         {
             foreach (var size in sizes) add(key, kind, message, piece, seam, size, 0);
@@ -180,6 +183,11 @@ public static class PatternCheck
             AddAll($"d:{first.Id}:{second.Id}", IssueKind.SeamEdge,
                 CoreText.F("{0}: edge {1} of {2} is already sewn by the seam {3}", second.Name, edge + 1, project.FindPiece(pieceId)?.Name, first.Name), pieceId, second.Id);
 
+        // the shopping list cannot say how much to buy of a ribbon that ends nowhere
+        foreach (var a in project.Accessories.Where(a => AccessoryTypes.IsLinear(a.Type) && a.CutLength == null && (string.IsNullOrWhiteSpace(a.X2) || string.IsNullOrWhiteSpace(a.Y2))))
+            if (project.FindPiece(a.PieceId) is { } on)
+                AddAll("z:" + a.Id, IssueKind.Notion, CoreText.F("{0} on {1} has no end, so its length is not known (give x2 and y2)", a.Name.Length > 0 && a.Name != a.Type ? a.Name : CoreText.T(a.Type), on.Name), on.Id, null);
+
         // small parts (pockets, cuffs, linings) may be described in the instructions only; the body of the garment may not
         var body = project.Pieces.Where(p => p.Outline.Count > 0 && !p.Placement.Hidden
             && (project.IsObject ? p.Placement.Region is not ("flat" or "strap") : p.Placement.Region is "front" or "back" or "sleeve-left" or "sleeve-right" or "leg-front" or "leg-back" or "waistband" or "hood")).ToList();
@@ -187,6 +195,17 @@ public static class PatternCheck
         var sewn = project.Seams.SelectMany(s => s.AllEdges()).Select(e => e.Piece).ToHashSet();
         foreach (var piece in body.Where(p => !sewn.Contains(p.Id)))
             AddAll("n:" + piece.Id, IssueKind.Unsewn, CoreText.F("{0} is not sewn to anything (add its seams)", piece.Name), piece.Id, null);
+
+        foreach (var free in FreeEdges.Find(ev, body.Where(p => sewn.Contains(p.Id))))
+            AddAll($"n:{free.Piece.Id}:{free.Kind}", IssueKind.Unsewn, CoreText.F(free.Kind switch
+            {
+                FreeEdgeKind.Crotch => "{0}: the crotch ({1}) is not sewn: sew it to its mirror image",
+                FreeEdgeKind.Inseam => "{0}: the inseam ({1}) is not sewn",
+                FreeEdgeKind.Shoulder => "{0}: the shoulder ({1}) is not sewn",
+                FreeEdgeKind.Armhole => "{0}: no sleeve is sewn into the armhole ({1})",
+                FreeEdgeKind.Centre => "{0}: the centre back ({1}) is not sewn and nothing fastens it",
+                _ => "{0}: the side ({1}) is not sewn",
+            }, free.Piece.Name, CoreText.F(free.Edges.Count == 1 ? "edge {0}" : "edges {0}", string.Join(", ", free.Edges.Select(e => e + 1)))), free.Piece.Id, null);
     }
 
     /// <summary>
@@ -220,7 +239,7 @@ public static class PatternCheck
             Visit(piece.SeamAllowance);
             // accessory positions count too (they are placed by formulas)
             foreach (var a in p.Accessories.Where(a => a.PieceId == piece.Id))
-                foreach (var formula in new[] { a.X, a.Y, a.X2, a.Y2 }) Visit(formula);
+                foreach (var formula in new[] { a.X, a.Y, a.X2, a.Y2, a.CutLength }) Visit(formula);
             foreach (var pt in piece.Points)
             {
                 Visit(pt.X);

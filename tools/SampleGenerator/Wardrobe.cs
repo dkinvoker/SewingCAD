@@ -446,7 +446,7 @@ public static partial class Samples
             """, [skirtFront, skirtBack, sleeve])
             .Section(SectionTypes.SingleFoldHem, "Podwinięcie podwójną igłą")
             .Stitched("Linia stebnowania dołu", skirtFront, "right", StitchStyles.TwinNeedle, "HM");
-        Elastic(p, skirtFront, "Guma przezroczysta 6 mm – talia", 0.6, "0", "promPrzodu", "waist", "promPrzodu");
+        Elastic(p, skirtFront, "Guma przezroczysta 6 mm – talia", 0.6, "W0.x", "W0.y", "WS.x", "WS.y").CutLength = "waist";
         Elastic(p, front, "Guma przezroczysta 6 mm – ramiona", 0.6, "front.NS.x", "front.NS.y", "front.SH.x", "front.SH.y").Sets = 2;
         return p;
     }

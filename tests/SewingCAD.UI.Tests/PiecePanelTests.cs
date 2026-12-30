@@ -200,4 +200,25 @@ public class PiecePanelTests
         Assert.Contains(people.Fields, f => !f.IsNeeded);
         Close(window, ed);
     }
+
+    [AvaloniaFact]
+    public void ElasticAddedInTheAppHasAnEndAndALengthToCut()
+    {
+        var (window, ed) = OpenPiece("mens-tshirt", "front");
+        ed.AddAccessoryCommand.Execute("elastic");
+        var row = ed.Accessories[^1];
+        Assert.True(row.IsCutToLength);
+        Assert.NotNull(row.Model.X2);
+        Assert.Contains("szerokość 1,2 cm, długość 15 cm", ed.ShoppingListText());
+        row.CutLength = "talia - 5";
+        Assert.Contains("szerokość 1,2 cm, długość 81 cm", ed.ShoppingListText());
+        // a button that is turned into a cord gets an end too
+        ed.AddAccessoryCommand.Execute("button");
+        row = ed.Accessories[^1];
+        Assert.False(row.IsCutToLength);
+        row.Type = "drawstring";
+        Assert.DoesNotContain(PatternCheck.Run(ed.Project), i => i.Kind == IssueKind.Notion);
+        Assert.NotNull(row.Model.Y2);
+        Close(window, ed);
+    }
 }

@@ -137,7 +137,7 @@ public static class ProjectEvaluator
     /// <summary>A notion with a broken position is simply not drawn, so its formulas are reported.</summary>
     private static void CheckAccessory(Accessory acc, Piece owner, Scope scope, List<EvaluationError> errors)
     {
-        foreach (var (axis, formula) in new[] { ("x", acc.X), ("y", acc.Y), ("x2", acc.X2), ("y2", acc.Y2) })
+        foreach (var (axis, formula) in new[] { ("x", acc.X), ("y", acc.Y), ("x2", acc.X2), ("y2", acc.Y2), ("length", acc.CutLength) })
         {
             if (formula == null) continue;
             try

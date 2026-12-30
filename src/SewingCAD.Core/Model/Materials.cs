@@ -116,6 +116,11 @@ public sealed class Accessory
     /// <summary>For linear accessories (zipper, ribbon, fringe, elastic): end position.</summary>
     public string? X2 { get; set; }
     public string? Y2 { get; set; }
+    /// <summary>
+    /// Formula of the length to cut of a cord, ribbon, lace, fringe or elastic when it is not the drawn one: a cord runs on through its
+    /// tunnel. "0" when there is nothing to buy (a bow of the fabric). Null = the distance between its ends.
+    /// </summary>
+    public string? CutLength { get; set; }
     /// <summary>Size in cm (button diameter, ribbon width, patch size).</summary>
     public double Size { get; set; } = 1.2;
     public string Color { get; set; } = "#F2F2F2";
@@ -146,8 +151,14 @@ public static class AccessoryTypes
     public const string Drawstring = "drawstring";
     public const string Lace = "lace";
     public const string Label = "label";
-    /// <summary>Elastic: placed from (X,Y) to (X2,Y2); that distance is the length to cut, <see cref="Accessory.Size"/> its width.</summary>
+    /// <summary>Elastic: placed from (X,Y) to (X2,Y2); that distance is the length to cut unless <see cref="Accessory.CutLength"/> gives another, <see cref="Accessory.Size"/> its width.</summary>
     public const string Elastic = "elastic";
+
+    /// <summary>Runs from one place to another, so it needs an end as well as a start.</summary>
+    public static bool IsLinear(string type) => type is Zipper || IsCutToLength(type);
+
+    /// <summary>Bought and cut by length; its <see cref="Accessory.Size"/> is only the width.</summary>
+    public static bool IsCutToLength(string type) => type is Ribbon or Fringe or Lace or Drawstring or Elastic;
 
     public static readonly string[] All = [Button, Zipper, Ribbon, Patch, Snap, Clip, Fringe, Rivet, Buckle, Drawstring, Lace, Label, Elastic];
 }

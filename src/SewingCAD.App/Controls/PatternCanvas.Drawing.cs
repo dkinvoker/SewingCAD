@@ -431,8 +431,7 @@ public sealed partial class PatternCanvas
         var r = acc.Size / 2 * _scale;
         switch (acc.Type)
         {
-            case AccessoryTypes.Zipper or AccessoryTypes.Ribbon or AccessoryTypes.Fringe or AccessoryTypes.Lace or AccessoryTypes.Drawstring
-                when AccessoryGeometry.Line(project, acc) is var (a, b):
+            case var type when AccessoryTypes.IsLinear(type) && AccessoryGeometry.Line(project, acc) is var (a, b):
             {
                 var width = acc.Type == AccessoryTypes.Zipper ? 0.8 : acc.Size;
                 var pen = new Pen(color, Math.Max(2, width * _scale), lineCap: PenLineCap.Flat);

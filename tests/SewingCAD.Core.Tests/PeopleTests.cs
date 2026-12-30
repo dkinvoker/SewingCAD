@@ -59,4 +59,32 @@ public sealed class PeopleTests
         Assert.Single(PeopleLibrary.Load(path).People);
         Directory.Delete(dir, true);
     }
+
+    [Theory]
+    [InlineData(true, 148, 92, 100, "women")] // a short woman
+    [InlineData(true, 160, 76, 85, "women")]
+    [InlineData(true, 128, 74, 85, "kids")]
+    [InlineData(true, 146, 73, 78, "kids")]
+    [InlineData(false, 155, 78, 84, "kids")] // a boy
+    [InlineData(false, 160, 96, 98, "men")]
+    [InlineData(false, 178, 80, 84, "men")]
+    [InlineData(true, 145, 0, 0, "kids")] // only the height is known
+    [InlineData(true, 155, 0, 0, "women")]
+    public void TheGirthsTellAShortAdultFromAChild(bool female, double height, double chest, double hip, string audience)
+    {
+        var person = new Person { Name = "X", Female = female, Values = { ["height"] = height } };
+        if (chest > 0) (person.Values["chest"], person.Values["hip"]) = (chest, hip);
+        Assert.Equal(audience, ProjectTemplates.ForPerson(false, person).Audience);
+    }
+
+    [Fact]
+    public void EverySizeOfTheTablesIsTakenForWhatItIs()
+    {
+        foreach (var (table, female) in new[] { (SizeTables.Women, true), (SizeTables.Men, false) })
+            foreach (var size in SizeTables.SizesOf(table))
+                Assert.Equal(table, ProjectTemplates.ForPerson(false, new Person { Name = "X", Female = female, Values = new(SizeTables.Values(table, size)) }).Audience);
+        foreach (var size in SizeTables.SizesOf(SizeTables.Children).Where(s => int.Parse(s) <= 152))
+            foreach (var female in new[] { true, false })
+                Assert.Equal("kids", ProjectTemplates.ForPerson(false, new Person { Name = "X", Female = female, Values = new(SizeTables.Values(SizeTables.Children, size)) }).Audience);
+    }
 }

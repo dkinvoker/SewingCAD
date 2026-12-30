@@ -1333,7 +1333,7 @@
       "color": "#D9A62E",
       "finish": "fabric",
       "count": 1,
-      "sets": 1,
+      "sets": 2,
       "text": ""
     },
     {
@@ -1345,6 +1345,7 @@
       "y": "0.5",
       "x2": "1.5",
       "y2": "wysKaptura",
+      "cutLength": "2*wysKaptura \u002B 2",
       "size": 2,
       "color": "#D9A62E",
       "finish": "fabric",

@@ -1749,7 +1749,7 @@
       }
     },
     {
-      "id": "waistband",
+      "id": "p620a9cf",
       "name": "Pasek",
       "materialId": "gabardine",
       "cutCount": 1,
@@ -1919,7 +1919,7 @@
         },
         {
           "name": "B",
-          "x": "waistband.B.x",
+          "x": "p620a9cf.B.x",
           "y": "0",
           "isConstruction": false
         },
@@ -2035,7 +2035,7 @@
       "id": "acc1",
       "type": "button",
       "name": "Guzik paska",
-      "pieceId": "waistband",
+      "pieceId": "p620a9cf",
       "x": "pasek_overlap/2",
       "y": "pasek_height/2",
       "size": 1.8,
@@ -2193,7 +2193,7 @@
     {
       "id": "seam7",
       "name": "Pasek",
-      "pieceA": "waistband",
+      "pieceA": "p620a9cf",
       "edgeA": 2,
       "pieceB": "front",
       "edgeB": 0,
@@ -2222,7 +2222,7 @@
       "pieces": [
         "front",
         "back",
-        "waistband",
+        "p620a9cf",
         "pocketfacing",
         "pocketupper",
         "pocketunder",
@@ -2743,7 +2743,7 @@
       "title": "Pasek",
       "body": "1. Naprasuj flizelin\u0119 na zewn\u0119trzn\u0105 po\u0142ow\u0119 paska. Zaprasuj lini\u0119 z\u0142amania i roz\u0142\u00F3\u017C pasek.\n2. Przypnij pasek do talii prawymi stronami do siebie. Naci\u0119cia trafiaj\u0105 kolejno na: ty\u0142 (za zak\u0142adk\u0105), bok, \u015Brodek przodu,\n   drugi bok. Zak\u0142adka 3 cm wystaje poza zamek.\n3. Zszyj na 1 cm, naddatki zaprasuj w g\u00F3r\u0119.\n4. Z\u0142\u00F3\u017C pasek na linii z\u0142amania **prawymi stronami do \u015Brodka** i zszyj kr\u00F3tkie ko\u0144ce. Przytnij rogi, wywr\u00F3\u0107 pasek.\n5. Wolny brzeg podwi\u0144 na 1 cm, zakryj nim szew i przyszyj r\u0119cznie \u015Bciegiem krytym albo od prawej strony \u201Ew szew\u201D.\n6. Na wierzchnim ko\u0144cu zr\u00F3b poziom\u0105 dziurk\u0119, na zak\u0142adce przyszyj guzik.",
       "pieces": [
-        "waistband",
+        "p620a9cf",
         "bandFuse",
         "front",
         "back",
@@ -2753,7 +2753,7 @@
         "seam7"
       ],
       "poses": {
-        "waistband": {
+        "p620a9cf": {
           "x": 0,
           "y": 0,
           "z": 4,
@@ -2769,7 +2769,7 @@
           "caption": "Pasek do talii \u2013 naci\u0119cia na szwach",
           "pieces": [
             {
-              "pieceId": "waistband",
+              "pieceId": "p620a9cf",
               "side": "right",
               "edge": -1,
               "rotation": 0,
@@ -2811,7 +2811,7 @@
           ],
           "stitches": [
             {
-              "pieceId": "waistband",
+              "pieceId": "p620a9cf",
               "edge": 2,
               "offset": -1,
               "style": "seam",
