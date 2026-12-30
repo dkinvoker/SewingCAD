@@ -737,4 +737,61 @@ public sealed class McpTests : IAsyncLifetime
         Assert.DoesNotContain("too short", made["warning"]!.GetValue<string>());
         Assert.NotNull(made["interfacing"]);
     }
+
+    [Fact]
+    public async Task BadFilesAreExplainedAndChangeNothing()
+    {
+        await New();
+        string At(string name, string text) { var f = Path.Combine(_dir, name); File.WriteAllText(f, text); return f; }
+        Assert.Contains("Check the absolute path", await Fails("open_project", new { path = Path.Combine(_dir, "missing.swcad") }));
+        Assert.Contains("not a SewingCAD project", await Fails("open_project", new { path = At("package.json", "{\"name\":\"x\"}") }));
+        Assert.Contains("Not a valid project JSON", await Fails("open_project", new { path = At("empty.swcad", "") }));
+        Assert.Contains("choose another path", await Fails("open_project", new { path = _dir }));
+        Assert.Contains("JPEG and PNG", await Fails("set_underlay", new { path = At("photo.jpg", "") }));
+        await Ok("add_instruction_step", new { title = "One", body = "Sew." });
+        var png = new SewingCAD.Core.Rendering.RasterImage(200, 200).ToPng();
+        for (var i = 60; i < png.Length - 20; i++) png[i] = 0x55;
+        var damaged = Path.Combine(_dir, "damaged.png");
+        File.WriteAllBytes(damaged, png);
+        Assert.Contains("damaged", await Fails("add_step_image", new { index = 0, path = damaged }));
+        Assert.Equal(File1, _session.Path);
+
+        // a save that fails leaves the session with its file
+        Directory.CreateDirectory(Path.Combine(_dir, "folder.swcad"));
+        await Fails("save_project", new { path = Path.Combine(_dir, "folder.swcad") });
+        Assert.Equal(File1, _session.Path);
+        await Ok("set_project_info", new { name = "Still here" });
+        Assert.Equal("Still here", ProjectSerializer.Load(File1).Name);
+    }
+
+    [Fact]
+    public async Task TheAgentHearsWhenTheEarlierVersionIsNotKept()
+    {
+        await New();
+        // a file where the folder should be
+        var blocked = Path.Combine(_dir, "blocked");
+        File.WriteAllText(blocked, "");
+        _session.History = new VersionHistory(blocked);
+        await Ok("open_project", new { path = File1 });
+        Assert.Contains("could not be kept", (await Raw("set_project_info", new { name = "A" })).Note);
+        Assert.Null((await Raw("set_project_info", new { name = "B" })).Note);
+        Assert.Equal("B", ProjectSerializer.Load(File1).Name);
+    }
+
+    [Fact]
+    public async Task TheIdOfTheFileOutlivesUndoAndReplacing()
+    {
+        _session.History = new VersionHistory(Path.Combine(_dir, "history"));
+        await New();
+        await Ok("open_project", new { path = File1 });
+        await Ok("set_project_info", new { name = "A" });
+        var id = ProjectSerializer.ReadId(File1);
+        Assert.NotNull(id);
+        await Ok("undo");
+        Assert.Equal(id, ProjectSerializer.ReadId(File1));
+        var moved = Path.Combine(_dir, "moved.swcad");
+        File.Move(File1, moved);
+        await Ok("open_project", new { path = moved });
+        Assert.Single(JsonNode.Parse((await Raw("list_versions")).Text)!.AsArray());
+    }
 }

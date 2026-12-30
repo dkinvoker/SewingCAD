@@ -234,4 +234,103 @@ public class HistoryAndPhotoTests
         Assert.Empty(ed.AllSizes);
         ed.IsDirty = false;
     }
+
+    [AvaloniaFact]
+    public async Task AFileThatIsNoPictureIsExplained()
+    {
+        using var d = new Desk("skirt");
+        var ed = d.Editor;
+        var (text, empty) = (TempFile("notes.jpg"), TempFile("empty.png"));
+        File.WriteAllText(text, "not a picture");
+        File.WriteAllBytes(empty, []);
+        var cut = TempFile("cut.jpg");
+        File.WriteAllBytes(cut, File.ReadAllBytes(Scan())[..300]);
+        foreach (var (file, key) in new[] { (text, "NotAPicture"), (empty, "PictureEmpty"), (cut, "NotAPicture"), (TempFile("gone.jpg"), "ReadGone") })
+        {
+            Assert.False(await ed.LoadUnderlay(file));
+            Assert.True(ed.StatusIsError);
+            Assert.EndsWith(ed.L[key], ed.Status);
+            ed.Status = "";
+            ed.AddImageFigureFromFile(file, 0);
+            Assert.True(ed.StatusIsError);
+            Assert.EndsWith(ed.L[key], ed.Status);
+        }
+        Assert.Empty(ed.Project.Images);
+    }
+
+    [AvaloniaFact]
+    public async Task AProjectThatCannotBeOpenedIsExplainedWhereOneLooks()
+    {
+        using var d = new Desk("skirt");
+        var (ed, main) = (d.Editor, d.Editor.Main);
+        var bad = TempFile("bad.swcad");
+        foreach (var text in new[] { "", "{", "[]", "{\"pieces\":[null]}", "{\"pieces\":5}" })
+        {
+            File.WriteAllText(bad, text);
+            ed.Status = "";
+            if (main.OpenFile(bad)) { main.Content = ed; continue; } // read as far as possible
+            Assert.True(ed.StatusIsError, text);
+            Assert.Contains("bad.swcad", ed.Status);
+            Assert.DoesNotContain("LineNumber", ed.Status);
+        }
+        File.Delete(bad);
+        Assert.False(main.OpenFile(bad));
+        Assert.EndsWith(ed.L["ReadGone"], ed.Status);
+        await main.DropFile("/x/photo.jpg");
+        Assert.Contains("photo.jpg", ed.Status);
+        Assert.Same(ed, main.Editor);
+        main.Content = main.Start;
+        Assert.False(main.OpenFile(bad));
+        Assert.EndsWith(ed.L["ReadGone"], main.Start.Error);
+        main.Content = ed;
+    }
+
+    [AvaloniaFact]
+    public void VersionsFollowTheFileAndAFailureIsTold()
+    {
+        using var d = new Desk("skirt");
+        var (ed, main) = (d.Editor, d.Editor.Main);
+        var path = TempFile("a.swcad");
+        Assert.True(ed.SaveTo(path));
+        ed.ProjectName = "Two";
+        Assert.True(ed.SaveTo(path));
+        ed.Undo();
+        ed.ProjectName = "Three";
+        Assert.True(ed.SaveTo(path)); // undo has not lost the id
+        var moved = Path.Combine(Path.GetDirectoryName(path)!, "moved.swcad");
+        File.Move(path, moved);
+        Assert.True(main.OpenFile(moved));
+        ed = main.Editor!;
+        ed.LoadVersions();
+        Assert.Equal(3, ed.Versions.Count);
+        var other = TempFile("other.swcad");
+        Assert.True(ed.SaveTo(other));
+        ed.LoadVersions();
+        Assert.Equal(3, ed.Versions.Count);
+        Assert.NotEqual(ProjectSerializer.ReadId(moved), ProjectSerializer.ReadId(other));
+
+        var folder = Path.Combine(Path.GetDirectoryName(main.Recovery.Directory)!, "history");
+        Directory.Delete(folder, true);
+        File.WriteAllText(folder, "");
+        ed.ProjectName = "Four";
+        Assert.True(ed.SaveTo(other));
+        Assert.EndsWith(ed.L["HistoryNotKept"], ed.Status);
+        Assert.False(ed.IsDirty);
+    }
+
+    [AvaloniaFact]
+    public void ASafetyCopyThatCannotBeWrittenIsToldOnce()
+    {
+        using var d = new Desk("skirt");
+        var (ed, main) = (d.Editor, d.Editor.Main);
+        if (Directory.Exists(main.Recovery.Directory)) Directory.Delete(main.Recovery.Directory, true);
+        File.WriteAllText(main.Recovery.Directory, "");
+        Assert.False(main.TryWriteRecovery());
+        Assert.Equal(ed.L["RecoveryNotWritten"], ed.Status);
+        ed.Status = "";
+        Assert.False(main.WriteRecovery());
+        Assert.Equal("", ed.Status);
+        Assert.Empty(main.Recovery.List());
+        ed.IsDirty = false;
+    }
 }

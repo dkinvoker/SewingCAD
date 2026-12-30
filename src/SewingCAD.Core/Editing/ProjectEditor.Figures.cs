@@ -22,6 +22,7 @@ public static partial class ProjectEditor
             (w, h) = png;
         }
         else throw new EditException(CoreText.T("Only JPEG and PNG pictures are supported"));
+        if (w <= 0 || h <= 0) throw new EditException(CoreText.T("The picture is damaged"));
         var img = new ProjectImage { Name = name, MimeType = mime, Width = w, Height = h, Data = Convert.ToBase64String(data) };
         while (p.FindImage(img.Id) != null) img.Id = Guid.NewGuid().ToString("N")[..8];
         p.Images.Add(img);

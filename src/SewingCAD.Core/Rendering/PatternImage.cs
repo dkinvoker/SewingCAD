@@ -8,6 +8,9 @@ namespace SewingCAD.Core.Rendering;
 /// <summary>Rasterises the 2D pattern (all pieces, point names) to a PNG — used by MCP agents to "see" their drafts.</summary>
 public static class PatternImage
 {
+    /// <summary>The renderer puts the pieces below the title.</summary>
+    private static readonly Vec2 Below = new(0, 3.5);
+
     public static RasterImage Render(EvaluatedProject ev, int width, int height)
     {
         // rows as wide as the picture has room for: the width at which the pieces come out largest
@@ -36,11 +39,11 @@ public static class PatternImage
             img.Line(0, (y - b.Y) * scale, width, (y - b.Y) * scale, 1, new Rgb(0.9f, 0.91f, 0.94f));
 
         // piece fills in material colour
+        Rgb Fill(EvaluatedPiece piece) => Rgb.Lerp(Rgb.FromHex(ev.Source.FindMaterial(piece.Source.MaterialId)?.Color ?? "#DDDDDD"), new Rgb(1, 1, 1), 0.45f);
         var offsets = PatternRenderer.Pack(ev.Pieces.Where(p => p.SeamLine.Count >= 3).ToList(), new RenderOptions { PackWidth = room });
         foreach (var (piece, off) in offsets)
         {
-            var col = Rgb.FromHex(ev.Source.FindMaterial(piece.Source.MaterialId)?.Color ?? "#DDDDDD");
-            img.FillPolygon(piece.CutLine.Select(p => P(p + off + new Vec2(0, 3.5))).ToList(), Rgb.Lerp(col, new Rgb(1, 1, 1), 0.45f));
+            img.FillPolygon(piece.CutLine.Select(p => P(p + off + Below)).ToList(), Fill(piece));
         }
 
         // the lines of a label keep the distance their smallest readable size needs
@@ -52,13 +55,68 @@ public static class PatternImage
             var heights = label.Select(t => Math.Max(7, t.Size * scale * 0.75)).ToList();
             var start = P(label[0].At);
             var (minor, major) = (0.0, 0.0);
+            var places = new List<Vec2>();
             for (var i = 0; i < label.Count; i++)
             {
                 var from = P(label[i].At);
                 minor = i == 0 ? 0 : Math.Max(minor + heights[i] * 1.6, upright ? from.X - start.X : from.Y - start.Y);
-                Write(label[i], start + (upright ? new Vec2(minor, major) : new Vec2(major, minor)), heights[i]);
+                places.Add(start + (upright ? new Vec2(minor, major) : new Vec2(major, minor)));
             }
+            var aside = OffTheGrain(label, places, heights, upright);
+            for (var i = 0; i < label.Count; i++) Write(label[i], places[i] + aside, heights[i]);
             label.Clear();
+        }
+        // the letters of this picture are wider than those of the print, for which the renderer chose the place: the label moves
+        // off the grain line, or where the piece has no room for that the line is interrupted behind the text
+        Vec2 OffTheGrain(List<TextPrimitive> lines, List<Vec2> places, List<double> heights, bool upright)
+        {
+            if (offsets.Where(o => Polygon.Contains(o.Key.CutLine, lines[0].At - o.Value - Below)).Select(o => o.Key).FirstOrDefault() is not { } piece
+                || piece.Source.Grainline.Count != 2 || !piece.Points.TryGetValue(piece.Source.Grainline[0], out var g1) || !piece.Points.TryGetValue(piece.Source.Grainline[1], out var g2)) return default;
+            var shape = piece.SeamLine.Select(p => P(p + offsets[piece] + Below)).ToList();
+            var (a, b) = (P(g1 + offsets[piece] + Below), P(g2 + offsets[piece] + Below));
+            var boxes = lines.Select((t, i) =>
+            {
+                var half = StrokeFont.MeasureWidth(t.Text, heights[i]) / 2 + 2;
+                return upright ? new Rect(places[i].X - heights[i] - 2, places[i].Y - half, heights[i] + 4, 2 * half) : new Rect(places[i].X - half, places[i].Y - heights[i] - 2, 2 * half, heights[i] + 4);
+            }).ToList();
+            var block = Rect.FromPoints(boxes.SelectMany(r => new[] { new Vec2(r.X, r.Y), new Vec2(r.Right, r.Bottom) }));
+            // the inner part of the line: where it leaves a box again
+            (double From, double To)? Behind(Rect r)
+            {
+                var (from, to) = (0.0, 1.0);
+                foreach (var (p, d, low, high) in new[] { (a.X, b.X - a.X, r.X, r.Right), (a.Y, b.Y - a.Y, r.Y, r.Bottom) })
+                {
+                    if (Math.Abs(d) < 1e-9)
+                    {
+                        if (p < low || p > high) return null;
+                        continue;
+                    }
+                    var (t1, t2) = ((low - p) / d, (high - p) / d);
+                    (from, to) = (Math.Max(from, Math.Min(t1, t2)), Math.Min(to, Math.Max(t1, t2)));
+                }
+                return from < to ? (from, to) : null;
+            }
+            if (boxes.All(r => Behind(r) == null)) return default;
+
+            var across = (b - a).Normalized.Perp;
+            var centre = new Vec2(block.X + block.Width / 2, block.Y + block.Height / 2);
+            var reach = Math.Abs(across.X) * block.Width / 2 + Math.Abs(across.Y) * block.Height / 2 + 4;
+            var along = across.Perp * (Math.Abs(across.Y) * block.Width + Math.Abs(across.X) * block.Height) * 0.5;
+            var moves = from side in new[] { 1, -1 } from step in Enumerable.Range(-6, 13)
+                let move = across * (side * reach - Vec2.Dot(centre - a, across)) + along * step
+                where Fits(new Rect(block.X + move.X, block.Y + move.Y, block.Width, block.Height))
+                orderby move.Length
+                select move;
+            foreach (var move in moves) return move;
+
+            var fill = Fill(piece);
+            foreach (var r in boxes)
+                if (Behind(r) is { } gap) img.Line(a.X + (b.X - a.X) * gap.From, a.Y + (b.Y - a.Y) * gap.From, a.X + (b.X - a.X) * gap.To, a.Y + (b.Y - a.Y) * gap.To, 4, fill);
+            return default;
+
+            bool Fits(Rect r) => Enumerable.Range(0, 9).Select(i => i / 8.0).All(t =>
+                Polygon.Contains(shape, new Vec2(r.X + r.Width * t, r.Y)) && Polygon.Contains(shape, new Vec2(r.X + r.Width * t, r.Bottom))
+                && Polygon.Contains(shape, new Vec2(r.X, r.Y + r.Height * t)) && Polygon.Contains(shape, new Vec2(r.Right, r.Y + r.Height * t)));
         }
         void Write(TextPrimitive t, Vec2 at, double h)
         {

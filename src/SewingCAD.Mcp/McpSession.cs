@@ -17,6 +17,9 @@ public sealed class McpSession
     /// <summary>Hash of the file as this session last read or wrote it.</summary>
     private string? _knownHash;
     private bool _unsaved;
+    /// <summary>The id of the project in the file; undo and a replaced project do not change it.</summary>
+    private string? _id;
+    private string? _historyNote;
 
     public Project? Project { get; private set; }
     public string? Path { get; private set; }
@@ -33,6 +36,9 @@ public sealed class McpSession
 
     public Project Require() =>
         Project ?? throw new EditException("No project is open. Call new_project, open_project or open_sample first.");
+
+    /// <summary>The id under which the earlier versions of the project are kept.</summary>
+    public string? ProjectId => _id;
 
     /// <summary>Why the current state is not in the file, or null when it is.</summary>
     public string? NotSaved =>
@@ -70,37 +76,68 @@ public sealed class McpSession
         return note;
     }
 
+    /// <summary>Says once that the earlier version was not kept.</summary>
+    public string? TakeHistoryNote()
+    {
+        var note = _historyNote;
+        _historyNote = null;
+        return note;
+    }
+
     /// <summary>"pl" when the project uses Polish measurement names, otherwise "en".</summary>
     public string Language => Project is { Measurements.Count: > 0 } p && BlockLibrary.UsesPolishNames(p) ? "pl" : "en";
 
     /// <summary>Reads a project file and proves that it can be evaluated before it replaces anything.</summary>
-    public static Project Load(string path) => Parse(File.ReadAllText(path));
+    public static Project Load(string path)
+    {
+        try
+        {
+            var project = ProjectSerializer.Load(path);
+            Prove(project);
+            return project;
+        }
+        catch (Exception ex) when (Damage(ex) is { } damage)
+        {
+            throw new InvalidDataException($"{path}: {damage}");
+        }
+    }
 
     public static Project Parse(string json)
     {
         try
         {
             var project = ProjectSerializer.Deserialize(json);
-            ProjectEvaluator.Evaluate(project);
-            foreach (var seam in project.Seams) _ = seam.AllEdges().Count();
+            Prove(project);
             return project;
         }
-        catch (Exception ex) when (ex is NullReferenceException or ArgumentException or InvalidOperationException)
+        catch (Exception ex) when (Damage(ex) is { } damage)
         {
-            throw new InvalidDataException("The project JSON is damaged or incomplete: " + ex.Message);
-        }
-        catch (JsonException ex)
-        {
-            throw new InvalidDataException("Not a valid project JSON: " + ex.Message);
+            throw new InvalidDataException(damage);
         }
     }
+
+    private static void Prove(Project project)
+    {
+        ProjectEvaluator.Evaluate(project);
+        foreach (var seam in project.Seams) _ = seam.AllEdges().Count();
+    }
+
+    private static string? Damage(Exception ex) => ex switch
+    {
+        NullReferenceException or ArgumentException or InvalidOperationException => "The project JSON is damaged or incomplete: " + ex.Message,
+        JsonException => "Not a valid project JSON: " + ex.Message,
+        InvalidDataException => ex.Message,
+        _ => null,
+    };
 
     /// <summary>Opens a file.</summary>
     public void Open(string path)
     {
         path = System.IO.Path.GetFullPath(path);
         var hash = HashFile(path);
+        var id = path == Path ? _id : null;
         SetProject(Load(path), path);
+        _id ??= id; // an older SewingCAD writes the file without it
         _knownHash = hash;
         if (History != null) _opened = ProjectSnapshot.Take(Project!);
     }
@@ -122,6 +159,7 @@ public sealed class McpSession
     {
         Project = project;
         Path = path;
+        _id = project.Id;
         _undo.Clear();
         _opened = null;
         _unsaved = false;
@@ -139,18 +177,24 @@ public sealed class McpSession
         if (target != Path) RequireFree(target, overwrite);
         else if (Conflict && !overwrite)
             throw new EditException("The file was changed by someone else meanwhile. open_project takes their version, save_project with overwrite=true keeps yours, another path keeps both.");
-        Path = target;
-        Write();
+        Write(target);
     }
 
-    private void Write()
+    private void Write(string? target = null)
     {
+        var path = target ?? Path!;
+        var id = History?.Claim(path, _id, Path) ?? _id;
+        var kept = true;
         // only the file it was opened from: "save as" leaves that one alone
-        if (_opened is { } opened && _knownHash != null && File.Exists(Path) && HashFile(Path!) == _knownHash)
-            History?.Add(Path!, opened.Restore(), File.GetLastWriteTimeUtc(Path!));
+        if (_opened is { } opened && _knownHash != null && File.Exists(path) && HashFile(path) == _knownHash)
+            kept = History?.Add(path, opened.Restore(), File.GetLastWriteTimeUtc(path), id) ?? true;
+        Require().Id = id;
+        ProjectSerializer.Save(Project!, path);
+        // only now: after a failure the next save tries the same again
         _opened = null;
-        ProjectSerializer.Save(Require(), Path!);
-        _knownHash = HashFile(Path!);
+        (Path, _id) = (path, id);
+        if (!kept) _historyNote = "Note: the state of the file before your changes could not be kept as an earlier version (list_versions). Tell the user; undo still works in this session.";
+        _knownHash = HashFile(path);
         _unsaved = false;
         Conflict = false;
     }

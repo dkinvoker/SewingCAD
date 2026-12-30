@@ -34,6 +34,7 @@ public sealed partial class SewingTools
         var library = PeopleLibrary.Load(session.PeopleFile);
         if (library.DamagedCopy is { } copy && library.People.Count == 0)
             throw new EditException($"The file with the saved people is damaged and could not be read. A copy was kept: {copy}. Tell the user.");
+        if (library.Unreadable is { } problem) throw new EditException($"The file with the saved people cannot be read: {problem.Message} Tell the user, or try again.");
         return library;
     }
 }

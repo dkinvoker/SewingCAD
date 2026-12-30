@@ -20,7 +20,8 @@ If SewingCAD was closed before a project was saved (crash, power cut), *Unsaved 
 copy is kept every minute – with *Restore* and *Discard*.
 
 **History** (the clock on the editor's tool bar) lists the last 20 saves of the project with a small picture and the time.
-*Restore* loads that version, Ctrl+Z goes back to the one before. The versions stay on this computer, not in the project file.
+*Restore* loads that version, Ctrl+Z goes back to the one before. The versions stay on this computer, not in the project file. They follow the file when you rename or move it;
+a copy made with *Save as…* starts with the versions of the original.
 
 ### My measurements
 

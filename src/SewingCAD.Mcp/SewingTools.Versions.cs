@@ -21,14 +21,23 @@ public sealed partial class SewingTools
     {
         var versions = Versions();
         if (index < 0 || index >= versions.Count) throw new EditException(versions.Count == 0 ? "There are no earlier versions of this file yet." : $"index must be 0 to {versions.Count - 1}");
-        session.Replace(session.History!.Load(versions[index]));
+        Project earlier;
+        try
+        {
+            earlier = session.History!.Load(versions[index]);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            throw new EditException($"Version {index} is damaged and cannot be read ({ex.Message}). Nothing was changed: choose another index.");
+        }
+        session.Replace(earlier);
         return Evaluate();
     }
 
     private IReadOnlyList<SavedVersion> Versions()
     {
         session.Require();
-        return session.Path == null || session.History == null ? [] : session.History.List(session.Path);
+        return session.Path == null || session.History == null ? [] : session.History.List(session.Path, session.ProjectId);
     }
 
     [McpServerTool(Name = "set_underlay")]

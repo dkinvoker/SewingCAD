@@ -41,6 +41,10 @@ public sealed class PeopleLibrary
     [JsonIgnore]
     public string? DamagedCopy { get; private set; }
 
+    /// <summary>Set when the file is there but could not be read (locked, no permission): the list is empty for that reason only.</summary>
+    [JsonIgnore]
+    public Exception? Unreadable { get; private set; }
+
     public static string DefaultPath => Path.Combine(AppSettings.DefaultDirectory, "people.json");
 
     /// <summary>The people file that belongs to a settings file.</summary>
@@ -60,7 +64,8 @@ public sealed class PeopleLibrary
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // not readable now; saving reads it again and fails rather than overwrite it
+            // saving reads it again and fails rather than overwrite it
+            library.Unreadable = ex;
         }
         library.Remember();
         return library;

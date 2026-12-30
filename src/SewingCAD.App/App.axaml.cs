@@ -34,7 +34,7 @@ public partial class App : Application
             CatchUnexpectedErrors(vm);
             // other threads: the process ends, but the work is kept
             AppDomain.CurrentDomain.UnhandledException += (_, _) => vm.TryWriteRecovery();
-            var file = StartupArgs.FirstOrDefault(a => !a.StartsWith('-') && File.Exists(a));
+            var file = StartupArgs.FirstOrDefault(a => !a.StartsWith('-') && (File.Exists(a) || a.EndsWith(Core.Model.Project.FileExtension, StringComparison.OrdinalIgnoreCase)));
             if (file != null) vm.OpenFile(file);
         }
         base.OnFrameworkInitializationCompleted();

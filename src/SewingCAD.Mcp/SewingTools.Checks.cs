@@ -89,6 +89,15 @@ public sealed partial class SewingTools
     internal static string Error(Exception ex, Project? p)
     {
         var message = ex.Message;
+        // what the agent can do about a file
+        message += ex switch
+        {
+            FileNotFoundException or DirectoryNotFoundException => " Check the absolute path.",
+            UnauthorizedAccessException => " It is a folder, read-only, or not yours to use: choose another path or ask the user.",
+            InvalidDataException => "",
+            IOException => " If another program has the file open, ask the user to close it, or choose another path.",
+            _ => "",
+        };
         if (ex is EditException && p != null && !message.Contains(" – ") && !message.Contains("Use one of") && !message.Contains("Known") && !message.Contains("Dostępne") && Quoted().Match(message) is { Success: true } m)
         {
             var name = m.Groups[1].Value;

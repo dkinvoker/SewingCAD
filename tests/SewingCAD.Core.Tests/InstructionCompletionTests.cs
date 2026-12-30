@@ -227,4 +227,18 @@ public sealed class InstructionCompletionTests
         Assert.Equal(value, p.Measurements.Single(m => m.Name == measurement).Value);
         Assert.Equal(value, ProjectEvaluator.Evaluate(p).Values[measurement]);
     }
+
+    /// <summary>The steps speak of notions in other forms than the list: "gumę", "paski", "waist ties".</summary>
+    [Fact]
+    public void NotionsTheStepsSewOnAreNotAskedForAgain()
+    {
+        foreach (var (id, language) in new[] { ("mens-joggers", "pl"), ("mens-shorts", "pl"), ("workshop-apron", "pl"), ("workshop-apron", "en"), ("wizard-robe", "en") })
+            Assert.DoesNotContain(InstructionDraft.Create(SampleLibrary.Load(id, language), language == "pl"), s => s.Role == StepRoles.Notions);
+
+        var p = SampleLibrary.Load("mens-joggers");
+        p.Accessories.Add(new Accessory { Type = AccessoryTypes.Patch, Name = "Naszywka", PieceId = p.Pieces[0].Id });
+        var step = Assert.Single(InstructionDraft.Create(p, true), s => s.Role == StepRoles.Notions);
+        Assert.Contains("Naszywka", step.Body);
+        Assert.DoesNotContain("Guma", step.Body);
+    }
 }

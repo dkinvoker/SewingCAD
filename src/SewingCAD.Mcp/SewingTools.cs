@@ -873,7 +873,10 @@ public sealed partial class SewingTools(McpSession session)
         Mutate(p =>
         {
             Step(p, index);
-            var img = ProjectEditor.AddImage(p, File.ReadAllBytes(path), Path.GetFileName(path));
+            var data = File.ReadAllBytes(path);
+            // the booklet would leave it out without a word
+            if (ImageCodec.IsPng(data) && ImageCodec.DecodePng(data) == null) throw new EditException("This PNG is damaged, interlaced or not 8-bit, so the booklet cannot show it. Save it as JPEG or as a plain 8-bit PNG.");
+            var img = ProjectEditor.AddImage(p, data, Path.GetFileName(path));
             ProjectEditor.AddFigure(p, index, new StepFigure { Kind = FigureKinds.Image, ImageId = img.Id, Caption = caption ?? "" });
         });
 
