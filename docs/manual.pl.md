@@ -239,8 +239,12 @@ i podwinięcia. To szkic: popraw kolejność i treść. Agent robi to samo narz�
 
 Gotową instrukcję uzupełnisz przyciskiem **Uzupełnij instrukcję** (w edytorze kroków): Twoje kroki zostają, a brakujące trafiają
 na swoje miejsce w kolejności szycia – zaszewki, kieszenie, rozporek lub zamek, szwy, pasek, podwinięcia. Nowe elementy pojawią
-się też na liście do wykrojenia. Kroki, które dopisały asystenty kieszeni, rozporka, zamka i paska, nie powtórzą się. Agent
-używa do tego `draft_instructions` z parametrem `complete`.
+się też na liście do wykrojenia. Kroki, które dopisały asystenty kieszeni, rozporka, zamka i paska, nie powtórzą się. Kroki
+napisane przez program, których nie poprawiano, nadążają za wykrojem: listy luźnych elementów, dodatków i podwinięć oraz wysokość
+i zakładka w kroku o pasku. Agent używa do tego `draft_instructions` z parametrem `complete`; w odpowiedzi dostaje listę kroków
+dodanych, zmienionych i usuniętych.
+
+Usunięcie paska usuwa też jego flizelinę, krok instrukcji i pozycję na liście do wykrojenia.
 
 Kroki instrukcji piszesz w **Markdown** (nagłówki, listy, pogrubienia, tabele). Dla każdego kroku zaznaczasz elementy,
 które biorą w nim udział – podgląd 3D kroku pokazuje tylko je. W sekcji *Ułożenie w tym kroku* możesz każdy element

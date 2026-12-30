@@ -63,8 +63,8 @@ public static partial class ProjectEditor
         name = string.IsNullOrWhiteSpace(name) ? CoreText.T("Waistband") : name;
         var band = AddPiece(p, name, materialId ?? (first!.MaterialId.Length > 0 ? first.MaterialId : null));
         var polish = BlockLibrary.UsesPolishNames(p);
-        var height = Named(p, band, spec.Height, polish ? "_wys" : "_height", CoreText.T("Finished height of the waistband"));
-        var overlap = closed ? "0" : Named(p, band, spec.Overlap, polish ? "_zakładka" : "_overlap", CoreText.T("Overlap of the waistband for the button"));
+        var height = Named(p, band, spec.Height, polish ? "_wys" : "_height", CoreText.T(BandHeight));
+        var overlap = closed ? "0" : Named(p, band, spec.Overlap, polish ? "_zakładka" : "_overlap", CoreText.T(BandOverlap));
 
         // half of the front and half of the back; hidden points, so that the formulas below stay short
         var all = string.Join(" + ", sums[false].Concat(sums[true]));
@@ -128,6 +128,29 @@ public static partial class ProjectEditor
         if (!closed && (spec.Interfacing ?? spec.Step)) AddWaistbandInterfacing(p, band);
         if (spec.Step) AddWaistbandStep(p, band, seam, opening, height, overlap);
         return band;
+    }
+
+    private const string BandHeight = "Finished height of the waistband", BandOverlap = "Overlap of the waistband for the button";
+
+    /// <summary>The height and overlap named for a waistband that is gone, unless something else uses them.</summary>
+    private static void RemoveWaistbandVariables(Project p)
+    {
+        var texts = new HashSet<string>();
+        foreach (var language in new[] { "en", "pl" })
+        {
+            using var _ = CoreText.Use(language);
+            texts.UnionWith([CoreText.T(BandHeight), CoreText.T(BandOverlap)]);
+        }
+        foreach (var variable in p.Variables.Where(v => texts.Contains(v.Description)).ToList())
+        {
+            var used = false;
+            Renaming.RewriteFormulas(p, f =>
+            {
+                used |= Renaming.ReplaceIdentifier(f, variable.Name, "") != f;
+                return f;
+            });
+            if (!used) p.Variables.Remove(variable);
+        }
     }
 
     /// <summary>Interfacing for the outer half of a folded waistband, with its fabric, so that it is on the shopping list.</summary>

@@ -232,8 +232,11 @@ and hems. It is a draft: fix the order and the wording. An agent does the same w
 
 Instructions that are there already are completed with **Complete the instructions** (in the step editor): your steps stay, and
 missing ones are put in the order of work – darts, pockets, fly or zip, seams, waistband, hems. New pieces also get into the list
-for cutting. The steps that the pocket, fly, zip and waistband assistants write are not repeated. An agent uses
-`draft_instructions` with `complete`.
+for cutting. The steps that the pocket, fly, zip and waistband assistants write are not repeated. Steps the program wrote and you
+have not edited follow the pattern: the lists of loose pieces, notions and hems, and the height and overlap in the waistband step.
+An agent uses `draft_instructions` with `complete`; the answer lists the steps added, updated and removed.
+
+Removing a waistband also removes its interfacing, its step and its line in the list for cutting.
 
 Write steps in **Markdown** (headings, lists, bold, tables). Tick the pieces used in each step – the step's 3D view shows
 only those. In *Position in this step* every piece can be turned, tilted, pulled away from the body or shown wrong side

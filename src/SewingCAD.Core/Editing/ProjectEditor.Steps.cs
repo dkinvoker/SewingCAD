@@ -82,10 +82,9 @@ public static partial class ProjectEditor
     /// <summary>The end of the instructions, but before the steps at their end that only hem and press.</summary>
     internal static int BeforeFinishing(Project p)
     {
-        string[] words = ["hem", "finish", "press", "podwin", "podłoż", "wykończ", "prasowan", "dół", "dołu"];
         var i = p.Instructions.Count;
         while (i > 0 && p.Instructions[i - 1] is { Seams.Count: 0 } last
-            && (last.Role == StepRoles.Finishing || i > 1 && last.Role == null && words.Any(w => last.Title.Contains(w, StringComparison.OrdinalIgnoreCase)))) i--;
+            && (last.Role == StepRoles.Finishing || i > 1 && last.Role == null && InstructionWords.Finishing.IsMatch(last.Title))) i--;
         return i;
     }
 
@@ -212,8 +211,20 @@ public static partial class ProjectEditor
     }
 
     /// <summary>Pieces of interfacing cut after another piece: their formulas follow it.</summary>
-    public static IEnumerable<Piece> InterfacingOf(Project p, Piece piece) => p.Pieces.Where(x => x != piece && InstructionDraft.IsInterfacing(p, x)
-        && x.Points.Any(q => new[] { q.X, q.Y }.Any(f => f.Contains(NameInFormulas(piece) + ".", StringComparison.Ordinal))));
+    public static IEnumerable<Piece> InterfacingOf(Project p, Piece piece)
+    {
+        // not "LowerFront." for the front
+        var name = new System.Text.RegularExpressions.Regex($@"(?<![\w.]){System.Text.RegularExpressions.Regex.Escape(NameInFormulas(piece))}\.");
+        return p.Pieces.Where(x => x != piece && InstructionDraft.IsInterfacing(p, x) && x.Points.Any(q => name.IsMatch(q.X) || name.IsMatch(q.Y)));
+    }
+
+    internal static string WaistbandPlace(WaistbandOpening? opening) => opening switch
+    {
+        WaistbandOpening.Front => Say(" at the centre front", " na środku przodu"),
+        WaistbandOpening.Back => Say(" at the centre back", " na środku tyłu"),
+        WaistbandOpening.Side => Say(" at the side", " z boku"),
+        _ => "",
+    };
 
     /// <summary>How a folded waistband is sewn on. <paramref name="opening"/> null: it opens somewhere the project does not tell.</summary>
     internal static InstructionStep WaistbandStep(Project p, Piece band, Seam seam, WaistbandOpening? opening, string height, string overlap)
@@ -221,13 +232,7 @@ public static partial class ProjectEditor
         var closed = opening == WaistbandOpening.None;
         var panels = seam.AllEdges().Select(e => e.Piece).Where(id => id != band.Id).ToHashSet();
         var ends = closed ? p.Seams.FirstOrDefault(s => s != seam && s.AllEdges().All(e => e.Piece == band.Id)) : null;
-        var where = opening switch
-        {
-            WaistbandOpening.Front => Say(" at the centre front", " na środku przodu"),
-            WaistbandOpening.Back => Say(" at the centre back", " na środku tyłu"),
-            WaistbandOpening.Side => Say(" at the side", " z boku"),
-            _ => "",
-        };
+        var where = WaistbandPlace(opening);
         var text = closed
             ? Say($"""
               1. Sew the short ends of the waistband together, right sides facing, and press the seam open.
@@ -261,7 +266,7 @@ public static partial class ProjectEditor
               """);
         return new InstructionStep
         {
-            Title = band.Name, Body = text, Role = StepRoles.Waistband,
+            Title = band.Name, Body = text, Role = StepRoles.Waistband, Drafted = InstructionDraft.Signature(text),
             Pieces = [band.Id, .. InterfacingOf(p, band).Select(x => x.Id), .. panels],
             Seams = [.. new[] { ends, seam }.OfType<Seam>().Select(s => s.Id)],
             Figures =

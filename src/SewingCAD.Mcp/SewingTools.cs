@@ -369,7 +369,15 @@ public sealed partial class SewingTools(McpSession session)
 
     [McpServerTool(Name = "remove_piece")]
     [Description("Removes a piece (and its seams, notions, embroidery).")]
-    public string RemovePiece(string piece) => Mutate(p => ProjectEditor.RemovePiece(p, piece));
+    public string RemovePiece(string piece)
+    {
+        List<Piece> before = [];
+        return Mutate(p =>
+        {
+            before = [.. p.Pieces];
+            ProjectEditor.RemovePiece(p, piece);
+        }, p => new { removed = before.Except(p.Pieces).Select(x => x.Id) });
+    }
 
     [McpServerTool(Name = "duplicate_piece")]
     [Description("Copies a piece with its notions and embroidery under a new name and puts it beside the original. Seams are not copied.")]
@@ -818,15 +826,20 @@ public sealed partial class SewingTools(McpSession session)
         });
 
     [McpServerTool(Name = "draft_instructions")]
-    [Description("Writes a first draft of the sewing instructions from the project: cutting, interfacing, darts, one illustrated step per seam in the order of the seams, notions, hems. Edit the steps afterwards (order, wording). When there are steps already, complete=true keeps them and adds only what is missing, in the order of work (darts, pockets, fly or zip, seams, waistband, hem); replace=true writes them anew but keeps the steps of the assistants (pocket, fly, zip, waistband). Refused without either.")]
+    [Description("Writes a first draft of the sewing instructions from the project: cutting, interfacing, darts, one illustrated step per seam in the order of the seams, notions, hems. Edit the steps afterwards (order, wording). When there are steps already, complete=true keeps them and adds only what is missing, in the order of work (darts, pockets, fly or zip, seams, waistband, hem); replace=true writes them anew but keeps the steps of the assistants (pocket, fly, zip, waistband). Refused without either. complete also brings steps up to date that the program wrote and nobody has edited (loose pieces, notions, hems, the sizes in the waistband step) and removes those with nothing left to say. Returns the steps added, updated and removed, with their index and role.")]
     public string DraftInstructions(bool replace = false, [Description("pl or en (default: the project's)")] string? language = null, bool complete = false)
     {
         var pl = ExportLanguage(language) == "pl";
         if (complete && replace) throw new EditException("Use either complete or replace");
-        return Mutate(p =>
+        InstructionChanges? changes = null;
+        return Mutate(p => changes = InstructionDraft.Track(p, () =>
         {
             if (complete) InstructionDraft.Complete(p, pl);
             else InstructionDraft.Apply(p, pl, replace);
+        }), p =>
+        {
+            object[] Listed(IEnumerable<InstructionStep> steps) => [.. steps.Select(s => new { index = p.Instructions.IndexOf(s), s.Title, s.Role })];
+            return new { steps = p.Instructions.Count, added = Listed(changes!.Added), updated = Listed(changes.Updated), removed = changes.Removed.Select(s => s.Title) };
         });
     }
 

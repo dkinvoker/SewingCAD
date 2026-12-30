@@ -380,7 +380,12 @@ public sealed class McpTests : IAsyncLifetime
         await Ok("open_sample", new { id = "mens-tshirt" });
         await Fails("draft_instructions", new { });
         await Ok("draft_instructions", new { complete = true, language = "en" });
-        await Ok("draft_instructions", new { replace = true, language = "en" });
+        var drafted = (await Ok("draft_instructions", new { replace = true, language = "en" }))["result"]!;
+        Assert.Equal("Cutting", drafted["added"]![0]!["title"]!.GetValue<string>());
+        Assert.Equal(_session.Project!.Instructions.Count, drafted["added"]!.AsArray().Count);
+        var again = (await Ok("draft_instructions", new { complete = true, language = "en" }))["result"]!;
+        Assert.Empty(again["added"]!.AsArray());
+        Assert.Empty(again["updated"]!.AsArray());
         var json = await Ok("get_project", new { });
         Assert.Contains("Cutting", json.ToJsonString());
     }

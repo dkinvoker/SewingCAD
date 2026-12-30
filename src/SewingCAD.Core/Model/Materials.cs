@@ -190,6 +190,11 @@ public sealed class InstructionStep
     public List<StepFigure> Figures { get; set; } = [];
     /// <summary>What the step was written for, see <see cref="StepRoles"/>; null for a step of the author.</summary>
     public string? Role { get; set; }
+    /// <summary>
+    /// Signature of the text as the program wrote it. While it fits <see cref="Body"/>, nobody has edited the step and completing the
+    /// instructions may bring it up to date.
+    /// </summary>
+    public string? Drafted { get; set; }
 }
 
 /// <summary>What a step written by the program is about. It finds the step again to complete it, also when it was renamed.</summary>

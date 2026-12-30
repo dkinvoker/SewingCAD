@@ -1331,15 +1331,15 @@ public sealed partial class EditorViewModel : ViewModelBase
             Status = L["StepsComplete"];
             return;
         }
-        var old = Project.Instructions.ToHashSet();
-        var added = 0;
-        if (!Apply(p =>
-        {
-            old = p.Instructions.ToHashSet();
-            added = InstructionDraft.Complete(p, Loc.Instance.IsPolish);
-        })) return;
-        SelectedStep = Steps.FirstOrDefault(s => !old.Contains(s.Model)) ?? SelectedStep ?? Steps.FirstOrDefault();
-        Status = added == 0 ? L["StepsCuttingUpdated"] : Loc.Instance.Format("StepsCompleted", added);
+        InstructionChanges? changes = null;
+        if (!Apply(p => changes = InstructionDraft.Track(p, () => InstructionDraft.Complete(p, Loc.Instance.IsPolish)))) return;
+        SelectedStep = Steps.FirstOrDefault(s => changes!.Added.Contains(s.Model)) ?? SelectedStep ?? Steps.FirstOrDefault();
+        string Titles(IEnumerable<InstructionStep> steps) => string.Join(", ", steps.Select(s => s.Title));
+        var said = new List<string>();
+        if (changes!.Added.Count > 0) said.Add(Loc.Instance.Format("StepsCompleted", changes.Added.Count));
+        if (changes.Updated.Count > 0) said.Add(Loc.Instance.Format("StepsUpdated", Titles(changes.Updated)));
+        if (changes.Removed.Count > 0) said.Add(Loc.Instance.Format("StepsRemoved", Titles(changes.Removed)));
+        Status = string.Join(" ", said);
     }
 
     [RelayCommand]

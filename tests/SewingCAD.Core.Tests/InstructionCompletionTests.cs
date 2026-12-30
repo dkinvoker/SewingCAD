@@ -288,4 +288,200 @@ public sealed class InstructionCompletionTests
         Assert.Contains("Naszywka", step.Body);
         Assert.DoesNotContain("Guma", step.Body);
     }
+
+    /// <summary>What the program wrote and nobody edited follows the project; what the author changed stays.</summary>
+    [Theory]
+    [InlineData("pl")]
+    [InlineData("en")]
+    public void DraftedListsFollowTheProject(string language)
+    {
+        var pl = language == "pl";
+        using var _ = CoreText.Use(language);
+        var p = ProjectTemplates.Blank(pl, "women");
+        var (front, back) = (BlockLibrary.Insert(p, "skirt"), BlockLibrary.Insert(p, "skirt-back"));
+        var third = ProjectTemplates.AddRectangle(p, "Karczek", "20", "10", "yoke");
+        InstructionDraft.Apply(p, pl);
+        InstructionStep? Of(string role) => p.Instructions.SingleOrDefault(s => s.Role == role);
+        Assert.Equal(3, Of(StepRoles.OtherPieces)!.Pieces.Count);
+        Assert.Null(Of(StepRoles.Notions));
+
+        ProjectEditor.AddSeam(p, front.Id, 1, back.Id, 1);
+        var button = ProjectEditor.AddAccessory(p, AccessoryTypes.Button, front.Id, "5", "5", name: "Perła");
+        // the interface may speak another language than the instructions
+        InstructionDraft.Complete(p, !pl);
+        var other = Of(StepRoles.OtherPieces)!;
+        Assert.Equal([third.Id], other.Pieces);
+        Assert.DoesNotContain(front.Name, other.Body);
+        Assert.StartsWith(pl ? "Tych elementów" : "No seam", other.Body);
+
+        ProjectEditor.RemovePiece(p, third.Id);
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Button, front.Id, "5", "9", name: "Agrafka");
+        front.Outline.Single(s => s.SeamAllowance == "3").SeamAllowance = "5";
+        var changes = InstructionDraft.Track(p, () => InstructionDraft.Complete(p, pl));
+        Assert.Same(other, Assert.Single(changes.Removed));
+        Assert.Null(Of(StepRoles.OtherPieces));
+        Assert.Contains("Perła", Of(StepRoles.Notions)!.Body);
+        Assert.Contains("Agrafka", Of(StepRoles.Notions)!.Body);
+        Assert.Contains("5 cm", Of(StepRoles.Finishing)!.Body);
+        Assert.Contains(Of(StepRoles.Finishing), changes.Updated);
+        Assert.True(InstructionDraft.IsComplete(p, pl));
+        Assert.True(InstructionDraft.IsComplete(p, !pl));
+
+        // edited: it stays, and the notion it lists is not asked for again
+        var edited = Of(StepRoles.Notions)!;
+        edited.Body = edited.Body + "\n\nPo mojemu.";
+        p = ProjectSerializer.Deserialize(ProjectSerializer.Serialize(p));
+        p.Accessories.RemoveAll(a => a.Id == button.Id);
+        Assert.True(InstructionDraft.IsComplete(p, pl));
+        Assert.EndsWith("Po mojemu.", Of(StepRoles.Notions)!.Body);
+    }
+
+    [Fact]
+    public void ALooseStepOfAnOlderFileGoesToo()
+    {
+        var p = ProjectTemplates.Blank(true, "women");
+        var (front, back) = (BlockLibrary.Insert(p, "skirt"), BlockLibrary.Insert(p, "skirt-back"));
+        InstructionDraft.Apply(p, true);
+        p.Instructions.ForEach(s => s.Drafted = null);
+        ProjectEditor.AddSeam(p, front.Id, 1, back.Id, 1);
+        InstructionDraft.Complete(p, true);
+        Assert.DoesNotContain(p.Instructions, s => s.Role == StepRoles.OtherPieces);
+    }
+
+    /// <summary>The side seam and the inseam join the same two pieces and get the same name from them; two sides of one label are one job.</summary>
+    [Fact]
+    public void SeamsOfOneDefaultNameAreMergedOnlyWhenTheyAreAPair()
+    {
+        using var _ = CoreText.Use("en");
+        var p = Garment(trousers: true);
+        p.Seams.ForEach(s => s.Name = $"{p.FindPiece(s.PieceA)!.Name} + {p.FindPiece(s.PieceB)!.Name}");
+        InstructionDraft.Apply(p, false);
+        var sewn = p.Instructions.Where(s => s.Seams.Count > 0).ToList();
+        Assert.All(sewn, s => Assert.Single(s.Seams));
+        Assert.Equal(p.Seams.Count, sewn.Count);
+        Assert.Equal(sewn.Count, sewn.Select(s => s.Title).Distinct().Count());
+        Assert.EndsWith(" – side", sewn[0].Title);
+
+        foreach (var label in new[] { "side", "" })
+        {
+            var bag = ProjectTemplates.Blank(false, "women");
+            var (a, b) = (ProjectTemplates.AddRectangle(bag, "Front", "30", "40", "f"), ProjectTemplates.AddRectangle(bag, "Back", "30", "40", "b"));
+            foreach (var x in new[] { a, b }) x.Outline[1].Label = x.Outline[3].Label = label;
+            foreach (var i in new[] { 1, 3, 2 }) ProjectEditor.AddSeam(bag, a.Id, i, b.Id, i);
+            InstructionDraft.Apply(bag, false);
+            Assert.Equal([2, 1], bag.Instructions.Where(s => s.Seams.Count > 0).Select(s => s.Seams.Count));
+        }
+    }
+
+    [Theory]
+    [InlineData("en", "Lay the pieces out and pin them. Clip the curves, clip the threads and find a flat place. Press the buttonhole.")]
+    [InlineData("pl", "Przygotuj nitki i zamknij pudełko, zamiast szukać korony. Zepnij klamerkami.")]
+    public void PartsOfWordsAreNoMention(string language, string body)
+    {
+        var pl = language == "pl";
+        using var _ = CoreText.Use(language);
+        var p = Garment(trousers: false);
+        string[] types = [AccessoryTypes.Lace, AccessoryTypes.Clip, AccessoryTypes.Rivet, AccessoryTypes.Zipper, AccessoryTypes.Button];
+        foreach (var type in types) ProjectEditor.AddAccessory(p, type, p.Pieces[0].Id, "5", "50", "15", "50");
+        ProjectEditor.AddInstruction(p, "A", body);
+        InstructionDraft.Complete(p, pl);
+        Assert.Equal(types.Length, p.Instructions.Single(s => s.Role == StepRoles.Notions).Body.Split("\n- ").Length - 1);
+        Assert.Contains("- ", p.Instructions.Single(s => s.Role == StepRoles.Finishing).Body);
+        Assert.True(InstructionDraft.IsComplete(p, pl));
+    }
+
+    [Theory]
+    [InlineData("en", "Sew on the lace, hammer in the rivets, attach a metal clip and sew the buttons. Put the zipper in. Hem the skirt.")]
+    [InlineData("pl", "Przyszyj koronkę i guziki, wbij nity, doczep klamerkę, wszyj zamki. Podwiń dół.")]
+    public void InflectedWordsAreAMention(string language, string body)
+    {
+        var pl = language == "pl";
+        var p = Garment(trousers: false);
+        string[] types = [AccessoryTypes.Lace, AccessoryTypes.Clip, AccessoryTypes.Rivet, AccessoryTypes.Zipper, AccessoryTypes.Button];
+        foreach (var type in types) ProjectEditor.AddAccessory(p, type, p.Pieces[0].Id, "5", "50", "15", "50");
+        ProjectEditor.AddInstruction(p, "A", body);
+        InstructionDraft.Complete(p, pl);
+        Assert.DoesNotContain(p.Instructions, s => s.Role is StepRoles.Notions or StepRoles.Finishing);
+    }
+
+    [Theory]
+    [InlineData("Kieszeń tylna", "Naszyj kieszenie tylne.", true)]
+    [InlineData("Pasek", "Przypnij paska koniec.", true)]
+    [InlineData("Pas", "Sprawdź, czy pasuje.", false)]
+    [InlineData("Przód", "Na przodach zaznacz środek.", true)]
+    [InlineData("Listewka", "Podklej obie listewce równe.", true)]
+    public void PolishNamesAreFoundInflected(string name, string text, bool found) => Assert.Equal(found, InstructionWords.Name(name, true).IsMatch(text));
+
+    [Theory]
+    [InlineData("pl")]
+    [InlineData("en")]
+    public void ARemovedWaistbandLeavesNothingBehind(string language)
+    {
+        using var _ = CoreText.Use(language);
+        var p = Garment(trousers: false);
+        InstructionDraft.Apply(p, language == "pl");
+        string State() => string.Join("|", p.Pieces.Select(x => x.Name)) + string.Join("|", p.Variables.Select(v => v.Name)) + string.Join("|", p.Seams.Select(s => s.Name))
+            + string.Join("|", p.Instructions.Select(s => s.Title + s.Body + s.Figures.Count));
+        var before = State();
+        var waist = ProjectEditor.EdgesAround(p, p.Pieces[0].Id, 0);
+        var band = ProjectEditor.AddWaistband(p, waist, new WaistbandSpec());
+        var with = State();
+        // cut after a piece whose name ends like that of the band
+        var other = ProjectTemplates.AddRectangle(p, "Other", "20", "4", $"x{band.Id}");
+        var own = ProjectTemplates.AddRectangle(p, "Other – interfacing", $"x{band.Id}.B.x", "4", "own");
+        own.Placement.Region = "flat";
+        own.Placement.Hidden = true;
+        ProjectEditor.RemovePiece(p, band.Id);
+        Assert.Contains(own, p.Pieces);
+        ProjectEditor.RemovePiece(p, own.Id);
+        ProjectEditor.RemovePiece(p, other.Id);
+        Assert.Equal(before, State());
+        Assert.Empty(ProjectEvaluator.Evaluate(p).AllErrors);
+        ProjectEditor.AddWaistband(p, waist, new WaistbandSpec());
+        Assert.Equal(with, State());
+    }
+
+    [Theory]
+    [InlineData("pl", false)]
+    [InlineData("en", false)]
+    [InlineData("en", true)]
+    public void TheWaistbandStepQuotesTheSizesOfNow(string language, bool olderFile)
+    {
+        using var _ = CoreText.Use(language);
+        var pl = language == "pl";
+        var p = Garment(trousers: false);
+        ProjectEditor.AddWaistband(p, ProjectEditor.EdgesAround(p, p.Pieces[0].Id, 0), new WaistbandSpec("4", "3"));
+        InstructionDraft.Complete(p, pl);
+        var step = p.Instructions.Single(s => s.Role == StepRoles.Waistband);
+        if (olderFile) step.Drafted = null;
+        var before = step.Body;
+        Assert.True(InstructionDraft.IsComplete(p, pl));
+        Assert.Contains(p.Variables, v => v.Formula == "3");
+        p.Variables.Single(v => v.Formula == "3").Formula = "4.5";
+        InstructionDraft.Complete(p, pl);
+        Assert.Equal(before.Replace(" 3 cm", pl ? " 4,5 cm" : " 4.5 cm"), step.Body);
+        Assert.NotEqual(before, step.Body);
+        // edited by the author
+        step.Body += "\nPo mojemu.";
+        p.Variables.Single(v => v.Formula == "4.5").Formula = "2";
+        InstructionDraft.Complete(p, pl);
+        Assert.Contains(pl ? "4,5 cm" : "4.5 cm", step.Body);
+    }
+
+    /// <summary>The step of a fly speaks of its own zip, not of one in a pocket of the same piece.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ASecondZipIsNotSewnByTheFirst(bool trousers)
+    {
+        var p = Garment(trousers);
+        Assist(p, trousers);
+        InstructionDraft.Complete(p, true);
+        Assert.DoesNotContain(p.Instructions, s => s.Role == StepRoles.Notions);
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Zipper, p.Pieces[0].Id, "5", "20", "15", "20", name: "Zamek kieszeni");
+        InstructionDraft.Complete(p, true);
+        var step = p.Instructions.Single(s => s.Role == StepRoles.Notions);
+        Assert.Contains("Zamek kieszeni", step.Body);
+        Assert.Single(step.Body.Split('\n'), l => l.StartsWith("- ", StringComparison.Ordinal));
+    }
 }
