@@ -42,13 +42,17 @@ Use this skill when the user asks to design, draft, grade, modify or document a 
    other edges stay.
    **Assistants** (they follow every size and sew what they make): `add_waistband` for the waist edges (darts closed, overlap,
    notches, button), `add_slant_pocket` for the corner of waist and side (opening, facing, two bags), `add_fly` for the centre front
-   of a pair (facing, shield, topstitching, zip). Order: seams of the panels, pocket, fly, then waistband with the edges
-   `front:…`, `pocketfacing:…`, `back:…`.
+   of a pair (facing, shield, topstitching, zip), `add_zip` for a concealed zip in the side or centre seam (a piece on the fold
+   becomes a pair). Order: seams of the panels, pocket, fly or zip, then waistband with the edges `front:…`, `pocketfacing:…`,
+   `back:…`; it opens where the zip is (read `warning`). Each adds an illustrated step at its place in the sewing order: write your
+   other steps with their `seams` set, and adjust these instead of writing them again.
    A pocket drafted by hand: cut the corner off the front, let the facing reach 3 cm under it, put the facing in the same region as
    the front and let the side and waist seams run over front *and* facing; bags get region `flat`.
    Trousers: sew the crotch as two seams, front centre ↔ front centre and back centre ↔ back centre (same edge of the
    pair), not front ↔ back. A hood can be shown down with `set_project_info(hoodDown: true)`.
-4. **Materials & notions**: `add_material` (fabric type, colour, print, g/m², width, `cutFolded` when the instructions fold the fabric), `set_piece_properties(materialId)`;
+4. **Materials & notions**: `add_material` (fabric type, colour, print, g/m², width, `cutFolded` when the instructions fold the fabric; `foldLayout`
+   `half` or `middle` = both selvedges to the middle – the text of the cutting step must say the same; `get_shopping_list` tells how
+   the fabric is laid and when it is shorter opened flat), `set_piece_properties(materialId)`;
    `add_accessory` for buttons (use `count` with x2/y2 to space them), zippers, rivets, patches, drawstrings, labels…
 5. **Seams**: `add_seam` for every seam with thread colour and topstitching rows; `moreA` / `moreB` continue a side on
    further edges (waistband to front + back), `ease` is an intended difference (cm or `-15%`). Draft bands and sleeve

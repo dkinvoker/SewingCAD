@@ -14,6 +14,11 @@ public sealed record SlantPocketSpec(string Across = "3.5", string Down = "17", 
 {
     /// <summary>Material of the bags; null = a thin pocketing, added when the project has none.</summary>
     public string? BagMaterial { get; init; }
+    /// <summary>Add a step to the instructions.</summary>
+    public bool Step { get; init; } = true;
+
+    /// <summary>The usual sizes; smaller for children.</summary>
+    public static SlantPocketSpec For(Project p) => p.Audience == "kids" ? new("2.5", "11", "11", "19") : new();
 }
 
 /// <summary>The pieces and seams of a slanted pocket.</summary>
@@ -46,6 +51,14 @@ public static partial class ProjectEditor
         return best.X > width * 0.4 ? best.Name : null;
     }
 
+    /// <summary>The seam sews the slanted opening of a pocket to a bag that lies inside the garment.</summary>
+    private static bool PocketOpening(Project p, Seam s, string piece) => !s.IsSelfSeam() && s.AllEdges().Any(e => e.Piece == piece)
+        && s.AllEdges().Any(e => e.Piece != piece) && s.AllEdges().Where(e => e.Piece != piece).All(e => p.FindPiece(e.Piece)?.Placement.Region == "flat");
+
+    /// <summary>There is a pocket at this corner already: an edge beside it is sewn to a bag.</summary>
+    public static bool HasPocketAt(Project p, Piece piece, string corner) => p.Seams.Any(s => PocketOpening(p, s, piece.Id)
+        && s.AllEdges().Any(e => e.Piece == piece.Id && e.Edge < piece.Outline.Count && (piece.Outline[e.Edge].From == corner || piece.Outline[e.Edge].To == corner)));
+
     /// <summary>
     /// Makes a slanted front pocket: cuts the corner between waist and side off the front and drafts the facing that shows in the
     /// opening, the upper bag (sewn to the opening) and the under bag (which carries the facing). Everything follows the front in
@@ -62,6 +75,9 @@ public static partial class ProjectEditor
         var next = front.Outline.FirstOrDefault(s => s.From == corner) ?? throw new EditException(CoreText.F("'{0}' is not a corner of the outline of {1}", corner, front.Name));
         var last = front.Outline[(front.Outline.IndexOf(next) + front.Outline.Count - 1) % front.Outline.Count];
         if (last.IsFold || next.IsFold) throw new EditException(CoreText.T("The fold edge must stay in one piece"));
+        if (HasPocketAt(p, front, corner)) throw new EditException(CoreText.T("There is a pocket at this corner already"));
+        // the centre front meets the waist at a corner like that too
+        if (PocketCorner(ev, front.Outline.IndexOf(next)) != corner && PocketCorner(ev, front.Outline.IndexOf(last)) != corner) throw new EditException(CoreText.F("'{0}' is not the corner between the waist and the side", corner));
         double Slope(Segment s) => ev.Edges.First(e => e.Source == s).Points is var q ? Math.Abs(q[^1].Y - q[0].Y) / Math.Max(1e-6, Math.Abs(q[^1].X - q[0].X)) : 0;
         var waistFirst = Slope(last) < Slope(next);
         var (waist, side) = waistFirst ? (last, next) : (next, last);
@@ -87,8 +103,8 @@ public static partial class ProjectEditor
 
         var facing = Start(CoreText.T("Pocket facing"), front.MaterialId, "pocketfacing");
         var bagMaterial = spec.BagMaterial ?? Pocketing();
-        var under = Start(CoreText.T("Under pocket bag"), bagMaterial, "pocketunder");
-        var upper = Start(CoreText.T("Upper pocket bag"), bagMaterial, "pocketupper");
+        var under = Start(CoreText.T("Pocket bag – back"), bagMaterial, "pocketunder");
+        var upper = Start(CoreText.T("Pocket bag – front"), bagMaterial, "pocketupper");
 
         // ---- the facing: the corner of the front and 3 cm under it
         var f = Corner(facing);
@@ -100,7 +116,7 @@ public static partial class ProjectEditor
             Line("E", "R", "0.5", CoreText.T("free edge")), Line("R", "Q", "0.5", CoreText.T("free edge")));
         facing.Notches.AddRange([f.A, f.B]);
         facing.Placement = new Placement { Region = front.Placement.Region, Offset = front.Placement.Offset, Mirror = front.Placement.Mirror, Hidden = front.Placement.Hidden };
-        facing.Notes = CoreText.T("Shows in the opening of the pocket. Topstitch its free edges on to the under bag, level at the waist and the side.");
+        facing.Notes = CoreText.T("Shows in the opening of the pocket. Topstitch its free edges on to the back bag, level at the waist and the side.");
 
         // ---- the bags: waist, side, 4 cm down the side below the opening, a rounded bottom
         var room = $"min({bagWidth}; 0.85*hypot({of}.{Far(original.Waist)}.x - {of}.{corner}.x; {of}.{Far(original.Waist)}.y - {of}.{corner}.y))";
@@ -149,7 +165,9 @@ public static partial class ProjectEditor
         AddSeamEdge(p, bags.Id, false, under.Id, 4);
 
         foreach (var piece in new[] { facing, under, upper }) RequireSound(p, piece);
-        return new SlantPocket(front, cut, facing, upper, under);
+        var pocket = new SlantPocket(front, cut, facing, upper, under);
+        if (spec.Step) AddPocketStep(p, pocket, p.Seams[^2], bags);
+        return pocket;
 
         // ---------------- helpers
 

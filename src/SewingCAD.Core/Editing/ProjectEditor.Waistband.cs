@@ -12,7 +12,10 @@ public enum WaistbandOpening { Front, Back, Side, None }
 /// <param name="Overlap">How far one end reaches under the other for the button (formula, cm).</param>
 public sealed record WaistbandSpec(string Height = "4", string Overlap = "3")
 {
-    public WaistbandOpening Opening { get; init; }
+    /// <summary>Null = where the garment opens, see <see cref="ProjectEditor.OpeningOf"/>.</summary>
+    public WaistbandOpening? Opening { get; init; }
+    /// <summary>Add a step to the instructions.</summary>
+    public bool Step { get; init; } = true;
 }
 
 public static partial class ProjectEditor
@@ -24,7 +27,8 @@ public static partial class ProjectEditor
     public static Piece AddWaistband(Project p, IReadOnlyList<(string Piece, int Edge)> edges, WaistbandSpec spec, string? name = null, string? materialId = null)
     {
         if (edges.Count == 0) throw new EditException(CoreText.T("Choose the waist edges"));
-        var closed = spec.Opening == WaistbandOpening.None;
+        var opening = spec.Opening ?? OpeningOf(p, edges) ?? WaistbandOpening.Side;
+        var closed = opening == WaistbandOpening.None;
         RequireFormula(spec.Height, "height");
         if (!closed) RequireFormula(spec.Overlap, "overlap");
         if (!(ProjectEvaluator.EvaluateFormula(p, spec.Height) > 0)) throw new EditException(CoreText.F("{0} must be greater than zero", CoreText.T("height")));
@@ -65,7 +69,7 @@ public static partial class ProjectEditor
         var known = sums.Values.All(s => s.Count > 0);
         var half = AddHidden(band, "k", known ? string.Join(" + ", sums[false]) : $"({all})/2", known ? string.Join(" + ", sums[true]) : $"({all})/2");
         var (f, b) = ($"{half}.x", $"{half}.y");
-        var parts = spec.Opening switch
+        var parts = opening switch
         {
             WaistbandOpening.Front => new[] { f, b, b, f },
             WaistbandOpening.Side => [f, f, b, b],
@@ -119,8 +123,48 @@ public static partial class ProjectEditor
             AddAccessory(p, AccessoryTypes.Button, band.Id, $"{overlap}/2", $"{height}/2", size: 1.8, name: CoreText.T("Waistband button"));
         }
         RequireSound(p, band);
+        if (spec.Step) AddWaistbandStep(p, band, seam, opening, height, overlap);
         return band;
     }
+
+    /// <summary>Where the zip or fly of the panels below a waistband is; null when they have none.</summary>
+    public static WaistbandOpening? OpeningOf(Project p, IReadOnlyList<(string Piece, int Edge)> edges)
+    {
+        var ev = ProjectEvaluator.Evaluate(p);
+        foreach (var id in edges.Select(e => e.Piece).Distinct())
+        {
+            if (ev.Piece(id) is not { IsValid: true } piece) continue;
+            foreach (var zip in p.Accessories.Where(a => a.PieceId == id && a.Type == AccessoryTypes.Zipper))
+            {
+                if (ZipLine(p, zip) is not var (a, b)) continue;
+                var top = WaistEdge.Depth(piece, a) < WaistEdge.Depth(piece, b) ? a : b;
+                if (WaistEdge.Depth(piece, top) > 6) continue; // a pocket
+                if (!WaistEdge.IsNearCentre(piece, top)) return WaistbandOpening.Side;
+                return piece.Source.Placement.Region.EndsWith("back", StringComparison.Ordinal) ? WaistbandOpening.Back : WaistbandOpening.Front;
+            }
+        }
+        return null;
+    }
+
+    /// <summary>What does not go together when a waistband opens at a place where the garment does not; null when all is well.</summary>
+    public static string? OpeningWarning(Project p, IReadOnlyList<(string Piece, int Edge)> edges, WaistbandOpening opening)
+    {
+        if (opening == WaistbandOpening.None) return null;
+        var zip = OpeningOf(p, edges);
+        if (zip == opening) return null;
+        if (zip is { } at) return CoreText.F("The waistband opens {0}, but the zip is {1}", PlaceOf(opening), PlaceOf(at));
+        var side = opening == WaistbandOpening.Back ? "back" : "front";
+        if (opening != WaistbandOpening.Side && edges.Select(e => GetPiece(p, e.Piece)).Any(x => x.Placement.Region.EndsWith(side, StringComparison.Ordinal) && x.Outline.Any(s => s.IsFold)))
+            return CoreText.F("The waistband opens {0}, but {1} is cut on the fold and does not open there. Add a zip to that edge: it becomes a seam", PlaceOf(opening), edges.Select(e => GetPiece(p, e.Piece)).First(x => x.Placement.Region.EndsWith(side, StringComparison.Ordinal)).Name);
+        return CoreText.F("The waistband opens {0}, but there is no zip yet: without one it does not go over the hips", PlaceOf(opening));
+    }
+
+    private static string PlaceOf(WaistbandOpening opening) => CoreText.T(opening switch
+    {
+        WaistbandOpening.Front => "at the centre front",
+        WaistbandOpening.Back => "at the centre back",
+        _ => "at the side",
+    });
 
     /// <summary>
     /// The waist all the way round, starting from one of its edges: from panel to panel over the seams that end there. An edge
@@ -167,7 +211,7 @@ public static partial class ProjectEditor
             double Height((string Piece, int Edge) e, bool atEnd)
             {
                 if (ev.Piece(e.Piece) is not { IsValid: true } x || e.Edge >= x.Edges.Count) return double.NaN;
-                return (atEnd ? x.Edges[e.Edge].Points[^1] : x.Edges[e.Edge].Points[0]).Y - x.SeamLine.Min(q => q.Y) + x.Source.Placement.Top;
+                return WaistEdge.Depth(x, atEnd ? x.Edges[e.Edge].Points[^1] : x.Edges[e.Edge].Points[0]) + x.Source.Placement.Top;
             }
             // the same end of the seam on its other side
             var ends = others.SelectMany(e => new[] { (Edge: e, AtEnd: false), (Edge: e, AtEnd: true) }).Where(e => !double.IsNaN(Height(e.Edge, e.AtEnd))).ToList();

@@ -943,6 +943,7 @@
       "gsm": 250,
       "width": 150,
       "cutFolded": true,
+      "foldLayout": "half",
       "notes": "Rozci\u0105gliwo\u015B\u0107 min. 50% w obu kierunkach"
     }
   ],

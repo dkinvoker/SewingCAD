@@ -73,13 +73,16 @@ i ostatnich projektów łączą się, a niezapisana praca działającego okna ni
   `talia/4 + 2`), *Dodaj punkt* (podział w połowie), *Zamień na
   krzywą* / *Wyprostuj*, *Na złożeniu* oraz *Odszycie…*, które tworzy odszycie o podanej szerokości (dekoltu, pachy, talii) jako nowy element zmieniający się z rozmiarem. Przeciągnięcie krawędzi przesuwa oba jej końce, a Delete ją usuwa i łączy sąsiednie. Shift+klik zaznacza kilka krawędzi: pasek pokazuje ich łączną długość, a przeciąganie, złożenie i usuwanie dotyczą wszystkich naraz. Gdy przeciągasz krawędź lub jej koniec, etykieta pokazuje, z czym jest zszyta: `25,9 cm · tył 24,1 → +1,8`. Pomarańczowe kwadraty to **uchwyty krzywej** – przeciągnij je, aby zmienić kształt.
   Nowe punkty i uchwyty są formułami istniejących punktów, więc kształt podąża za zmianą rozmiaru.
-- Na pasku krawędzi elementu, który zaczyna się w talii, są jeszcze trzy przyciski:
+- Na pasku krawędzi elementu, który zaczyna się w talii, są jeszcze przyciski, które tworzą część i dopisują ilustrowany krok instrukcji:
   - *Pasek…* (krawędź talii) rysuje pasek o długości całej talii po zszyciu zaszewek, z zakładką na guzik i nacięciami przy środkach
-    i bokach, i od razu go przyszywa. Najpierw połącz szwem boki, wtedy pasek obejmie przód i tył.
+    i bokach, i od razu go przyszywa. Najpierw połącz szwem boki, wtedy pasek obejmie przód i tył. Zapięcie wypada tam, gdzie jest
+    zamek; program ostrzeże, jeśli ubranie w tym miejscu się nie otwiera.
   - *Kieszeń…* (talia lub bok przodu) wycina skośne wejście kieszeni i tworzy obłożenie oraz oba worki. Jej wymiary znajdziesz potem
     w zmiennych.
   - *Rozporek…* (środek przodu krojonego w parze) tworzy obłożenie i listewkę, rysuje stębnowanie i dodaje zamek. Szew środkowy
     zaczyna się tam, gdzie rozporek się kończy.
+  - *Zamek…* (bok albo środek przodu lub tyłu) wszywa kryty zamek i zaznacza nacięciem jego koniec. Element krojony na złożeniu
+    zmienia się wtedy w parę ze szwem na środku. Z boku zamek jest tylko w lewym szwie.
 - **Kilka punktów naraz**: Shift+klik, ramka z Shiftem albo Ctrl+A. Zaznaczone punkty przeciągasz razem, a przyciski
   *W pionie* i *W poziomie* ustawiają je w linii z zaznaczonym jako ostatni.
 - **Zaszewka** (D): kliknij krawędź, aby narysować zaszewkę o podanej szerokości i długości. Aby **przenieść** istniejącą
@@ -221,7 +224,7 @@ Jeśli po obróceniu papieru wyjdzie mniej arkuszy, pasek stanu o tym powie (⚙
 
 **Pomoc przy szyciu.** Okładka wydruku i strona *Zanim zaczniesz* w książeczce objaśniają linie wykroju, a słowniczek
 tłumaczy użyte słowa. *Eksport → Kartka do ćwiczeń A4* daje proste, łuki i narożniki z naddatkiem 1 cm na próbę maszyny.
-Jeśli tkaninę kroi się złożoną, zaznacz przy materiale *Krojona złożona na pół* – plan krojenia pokaże złożenie.
+Jeśli tkaninę kroi się złożoną, zaznacz przy materiale *Krojona na złożonej tkaninie*. Plan krojenia pokaże jedno złożenie albo dwa (oba brzegi do środka) – to, które zużywa mniej tkaniny – i poda, ile wystarczy, gdy rozłożysz ją w jednej warstwie.
 Przy guziku lub nicie pole *na ilu częściach* mnoży liczbę na liście zakupów (np. 2 mankiety).
 
 **Krojenie z projektorem.** *Eksport → Plik do projektora* zapisuje PDF bez dzielenia na kartki. Zawieś projektor prosto

@@ -516,6 +516,33 @@ public sealed class McpTests : IAsyncLifetime
         Assert.Null(_session.Project!.FindPiece("flyshield"));
     }
 
+    /// <summary>A skirt with a zip in the centre back; the waistband opens there and says so when it does not.</summary>
+    [Fact]
+    public async Task AssistantsCloseASkirt()
+    {
+        await New("en", "women");
+        await Ok("insert_block", new { blockId = "skirt" });
+        await Ok("insert_block", new { blockId = "skirt-back" });
+        var (front, back) = (_session.Project!.Pieces[0].Id, _session.Project.Pieces[1].Id);
+        await Ok("add_seam", new { pieceA = front, edgeA = 1, pieceB = back, edgeB = 1, moreA = new[] { front + ":2" }, moreB = new[] { back + ":2" } });
+        var edges = new[] { front + ":0", back + ":0" };
+        var fold = _session.Project.Pieces[1].Outline.FindIndex(s => s.IsFold);
+        Assert.Contains("runs down", await Fails("add_zip", new { piece = back, edge = 0 }));
+        var zip = (await Ok("add_zip", new { piece = back, edge = fold, length = "20" })).ToJsonString();
+        Assert.Contains("\"atSide\":false", zip.Replace(" ", ""));
+        Assert.Contains("the zip is at the centre back", (await Ok("add_waistband", new { edges, opening = "Side" })).ToJsonString());
+        await Ok("undo");
+        var band = (await Ok("add_waistband", new { edges })).ToJsonString().Replace(" ", "");
+        Assert.Contains("\"opening\":\"Back\"", band);
+        Assert.DoesNotContain("thezipis", band);
+        Assert.Empty(PatternCheck.Run(_session.Project!).Select(i => i.Message));
+        var list = (await Ok("get_shopping_list")).ToJsonString().Replace(" ", "");
+        Assert.Contains("\"sizeCm\":20", list);
+        await Ok("update_material", new { id = _session.Project!.Materials[0].Id, cutFolded = true, foldLayout = "middle" });
+        Assert.Contains("bothselvedgestothemiddle", (await Ok("get_shopping_list")).ToJsonString().Replace(" ", ""));
+        Assert.Contains("foldLayout", await Fails("update_material", new { id = _session.Project!.Materials[0].Id, foldLayout = "third" }));
+    }
+
     [Fact]
     public async Task CornersAreCutAndEdgesInserted()
     {

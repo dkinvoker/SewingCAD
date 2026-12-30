@@ -18,7 +18,7 @@ public sealed partial class SizeChoice(string name, bool present) : ObservableOb
     [ObservableProperty] private bool _isChosen = present;
 }
 
-/// <summary>Standard sizes, and pieces drafted from an edge: waistband, slanted pocket, fly.</summary>
+/// <summary>Standard sizes, and pieces drafted from an edge: waistband, slanted pocket, fly, zip.</summary>
 public sealed partial class EditorViewModel
 {
     // ---------------------------------------------------------------- sizes
@@ -75,53 +75,52 @@ public sealed partial class EditorViewModel
 
     // ---------------------------------------------------------------- pieces from an edge
 
-    /// <summary>A panel that hangs from the waist: only there do these pieces make sense.</summary>
-    private EvaluatedPiece? WaistPanel => HasSelectedEdge && !CurrentPiece!.Outline[SelectedEdgeIndex].IsFold && CurrentPiece.Outline.Count >= 4
-        && CurrentPiece.Placement is { Top: > 15, Region: "front" or "back" or "leg-front" or "leg-back" } && CurrentEvaluated is { IsValid: true } made && made.Edges.Count == CurrentPiece.Outline.Count ? made : null;
+    /// <summary>The piece of the selected edge, when one of these assistants can work on it.</summary>
+    private EvaluatedPiece? Panel => HasSelectedEdge && !HasEdgeGroup && CurrentEvaluated is { IsValid: true } made && made.Edges.Count == CurrentPiece!.Outline.Count ? made : null;
 
     /// <summary>The selected edge is the waist of a panel.</summary>
-    public bool SelectedEdgeIsWaist => WaistPanel is { } p && p.Edges[SelectedEdgeIndex].Points is var q
-        && Math.Abs(q[^1].X - q[0].X) > Math.Abs(q[^1].Y - q[0].Y) && q.Average(x => x.Y) < p.SeamLine.Min(x => x.Y) + 5;
+    public bool SelectedEdgeIsWaist => HasSelectedEdge && CurrentEvaluated is { IsValid: true } made && WaistEdge.Is(made, SelectedEdgeIndex);
 
-    public bool SelectedEdgeTakesPocket => !HasEdgeGroup && PocketCornerOfEdge != null;
+    public bool SelectedEdgeTakesPocket => PocketCornerOfEdge != null;
 
-    private string? PocketCornerOfEdge
-    {
-        get
-        {
-            if (WaistPanel is not { } p || !p.Source.Placement.Region.EndsWith("front", StringComparison.Ordinal)) return null;
-            var corner = ProjectEditor.PocketCorner(p, SelectedEdgeIndex);
-            // there is a pocket at this corner already: its opening is sewn to the bag
-            bool Opening((string Piece, int Edge) e) => e.Piece == p.Source.Id && e.Edge < p.Source.Outline.Count && (p.Source.Outline[e.Edge].From == corner || p.Source.Outline[e.Edge].To == corner);
-            return Project.Seams.Any(s => s.AllEdges().Any(Opening) && !s.IsSelfSeam() && s.AllEdges().Any(e => e.Piece != p.Source.Id) && s.AllEdges().Where(e => e.Piece != p.Source.Id).All(e => Project.FindPiece(e.Piece)?.Placement.Region == "flat")) ? null : corner;
-        }
-    }
+    private string? PocketCornerOfEdge => Panel is { } p && WaistEdge.IsPanel(p) && p.Source.Placement.Region.EndsWith("front", StringComparison.Ordinal)
+        && ProjectEditor.PocketCorner(p, SelectedEdgeIndex) is { } corner && !ProjectEditor.HasPocketAt(Project, p.Source, corner) ? corner : null;
 
-    /// <summary>The selected edge is the centre front of a pair, at the waist.</summary>
-    public bool SelectedEdgeTakesFly
-    {
-        get
-        {
-            if (HasEdgeGroup || WaistPanel is not { } p || !p.Source.MirroredPair || !p.Source.Placement.Region.EndsWith("front", StringComparison.Ordinal)) return false;
-            var q = p.Edges[SelectedEdgeIndex].Points;
-            var upper = q[0].Y < q[^1].Y ? q[0] : q[^1];
-            return Math.Abs(q[^1].Y - q[0].Y) > Math.Abs(q[^1].X - q[0].X) && upper.Y < p.SeamLine.Min(x => x.Y) + 5
-                && Math.Abs(upper.X) < p.SeamLine.Max(x => Math.Abs(x.X)) * 0.4;
-        }
-    }
+    /// <summary>The selected edge is the centre front of a pair, at the waist, and has no fly yet.</summary>
+    public bool SelectedEdgeTakesFly => Panel is { } p && WaistEdge.IsPanel(p) && ProjectEditor.FlyProblem(Project, p, SelectedEdgeIndex) == null;
+
+    /// <summary>The selected edge starts at the top of a front or a back: its side seam or the centre.</summary>
+    public bool SelectedEdgeTakesZip => Panel is { } p && ProjectEditor.ZipProblem(Project, p, SelectedEdgeIndex) == null;
 
     private void NotifyAssistants()
     {
         OnPropertyChanged(nameof(SelectedEdgeIsWaist));
         OnPropertyChanged(nameof(SelectedEdgeTakesPocket));
         OnPropertyChanged(nameof(SelectedEdgeTakesFly));
+        OnPropertyChanged(nameof(SelectedEdgeTakesZip));
+        SuggestSizes();
+    }
+
+    private (string Pocket, string Fly, WaistbandOpening Opening)? _suggested;
+
+    /// <summary>Sizes that suit the project (a child's fly is shorter) and the opening where the zip is, until somebody changes them.</summary>
+    private void SuggestSizes()
+    {
+        if (!HasSelectedEdge) return;
+        var pocket = SlantPocketSpec.For(Project);
+        var fly = ProjectEditor.DefaultFlyLength(Project);
+        var opening = SelectedEdgeIsWaist ? ProjectEditor.OpeningOf(Project, ProjectEditor.EdgesAround(Project, CurrentPiece!.Id, SelectedEdgeIndex)) ?? WaistbandOpening.Side : _suggested?.Opening ?? WaistbandOpening.Side;
+        if (_suggested is not { } old || old.Pocket != pocket.Down) (PocketAcross, PocketDown, PocketBagWidth, PocketBagDepth) = (pocket.Across, pocket.Down, pocket.BagWidth, pocket.BagDepth);
+        if (_suggested?.Fly != fly) FlyLength = fly;
+        if (_suggested?.Opening != opening) WaistbandOpeningIndex = (int)opening;
+        _suggested = (pocket.Down, fly, opening);
     }
 
     [ObservableProperty] private string _waistbandHeight = "4";
     [ObservableProperty] private string _waistbandOverlap = "3";
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(WaistbandOpens))]
-    private int _waistbandOpeningIndex;
+    private int _waistbandOpeningIndex = (int)WaistbandOpening.Side;
 
     public bool WaistbandOpens => WaistbandOpeningIndex != (int)WaistbandOpening.None;
     public IReadOnlyList<string> WaistbandOpenings => Enum.GetNames<WaistbandOpening>().Select(n => L["WaistbandOpening_" + n]).ToList();
@@ -134,14 +133,17 @@ public sealed partial class EditorViewModel
         var (piece, edge) = (CurrentPiece!.Id, SelectedEdgeIndex);
         var spec = new WaistbandSpec(WaistbandHeight, WaistbandOverlap) { Opening = (WaistbandOpening)WaistbandOpeningIndex };
         var panels = 0;
+        string? warning = null;
         MadeFromEdge(p =>
         {
             var edges = ProjectEditor.EdgesAround(p, piece, edge);
             panels = edges.Count;
+            warning = ProjectEditor.OpeningWarning(p, edges, (WaistbandOpening)WaistbandOpeningIndex);
             return ProjectEditor.AddWaistband(p, edges, spec);
         });
         // front and back not sewn at the side yet: the band only fits the selected piece
         if (panels == 1) Status += " " + L["WaistbandOnePanel"];
+        else if (warning != null && !StatusIsError) Status += " " + warning + ".";
     }
 
     [ObservableProperty] private string _pocketAcross = "3.5";
@@ -166,6 +168,18 @@ public sealed partial class EditorViewModel
         if (!SelectedEdgeTakesFly) return;
         var (piece, edge) = (CurrentPiece!.Id, SelectedEdgeIndex);
         MadeFromEdge(p => ProjectEditor.AddZipFly(p, piece, edge, FlyLength, FlyWidth).Facing, "FlyMade");
+    }
+
+    /// <summary>Empty: down to the hips.</summary>
+    [ObservableProperty] private string _zipLength = "";
+
+    /// <summary>Puts a concealed zip into the seam of the selected edge.</summary>
+    [RelayCommand]
+    private void MakeZip()
+    {
+        if (!SelectedEdgeTakesZip) return;
+        var (piece, edge) = (CurrentPiece!.Id, SelectedEdgeIndex);
+        MadeFromEdge(p => ProjectEditor.AddZip(p, piece, edge, ZipLength).Piece, "ZipMade");
     }
 
     /// <summary>Runs an assistant, then selects the piece it made and shows the whole pattern.</summary>

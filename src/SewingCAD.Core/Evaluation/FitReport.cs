@@ -768,7 +768,7 @@ public static class FitReport
     }
 
     /// <summary>A panel of a circle skirt; also a slightly flared one, which the 3D preview need not treat as a cone.</summary>
-    private static (Vec2 Centre, double Radius, double Angle)? Ring(EvaluatedPiece piece) =>
+    internal static (Vec2 Centre, double Radius, double Angle)? Ring(EvaluatedPiece piece) =>
         GarmentLayout.ConeOf(piece, piece.Edges.Count == 4 && piece.Edges.Count(e => e.Source.Kind == SegmentKind.Line) == 2 ? 5 : 12);
 
     private static bool Vertical(IReadOnlyList<Vec2> line) => Math.Abs(line[^1].Y - line[0].Y) > Math.Abs(line[^1].X - line[0].X);
