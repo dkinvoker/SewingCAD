@@ -73,6 +73,33 @@ public static partial class Renaming
         foreach (var piece in p.Pieces) piece.Notes = ReplaceInMarkdownCode(piece.Notes, oldName, newName);
     }
 
+    /// <summary>
+    /// Renames a piece. Formulas may refer to it by its name without spaces ("Przód.B.x"); they get the new name, or the id when
+    /// the new name cannot be written in a formula.
+    /// </summary>
+    public static void RenamePiece(Project p, Piece piece, string newName)
+    {
+        if (string.IsNullOrWhiteSpace(newName)) throw new EditException(CoreText.T("Piece name is required"));
+        static string InFormula(string name) => name.Replace(" ", "");
+        Piece? Meant(string name) => p.Pieces.FirstOrDefault(x => x.Id == name) ?? p.Pieces.FirstOrDefault(x => InFormula(x.Name) == name);
+        var old = InFormula(piece.Name);
+        // an id wins over a name, and of two equal names the first
+        var used = old != piece.Id && Meant(old) == piece;
+        piece.Name = newName;
+        var name = InFormula(newName);
+        if (Meant(name) != piece || !ProjectEditor.IsValidName(name)) name = piece.Id;
+        if (used && name != old) RewriteFormulas(p, f => ReplacePiece(f, old, name));
+    }
+
+    /// <summary>Replaces the piece in references like "front.A.x" and "front.A.len".</summary>
+    private static string ReplacePiece(string formula, string oldName, string newName)
+    {
+        foreach (var id in Expressions.Expression.TryParse(formula, out var e, out _) ? e!.Identifiers : new HashSet<string>())
+            if (id.Split('.') is [var owner, var point, var part] && owner == oldName)
+                formula = ReplaceIdentifier(formula, id, $"{newName}.{point}.{part}");
+        return formula;
+    }
+
     /// <summary>Applies <paramref name="rewrite"/> to every formula of the project.</summary>
     public static void RewriteFormulas(Project p, Func<string, string> rewrite)
     {
@@ -169,6 +196,8 @@ public static class NameLocalizer
         ("vDepth", "głębDekoltuV"),
         ("hipQ", "ćwiartkaBioder"),
         ("flare", "rozkloszowanie"),
+        ("hipEase", "luzBioder"),
+        ("circlePart", "częśćKoła"),
         ("dart", "zaszewka"),
         ("bell", "poszerzenieRękawa"),
         ("bandW", "szerListwy"),

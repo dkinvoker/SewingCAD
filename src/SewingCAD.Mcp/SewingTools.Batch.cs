@@ -61,9 +61,10 @@ public sealed partial class SewingTools
         {
             if (!args.TryGetValue(p.Name!, out var value) || value.ValueKind == JsonValueKind.Null && p.HasDefaultValue)
                 return p.HasDefaultValue ? p.DefaultValue : throw new EditException($"argument '{p.Name}' is missing");
+            ToolGate.RefuseNullItems(p.Name!, value);
             try
             {
-                return value.Deserialize(p.ParameterType, JsonSerializerOptions.Web);
+                return value.Deserialize(p.ParameterType, TextOrNumber.Options);
             }
             catch (JsonException)
             {
@@ -78,7 +79,7 @@ public sealed partial class SewingTools
     public string Undo(int steps = 1)
     {
         var left = session.Undo(steps);
-        return Ok(new { ok = true, stepsLeft = left });
+        return Ok(new { ok = true, stepsLeft = left, notSaved = session.NotSaved });
     }
 }
 

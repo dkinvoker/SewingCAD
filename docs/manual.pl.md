@@ -6,10 +6,12 @@
 
 ![Strona startowa](images/pl-start.png)
 
-Na stronie startowej utworzysz **nowy projekt**, otworzysz plik `.swcad` albo jeden z **25 przykładowych projektów**
-(kropki oznaczają trudność). **Uszyj dla mnie** na karcie przykładu otwiera go od razu w Twoich wymiarach
-(przy kilku osobach pyta, dla kogo). Po prawej: język (polski/angielski), **wygląd** (systemowy, jasny lub ciemny – w edytorze
-przełącza go też przycisk ◐), aktualizacje, skojarzenie plików `.swcad` (w wersji przenośnej) i konfiguracja **MCP**
+U góry strony startowej utworzysz **nowy projekt**, otworzysz plik `.swcad` i **Moje wymiary**. Niżej są *Ostatnie
+projekty* z miniaturami wykrojów, a pod nimi **25 przykładowych projektów** pokazanych w 3D (kropki oznaczają
+trudność). Przykłady zawęzisz kategorią, trudnością albo wyszukiwarką (polskich znaków nie trzeba pisać: „spodnica”
+znajdzie spódnice). **Uszyj dla mnie** na karcie przykładu otwiera go od razu w Twoich wymiarach (przy kilku osobach
+pyta, dla kogo). Przycisk ⚙ otwiera *Ustawienia*: język (polski/angielski), **wygląd** (systemowy, jasny lub ciemny –
+przełącza go też przycisk ◐), aktualizacje, skojarzenie plików `.swcad` (w wersji przenośnej) i konfigurację **MCP**
 dla agentów AI. Jeśli program zamknął się przed zapisaniem projektu (awaria, brak prądu), na górze strony pojawi się
 *Odnaleziona niezapisana praca* – kopia robiona co minutę – z przyciskami *Przywróć* i *Odrzuć*.
 
@@ -34,17 +36,17 @@ Pamiętaj, że przekazując taki projekt komuś, przekazujesz też wpisane w nim
   punktów, naddatki, linie pomocnicze i dodatki, a przycisk obok chowa prawy panel, żeby zrobić więcej miejsca.
   Narzędzia: **Zaznacz** (V – przeciąganie punktów, uchwytów krzywych i elementów; dwuklik na krawędzi dodaje punkt),
   **Pióro** (P – rysowanie konturu), **Punkt**, **Linia**, **Krzywa**, **Haft** (rysowanie ściegu myszą).
-- **Prawy panel** – właściwości wybranego elementu: materiał, liczba sztuk, na złożeniu / para lustrzana, naddatek
+- **Prawy panel** – właściwości wybranego elementu: materiał, liczba sztuk (*Sztuk ×*), na złożeniu / para lustrzana, naddatek
   na szew, **punkty** i **krawędzie**, umiejscowienie w 3D.
 
 ### Najszybszy start: bloki i pióro
 - **Nowy element z bloku** wstawia gotowy, parametryczny element wyliczony z Twoich wymiarów: przód i tył korpusu,
-  przód koszuli z listwą, rękaw, przód i tył spodni, panel spódnicy, prostokąt, koło. Brakujące wymiary i zmienne
+  przód koszuli z listwą, rękaw, przód i tył spodni, panel spódnicy, spódnica z pełnego koła, ¾ koła, półkola lub ćwiartki (przód i tył ze szwem bocznym), prostokąt, koło. Brakujące wymiary i zmienne
   (luz, długości) dodają się same – zmień je, a element przerysuje się.
 - **Narysuj nowy element** tworzy pusty element i włącza **pióro**: kliknięcie stawia narożnik, *kliknij i przeciągnij*
   – krawędź wygina się w gładką krzywą, kliknięcie pierwszego punktu zamyka kontur, Enter/Esc kończy linię.
 - Po kliknięciu krawędzi pojawia się pasek **Zaznaczona krawędź**: *Dodaj punkt* (podział w połowie), *Zamień na
-  krzywą* / *Wyprostuj*, *Na złożeniu*. Pomarańczowe kwadraty to **uchwyty krzywej** – przeciągnij je, aby zmienić kształt.
+  krzywą* / *Wyprostuj*, *Na złożeniu* oraz *Odszycie…*, które tworzy odszycie o podanej szerokości (dekoltu, pachy, talii) jako nowy element zmieniający się z rozmiarem. Pomarańczowe kwadraty to **uchwyty krzywej** – przeciągnij je, aby zmienić kształt.
   Nowe punkty i uchwyty są formułami istniejących punktów, więc kształt podąża za zmianą rozmiaru.
 - **Kilka punktów naraz**: Shift+klik, ramka z Shiftem albo Ctrl+A. Zaznaczone punkty przeciągasz razem, a przyciski
   *W pionie* i *W poziomie* ustawiają je w linii z zaznaczonym jako ostatni.
@@ -64,7 +66,7 @@ rękawa albo kołnierza). Przeciągnięcie punktu myszą **poprawia formułę** 
 na liczbę. Krawędź może być linią, krzywą Béziera (punkty kontrolne) lub **złożeniem**; może mieć własny naddatek
 (np. 3 cm na podwinięcie dołu). Punkty pomocnicze (kontrolne) nie są drukowane.
 Ułamki możesz pisać z przecinkiem (`2,5`). Argumenty funkcji rozdzielaj średnikiem: `max(2,5; 3)` – bez średnika
-`max(2,5)` oznacza dwie liczby, 2 i 5. Pole z formułą, której nie da się obliczyć, ma czerwoną ramkę; po najechaniu
+`max(2,5)` oznacza dwie liczby, 2 i 5, a `min(talia; 2,5)` albo `min(talia, 2,5)` – talię i 2,5. Pole z formułą, której nie da się obliczyć, ma czerwoną ramkę; po najechaniu
 widać powód.
 
 ## 3. Wymiary, rozmiary i zmienne
@@ -95,9 +97,19 @@ przyjmowane, a wartość nietypowa dla ludzkiego ciała (np. 860 zamiast 86) jes
 
 ### Kontrola wykroju
 Na dole okna widać, czy wykrój pasuje **we wszystkich rozmiarach**. Program porównuje długości zszywanych krawędzi
-(po zszyciu zaszewek i z obu stron złożenia), sprawdza kontury, szerokość tkaniny, nitkę prostą i to, czy rozmiary mają
+(po zszyciu zaszewek i z obu stron złożenia), sprawdza kontury, szerokość tkaniny, nitkę prostą, naddatki, które nachodzą na siebie przy wąskim rozcięciu, i to, czy rozmiary mają
 wszystkie potrzebne wymiary, a wymiary są prawdopodobne. Jeden błąd w formule to jedna pozycja, nawet gdy korzysta
-z niej wiele punktów. Kliknij *Uwagi do wykroju*, a potem pozycję z listy, aby przejść do miejsca z problemem.
+z niej wiele punktów. Lista pokazuje też różne naddatki na krawędziach zszywanych ze sobą. Kliknij *Uwagi do wykroju*, a potem pozycję z listy, aby przejść do miejsca z problemem.
+
+### Dopasowanie
+*Dopasowanie* obok kontroli wykroju porównuje uszyte ubranie z ciałem w wybranym rozmiarze: obwód w klatce, talii
+i biodrach, luz oraz prostą ocenę (*za ciasne*, *dopasowane*, *swobodne*, *luźne*; dzianina może być węższa niż ciało).
+Podpowiada też, czy dekolt przejdzie przez głowę, a talia przez biodra – z uwzględnieniem rozciągliwości tkaniny, zamków,
+rozcięć i listew z guzikami. Pod tabelą są problemy w innych rozmiarach. Gdy czegoś nie da się zmierzyć, na przykład
+żaden szew boczny nie łączy przodu z tyłem, program mówi o tym i podaje powód. Taka sama tabela jest w książeczce szycia.
+
+Aby otwór został rozpoznany, dodaj zamek albo guziki jako dodatki lub narysuj rozcięcie jako linię wewnętrzną od
+krawędzi i nazwij ją *rozcięcie* albo *rozporek*.
 
 ## 5. Podgląd 3D
 
@@ -145,7 +157,7 @@ Zakładka **Opis** to dłuższy, sformatowany opis projektu.
 - *Przekrój* – 12 przekrojów szwów i wykończeń (szew francuski, zakładkowy, podwinięcie podwójne, lamówka…),
 - *Ustawienia maszyny* – ścieg, długość, szerokość, igła, stopka, uwagi,
 - *Układ krojenia* i *Zdjęcie / obrazek* (JPEG, PNG – np. zdjęcie zszywania).
-Prawa kolumna pokazuje krok tak, jak wydrukuje się w broszurze (*Eksport → Broszura szycia*). Wszystkie przykładowe
+Prawa kolumna pokazuje krok tak, jak wydrukuje się w książeczce (*Eksport → Książeczka PDF*). Wszystkie przykładowe
 projekty mają takie instrukcje.
 
 ## 7. Druk
@@ -156,7 +168,7 @@ i wyeksportuj ponownie.
 PDF ma stronę tytułową z wymiarami, listę elementów, mapę sklejania kartek i **kwadrat kontrolny 5 cm** – zmierz go
 po wydruku. Elementy są układane tak, by zużyć jak najmniej kartek (niektóre
 bywają obrócone o ćwierć obrotu), puste arkusze są pomijane (na mapie szare), a romby z numerem sąsiada pokazują,
-jak je skleić. Dostępne formaty: A4, A3, Letter i jeden arkusz ploterowy.
+jak je skleić. Nazwa elementu mieści się na jednej kartce, jeśli tylko element zostawia na nią miejsce. Dostępne formaty: A4, A3, Letter i jeden arkusz ploterowy.
 W ustawieniach wydruku (⚙) opcja *Wszystkie rozmiary na jednym wykroju* drukuje wszystkie zestawy wymiarów (np. S–XL)
 naraz, każdy inną linią i kolorem – jak arkusz z wykrojami w gazecie.
 
@@ -172,10 +184,12 @@ mają być cięte. Przy włączonej opcji *Wszystkie rozmiary* plik zawiera każ
 
 ## 8. Agent AI (MCP)
 
-Skopiuj konfigurację ze strony startowej do ustawień MCP swojego agenta (np. Claude Desktop). Agent może tworzyć
+Skopiuj konfigurację ze strony startowej (⚙ *Ustawienia*) do ustawień MCP swojego agenta (np. Claude Desktop). Agent może tworzyć
 i edytować projekty, renderować podgląd i eksportować PDF. Jeśli ten sam plik jest otwarty w SewingCAD, zmiany
 agenta pojawiają się w edytorze automatycznie, a agent przed każdym krokiem wczytuje to, co zapiszesz w edytorze. Swoje
-zmiany potrafi cofnąć i nie zastąpi istniejącego pliku bez wyraźnego polecenia.
+zmiany potrafi cofnąć i nie zastąpi istniejącego pliku bez wyraźnego polecenia. Jeśli plik zmieni się na dysku,
+gdy masz w programie niezapisane zmiany, nic nie zostanie nadpisane po cichu: na górze pojawi się pasek
+*Wczytaj z dysku* / *Zachowaj moje* / *Zapisz jako…*.
 
 ## Skróty
 

@@ -32,6 +32,8 @@ public class UiTests
         root.GetVisualDescendants().OfType<T>().FirstOrDefault(c => c.Name == name)
         ?? throw new InvalidOperationException($"Control '{name}' not found");
 
+    private static void OpenSettings(MainWindow window) => Click(Find<Button>(window, "StartSettingsButton"));
+
     private static void Check(RadioButton b)
     {
         b.IsChecked = true;
@@ -59,6 +61,7 @@ public class UiTests
     public void LanguageSwitchUpdatesUi()
     {
         var (window, vm, _) = Open();
+        OpenSettings(window);
         Check(Find<RadioButton>(window, "LangPl"));
         Assert.Equal("pl", Loc.Instance.Language);
         Assert.Equal("Nowy projekt", Find<Button>(window, "NewButton").Content);
@@ -76,6 +79,7 @@ public class UiTests
         var (window, vm, _) = Open();
         try
         {
+            OpenSettings(window);
             Check(Find<RadioButton>(window, "ThemeDark"));
             Assert.Equal("Dark", vm.Settings.Theme);
             Assert.Equal(Avalonia.Styling.ThemeVariant.Dark, Avalonia.Application.Current!.ActualThemeVariant);
@@ -674,6 +678,59 @@ public class UiTests
         Assert.Single(ed.Seams, s => s.IsHighlighted);
         Find<Button>(window, "IssuesButton").Flyout!.ShowAt(Find<Button>(window, "IssuesButton"));
         Screenshots.Save(window, "pattern-check");
+        ed.IsDirty = false;
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task FitReportShowsTheChosenSizeAndProblemsOfOthers()
+    {
+        var (window, vm, _) = Open("pl");
+        vm.OpenSample("mens-polo");
+        var ed = vm.Editor!;
+        ed.ActiveProfile = "M";
+        await ed.CheckPatternAsync();
+        Assert.True(ed.HasFitReport);
+        Assert.False(ed.HasFitProblem);
+        Assert.Contains("M", ed.FitSize);
+        Assert.Equal("+12", ed.FitRows[0].Ease);
+        Dispatcher.UIThread.RunJobs();
+        var button = Find<Button>(window, "FitReportButton");
+        Assert.True(button.IsEffectivelyVisible);
+        button.Flyout!.ShowAt(button);
+        Screenshots.Save(window, "fit-report");
+        // too tight in the largest size only
+        ed.Apply(p => ProjectEditor.SetVariable(p, "q", "min(klatka/4 + 3; 24)"));
+        await ed.CheckPatternAsync();
+        Assert.True(ed.HasFitProblem);
+        Assert.StartsWith("XL: ", ed.FitOtherSizes);
+        Assert.DoesNotContain(ed.FitRows, r => r.IsProblem);
+        Screenshots.Save(window, "fit-report-problem");
+        ed.IsDirty = false;
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void FacingButtonMakesAPieceFromTheSelectedEdge()
+    {
+        var (window, vm, _) = Open("pl");
+        vm.OpenSample("womens-shift-dress");
+        var ed = vm.Editor!;
+        ed.SelectedPiece = ed.Pieces.Single(p => p.Model.Id == "front");
+        ed.SelectedEdgeIndex = 0;
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(Find<Button>(window, "FacingButton").IsEffectivelyVisible);
+        var before = ed.Pieces.Count;
+        ed.FacingWidth = "40";
+        ed.MakeFacingCommand.Execute(null);
+        Assert.True(ed.StatusIsError);
+        Assert.Equal(before, ed.Pieces.Count);
+        ed.FacingWidth = "4,5";
+        ed.MakeFacingCommand.Execute(null);
+        Assert.Equal(before + 1, ed.Pieces.Count);
+        Assert.Equal("Przód – odszycie", ed.SelectedPiece!.Model.Name);
+        ed.Undo();
+        Assert.Equal(before, ed.Pieces.Count);
         ed.IsDirty = false;
         window.Close();
     }

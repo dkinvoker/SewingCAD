@@ -47,6 +47,7 @@
           <SolidColorBrush x:Key="CodeBackgroundBrush" Color="#F3F4F6" />
           <SolidColorBrush x:Key="QuoteBackgroundBrush" Color="#F5F5FF" />
           <SolidColorBrush x:Key="RuleBrush" Color="#D3D3D3" />
+          <SolidColorBrush x:Key="PictureBackdropBrush" Color="#ECEEF4" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
           <Color x:Key="AccentColor">#6366F1</Color>
@@ -71,6 +72,7 @@
           <SolidColorBrush x:Key="CodeBackgroundBrush" Color="#2A2E36" />
           <SolidColorBrush x:Key="QuoteBackgroundBrush" Color="#262A40" />
           <SolidColorBrush x:Key="RuleBrush" Color="#3A3F4A" />
+          <SolidColorBrush x:Key="PictureBackdropBrush" Color="#3A3F4C" />
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
     </ResourceDictionary>
@@ -122,6 +124,20 @@
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="8" />
     <Setter Property="Padding" Value="10,8" />
+  </Style>
+  <!-- the backdrop of sample pictures: light enough for dark fabrics, not glaring in the dark theme -->
+  <Style Selector="Border.picture">
+    <Setter Property="Background" Value="{DynamicResource PictureBackdropBrush}" />
+  </Style>
+  <Style Selector="ToggleButton.chip">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Padding" Value="12,4" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="CornerRadius" Value="14" />
+  </Style>
+  <Style Selector="ToggleButton.chip:checked /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+    <Setter Property="Foreground" Value="White" />
   </Style>
   <Style Selector="Border.panel">
     <Setter Property="Background" Value="{DynamicResource SurfaceBrush}" />

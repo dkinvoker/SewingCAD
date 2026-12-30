@@ -28,8 +28,8 @@ public interface IIdentifierResolver
 /// identifiers (letters, digits, '_' and '.', e.g. <c>waist</c>, <c>A.x</c>), and functions:
 /// sqrt, abs, min, max, sin, cos, tan, asin, acos, atan, atan2, round, floor, ceil, pow, hypot, clamp.
 /// Trigonometric functions work in degrees. Constants: pi.
-/// Arguments are separated by ';' or ','. A comma between two digits is a decimal comma (Polish users type 2,5), except in a
-/// call that takes several arguments and has no ';': there max(1,5) means 1 and 5.
+/// Arguments are separated by ';' or ','. A comma between two digits is a decimal comma (Polish users type 2,5), except where
+/// the call would then lack arguments or has nothing else that separates them: max(1,5) means 1 and 5, max(1,5, 3) 1.5 and 3.
 /// </summary>
 public abstract class Expression
 {
@@ -201,7 +201,7 @@ internal sealed class FunctionNode(string name, IReadOnlyList<Expression> args) 
             "acos" => Math.Acos(Need(1, v)[0]) / Deg,
             "atan" => Math.Atan(Need(1, v)[0]) / Deg,
             "atan2" => Math.Atan2(Need(2, v)[0], v[1]) / Deg,
-            "round" => v.Length == 2 ? Math.Round(v[0], (int)v[1], MidpointRounding.AwayFromZero) : Math.Round(Need(1, v)[0], MidpointRounding.AwayFromZero),
+            "round" => v.Length == 2 ? Math.Round(v[0], Digits(v[1]), MidpointRounding.AwayFromZero) : Math.Round(Need(1, v)[0], MidpointRounding.AwayFromZero),
             "floor" => Math.Floor(Need(1, v)[0]),
             "ceil" => Math.Ceiling(Need(1, v)[0]),
             "pow" => Math.Pow(Need(2, v)[0], v[1]),
@@ -210,6 +210,8 @@ internal sealed class FunctionNode(string name, IReadOnlyList<Expression> args) 
             _ => throw new ExpressionException(CoreText.F("Unknown function '{0}'", name)),
         };
 
+        static int Digits(double d) => d is > -1 and < 16 ? (int)d
+            : throw new ExpressionException(CoreText.T("round: the number of decimal places must be 0 to 15"));
         double[] Need(int n, double[] values) => values.Length == n ? values : throw Arity();
         ExpressionException Arity() => new(CoreText.F("Wrong number of arguments for '{0}'", name));
     }
@@ -234,8 +236,8 @@ internal sealed class FunctionNode(string name, IReadOnlyList<Expression> args) 
 internal sealed class Parser(string text)
 {
     private int _pos;
-    /// <summary>Whether a comma between two digits separates arguments, for the brackets around the current position.</summary>
-    private bool _commaSeparates;
+    /// <summary>Positions of commas between two digits that separate arguments; the others are decimal commas.</summary>
+    private readonly HashSet<int> _separators = [];
 
     public (string Call, string Left, string Right)? Ambiguous { get; private set; }
 
@@ -309,14 +311,11 @@ internal sealed class Parser(string text)
         if (c == '(')
         {
             _pos++;
-            var outer = _commaSeparates;
-            _commaSeparates = false;
             var inner = ParseAdditive();
             Expect(')');
-            _commaSeparates = outer;
             return inner;
         }
-        if (char.IsDigit(c) || ((c == '.' || c == ',' && !_commaSeparates) && _pos + 1 < text.Length && char.IsDigit(text[_pos + 1])))
+        if (char.IsDigit(c) || ((c == '.' || c == ',' && !_separators.Contains(_pos)) && _pos + 1 < text.Length && char.IsDigit(text[_pos + 1])))
             return ParseNumber();
         if (char.IsLetter(c) || c == '_')
         {
@@ -327,9 +326,7 @@ internal sealed class Parser(string text)
                 if (!FunctionNode.Known.Contains(name)) throw new ExpressionException(CoreText.F("Unknown function '{0}'", name));
                 var start = _pos - name.Length;
                 _pos++;
-                var outer = _commaSeparates;
-                _commaSeparates = CommaSeparates(name, _pos, out var end);
-                if (_commaSeparates) NoteAmbiguity(start, _pos, end);
+                FindSeparators(name, start, _pos);
                 var args = new List<Expression>();
                 SkipWs();
                 if (!Peek(')'))
@@ -347,7 +344,6 @@ internal sealed class Parser(string text)
                     }
                 }
                 Expect(')');
-                _commaSeparates = outer;
                 return new FunctionNode(name, args);
             }
             return new IdentifierNode(name);
@@ -370,7 +366,7 @@ internal sealed class Parser(string text)
             }
             // A comma directly followed by a digit inside a number is treated as a decimal separator
             // (Polish users type 2,5) unless it is used as a function argument separator.
-            else if (c == ',' && !seenDot && _pos + 1 < text.Length && char.IsDigit(text[_pos + 1]) && !_commaSeparates)
+            else if (c == ',' && !seenDot && _pos + 1 < text.Length && char.IsDigit(text[_pos + 1]) && !_separators.Contains(_pos))
             {
                 seenDot = true;
                 sb.Append('.');
@@ -382,48 +378,79 @@ internal sealed class Parser(string text)
     }
 
     /// <summary>
-    /// Decides what "digit,digit" means directly inside the call whose arguments start at <paramref name="from"/>. With a ';'
-    /// in the call, or in a function of one argument, it can only be a decimal comma.
+    /// Decides which commas between two digits directly inside the call (its arguments start at <paramref name="from"/>)
+    /// separate arguments. With a ';' in the call, or in a function of one argument, all of them are decimal commas.
     /// </summary>
-    private bool CommaSeparates(string name, int from, out int end)
+    private void FindSeparators(string name, int start, int from)
     {
         var depth = 0;
-        var semicolon = false;
-        var lastComma = -1;
+        // commas that can only separate, and those that could be decimal commas
+        var plain = new List<int>();
+        var tight = new List<int>();
+        int end;
         for (end = from; end < text.Length; end++)
         {
             var c = text[end];
             if (c == '(') depth++;
             else if (c == ')' && depth-- == 0) break;
-            else if (depth == 0 && c == ';') semicolon = true;
-            else if (depth == 0 && c == ',') lastComma = end;
+            else if (depth == 0 && c == ';') return;
+            else if (depth == 0 && c == ',') (CouldBeDecimal(end, from) ? tight : plain).Add(end);
         }
-        if (semicolon || FunctionNode.OneArgument.Contains(name)) return false;
-        if (!name.Equals("round", StringComparison.OrdinalIgnoreCase) || lastComma < 0) return true;
-        // round(x) or round(x, digits): "round(waist/4,1)" rounds to 1 digit, "round(2,5)" and "round(2,5*3)" round 2.5…
-        var number = text[from..lastComma].Trim().TrimStart('-', '+');
-        var digits = text[(lastComma + 1)..end].Trim();
-        return digits.All(char.IsDigit) && !number.All(char.IsDigit);
+        if (FunctionNode.OneArgument.Contains(name)) return;
+        _separators.UnionWith(plain);
+        if (tight.Count == 0) return;
+        bool Chained(int k) => k > 0 && text[(tight[k - 1] + 1)..tight[k]].All(char.IsDigit);
+
+        // how many of the tight ones have to be separators, in functions with a fixed number of arguments
+        int? needed = name.ToLowerInvariant() switch
+        {
+            "min" or "max" => null,
+            "clamp" => 2 - plain.Count,
+            // round(x) or round(x, digits): "round(waist/4,1)" rounds to 1 digit, "round(2,5)" and "round(2,5*3)" round 2.5…
+            "round" when plain.Count == 0 && tight.Count == 1 => RoundsToDigits(from, tight[0], end) ? 1 : 0,
+            _ => 1 - plain.Count,
+        };
+        var decimals = needed is { } count ? tight.Count - Math.Max(0, count) : plain.Count > 0 ? tight.Count : 0;
+        var last = -1;
+        for (var k = 0; k < tight.Count; k++)
+        {
+            // one number has one decimal comma: in "1,5,2" the second one separates; a list "1,2,3, 4" has none
+            var list = needed == null && (Chained(k) || k + 1 < tight.Count && Chained(k + 1));
+            if (decimals > 0 && !list && !(Chained(k) && last == k - 1))
+            {
+                decimals--;
+                last = k;
+            }
+            else
+            {
+                _separators.Add(tight[k]);
+                NoteAmbiguity(start, tight[k], from, end);
+            }
+        }
     }
 
-    /// <summary>Remembers "digit,digit" directly inside the call, see <see cref="Expression.AmbiguousComma"/>.</summary>
-    private void NoteAmbiguity(int start, int from, int end)
+    private bool RoundsToDigits(int from, int comma, int end) =>
+        text[(comma + 1)..end].Trim().All(char.IsDigit) && !text[from..comma].Trim().TrimStart('-', '+').All(char.IsDigit);
+
+    /// <summary>"2,5" could be a number; "B1,5" (a name) and "2.5,3" or "2,5.5" (a decimal point) could not.</summary>
+    private bool CouldBeDecimal(int comma, int from)
+    {
+        if (comma <= from || comma + 1 >= text.Length || !char.IsDigit(text[comma - 1]) || !char.IsDigit(text[comma + 1])) return false;
+        var a = comma;
+        while (a > from && char.IsDigit(text[a - 1])) a--;
+        var b = comma + 1;
+        while (b < text.Length && char.IsDigit(text[b])) b++;
+        return !(a > from && (char.IsLetter(text[a - 1]) || text[a - 1] is '_' or '.')) && !(b < text.Length && text[b] == '.');
+    }
+
+    /// <summary>Remembers the first "digit,digit" read as two arguments, see <see cref="Expression.AmbiguousComma"/>.</summary>
+    private void NoteAmbiguity(int start, int comma, int from, int end)
     {
         if (Ambiguous != null) return;
-        var depth = 0;
-        for (var i = from; i < end; i++)
-        {
-            if (text[i] == '(') depth++;
-            else if (text[i] == ')') depth--;
-            if (depth != 0 || text[i] != ',' || i + 1 >= end || !char.IsDigit(text[i + 1]) || !char.IsDigit(text[i - 1])) continue;
-            int a = i, b = i + 1;
-            while (a > from && (char.IsDigit(text[a - 1]) || text[a - 1] == '.')) a--;
-            while (b < end && (char.IsDigit(text[b]) || text[b] == '.')) b++;
-            // "B1,5": the digit belongs to a name; "2.5,3": already has a decimal point
-            if (a > from && (char.IsLetter(text[a - 1]) || text[a - 1] == '_') || text[a..i].Contains('.')) continue;
-            Ambiguous = (text[start..Math.Min(end + 1, text.Length)], text[a..i], text[(i + 1)..b]);
-            return;
-        }
+        int a = comma, b = comma + 1;
+        while (a > from && char.IsDigit(text[a - 1])) a--;
+        while (b < end && char.IsDigit(text[b])) b++;
+        Ambiguous = (text[start..Math.Min(end + 1, text.Length)], text[a..comma], text[(comma + 1)..b]);
     }
 
     private string ParseIdentifier()

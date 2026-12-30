@@ -13,6 +13,7 @@ public sealed class BookletOptions
     public string? ProfileName { get; set; }
     /// <summary>Render 3D illustrations (slow-ish; off in quick tests).</summary>
     public bool Illustrations { get; set; } = true;
+    public CancellationToken Cancel { get; set; }
 }
 
 /// <summary>
@@ -46,8 +47,8 @@ public static partial class BookletExporter
             var imgW = (W - 2 * M - 12) / 2;
             var imgH = imgW * 1.25;
             var top = w.Y - 8;
-            var front = GarmentRenderer.Render(project, new GarmentRenderOptions { Width = 520, Height = 650, Angle = 20 });
-            var back = GarmentRenderer.Render(project, new GarmentRenderOptions { Width = 520, Height = 650, Angle = 200 });
+            var front = GarmentRenderer.Render(project, new GarmentRenderOptions { Width = 520, Height = 650, Angle = 20, Cancel = options.Cancel });
+            var back = GarmentRenderer.Render(project, new GarmentRenderOptions { Width = 520, Height = 650, Angle = 200, Cancel = options.Cancel });
             w.Page.Image(PdfImage.FromRaster(front), M, top - imgH, imgW, imgH);
             w.Page.Image(PdfImage.FromRaster(back), M + imgW + 12, top - imgH, imgW, imgH);
             w.Y = top - imgH - 18;
@@ -62,7 +63,7 @@ public static partial class BookletExporter
             w.Swatch(m.Color, $"{m.Name} ({Word(m.Fabric, pl)}{gsm}) — {Number(length / 100, pl, "0.0#")} m × {m.Width:0} cm  ({Number(area, pl, "0.00")} m²)");
         }
         foreach (var n in bom.Notions)
-            w.Swatch(n.Color, $"{n.Quantity} × {n.Name} ({Word(n.Type, pl)}, {Word(n.Finish, pl)}, {Number(n.Size, pl)} cm)");
+            w.Swatch(n.Color, NotionText(n.Type, n.Name, n.Finish, n.Size, n.Quantity, pl));
         if (bom.ThreadColors.Count > 0)
             w.Swatches(bom.ThreadColors, T("Threads", "Nici"));
 
@@ -73,6 +74,13 @@ public static partial class BookletExporter
         var measurements = project.Measurements.Where(m => used.Count == 0 || used.Contains(m.Name)).Select(m =>
             $"{(string.IsNullOrEmpty(m.Description) ? m.Name : m.Description)}: {Number(ev.Values.GetValueOrDefault(m.Name, m.Value), pl)} cm").ToList();
         w.Columns(measurements, 2);
+        var fit = FitReport.Measure(ev, options.ProfileName ?? "", options.Language);
+        if (fit.Rows.Count > 0)
+        {
+            w.Ensure(60 + 13 * fit.Rows.Count);
+            w.Heading(T("Fit", "Dopasowanie"), 14);
+            w.Fit(fit.Rows, pl);
+        }
 
         // ---------------------------------------------------------------- cutting plan
         var layouts = CuttingLayout.Compute(ev);
@@ -124,7 +132,7 @@ public static partial class BookletExporter
                     var top = w.Y;
                     w.StepTitle(i + 1, step.Title, top);
                     top -= 30;
-                    var img = GarmentRenderer.Render(project, new GarmentRenderOptions { Width = 340, Height = 425, Angle = 20, Step = i });
+                    var img = GarmentRenderer.Render(project, new GarmentRenderOptions { Width = 340, Height = 425, Angle = 20, Step = i, Cancel = options.Cancel });
                     w.Page.Image(PdfImage.FromRaster(img), M, top - imgH, imgW, imgH);
                     w.Page.StrokeColor("#E5E7EB").LineWidth(0.6).Rect(M, top - imgH, imgW, imgH).Stroke();
                     w.Y = top;
@@ -169,7 +177,7 @@ public static partial class BookletExporter
                 ih = maxH;
                 iw = ih * pdf.Width / pdf.Height;
             }
-            return new FigBlock(null, pdf, iw, ih, label, f.Caption);
+            return new FigBlock(null, pdf, iw, ih, label, Times(f.Caption));
         }
         var style = new FigureStyle { Language = language, PaperWidthCm = f.Kind == FigureKinds.Section ? 8 : 14, MaxPaperHeightCm = 11 };
         var d = FigureRenderer.Render(ev, f, style);
@@ -177,7 +185,7 @@ public static partial class BookletExporter
         var w = d.Bounds.Width * d.PaperScale * PtPerCm;
         var h = d.Bounds.Height * d.PaperScale * PtPerCm;
         var k = Math.Min(1, Math.Min(maxW / w, maxH / h));
-        return new FigBlock(d, null, w * k, h * k, label, f.Caption);
+        return new FigBlock(d, null, w * k, h * k, label, string.IsNullOrWhiteSpace(f.Caption) ? FigureRenderer.DefaultCaption(ev, f, style) : Times(f.Caption));
     }
 
     /// <summary>Draws a vector figure into the box (x, top-down y in PDF points).</summary>
@@ -238,6 +246,39 @@ public static partial class BookletExporter
         return pl ? text.Replace('.', ',') : text;
     }
 
+    /// <summary>
+    /// "7 × guzik kieszeni, masa perłowa, 1,1 cm": how many, what, made of what and how big. The type is added only when the name
+    /// does not say it, the material not when it goes without saying.
+    /// </summary>
+    internal static string NotionText(string type, string name, string finish, double size, int quantity, bool pl)
+    {
+        bool Says(params string[] stems) => stems.Any(s => name.Split(' ').Any(w => w.StartsWith(s, StringComparison.OrdinalIgnoreCase)));
+        name = name.Trim();
+        var word = Word(type, pl);
+        var parts = new List<string>();
+        // names are written like a list entry, "Guziki listwy"; abbreviations ("YKK") stay as they are
+        if (name.Length > 1 && !char.IsUpper(name[1])) name = char.ToLowerInvariant(name[0]) + name[1..];
+        if (name.Length == 0) name = word;
+        else if (!Says(type, word[..Math.Min(4, word.Length)]) && !(NameStems.TryGetValue(type, out var stems) && Says(stems))) parts.Add(word);
+        var textile = type is AccessoryTypes.Ribbon or AccessoryTypes.Fringe or AccessoryTypes.Lace or AccessoryTypes.Drawstring or AccessoryTypes.Label;
+        if (!(textile && finish == "fabric") && !Says(finish) && !(NameStems.TryGetValue(finish, out var made) && Says(made))) parts.Add(Word(finish, pl));
+        parts.Add($"{Number(size, pl)} cm");
+        // a plural does not go with "7 ×" in Polish
+        var plural = pl && quantity > 1 && PolishPlurals.Contains(name.Split(' ')[0]);
+        return (plural ? $"{name} ({quantity} szt.), " : $"{quantity} × {name}, ") + string.Join(", ", parts);
+    }
+
+    /// <summary>Beginnings of Polish words that name a type or a finish.</summary>
+    private static readonly Dictionary<string, string[]> NameStems = new(StringComparer.Ordinal)
+    {
+        ["zipper"] = ["zam"], ["ribbon"] = ["taśm", "wstążk", "paska", "pasek", "kokard"], ["snap"] = ["nap", "zatrzask"], ["clip"] = ["zapin", "zapięc"],
+        ["rivet"] = ["nit", "przelot", "oczk"], ["buckle"] = ["klamr", "sprzącz"], ["patch"] = ["naszyw", "łat"], ["label"] = ["metk", "wszyw"],
+        ["metal"] = ["metal"], ["wood"] = ["drew"], ["horn"] = ["róg", "rog"], ["pearl"] = ["perł"], ["leather"] = ["skór"], ["plastic"] = ["plast"],
+        ["fabric"] = ["materiał", "tkanin"],
+    };
+
+    private static readonly HashSet<string> PolishPlurals = ["guziki", "nity", "napy", "zatrzaski", "przelotki", "oczka", "klamry", "sprzączki", "zamki", "taśmy", "metki", "naszywki", "sznurki"];
+
     /// <summary>Polish names of fabric types, notion types and finishes (stored in English in the project).</summary>
     private static string Word(string english, bool pl) => pl && PolishWords.TryGetValue(english, out var word) ? word : english;
 
@@ -270,7 +311,13 @@ public static partial class BookletExporter
     [GeneratedRegex(@"^(\d+)\.\s+(.*)$")]
     private static partial Regex Numbered();
 
-    private static string Inline(string s) => InlineMarks().Replace(Links().Replace(s, "$1"), "");
+    private static string Inline(string s) => Times(InlineMarks().Replace(Links().Replace(s, "$1"), ""));
+
+    [GeneratedRegex(@"(?<=\d) ?x ?(?=\d)")]
+    private static partial Regex TypedTimes();
+
+    /// <summary>"2 x 6 mm" as it is printed: "2 × 6 mm".</summary>
+    private static string Times(string s) => TypedTimes().Replace(s, " × ");
 
     internal static List<Line> MarkdownLines(string markdown)
     {
@@ -437,6 +484,28 @@ public static partial class BookletExporter
                 Y -= 13;
                 for (var c = 0; c < columns && i + c < items.Count; c++)
                     Page.Text(M + c * colW, Y, 9, Truncate(items[i + c], 9, colW - 8), "#374151");
+            }
+        }
+
+        /// <summary>Body and garment side by side: place, body, garment, ease, verdict.</summary>
+        public void Fit(IReadOnlyList<FitRow> rows, bool pl)
+        {
+            double[] right = [M + 165, M + 225, M + 268];
+            void Line(string place, string[] numbers, string verdict, string color)
+            {
+                Ensure(14);
+                Y -= 13;
+                Page.Text(M, Y, 9, place, color);
+                for (var i = 0; i < right.Length; i++) Page.Text(right[i] - PdfText.MeasureWidth(numbers[i], 9), Y, 9, numbers[i], color);
+                Page.Text(M + 284, Y, 9, Truncate(verdict, 9, W - 2 * M - 284), color);
+            }
+            Line("", pl ? ["ciało (cm)", "ubranie (cm)", "luz (cm)"] : ["body (cm)", "garment (cm)", "ease (cm)"], "", "#6B7280");
+            string N(double? v) => v is { } x ? Number(Math.Round(x), pl) : "–";
+            foreach (var r in rows)
+            {
+                // an opening is told by its stretched or unzipped girth
+                var garment = r.IsOpening ? r.Opened : r.Garment;
+                Line(r.Place, [N(r.Body), N(garment), r.IsOpening ? "" : N(r.Ease)], r.Label + (r.Note.Length > 0 ? $" ({r.Note})" : ""), r.IsProblem ? "#B91C1C" : "#374151");
             }
         }
 

@@ -186,6 +186,7 @@ public static class PatternRenderer
             // never smaller than what can be read
             var s = Math.Max(0.28, size * scale);
             d.Text(at + new Vec2(-sin * down, cos * down), text, s, color, TextAnchor.Middle, upright ? -90 : 0);
+            d.Items[^1] = (TextPrimitive)d.Items[^1] with { IsLabel = true };
             down += size * (scale == 1 ? 1.1 : 0.8);
         }
     }
@@ -231,7 +232,7 @@ public static class PatternRenderer
         d.Line([tip - dir * 0.8 + perp * 0.35, tip, tip - dir * 0.8 - perp * 0.35], false, CutColor, 0.35);
     }
 
-    /// <summary>A point well inside the polygon for the label (centroid, or fallback to centre of bounds).</summary>
+    /// <summary>A point well inside the polygon for the label: the centroid, or where a ring or a bent piece is widest.</summary>
     public static Vec2 LabelPoint(EvaluatedPiece piece)
     {
         var poly = piece.SeamLine;
@@ -247,7 +248,14 @@ public static class PatternRenderer
         }
         if (Math.Abs(a) < 1e-9) return Rect.FromPoints(poly).Center;
         var c = new Vec2(cx / (3 * a), cy / (3 * a));
-        return Polygon.Contains(poly, c) ? c : Rect.FromPoints(poly).Center;
+        if (Polygon.Contains(poly, c)) return c;
+        var box = Rect.FromPoints(poly);
+        const int steps = 16;
+        var inside = from y in Enumerable.Range(1, steps - 1) from x in Enumerable.Range(1, steps - 1)
+            let p = new Vec2(box.X + box.Width * x / steps, box.Y + box.Height * y / steps)
+            where Polygon.Contains(poly, p)
+            select p;
+        return inside.Select(p => (Vec2?)p).MaxBy(p => Math.Round(Vec2.Distance(p!.Value, ClosestOnPolygon(poly, p.Value).Point), 1)) ?? box.Center;
     }
 
     public static (Vec2 Point, Vec2 OutwardNormal) ClosestOnPolygon(IReadOnlyList<Vec2> poly, Vec2 p)

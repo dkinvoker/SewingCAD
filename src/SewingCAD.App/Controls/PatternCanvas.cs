@@ -391,7 +391,7 @@ public sealed class PatternCanvas : Control
         if (_drag == DragMode.Point && _dragPoint != null && piece.Points.TryGetValue(_dragPoint, out var dp))
         {
             var np = dp + _dragDelta;
-            DrawText(ctx, $"{np.X:0.0}; {np.Y:0.0}  (Δ {_dragDelta.X:+0.0;-0.0}; {_dragDelta.Y:+0.0;-0.0})", ToScreen(np + off) + new Point(10, 6), 11, P.Ink);
+            DrawText(ctx, Loc.Numbers($"{np.X:0.0}; {np.Y:0.0}  (Δ {_dragDelta.X:+0.0;-0.0}; {_dragDelta.Y:+0.0;-0.0})"), ToScreen(np + off) + new Point(10, 6), 11, P.Ink);
         }
     }
 
@@ -514,7 +514,7 @@ public sealed class PatternCanvas : Control
                 var source = piece.Source.Outline[hit.Edge];
                 var edge = piece.Edges.First(e => e.Source == source);
                 ctx.DrawGeometry(null, P.HoverEdgePen, Polyline(edge.Points.Select(p => p + Layout(piece.Source)), false));
-                DrawLabel(ctx, [$"{piece.Source.Name} {source.From}–{source.To}: {edge.Length:0.0} cm", $"{source.From}.len"], hoverAt);
+                DrawLabel(ctx, [Loc.Numbers($"{piece.Source.Name} {source.From}–{source.To}: {edge.Length:0.0} cm"), $"{source.From}.len"], hoverAt);
             }
             else if (Snap(hoverAt, null) is { Piece: not null } s) DrawSpot(ctx, s);
             return;
@@ -525,12 +525,12 @@ public sealed class PatternCanvas : Control
         DrawSpot(ctx, start);
         DrawSpot(ctx, end);
         var d = end.At - start.At;
-        var lines = new List<string> { $"{Vec2.Distance(start.At, end.At):0.0} cm", $"↔ {Math.Abs(d.X):0.0}   ↕ {Math.Abs(d.Y):0.0}" };
+        var lines = new List<string> { Loc.Numbers($"{Vec2.Distance(start.At, end.At):0.0} cm"), Loc.Numbers($"↔ {Math.Abs(d.X):0.0}   ↕ {Math.Abs(d.Y):0.0}") };
         if (start.Piece != null && start.Piece.Source.Id == end.Piece?.Source.Id)
         {
             var m = PatternMeasure.Between(end.Piece, start.At - Layout(end.Piece.Source), end.At - Layout(end.Piece.Source));
-            if (m.Along is { } along && along - m.Straight > 0.05) lines.Add(Loc.Instance.Format("MeasureAlong", $"{along:0.0}"));
-            if (m.AlongOther is { } other) lines.Add(Loc.Instance.Format("MeasureAlongOther", $"{other:0.0}"));
+            if (m.Along is { } along && along - m.Straight > 0.05) lines.Add(Loc.Instance.Format("MeasureAlong", Loc.Numbers($"{along:0.0}")));
+            if (m.AlongOther is { } other) lines.Add(Loc.Instance.Format("MeasureAlongOther", Loc.Numbers($"{other:0.0}")));
         }
         if (start.Name != "" && end.Name != "") lines.Insert(0, $"{start.Name} – {end.Name}");
         DrawLabel(ctx, lines, new Point((a.X + b.X) / 2, (a.Y + b.Y) / 2));
@@ -924,7 +924,7 @@ public sealed class PatternCanvas : Control
         {
             var piece = edc.CurrentPiece;
             var w = ToWorld(pos) - (piece != null ? Layout(piece) : default);
-            edc.CursorPosition = string.Format(CultureInfo.CurrentCulture, "{0}x {1:0.0}   y {2:0.0} cm",
+            edc.CursorPosition = string.Format(Loc.Instance.Culture, "{0}x {1:0.0}   y {2:0.0} cm",
                 piece != null ? piece.Name + ":  " : "", w.X, w.Y);
         }
         var he = _drag == DragMode.None && Editor?.Tool is EditorTool.Pen or EditorTool.Select && HitPoint(pos) == null ? HitEdgeT(pos).Edge : -1;

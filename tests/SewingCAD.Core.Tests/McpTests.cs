@@ -96,7 +96,7 @@ public sealed class McpTests : IAsyncLifetime
         await New();
         Assert.Contains("name", await Fails("set_variable", new { formula = "3" }));
         Assert.Contains("Unknown argument 'colour' – did you mean 'color'?", await Fails("add_material", new { name = "x", fabric = "wool", colour = "#FFFFFF" }));
-        Assert.Contains("'x' must be of type string, not number", await Fails("set_point", new { piece = "a", name = "A", x = 5, y = "1" }));
+        Assert.Contains("'x' must be of type string, not boolean", await Fails("set_point", new { piece = "a", name = "A", x = true, y = "1" }));
         await AddRectangles("front");
         Assert.Contains("did you mean 'front'?", await Fails("get_piece", new { piece = "frnt" }));
         Assert.Contains("mens-shirt", await Fails("open_sample", new { id = "shirt" }));
@@ -133,6 +133,11 @@ public sealed class McpTests : IAsyncLifetime
         { "update_instruction_step", """{"index":7,"title":"x"}""", "0..0" },
         { "add_seam", """{"pieceA":"a","edgeA":0,"pieceB":"b","edgeB":0,"topstitchRows":9}""", "topstitchRows" },
         { "insert_block", """{"blockId":"cape"}""", "bodice-front" },
+        { "set_piece_properties", """{"piece":"a","top":5000}""", "300" },
+        { "set_piece_properties", """{"piece":"a","offset":-301}""", "offset" },
+        { "batch", """{"calls":[null]}""", "calls[0] is null" },
+        { "set_points", """{"piece":"a","points":[{"name":"X","x":"1","y":"1"},null]}""", "points[1] is null" },
+        { "batch", """{"calls":[{"tool":"set_points","args":{"piece":"a","points":[null]}}]}""", "points[0] is null" },
     };
 
     [Theory]
@@ -220,6 +225,118 @@ public sealed class McpTests : IAsyncLifetime
         await Ok("get_project", new { detail = "full" });
         Assert.NotNull(McpSession.Load(File1));
         await Ok("set_variable", new { name = "ease", formula = "3" });
+    }
+
+    [Fact]
+    public async Task AnswersSayWhyNothingWasSaved()
+    {
+        await New();
+        Assert.Null((await Ok("set_variable", new { name = "ease", formula = "3" }))["notSaved"]);
+        Assert.Null((await Ok("get_project"))["notSaved"]);
+        await Ok("set_autosave", new { enabled = false });
+        Assert.Contains("Autosave is off", (await Ok("set_variable", new { name = "ease", formula = "4" }))["notSaved"]!.GetValue<string>());
+        Assert.Contains("Autosave is off", (await Ok("get_project"))["notSaved"]!.GetValue<string>());
+        // turning it on writes what is pending
+        Assert.Null((await Ok("set_autosave", new { enabled = true }))["notSaved"]);
+        Assert.Equal("4", ProjectSerializer.Load(File1).Variables.Single().Formula);
+
+        await Ok("set_autosave", new { enabled = false });
+        await Ok("set_variable", new { name = "ease", formula = "5" });
+        var p = ProjectSerializer.Load(File1);
+        p.Summary = "typed by the user";
+        ProjectSerializer.Save(p, File1);
+        foreach (var call in new[] { ("set_autosave", (object?)new { enabled = true }), ("set_variable", new { name = "ease", formula = "6" }), ("undo", null), ("get_project", null) })
+            Assert.Contains("overwrite=true", (await Ok(call.Item1, call.Item2))["notSaved"]!.GetValue<string>());
+        Assert.Equal("typed by the user", ProjectSerializer.Load(File1).Summary);
+
+        await Ok("open_sample", new { id = "tote-bag" });
+        Assert.Contains("no file yet", (await Ok("set_variable", new { name = "ease", formula = "3" }))["notSaved"]!.GetValue<string>());
+    }
+
+    [Theory]
+    [InlineData("{ not json")]
+    [InlineData(null)]
+    public async Task ABadFileAtStartIsReportedByTheFirstCall(string? content)
+    {
+        if (content != null) await File.WriteAllTextAsync(File1, content, TestContext.Current.CancellationToken);
+        _session.OpenAtStart(File1);
+        var (text, note) = await Raw("list_blocks");
+        Assert.Contains("bodice", text);
+        Assert.Contains(File1, note);
+        Assert.Null((await Raw("list_blocks")).Note);
+        await Ok("new_project", new { path = File1, name = "Test", overwrite = true });
+    }
+
+    [Fact]
+    public async Task NumbersAreFormulasToo()
+    {
+        await New();
+        await Ok("add_rectangle_piece", new { name = "a", id = "a", width = 30, height = 40.5 });
+        await Ok("set_points", new { piece = "a", points = new object[] { new { name = "X", x = 0.00001, y = "B.x" } } });
+        await Ok("batch", new { calls = new object[]
+        {
+            new { tool = "set_points", args = new { piece = "a", points = new object[] { new { name = "Y", x = 1.5, y = -2 } } } },
+            new { tool = "set_piece_properties", args = new { piece = "a", seamAllowance = 2 } },
+        } });
+        var piece = Assert.Single(_session.Project!.Pieces);
+        Assert.Equal(("30", "40.5", "2"), (piece.FindPoint("B")!.X, piece.FindPoint("C")!.Y, piece.SeamAllowance));
+        Assert.Equal(("0.00001", "1.5", "-2"), (piece.FindPoint("X")!.X, piece.FindPoint("Y")!.X, piece.FindPoint("Y")!.Y));
+    }
+
+    [Fact]
+    public async Task ACommaReadAsASeparatorIsPointedOut()
+    {
+        await New();
+        await AddRectangles("a");
+        Assert.Contains("2.5", (await Ok("evaluate_formula", new { formula = "max(2,5)" }))["warnings"]![0]!.GetValue<string>());
+        Assert.Null((await Ok("evaluate_formula", new { formula = "max(2,5; 3)" }))["warnings"]);
+        Assert.Single((await Ok("set_variable", new { name = "w", formula = "max(2,5)" }))["warnings"]!.AsArray());
+        Assert.Single((await Ok("set_edge", new { piece = "a", index = 0, seamAllowance = "min(1,5)" }))["warnings"]!.AsArray());
+        // only what this call has changed
+        Assert.Null((await Ok("set_variable", new { name = "v", formula = "2,5" }))["warnings"]);
+    }
+
+    [Fact]
+    public async Task RenamingAPieceKeepsFormulasThatNameIt()
+    {
+        await New();
+        await Ok("add_rectangle_piece", new { name = "Front Part", id = "f", width = "30", height = "40" });
+        await Ok("add_rectangle_piece", new { name = "back", id = "back", width = "FrontPart.B.x + FrontPart.A.len", height = "f.C.y" });
+        var r = await Ok("set_piece_properties", new { piece = "f", name = "Left Front" });
+        Assert.Null(r["problems"]);
+        Assert.Equal("LeftFront.B.x + LeftFront.A.len", _session.Project!.Pieces[1].FindPoint("B")!.X);
+        Assert.Equal("f.C.y", _session.Project!.Pieces[1].FindPoint("C")!.Y);
+        // a name that no formula can hold
+        await Ok("set_piece_properties", new { piece = "f", name = "Front (left)" });
+        Assert.Equal("f.B.x + f.A.len", _session.Project!.Pieces[1].FindPoint("B")!.X);
+    }
+
+    [Fact]
+    public async Task ExportTurnsThePaperTheBetterWay()
+    {
+        await Ok("open_sample", new { id = "workshop-apron" });
+        var r = await Ok("export_pdf", new { path = Path.Combine(_dir, "a.pdf") });
+        var (portrait, landscape) = (r["sheets"]!["portrait"]!.GetValue<int>(), r["sheets"]!["landscape"]!.GetValue<int>());
+        Assert.NotEqual(portrait, landscape);
+        Assert.Equal(landscape < portrait, r["landscape"]!.GetValue<bool>());
+        Assert.True((await Ok("export_pdf", new { path = Path.Combine(_dir, "b.pdf"), landscape = true }))["landscape"]!.GetValue<bool>());
+    }
+
+    [Fact]
+    public async Task ARenderingCanBeCancelled()
+    {
+        await New();
+        await Ok("add_rectangle_piece", new { name = "Curtain", id = "front", width = "300", height = "280" });
+        await Ok("set_piece_properties", new { piece = "front", region = "front" });
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        stop.CancelAfter(300);
+        var time = System.Diagnostics.Stopwatch.StartNew();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(async () =>
+            await _client.CallToolAsync("render_preview", new Dictionary<string, object?> { ["path"] = Path.Combine(_dir, "c.png") }, cancellationToken: stop.Token));
+        // the server is free again at once
+        await Ok("get_project");
+        Assert.True(time.ElapsedMilliseconds < 8000, $"{time.ElapsedMilliseconds} ms");
+        Assert.False(File.Exists(Path.Combine(_dir, "c.png")));
     }
 
     // ---------------------------------------------------------------- seams
@@ -328,6 +445,23 @@ public sealed class McpTests : IAsyncLifetime
         var ev = ProjectEvaluator.Evaluate(_session.Project!);
         Assert.True(SeamCheck.Measure(ev, _session.Project!.Seams[0]).Ok);
         Assert.Equal(0, Assert.Single(Darts.Find(ev.Pieces[1])).Edge);
+    }
+
+    [Fact]
+    public async Task FitReportAndFacingAreTools()
+    {
+        await New("en", "women");
+        var skirt = await Ok("insert_block", new { blockId = "circle-skirt-half" });
+        Assert.Contains("circleskirtback", skirt.ToJsonString());
+        var report = await Ok("get_fit_report");
+        Assert.False(report["fits"]!.GetValue<bool>());
+        var rows = report["sizes"]![0]!["rows"]!.AsArray();
+        Assert.Contains(rows, r => r!["point"]!.GetValue<string>() == "Waist" && r["ease"]!.GetValue<double>() == 1);
+        Assert.Contains(rows, r => r!["verdict"]!.GetValue<string>() == "TooSmall");
+        await Ok("add_accessory", new { type = "zipper", piece = "circleskirt", x = "WS.x", y = "WS.y", x2 = "WS.x + 14", y2 = "WS.y + 14" });
+        Assert.DoesNotContain("TooSmall", (await Ok("get_fit_report")).ToJsonString());
+        Assert.Contains("facing", (await Ok("add_facing", new { piece = "circleskirt", edges = new[] { 0 }, width = "4" })).ToJsonString());
+        Assert.Contains("wider", await Fails("add_facing", new { piece = "circleskirt", edges = new[] { 0 }, width = "80" }));
     }
 
     [Fact]

@@ -60,7 +60,11 @@ public abstract record Primitive;
 
 public sealed record PolylinePrimitive(List<Vec2> Points, bool Closed, string Color, double WidthMm, double[]? DashMm, string? Fill) : Primitive;
 
-public sealed record TextPrimitive(Vec2 At, string Text, double Size, string Color, TextAnchor Anchor, double Rotation) : Primitive;
+public sealed record TextPrimitive(Vec2 At, string Text, double Size, string Color, TextAnchor Anchor, double Rotation) : Primitive
+{
+    /// <summary>Part of the label of a piece: may be moved within the piece.</summary>
+    public bool IsLabel { get; init; }
+}
 
 public sealed record CirclePrimitive(Vec2 Center, double Radius, string Color, double WidthMm, string? Fill) : Primitive;
 

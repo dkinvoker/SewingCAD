@@ -23,6 +23,8 @@ tests/
   SewingCAD.Core.Tests  – xUnit v3 (formulas, evaluation, editing, IO, export, samples, 3D smoke tests)
   SewingCAD.UI.Tests    – Avalonia headless tests (also produce the screenshots in docs/images)
 tools/
+  Thumbnails            – draws the 3D pictures of the samples for the start page; run after every change of the samples:
+                          `dotnet run -c Release --project tools/Thumbnails`
   SampleGenerator       – builds samples/*.swcad from C# (`-- --report` prints seam lengths, `--render dir` previews)
 ```
 

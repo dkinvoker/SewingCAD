@@ -59,6 +59,67 @@ public class PrintTests
                 Assert.All(printed[i].Points, p => Assert.False(Polygon.Contains(printed[j].Points, p), $"{id}: pieces {i} and {j} overlap"));
     }
 
+    /// <summary>The name of a piece can be read before the sheets are joined, unless the piece leaves no room for that.</summary>
+    [Fact]
+    public void LabelsLieOnOneSheet()
+    {
+        int whole = 0, all = 0;
+        foreach (var id in SampleLibrary.List().Select(s => s.Id))
+        {
+            var layout = PrintExporter.Layout(ProjectEvaluator.Evaluate(SampleLibrary.Load(id)), new PrintOptions { Language = "pl" });
+            foreach (var t in layout.Drawing.Items.OfType<TextPrimitive>().Where(t => t.IsLabel))
+            {
+                var box = Rect.FromPoints(PageGrid.TextBox(t));
+                all++;
+                if (layout.Tiles.Any(s => box.X >= s.Area.X && box.Right <= s.Area.Right && box.Y >= s.Area.Y && box.Bottom <= s.Area.Bottom)) whole++;
+            }
+        }
+        Assert.True(whole > all * 0.95, $"{whole} of {all}");
+    }
+
+    [Fact]
+    public void BothPaperDirectionsAreCounted()
+    {
+        var p = new Project();
+        p.Materials.Add(new Material { Id = "m" });
+        Blocks.Rect(p, "a", "A", "m", "24.5", "35");
+        p.Pieces[0].SeamAllowance = "1";
+        var ev = ProjectEvaluator.Evaluate(p);
+        var options = new PrintOptions();
+        var (portrait, landscape) = PrintExporter.SheetCounts(ev, options);
+        Assert.Equal(PrintExporter.Layout(ev, options).Tiles.Count, portrait);
+        Assert.Equal(PrintExporter.Layout(ev, new PrintOptions { Landscape = true }).Tiles.Count, landscape);
+        Assert.False(options.Landscape);
+    }
+
+    [Theory]
+    [InlineData("button", "Guziki listwy", "pearl", 1.1, 7, true, "guziki listwy (7 szt.), masa perłowa, 1,1 cm")]
+    [InlineData("button", "Guzik mankietu", "pearl", 1.1, 4, true, "4 × guzik mankietu, masa perłowa, 1,1 cm")]
+    [InlineData("button", "Guziki drewniane", "wood", 1.2, 5, true, "guziki drewniane (5 szt.), 1,2 cm")]
+    [InlineData("zipper", "Kieszonka na rękawie", "metal", 0.6, 1, true, "1 × kieszonka na rękawie, zamek błyskawiczny, metal, 0,6 cm")]
+    [InlineData("drawstring", "Sznurek", "fabric", 0.8, 1, true, "1 × sznurek, 0,8 cm")]
+    [InlineData("button", "Cuff button", "pearl", 1.1, 4, false, "4 × cuff button, pearl, 1.1 cm")]
+    [InlineData("button", "", "horn", 2, 1, true, "1 × guzik, róg, 2 cm")]
+    public void NotionsReadLikeAShoppingList(string type, string name, string finish, double size, int count, bool pl, string expected) =>
+        Assert.Equal(expected, BookletExporter.NotionText(type, name, finish, size, count, pl));
+
+    [Fact]
+    public void MachineSettingsHaveACaptionAndDefaultMeasurementsReadNaturally()
+    {
+        var ev = ProjectEvaluator.Evaluate(SampleLibrary.Load("mens-polo"));
+        static string Text(PdfDocument doc) => Encoding.Latin1.GetString(doc.ToBytes());
+        var booklet = Text(BookletExporter.Export(ev, new BookletOptions { Language = "pl", Illustrations = false }));
+        Assert.Matches(@"\(Rys\. \d+\.\d+ Ustawienia maszyny: rygiel\) Tj", booklet);
+        Assert.DoesNotMatch(@"\(Rys\. \d+\.\d+\) Tj", booklet);
+        foreach (var name in new[] { null, "Domyślne" })
+        {
+            var cover = Text(PrintExporter.Export(ev, new PrintOptions { Language = "pl", ProfileName = name }));
+            Assert.Contains("(Wymiary: domy", cover);
+            Assert.DoesNotContain("Rozmiar / osoba", cover);
+        }
+        Assert.Contains("(Rozmiar / osoba: XL)", Text(PrintExporter.Export(ev, new PrintOptions { Language = "pl", ProfileName = "XL" })));
+    }
+
     [Fact]
     public void PdfPageHasTheRealSize()
     {

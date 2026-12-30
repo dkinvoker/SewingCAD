@@ -6,9 +6,11 @@
 
 ![Start page](images/en-start.png)
 
-Create a **new project**, open a `.swcad` file or one of the **25 sample projects** (dots show the difficulty).
-On the right: language (English/Polish), **appearance** (system, light or dark – the ◐ button in the editor flips
-it too), updates, `.swcad` file association (for the portable version) and the **MCP** configuration for AI agents.
+The top of the start page has **New project**, **Open project…** and **My measurements**. Below are your *Recent
+projects* with small pictures of their pieces, and the **25 sample projects** shown in 3D (dots show the difficulty).
+Narrow the samples down by category, difficulty or the search box (Polish letters need no accents). The ⚙ button opens
+*Settings*: language (English/Polish), **appearance** (system, light or dark – the ◐ button flips it too), updates,
+`.swcad` file association (for the portable version) and the **MCP** configuration for AI agents.
 If SewingCAD was closed before a project was saved (crash, power cut), *Unsaved work found* appears at the top – a
 copy is kept every minute – with *Restore* and *Discard*.
 
@@ -28,7 +30,7 @@ settings) and is never part of a project until you use it. A project you hand on
 - **Left panel** – tabs *Pieces, Measurements, Materials, Notions, Seams*.
 - **Centre** – the drafting canvas. Mouse wheel zooms, middle or right button (or Alt + drag) pans, *Fit* shows everything.
   Tools: **Select** (drag points and pieces), **Point**, **Line**, **Curve**, **Embroidery** (draw stitches with the mouse).
-- **Right panel** – properties of the selected piece: material, cut count, cut on fold / mirrored pair, seam allowance,
+- **Right panel** – properties of the selected piece: material, cut count (*Cut ×*), cut on fold / mirrored pair, seam allowance,
   **points** and **edges**, 3D placement.
 
 ### Formulas
@@ -37,16 +39,16 @@ Every point coordinate is a formula, e.g. `waist/4 + 2`, `NS.x + shoulder`, `max
 number. An edge can be a line, a Bézier curve (control points) or a **fold**, and can have its own allowance (e.g. 3 cm
 for a hem). Construction (control) points are not printed.
 Fractions may be typed with a decimal comma (`2,5`). Separate the arguments of a function with a semicolon:
-`max(2,5; 3)` – without one, `max(2,5)` means the two numbers 2 and 5. A box whose formula cannot be calculated has a red
+`max(2,5; 3)` – without one, `max(2,5)` means the two numbers 2 and 5, while `min(waist; 2,5)` and `min(waist, 2,5)` compare waist and 2.5. A box whose formula cannot be calculated has a red
 border; point at it to see why.
 
 ### Quick start: blocks and the pen
 - **New piece from block** inserts a ready parametric piece drafted from your measurements: bodice front/back, shirt
-  front with placket, sleeve, trouser front/back, skirt panel, rectangle, circle. Missing measurements and variables
+  front with placket, sleeve, trouser front/back, skirt panel, circle skirt (full, three-quarter, half or quarter circle; front and back with the side seam), rectangle, circle. Missing measurements and variables
   (ease, lengths) are added automatically.
 - **Draw new piece** creates an empty piece and switches to the **pen**: click = corner, *click and drag* = smooth
   curve, click the first point to close the outline, Enter/Esc ends the line.
-- Selecting an edge shows the **Selected edge** bar: *Add point*, *Make curve* / *Make straight*, *Fold*. Orange squares
+- Selecting an edge shows the **Selected edge** bar: *Add point*, *Make curve* / *Make straight*, *Fold*, and *Facing…*, which makes a facing of the given width (neckline, armhole, waist) as a new piece that follows every size. Orange squares
   are **curve handles** – drag them. New points and handles are formulas of existing points, so shapes follow size changes.
 - **Several points at once**: Shift+click, a frame drawn with Shift, or Ctrl+A. Drag the selected points together; *Same x*
   and *Same y* line them up with the one selected last.
@@ -87,9 +89,20 @@ and a value unusual for a human body (860 instead of 86) is marked in red.
 
 ### Pattern check
 The bottom of the window tells whether the pattern fits **in every size**. SewingCAD compares the lengths of sewn edges
-(with darts closed and both sides of a fold counted), and checks outlines, fabric width, grain lines and whether sizes
+(with darts closed and both sides of a fold counted), and checks outlines, fabric width, grain lines, allowances that overlap at a narrow slit and whether sizes
 have all measurements they need and the measurements are plausible. One mistake in a formula is one entry, however many
-points use it. Click *Pattern check*, then an entry, to go to the problem.
+points use it. Edges sewn together with different seam allowances are listed too. Click *Pattern check*, then an entry, to go to the problem.
+
+### Fit
+*Fit* next to the pattern check compares the sewn garment with the body in the chosen size: girth at the chest, waist and
+hips, the ease and a plain verdict (*too tight*, *fitted*, *easy*, *loose*; knits may be smaller than the body). It also
+tells whether the neck opening goes over the head and the waist over the hips, counting the stretch of the fabric, zips,
+slits and button plackets. Problems of other sizes are listed below the table. When something cannot be measured, for
+example because no side seam joins the front and the back, the report says so and tells why. The sewing booklet has the
+same table for its size.
+
+For the report to recognise an opening, add the zip or the buttons as notions, or draw the slit as an internal line from
+the edge and call it *slit* or *opening*.
 
 ## 5. 3D preview
 
@@ -140,7 +153,7 @@ Afterwards *Open folder* appears at the bottom of the window. If a file of that 
 there and export again.
 The PDF has a cover page with the measurements, a piece list, a sheet assembly map and a **5 cm test square** – measure
 it after printing. Pieces are arranged to use as few sheets as possible (some may be turned a quarter), blank sheets are
-left out (grey on the map), and diamonds with the neighbour's number show how to join them. A4, A3, Letter and a single
+left out (grey on the map), and diamonds with the neighbour's number show how to join them. The name of a piece is kept on one sheet when the piece leaves room for it. A4, A3, Letter and a single
 plotter sheet are available.
 In the print settings (⚙), *All sizes nested on one pattern* prints every measurement profile (e.g. S–XL) at once,
 each in its own colour and line style – like a magazine pattern sheet.
@@ -156,10 +169,11 @@ not be cut. With *All sizes nested* on, the file has every size, one block per p
 
 ## 8. AI agents (MCP)
 
-Copy the configuration from the start page into your agent's MCP settings (e.g. Claude Desktop). The agent can create and
+Copy the configuration from the start page (⚙ *Settings*) into your agent's MCP settings (e.g. Claude Desktop). The agent can create and
 edit projects, render previews and export PDFs. If the same file is open in SewingCAD, the editor picks up the agent's
 changes automatically, and the agent reads what you save in the editor before its next step. It can undo its own edits
-and does not replace an existing file unless told to.
+and does not replace an existing file unless told to. If the file changes on disk while you have unsaved edits, nothing
+is overwritten silently: a bar at the top offers *Load from disk*, *Keep mine* and *Save as…*.
 
 ## Shortcuts
 

@@ -147,10 +147,14 @@ public sealed partial class EditorViewModel : ViewModelBase
         string text;
         try { text = File.ReadAllText(FilePath); }
         catch (IOException) { QueueReload(); return; }
-        if (text == _lastDiskText) return;
+        if (text == _lastDiskText)
+        {
+            HasDiskConflict = false;
+            return;
+        }
         if (IsDirty)
         {
-            Status = L["ChangedOnDiskConflict"];
+            HasDiskConflict = true;
             return;
         }
         try
@@ -158,6 +162,7 @@ public sealed partial class EditorViewModel : ViewModelBase
             var project = ProjectSerializer.Deserialize(text);
             _lastDiskText = text;
             ReplaceProject(project, markDirty: false);
+            HasDiskConflict = false;
             Status = L["ReloadedFromDisk"];
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
@@ -165,6 +170,53 @@ public sealed partial class EditorViewModel : ViewModelBase
             // half-written file; try again shortly
             Status = ex.Message;
         }
+    }
+
+    /// <summary>The open file changed on disk while there are unsaved edits here: the user says which version stays.</summary>
+    [ObservableProperty] private bool _hasDiskConflict;
+
+    [RelayCommand]
+    private void LoadFromDisk()
+    {
+        CommitPendingEdits();
+        if (FilePath == null) return;
+        try
+        {
+            var text = File.ReadAllText(FilePath);
+            var project = ProjectSerializer.Deserialize(text);
+            _lastDiskText = text;
+            ReplaceProject(project, markDirty: false);
+            HasDiskConflict = false;
+            Status = L["ReloadedFromDisk"];
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            ShowError(Loc.Instance.Format("ErrorOpening", Path.GetFileName(FilePath), ex.Message));
+        }
+    }
+
+    [RelayCommand]
+    private void KeepMine()
+    {
+        if (FilePath == null) return;
+        try
+        {
+            // this version of the file has been seen: saving may now overwrite it
+            _lastDiskText = File.ReadAllText(FilePath);
+            HasDiskConflict = false;
+            Status = "";
+        }
+        catch (IOException ex)
+        {
+            ShowError(FileProblem(FilePath, ex));
+        }
+    }
+
+    /// <summary>The file holds something this editor has neither written nor read.</summary>
+    private bool ChangedOnDisk(string path)
+    {
+        if (_lastDiskText == null || FilePath == null || Path.GetFullPath(path) != Path.GetFullPath(FilePath) || !File.Exists(path)) return false;
+        return File.ReadAllText(path) != _lastDiskText;
     }
 
     // ------------------------------------------------------------------ collections
@@ -352,6 +404,19 @@ public sealed partial class EditorViewModel : ViewModelBase
         set => Apply(p => p.Preview.Mannequin = value, nameof(Mannequin));
     }
 
+    /// <summary>The mannequins by name; a children's pattern is worn by a child, not by "Male".</summary>
+    public IReadOnlyList<string> MannequinChoices =>
+        [.. MannequinList.Select(m => L[(Project.Audience == "kids" ? "ManKid_" : "Man_") + m])];
+
+    public int MannequinIndex
+    {
+        get => Project.Preview.Mannequin == "female" ? 1 : 0;
+        set
+        {
+            if (value >= 0 && value < MannequinList.Count && value != MannequinIndex) Mannequin = MannequinList[value];
+        }
+    }
+
     public bool HoodDown
     {
         get => Project.Preview.HoodDown;
@@ -388,7 +453,7 @@ public sealed partial class EditorViewModel : ViewModelBase
         {
             edit(Project);
         }
-        catch (Exception ex) when (ex is EditException or ExpressionException or ArgumentException)
+        catch (Exception ex) when (ex is EditException or ExpressionException or ArgumentException or ArithmeticException or InvalidOperationException)
         {
             if (ProjectSerializer.Serialize(Project) != snapshot)
             {
@@ -461,6 +526,9 @@ public sealed partial class EditorViewModel : ViewModelBase
     public void ReplaceProject(Project project, bool markDirty)
     {
         _undo.Push(ProjectSerializer.Serialize(Project));
+        // what was undone belongs to the replaced project; the next edit starts its own undo step
+        _redo.Clear();
+        _lastCoalesceKey = null;
         Project = project;
         IsDirty = markDirty;
         RefreshAll();
@@ -519,6 +587,8 @@ public sealed partial class EditorViewModel : ViewModelBase
             SyncStrings(Errors, Evaluated.AllErrors.Select(e => e.ToString()).ToList());
             ScheduleCheck();
             OnPropertyChanged(nameof(ProfileChoices));
+            OnPropertyChanged(nameof(MannequinChoices));
+            OnPropertyChanged(nameof(MannequinIndex));
             OnPropertyChanged(nameof(ActiveProfile));
             OnPropertyChanged(nameof(CanFitPeople));
             RefreshPeople();
@@ -609,14 +679,23 @@ public sealed partial class EditorViewModel : ViewModelBase
     {
         CommitPendingEdits();
         var path = await Main.Dialogs.SaveFileAsync(L["SaveProject"], SafeFileName(Project.Name) + Project.FileExtension, Project.FileExtension, "SewingCAD");
-        return path != null && SaveTo(path);
+        // choosing the file in the dialog (and confirming to replace it) settles a conflict
+        return path != null && SaveTo(path, overwrite: true);
     }
 
-    public bool SaveTo(string path)
+    public bool SaveTo(string path, bool overwrite = false)
     {
         try
         {
+            if (!overwrite && ChangedOnDisk(path))
+            {
+                // the watcher may not have told yet (or not at all, on a network drive)
+                HasDiskConflict = true;
+                ShowError(L["NotSavedConflict"]);
+                return false;
+            }
             ProjectSerializer.Save(Project, path);
+            HasDiskConflict = false;
             _lastDiskText = File.ReadAllText(path);
             FilePath = path;
             IsDirty = false;
@@ -753,7 +832,7 @@ public sealed partial class EditorViewModel : ViewModelBase
             // length from the nested cutting layout of all piece copies on the fabric width
             var areas = Evaluated.FabricAreaByMaterial();
             foreach (var layout in CuttingLayout.Compute(Evaluated))
-                parts.Add($"{layout.Material.Name}: {areas.GetValueOrDefault(layout.Material.Id) / 10000:0.00} m² → {layout.BuyLength / 100:0.0#} m × {layout.FabricWidth:0} cm" +
+                parts.Add(Loc.Numbers($"{layout.Material.Name}: {areas.GetValueOrDefault(layout.Material.Id) / 10000:0.00} m² → {layout.BuyLength / 100:0.0#} m × {layout.FabricWidth:0} cm") +
                           $" ({Loc.Instance.Format("FabricEfficiency", Math.Round(layout.Efficiency * 100))})");
             return string.Join("\n", parts);
         }

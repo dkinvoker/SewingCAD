@@ -3,6 +3,32 @@
 All notable changes to SewingCAD. Versions are `major.minor.build`; the build number is assigned by CI on every push to `main`.
 The newest section is used as the GitHub release notes.
 
+## [0.23] – 2026-12-29
+
+### Added
+- **Fit report.** *Dopasowanie / Fit* compares the garment with the body at chest, waist and hips in every size, with a plain
+  verdict (too tight, close, loose), and tells whether the neck goes over the head and the waist over the hips. It is in
+  the editor, in the booklet and in MCP (`get_fit_report`).
+- **A gallery on the start page.** Every sample is shown in 3D, with categories, difficulty and a search that finds
+  “spódnica” when you type “spodnica”. Recent projects show a small picture of their pattern.
+- **Circle skirt** blocks (full, three-quarter, half, quarter) and **facings from selected edges** in one step, which follow the
+  pattern in every size. MCP: `add_facing`.
+- When another program changes the open file while you have unsaved edits, a bar asks which version to keep.
+
+### Improved
+- Printing needs even fewer sheets (jeans 23 instead of 26) and piece names stay on one sheet where there is room.
+- The Polish interface writes numbers with a decimal comma, and long formulas show in full on hover.
+- The skirt block has adjustable hip ease and smoother waist and hip lines; the workshop apron has waist ties.
+- The pattern check warns about different seam allowances on edges sewn together and about an unsewn waistband.
+- Booklet: clearer shopping list and captions under machine settings.
+- AI agents: answers say why nothing was saved, numbers work as formulas, renaming a piece updates the formulas that use
+  it, and a damaged start file no longer stops the server.
+
+### Fixed
+- Circle skirts and facings with a narrow slit lost their hole in the cutting line (since 0.21).
+- A formula such as `round(x; 40)` or `asin(2)` is shown as an error and no longer stops a file from opening.
+- Very large pieces no longer block the 3D preview for half a minute.
+
 ## [0.22] – 2026-12-29
 
 ### Added

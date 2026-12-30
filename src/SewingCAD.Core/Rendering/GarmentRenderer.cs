@@ -23,6 +23,8 @@ public sealed class GarmentRenderOptions
     public bool ShowEmbroidery { get; set; } = true;
     /// <summary>Lower quality for interactive rotation.</summary>
     public bool Draft { get; set; }
+    /// <summary>Stops the simulation and throws <see cref="OperationCanceledException"/>.</summary>
+    public CancellationToken Cancel { get; set; }
 }
 
 /// <summary>
@@ -35,12 +37,13 @@ public static class GarmentRenderer
     /// <summary>Body regions a piece can be placed on.</summary>
     public static IReadOnlyList<string> Regions => GarmentLayout.Regions;
 
-    public static byte[] RenderPng(Project project, int width, int height, double angle, int? step = null) =>
-        Render(project, new GarmentRenderOptions { Width = width, Height = height, Angle = angle, Step = step }).ToPng();
+    public static byte[] RenderPng(Project project, int width, int height, double angle, int? step = null, CancellationToken cancel = default) =>
+        Render(project, new GarmentRenderOptions { Width = width, Height = height, Angle = angle, Step = step, Cancel = cancel }).ToPng();
 
     public static RasterImage Render(Project project, GarmentRenderOptions options)
     {
-        var drape = GarmentDrape.GetOrSimulate(project);
+        var drape = GarmentDrape.GetOrSimulate(project, new DrapeOptions { Cancel = options.Cancel });
+        options.Cancel.ThrowIfCancellationRequested();
         return Render(project, drape, options);
     }
 

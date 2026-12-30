@@ -2,6 +2,7 @@ using SewingCAD.Core.Drape;
 using SewingCAD.Core.Editing;
 using SewingCAD.Core.Evaluation;
 using SewingCAD.Core.IO;
+using SewingCAD.Core.Model;
 using SewingCAD.Core.Rendering;
 
 namespace SewingCAD.Core.Tests;
@@ -122,5 +123,26 @@ public class DrapeFitTests
         var mirrored = Row(0);
         Assert.True(plain[0] == 0 && plain[1] > 0);
         Assert.True(mirrored[0] > 0 && mirrored[1] == 0);
+    }
+
+    /// <summary>A curtain or a slip of the pen must not block the program for half a minute.</summary>
+    [Fact]
+    public void VeryLargePiecesAreMeshedMoreCoarsely()
+    {
+        var p = new Project { Audience = "women" };
+        p.Materials.Add(new Material { Id = "m" });
+        Blocks.Rect(p, "a", "Curtain", "m", "300", "280");
+        Blocks.Rect(p, "b", "Tape", "m", "10000", "1");
+        p.Pieces[0].Placement = new Placement { Region = "front", Top = 1e6 };
+        p.Pieces[1].Placement = new Placement { Region = "waistband", Top = 40, Offset = -1e9 };
+        var drape = GarmentDrape.Simulate(p, new DrapeOptions { Frames = 1, Substeps = 1 });
+        Assert.InRange(drape.Particles, 5000, 24000);
+        Assert.All(drape.Pieces.SelectMany(x => x.Positions), q => Assert.True(float.IsFinite(q.X + q.Y + q.Z)));
+        Assert.Equal(1e6, p.Pieces[0].Placement.Top);
+
+        using var stop = new CancellationTokenSource();
+        stop.Cancel();
+        Assert.False(GarmentDrape.Simulate(p, new DrapeOptions { Cancel = stop.Token }).Complete);
+        Assert.Throws<OperationCanceledException>(() => { GarmentRenderer.Render(p, new GarmentRenderOptions { Cancel = stop.Token }); });
     }
 }
