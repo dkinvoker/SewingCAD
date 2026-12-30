@@ -133,13 +133,7 @@ public static partial class ProjectEditor
     /// <summary>Interfacing for the outer half of a folded waistband, with its fabric, so that it is on the shopping list.</summary>
     private static Piece AddWaistbandInterfacing(Project p, Piece band)
     {
-        var material = p.Materials.FirstOrDefault(m => InstructionDraft.NamesInterfacing(m.Name));
-        if (material == null)
-        {
-            material = AddMaterial(p, CoreText.T("Interfacing"), FabricTypes.Cotton, "#FFFFFF", 40);
-            material.Notes = CoreText.T("Fusible, for the waistband");
-        }
-        var piece = AddPiece(p, CoreText.F("{0} – interfacing", band.Name), material.Id);
+        var piece = AddPiece(p, CoreText.F("{0} – interfacing", band.Name), InterfacingMaterial(p).Id);
         var of = NameInFormulas(band);
         foreach (var (name, x, y) in new[] { ("A", "0", "0"), ("B", $"{of}.B.x", "0"), ("C", "B.x", $"{of}.C.y/2"), ("D", "0", "C.y") }) SetPoint(p, piece.Id, name, x, y);
         SetOutlineFromPoints(p, piece.Id, ["A", "B", "C", "D"]);

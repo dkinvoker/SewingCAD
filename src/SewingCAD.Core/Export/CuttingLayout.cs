@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using SewingCAD.Core.Evaluation;
 using SewingCAD.Core.Geometry;
 using SewingCAD.Core.Model;
@@ -409,11 +410,41 @@ public static class CuttingLayout
 /// A shopping list: fabrics (from the cutting layout), notions, threads. The size of a zip is its length as it is sold
 /// (<see cref="ShopZipLength"/>), not the width of its teeth; the size of an elastic is the length to cut (its width is in its name).
 /// </summary>
-public sealed record BillOfMaterials(
+public sealed partial record BillOfMaterials(
     IReadOnlyList<(Material Material, double AreaM2, double LengthCm)> Fabrics,
     IReadOnlyList<(string Type, string Name, string Color, string Finish, double Size, int Quantity)> Notions,
     IReadOnlyList<string> ThreadColors)
 {
+    /// <summary>What goes under embroidery and is torn off afterwards, and what is washed out.</summary>
+    public const string TearAway = "tear-away", WaterSoluble = "water-soluble";
+
+    /// <summary>Stabilisers the instructions ask for: a piece for each embroidered part, 3 cm larger all round for the hoop.</summary>
+    public IReadOnlyList<(string Kind, double Width, double Height, int Quantity)> Stabilisers { get; init; } = [];
+
+    [GeneratedRegex(@"flizelin\w* zrywaln|zrywaln\w* flizelin|(zerwij|oderwij) flizelin|tear-away|tear away the stabili[sz]er", RegexOptions.IgnoreCase)]
+    private static partial Regex TearAwayWords();
+
+    [GeneratedRegex(@"(flizelin|foli)\w* rozpuszczaln|rozpuszczaln\w* (flizelin|foli)|(water-soluble|wash-away) (stabili[sz]er|film)", RegexOptions.IgnoreCase)]
+    private static partial Regex WaterSolubleWords();
+
+    private static List<(string, double, double, int)> FindStabilisers(Project p)
+    {
+        const double hoop = 3;
+        var text = string.Join("\n", p.Instructions.SelectMany(s => new[] { s.Title, s.Body }).Append(p.Description).Select(t => Spaces().Replace(t ?? "", " ")));
+        var kinds = new[] { (Kind: TearAway, Words: TearAwayWords()), (Kind: WaterSoluble, Words: WaterSolubleWords()) }.Where(k => k.Words.IsMatch(text)).ToList();
+        if (kinds.Count == 0) return [];
+        var sizes = p.Embroideries.Where(e => p.FindPiece(e.PieceId) != null).GroupBy(e => e.PieceId).Select(g =>
+        {
+            var strokes = g.SelectMany(e => e.Strokes).Where(s => s.Points.Count > 1).ToList();
+            double Extent(int axis) => strokes.SelectMany(s => s.Points.Where((_, i) => i % 2 == axis)).DefaultIfEmpty().ToList() is var c ? Math.Ceiling(c.Max() - c.Min() + 2 * hoop) : 0;
+            return (Width: Extent(0), Height: Extent(1));
+        }).Where(s => s.Width > 2 * hoop || s.Height > 2 * hoop).ToList();
+        return kinds.SelectMany(k => sizes.GroupBy(s => s).Select(g => (k.Kind, g.Key.Width, g.Key.Height, g.Count()))).ToList();
+    }
+
+    [GeneratedRegex(@"\s+")]
+    private static partial Regex Spaces();
+
     public static BillOfMaterials Compute(EvaluatedProject project)
     {
         var areas = project.FabricAreaByMaterial();
@@ -432,7 +463,7 @@ public sealed record BillOfMaterials(
             .Select(c => c.ToUpperInvariant())
             .Distinct()
             .ToList();
-        return new BillOfMaterials(fabrics, notions, threads);
+        return new BillOfMaterials(fabrics, notions, threads) { Stabilisers = FindStabilisers(project.Source) };
     }
 
     private static readonly double[] ZipLengths = [10, 12, 14, 15, 16, 18, 20, 22, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 100];

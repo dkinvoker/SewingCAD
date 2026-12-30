@@ -2,6 +2,7 @@ using SewingCAD.Core.Editing;
 using SewingCAD.Core.Evaluation;
 using SewingCAD.Core.Expressions;
 using SewingCAD.Core.Geometry;
+using SewingCAD.Core.IO;
 using SewingCAD.Core.Model;
 
 namespace SewingCAD.Core.Tests;
@@ -293,6 +294,146 @@ public class OwnGarmentTests
         }
     }
 
+    /// <summary>Seams over several pieces and bands round the garment: all of them are walked, and new notches meet in every size.</summary>
+    [Fact]
+    public void EverySampleSeamCanBeWalkedAndNotched()
+    {
+        var (wrong, chains) = (new List<string>(), 0);
+        foreach (var info in SampleLibrary.List())
+        {
+            var p = SampleLibrary.Load(info.Id);
+            foreach (var seam in p.Seams.Where(s => !s.IsSelfSeam()).ToList())
+            {
+                var where = $"{info.Id}, {seam.Name}";
+                var (walk, problem) = SeamWalk.Of(ProjectEvaluator.Evaluate(p), seam);
+                if (walk is not { Fits: true }) wrong.Add($"{where}: {problem ?? "does not fit"}");
+                if (walk is null or { Joints.Count: 0 }) continue;
+                chains++;
+                foreach (var end in new[] { false, true })
+                foreach (var share in new[] { 0.13, 0.44 })
+                {
+                    var copy = ProjectSerializer.Clone(p);
+                    var (a, b) = ProjectEditor.AddSeamNotches(copy, seam.Id, share * walk.LengthA, end);
+                    foreach (var size in copy.Profiles.Append(new MeasurementProfile()))
+                    {
+                        if (size.Name.Length > 0) ProjectEditor.SetActiveProfile(copy, size.Name);
+                        var now = SeamWalk.Of(ProjectEvaluator.Evaluate(copy), copy.Seams.Single(s => s.Id == seam.Id), end).Walk!;
+                        var own = now.NotchesA.Where(n => n.Name == a).ToList();
+                        if (own.Count != 1 || own[0].Other == null || Math.Abs(own[0].Drift) > 0.06) wrong.Add($"{where} at {share}, {size.Name}: {string.Join(", ", own)} / {b}");
+                        // the band is marked for both halves
+                        if (now.NotchesB.Where(n => n.Name == b).Any(n => n.Other == null || Math.Abs(n.Drift) > 0.06)) wrong.Add($"{where} at {share}, {size.Name}: {b} meets nothing on one half");
+                    }
+                }
+            }
+        }
+        Assert.True(chains >= 25, $"{chains}");
+        Assert.True(wrong.Count == 0, string.Join("\n", wrong));
+    }
+
+    [Fact]
+    public void ABandIsWalkedRoundTheWholeGarment()
+    {
+        var p = SampleLibrary.Load("mens-chinos");
+        var seam = p.Seams.Single(s => s.Name == "Pasek");
+        var walk = SeamWalk.Of(ProjectEvaluator.Evaluate(p), seam).Walk!;
+        Assert.Equal("waistband", walk.A.Source.Id);
+        Assert.Equal(["front", "back"], walk.PiecesB.Select(x => x.Source.Id));
+        Assert.True(walk.HasOverlap);
+        Assert.Equal(4, walk.OnFirst(0), 2);
+        Assert.All(walk.NotchesA, n => Assert.True(n.Meets, $"{n}"));
+        // past the side seam the back touches, outside the band
+        Assert.Equal("front", walk.TouchingB(walk.Joints[0] - 1).Source.Id);
+        Assert.Equal("back", walk.TouchingB(walk.Joints[0] + 1).Source.Id);
+        foreach (var at in new[] { 10.0, 35, 60, 85 })
+        {
+            var (carry, touching) = (walk.Carry(at), walk.TouchingB(at));
+            Assert.True(Vec2.Distance(walk.TouchA(at).At, carry(walk.TouchB(at).At)) < 0.001);
+            Assert.False(Polygon.Contains(walk.A.SeamLine, carry(touching.SeamLine.Aggregate((a, b) => a + b) / touching.SeamLine.Count)));
+        }
+        // the opposite side: the opening at the back
+        Assert.Equal(["back", "front"], SeamWalk.Of(ProjectEvaluator.Evaluate(p), seam, turned: true).Walk!.PiecesB.Select(x => x.Source.Id));
+    }
+
+    private static Piece Drawn(Project p, string name, params (double X, double Y)[] corners)
+    {
+        var piece = ProjectEditor.AddPiece(p, name);
+        for (var i = 0; i < corners.Length; i++) ProjectEditor.SetPoint(p, piece.Id, $"P{i}", Expression.FormatNumber(corners[i].X), Expression.FormatNumber(corners[i].Y));
+        ProjectEditor.SetOutlineFromPoints(p, piece.Id, corners.Select((_, i) => $"P{i}").ToList());
+        return piece;
+    }
+
+    [Theory]
+    [InlineData("X")]
+    [InlineData("Przód spodni")]
+    public void ADrawnTrouserFrontIsNoBodice(string name)
+    {
+        var p = Empty();
+        var front = Drawn(p, name, (6, 0), (30, 0), (31, 25), (26, 100), (8, 100), (0, 27));
+        ProjectEditor.FinishOutline(p, front.Id);
+        Assert.Equal("leg-front", front.Placement.Region);
+        Assert.False(ProjectEditor.ShapeOf(p, front)!.IsBodice);
+        var made = ProjectEditor.MakeBack(p, front.Id);
+        Assert.Equal("leg-back", made.Piece.Placement.Region);
+        Assert.False(made.NeckRaised);
+        // the waist and the hem stay open
+        foreach (var piece in new[] { front, made.Piece })
+            Assert.Equal([0, 3], Enumerable.Range(0, 6).Where(e => !p.Seams.Any(s => s.AllEdges().Contains((piece.Id, e)))));
+        Assert.DoesNotContain(ProjectEditor.SuggestLinks(p, front.Id), l => l.Id is "neck" or "shoulder" or "armhole");
+    }
+
+    [Fact]
+    public void ADrawnSkirtWithAHighHipIsNoBodice()
+    {
+        var p = Empty();
+        var front = Drawn(p, "X", (0, 0), (19, 0), (24, 12), (28, 60), (0, 60));
+        ProjectEditor.FinishOutline(p, front.Id);
+        Assert.False(ProjectEditor.ShapeOf(p, front)!.IsBodice);
+        Assert.True(front.Placement.Top > 15);
+        Assert.True(front.CutOnFold);
+        Assert.DoesNotContain(ProjectEditor.SuggestLinks(p, front.Id), l => l.Id is "neck" or "shoulder" or "armhole");
+        var made = ProjectEditor.MakeBack(p, front.Id);
+        Assert.Equal([1, 2], Assert.Single(made.Seams).SideA().Select(e => e.Edge));
+        Assert.False(made.NeckRaised);
+    }
+
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(-1, true)]
+    [InlineData(2.5, false)]
+    public void ACentreDrawnALittleAskewIsStraightened(double lean, bool taken)
+    {
+        var p = Empty();
+        var piece = Top(p);
+        ProjectEditor.SetPoint(p, piece.Id, "A", Expression.FormatNumber(lean), "8");
+        ProjectEditor.FinishOutline(p, piece.Id);
+        Assert.Equal(taken, piece.CutOnFold);
+        Assert.Equal(taken, piece.Outline[5].IsFold);
+        Assert.Equal(taken ? "0" : Expression.FormatNumber(lean), piece.FindPoint("A")!.X);
+        Assert.DoesNotContain(piece.Outline.Take(5), s => s.IsFold);
+        if (taken) Assert.True(ProjectEditor.ShapeOf(p, piece)!.IsBodice);
+    }
+
+    /// <summary>A side seam that leans a little is no centre when there is an upright edge.</summary>
+    [Fact]
+    public void AnUprightCentreWinsOverALeaningSide()
+    {
+        var p = Empty();
+        var piece = Drawn(p, "Przód spódnicy", (0, 1.5), (24, 0), (25.2, 60), (0, 60));
+        ProjectEditor.FinishOutline(p, piece.Id);
+        Assert.Equal([3], Enumerable.Range(0, 4).Where(i => piece.Outline[i].IsFold));
+    }
+
+    [Theory]
+    [InlineData(78, 8, "waistband")]
+    [InlineData(41, 8, "collar")]
+    public void ALongStripIsAWaistbandAlsoWhenItIsDrawnFirst(double width, double height, string region)
+    {
+        var p = Empty();
+        var piece = Drawn(p, "Element 1", (0, 0), (width, 0), (width, height), (0, height));
+        ProjectEditor.FinishOutline(p, piece.Id);
+        Assert.Equal(region, piece.Placement.Region);
+    }
+
     [Fact]
     public void SeamsThatCannotBeWalkedSayWhy()
     {
@@ -300,6 +441,13 @@ public class OwnGarmentTests
         var front = Top(p);
         var self = ProjectEditor.AddSeam(p, front.Id, 3, front.Id, 3);
         var (walk, problem) = SeamWalk.Of(ProjectEvaluator.Evaluate(p), self);
+        Assert.Null(walk);
+        Assert.NotNull(problem);
+        // a front and a back that are not sewn to each other do not follow each other
+        var (back, band) = (Top(p, name: "Tył"), Drawn(p, "Pasek", (0, 0), (80, 0), (80, 8), (0, 8)));
+        var seam = ProjectEditor.AddSeam(p, band.Id, 0, front.Id, 4);
+        ProjectEditor.AddSeamEdge(p, seam.Id, false, back.Id, 4);
+        (walk, problem) = SeamWalk.Of(ProjectEvaluator.Evaluate(p), seam);
         Assert.Null(walk);
         Assert.NotNull(problem);
     }

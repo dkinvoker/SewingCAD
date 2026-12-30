@@ -10,17 +10,18 @@ public static class LegOutline
     /// The edges that leave the crotch point: up to the waist (centre front or back) and down to the hem (inseam).
     /// Null when the piece is not a leg or has no crotch point (a side panel).
     /// </summary>
-    public static (IReadOnlySet<int> Centre, IReadOnlySet<int> Inseam)? Of(EvaluatedPiece piece)
+    /// <param name="shallow">Take the clearest outermost corner also when it turns by little, as in a front drawn with straight lines.</param>
+    public static (IReadOnlySet<int> Centre, IReadOnlySet<int> Inseam)? Of(EvaluatedPiece piece, bool shallow = false)
     {
         if (!piece.Source.Placement.Region.StartsWith("leg", StringComparison.Ordinal) || piece.Edges.Count != piece.Source.Outline.Count || piece.Edges.Count < 4) return null;
         double left = piece.SeamLine.Min(q => q.X), right = piece.SeamLine.Max(q => q.X);
         var n = piece.Edges.Count;
-        for (var i = 0; i < n; i++)
+        foreach (var i in shallow ? Enumerable.Range(0, n).Where(i => Turn(piece, i) > 12).OrderByDescending(i => Turn(piece, i)) : Enumerable.Range(0, n))
         {
             // the outermost corner between an edge that goes up and one that goes down
             var (before, after) = (piece.Edges[(i + n - 1) % n].Points, piece.Edges[i].Points);
             var at = after[0];
-            if (Math.Min(at.X - left, right - at.X) > 0.5 || !IsCorner(piece, i)) continue;
+            if (Math.Min(at.X - left, right - at.X) > 0.5 || !shallow && !IsCorner(piece, i)) continue;
             double one = before[0].Y - at.Y, two = after[^1].Y - at.Y;
             if (Math.Min(one, two) > -4 || Math.Max(one, two) < 0.5) continue;
             var forwardIsUp = two < 0;
@@ -50,12 +51,15 @@ public static class LegOutline
     }
 
     /// <summary>The outline turns clearly at the start of an edge (seen 3 cm along both edges, so the end of a curve counts).</summary>
-    private static bool IsCorner(EvaluatedPiece piece, int edge)
+    private static bool IsCorner(EvaluatedPiece piece, int edge) => Turn(piece, edge) > 50;
+
+    /// <summary>By how many degrees the outline turns at the start of an edge.</summary>
+    private static double Turn(EvaluatedPiece piece, int edge)
     {
         var n = piece.Edges.Count;
         var after = piece.Edges[edge].Points;
         var before = Enumerable.Reverse(piece.Edges[(edge + n - 1) % n].Points).ToList();
-        return Vec2.Dot((Along(after) - after[0]).Normalized, (Along(before) - before[0]).Normalized) > Math.Cos(130 * Math.PI / 180);
+        return 180 - Math.Acos(Math.Clamp(Vec2.Dot((Along(after) - after[0]).Normalized, (Along(before) - before[0]).Normalized), -1, 1)) * 180 / Math.PI;
     }
 
     private static Vec2 Along(List<Vec2> line, double distance = 3)

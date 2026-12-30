@@ -1058,7 +1058,7 @@ public sealed partial class SewingTools(McpSession session)
     }
 
     [McpServerTool(Name = "get_shopping_list", ReadOnly = true)]
-    [Description("Bill of materials: fabric needed per material (length to buy from a cutting layout on the fabric width, how the fabric is laid and what it takes opened flat when that is less, area), notions (sizeCm of a zip = the length to buy, of an elastic = the length to cut) with quantities and thread colours.")]
+    [Description("Bill of materials: fabric needed per material (length to buy from a cutting layout on the fabric width, how the fabric is laid and what it takes opened flat when that is less, area), notions (sizeCm of a zip = the length to buy, of an elastic = the length to cut) with quantities, embroidery stabilisers the instructions ask for (kind and size of the piece to cut) and thread colours.")]
     public string GetShoppingList(string? profile = null)
     {
         var p = session.Require();
@@ -1072,6 +1072,7 @@ public sealed partial class SewingTools(McpSession session)
             fabrics = bom.Fabrics.Select(f => new { laid = layouts[f.Material] is { Folded: true } l ? l.SelvedgesMeetAt == null ? "folded once" : "both selvedges to the middle" : "one layer", flatLengthCm = layouts[f.Material].FlatBuyLength, material = f.Material.Name, id = f.Material.Id, fabric = f.Material.Fabric, color = f.Material.Color,
                 widthCm = f.Material.Width, shrinkagePercent = f.Material.Shrinkage, lengthToBuyCm = f.LengthCm, areaM2 = Math.Round(f.AreaM2, 2) }),
             notions = bom.Notions.Select(n => new { n.Type, n.Name, n.Color, n.Finish, sizeCm = n.Size, n.Quantity }),
+            stabilisers = bom.Stabilisers.Select(s => new { s.Kind, widthCm = s.Width, heightCm = s.Height, s.Quantity }),
             threads = bom.ThreadColors,
         });
     }

@@ -183,7 +183,7 @@ public sealed class InstructionCompletionTests
         Assist(p, trousers: false);
         var band = p.Pieces.Single(x => x.Placement.Region == "waistband");
         var fuse = Assert.Single(p.Pieces, x => InstructionDraft.IsInterfacing(p, x));
-        Assert.Equal("Flizelina", p.FindMaterial(fuse.MaterialId)!.Name);
+        Assert.Equal(("Flizelina", FabricTypes.Interfacing), (p.FindMaterial(fuse.MaterialId)!.Name, p.FindMaterial(fuse.MaterialId)!.Fabric));
         foreach (var size in p.Profiles)
         {
             var ev = PatternCheck.EvaluateSize(p, size);
@@ -201,6 +201,53 @@ public sealed class InstructionCompletionTests
         Assert.DoesNotContain(ring.Pieces, x => InstructionDraft.IsInterfacing(ring, x));
         ProjectEditor.AddWaistband(pullOn, waist, new WaistbandSpec());
         Assert.Equal(2, pullOn.Materials.Count);
+    }
+
+    /// <summary>What the steps of a pocket and a fly tell to interface is cut out and on the shopping list.</summary>
+    [Theory]
+    [InlineData("pl")]
+    [InlineData("en")]
+    public void ThePocketAndTheFlyBringTheirInterfacing(string language)
+    {
+        using var _ = CoreText.Use(language);
+        var p = Garment(trousers: true);
+        SizeTables.Add(p, SizeTables.Women);
+        Assist(p, trousers: true);
+        var pocket = p.Instructions.Single(s => s.Role == StepRoles.Pocket);
+        var fly = p.Instructions.Single(s => s.Role == StepRoles.Fly);
+        Piece[] Fused(InstructionStep step) => step.Pieces.Select(id => p.FindPiece(id)!).Where(x => InstructionDraft.IsInterfacing(p, x)).ToArray();
+        var strip = Assert.Single(Fused(pocket));
+        Assert.Equal(2, strip.CutCount);
+        Assert.Equal(2, Fused(fly).Length);
+        Assert.Single(p.Materials, m => m.Fabric == FabricTypes.Interfacing);
+        var opening = p.Seams.Single(s => s.Name == CoreText.T("Pocket opening"));
+        foreach (var size in p.Profiles)
+        {
+            var ev = PatternCheck.EvaluateSize(p, size);
+            Assert.Empty(ev.AllErrors);
+            Assert.Equal(ev.Piece(opening.PieceA)!.Edges[opening.EdgeA].Length, ev.Piece(strip.Id)!.Bounds.Height, 0.01);
+            foreach (var x in Fused(fly))
+            {
+                var of = ev.Pieces.Single(q => x.Name == CoreText.F("{0} – interfacing", q.Source.Name));
+                Assert.Equal(Math.Abs(Geometry.Polygon.SignedArea(of.SeamLine)), Math.Abs(Geometry.Polygon.SignedArea(ev.Piece(x.Id)!.SeamLine)), 0.01);
+            }
+        }
+        Assert.Empty(PatternCheck.Run(p).Select(i => i.Message));
+        Assert.Contains(BillOfMaterials.Compute(ProjectEvaluator.Evaluate(p)).Fabrics, f => f.Material.Fabric == FabricTypes.Interfacing && f.LengthCm > 10);
+    }
+
+    [Fact]
+    public void InterfacingIsKnownByItsFabricType()
+    {
+        var p = Garment(trousers: false);
+        var material = ProjectEditor.AddMaterial(p, "Vlieseline G 700", FabricTypes.Interfacing, "#FFFFFF");
+        var piece = ProjectTemplates.AddRectangle(p, "Wzmocnienie", "20", "4", "strip");
+        piece.MaterialId = material.Id;
+        InstructionDraft.Apply(p, true);
+        Assert.Contains(piece.Id, p.Instructions.Single(s => s.Role == StepRoles.Interfacing).Pieces);
+        Assert.DoesNotContain(p.Instructions, s => s.Role == StepRoles.OtherPieces);
+        ProjectEditor.AddWaistband(p, ProjectEditor.EdgesAround(p, p.Pieces[0].Id, 0), new WaistbandSpec());
+        Assert.Single(p.Materials, m => m.Fabric == FabricTypes.Interfacing);
     }
 
     [Fact]

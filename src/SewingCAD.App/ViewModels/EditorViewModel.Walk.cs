@@ -77,8 +77,8 @@ public partial class EditorViewModel
     private void WalkNotches()
     {
         if (Walk is not { } walk) return;
-        var (seam, at) = (walk.Seam.Id, WalkAt);
-        if (Apply(p => ProjectEditor.AddSeamNotches(p, seam, at, _walkFromEnd, _walkTurned))) Status = Loc.Instance.Format("WalkNotched", walk.A.Source.Name, walk.B.Source.Name);
+        var (seam, at, second) = (walk.Seam.Id, WalkAt, walk.TouchingB(WalkAt).Source.Name);
+        if (Apply(p => ProjectEditor.AddSeamNotches(p, seam, at, _walkFromEnd, _walkTurned))) Status = Loc.Instance.Format("WalkNotched", walk.A.Source.Name, second);
     }
 
     /// <summary>Start from the other end; the edges go on touching at the same place of the first one.</summary>

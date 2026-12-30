@@ -27,6 +27,7 @@ public static partial class ProjectEditor
         var front = GetPiece(p, frontIdOrName);
         if (p.IsObject || front.Placement.Region is not ("front" or "leg-front")) throw new EditException(CoreText.T("Choose a front: the piece must be marked as the front or a trouser front"));
         var made = RequireEvaluated(p, front);
+        var isFront = front.Placement.Region == "front";
         var shape = PieceShape.Of(made, Chest(p)) ?? throw new EditException(CoreText.T("Close the outline of the piece first"));
         if (string.IsNullOrWhiteSpace(name))
         {
@@ -38,17 +39,19 @@ public static partial class ProjectEditor
         p.Accessories.RemoveAll(a => a.PieceId == back.Id);
         p.Embroideries.RemoveAll(e => e.PieceId == back.Id);
         back.Notes = "";
-        back.Placement.Region = front.Placement.Region == "front" ? "back" : "leg-back";
+        back.Placement.Region = isFront ? "back" : "leg-back";
+        // a trouser front has neither shoulders nor a neckline, whatever it looks like
+        var bodice = isFront && shape.IsBodice;
         var of = ReadableName(p, front);
         foreach (var point in back.Points) (point.X, point.Y) = ($"{of}.{point.Name}.x", $"{of}.{point.Name}.y");
         foreach (var s in back.Outline.Concat(back.InternalLines))
             foreach (var (a, b) in BackWords) s.Label = s.Label.Replace(a, b);
-        if (front.Placement.Region == "front")
-            foreach (var line in back.InternalLines.Where(l => shape.IsBodice || !Darts.Find(made).Any(d => new[] { l.From, l.To }.Contains(d.Tip))).ToList()) RemoveInternalLine(p, back, line);
+        if (isFront)
+            foreach (var line in back.InternalLines.Where(l => bodice || !Darts.Find(made).Any(d => new[] { l.From, l.To }.Contains(d.Tip))).ToList()) RemoveInternalLine(p, back, line);
 
-        var raised = shape.IsBodice && RaiseNeck(p, back, shape);
-        var note = front.Placement.Region == "leg-front" ? CoreText.T("The seat needs more room than the front: move the crotch point of the back out by 3–5 cm")
-            : shape.IsBodice && !raised ? CoreText.T("The neckline has several edges, so it was copied: raise it at the back by hand") : null;
+        var raised = bodice && RaiseNeck(p, back, shape);
+        var note = !isFront ? CoreText.T("The seat needs more room than the front: move the crotch point of the back out by 3–5 cm")
+            : bodice && !raised ? CoreText.T("The neckline has several edges, so it was copied: raise it at the back by hand") : null;
 
         var seams = new List<Seam>();
         void Sew(IEnumerable<int> edges, Piece a, Piece b, string title)
@@ -64,13 +67,13 @@ public static partial class ProjectEditor
             seam.SetEdges(free.Select(e => (a.Id, e)).ToList(), free.Select(e => (b.Id, e)).ToList());
             seams.Add(seam);
         }
-        if (shape.IsBodice)
+        if (bodice)
         {
             Sew([shape.ShoulderEdge], front, back, "Shoulder seams");
             Sew(shape.SideEdges, front, back, "Side seams");
         }
-        else if (front.Placement.Region == "front") Sew(shape.PanelSide().Where(e => !front.Outline[e].IsFold), front, back, "Side seams");
-        else if (LegOutline.Of(made) is var (centre, inseam))
+        else if (isFront) Sew(shape.PanelSide().Where(e => !front.Outline[e].IsFold), front, back, "Side seams");
+        else if ((LegOutline.Of(made) ?? LegOutline.Of(made, shallow: true)) is var (centre, inseam))
         {
             var sides = Enumerable.Range(0, made.Edges.Count).Where(i => !centre.Contains(i) && !inseam.Contains(i) && made.Edges[i].Points is var q && Math.Abs(q[^1].Y - q[0].Y) > Math.Abs(q[^1].X - q[0].X));
             Sew(sides, front, back, "Side seams");

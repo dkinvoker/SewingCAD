@@ -337,6 +337,7 @@ public partial class EditorViewModel
             var name = string.IsNullOrWhiteSpace(n.Name) ? Loc.T("Acc_" + n.Type) : n.Name;
             text.AppendLine(Loc.Numbers($"- {name}: {n.Quantity} × {n.Size:0.##} cm, {Loc.T("Fin_" + n.Finish).ToLowerInvariant()}"));
         }
+        foreach (var s in bom.Stabilisers) text.AppendLine(Loc.Numbers($"- {Loc.T("Stabiliser_" + s.Kind)}: {s.Quantity} × {s.Width:0} × {s.Height:0} cm"));
         if (bom.ThreadColors.Count > 0) text.AppendLine($"- {Loc.T("Threads")}: {string.Join(", ", bom.ThreadColors)}");
         return text.ToString();
     }

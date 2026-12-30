@@ -33,6 +33,9 @@ public sealed class PieceShape
         FindBodice();
     }
 
+    /// <summary>How far an edge may lean (1.5 degrees) and still be meant as upright.</summary>
+    private const double Lean = 0.027;
+
     /// <param name="chest">Chest of the body, to tell half of a front from a whole one.</param>
     public static PieceShape? Of(EvaluatedPiece piece, double chest = 92) =>
         piece.IsValid && !piece.IsOpen && piece.Edges.Count == piece.Source.Outline.Count && piece.Edges.Count >= 3 ? new PieceShape(piece, chest) : null;
@@ -49,7 +52,7 @@ public sealed class PieceShape
     public int Side { get; }
     /// <summary>Half of the part: on the fold, one of a pair, or drawn like one.</summary>
     public bool IsHalf { get; }
-    /// <summary>The fold, or the straight upright edge that could be put on it; -1 without one.</summary>
+    /// <summary>The fold, or the straight upright edge that could be put on it (drawn by hand it may lean by 1.5 degrees); -1 without one.</summary>
     public int CentreEdge { get; }
 
     /// <summary>Corners of a bodice, null when the piece is not one.</summary>
@@ -86,7 +89,10 @@ public sealed class PieceShape
         return min <= max ? (min, max) : null;
     }
 
-    /// <summary>The longest straight upright edge at the left or the right of the piece, of equal ones the one nearer to x = 0.</summary>
+    /// <summary>
+    /// The longest straight upright edge at the left or the right of the piece, of equal ones the one nearer to x = 0. One that leans a little
+    /// is taken only when it is clearly longer than the upright ones: a side seam leans too.
+    /// </summary>
     private int CentreCandidate()
     {
         var best = -1;
@@ -94,11 +100,14 @@ public sealed class PieceShape
         for (var i = 0; i < _piece.Edges.Count; i++)
         {
             var line = _piece.Edges[i].Points;
-            if (_piece.Edges[i].Source.Kind != SegmentKind.Line || Math.Abs(line[0].X - line[^1].X) > 0.05) continue;
-            if (Math.Min(line[0].X - Left, Right - line[0].X) > 0.05 || _piece.Edges[i].Length < 0.4 * Height) continue;
-            var longer = _piece.Edges[i].Length - length;
+            if (_piece.Edges[i].Source.Kind != SegmentKind.Line) continue;
+            var (lean, own) = (Math.Abs(line[0].X - line[^1].X), _piece.Edges[i].Length);
+            if (lean > Math.Max(0.05, Lean * own) || own < 0.4 * Height) continue;
+            if (Math.Min(Math.Max(line[0].X, line[^1].X) - Left, Right - Math.Min(line[0].X, line[^1].X)) > lean + 0.05) continue;
+            if (lean > 0.05) own *= 0.9;
+            var longer = own - length;
             if (longer < -0.5 || best >= 0 && longer < 0.5 && Math.Abs(line[0].X) >= Math.Abs(_piece.Edges[best].Points[0].X)) continue;
-            (best, length) = (i, _piece.Edges[i].Length);
+            (best, length) = (i, own);
         }
         return best;
     }
@@ -106,6 +115,8 @@ public sealed class PieceShape
     private void FindBodice()
     {
         if (!IsHalf || _corners.Count < 5) return;
+        // half of what a hand-drawn centre edge leans
+        var slack = 0.5 + (CentreEdge < 0 ? 0 : Math.Abs(_piece.Edges[CentreEdge].Points[0].X - _piece.Edges[CentreEdge].Points[^1].X) / 2);
         var n = _corners.Count;
         var out_ = _corners.Select(c => Out(c.At)).ToList();
         var neck = Enumerable.Range(0, n).Where(i => out_[i] > 2).DefaultIfEmpty(-1).MinBy(i => i < 0 ? 0 : _corners[i].At.Y);
@@ -116,28 +127,32 @@ public sealed class PieceShape
         int Edge(int corner) => step > 0 ? corner : (corner + n - 1) % n;
 
         var shoulder = At(neck, 1);
-        if (out_[shoulder] < out_[neck] + 1 || _corners[shoulder].At.Y - _corners[neck].At.Y is < -1 or > 12) return;
+        // a shoulder runs out more than down: from the waist of a skirt to its hip it is the other way round
+        var (run, drop) = (out_[shoulder] - out_[neck], _corners[shoulder].At.Y - _corners[neck].At.Y);
+        if (run < 1 || drop is < -1 or > 12 || drop > 1.2 * run) return;
         var neckEdges = new List<int>();
         var centre = -1;
         for (var k = 0; k < 4 && centre < 0; k++)
         {
             neckEdges.Add(Edge(At(neck, -k - 1)));
-            if (Math.Abs(out_[At(neck, -k - 1)]) < 0.5) centre = At(neck, -k - 1);
+            if (Math.Abs(out_[At(neck, -k - 1)]) < slack) centre = At(neck, -k - 1);
         }
         if (centre < 0 || _corners[centre].At.Y > Top + 0.5 * Height) return;
-        (Neck, Shoulder, CentreTop) = (_corners[neck].Name, _corners[shoulder].Name, _corners[centre].Name);
-        (NeckEdges, ShoulderEdge) = (neckEdges, Edge(neck));
+        // below the neckline the piece goes on along the centre line; the crotch of trousers does not
+        var front = centre;
+        if (_corners[At(front, -1)].At.Y < _corners[front].At.Y + 3 && Math.Abs(out_[At(front, -1)]) < 6) front = At(front, -1); // a button stand
+        var down = _corners[At(front, -1)].At - _corners[front].At;
+        if (down.Y < 3 || Math.Abs(down.X) > slack + Lean * down.Y) return;
 
         var widest = Enumerable.Range(0, n).Where(i => _corners[i].At.Y < Top + 0.75 * Height).Max(i => out_[i]);
-        for (var k = 2; k < n; k++)
-        {
-            var i = At(neck, k);
-            if (i == centre) break;
-            if (out_[i] < 0.93 * widest || _corners[i].At.Y < _corners[shoulder].At.Y + 5) continue;
-            Underarm = _corners[i].Name;
-            SideEdges = Down(i, k => At(i, k), Edge);
-            break;
-        }
+        var underarm = Enumerable.Range(2, n - 2).Select(k => At(neck, k)).TakeWhile(i => i != centre)
+            .Where(i => out_[i] >= 0.93 * widest && _corners[i].At.Y >= _corners[shoulder].At.Y + 5).Select(i => (int?)i).FirstOrDefault();
+        // without an armhole the first wide corner is the hem: a panel that hangs from the waist
+        if (underarm is not { } under || _corners[under].At.Y > Bottom - 3) return;
+        (Neck, Shoulder, CentreTop) = (_corners[neck].Name, _corners[shoulder].Name, _corners[centre].Name);
+        (NeckEdges, ShoulderEdge) = (neckEdges, Edge(neck));
+        Underarm = _corners[under].Name;
+        SideEdges = Down(under, k => At(under, k), Edge);
     }
 
     /// <summary>Edges of the side of a skirt or trouser panel, from the outer end of the waist down to the hem.</summary>

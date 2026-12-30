@@ -74,7 +74,7 @@ border; point at it to see why.
   An edge after a smooth point leaves it smoothly even if you only click; hold **Alt** while pulling the handle to get a corner.
   **Backspace** (or Delete) takes back the last point. To finish an open outline later, take the pen again: it goes on from its end.
 - **Your own piece from nothing**: when you close the outline the program works out what it is (front, back, sleeve…), puts a half
-  on the fold and draws the grain line. If it guessed wrong, change it above the drawing in *This is*, shown when the piece is clicked. Then:
+  on the fold (a centre that leans by up to 1.5° is made upright) and draws the grain line. If it guessed wrong, change it above the drawing in *This is*, shown when the piece is clicked. Then:
   - *Tie to measurements…* turns the drawn numbers into formulas (such as `chest/4 + 2`). The shape stays the same in this size
     and grows with the body in the others. *Measurement…* does the same for one straight edge.
   - *Make the back* makes a back with a higher neckline from the front, sewn at the shoulders and sides. It follows the front.
@@ -102,9 +102,9 @@ border; point at it to see why.
     notches at the centres and sides, and sews it on. Sew the side seams first, so that it goes round the front and the back.
     It opens where the zip is; a warning says when the garment does not open there.
     A waistband that opens also gets a piece of interfacing for its outer half, so interfacing is on the shopping list.
-  - *Pocket…* (waist or side of the front) cuts a slanted pocket opening and makes the facing and both bags. Its sizes are then
+  - *Pocket…* (waist or side of the front) cuts a slanted pocket opening and makes the facing, both bags and a strip of interfacing for the opening. Its sizes are then
     among the variables.
-  - *Fly…* (centre front of a pair) makes the facing and the shield, draws the topstitching and adds the zip. The centre seam
+  - *Fly…* (centre front of a pair) makes the facing and the shield with their interfacing, draws the topstitching and adds the zip. The centre seam
     starts where the fly ends.
   - *Zip…* (side, or centre of a front or back) puts a concealed zip in and marks its end with a notch. A piece cut on the fold
     becomes a pair with a centre seam. At the side the zip goes into the left seam only.
@@ -161,7 +161,9 @@ you need and click *Add sizes*; with none ticked you get the whole table. Sizes 
   (cm), a formula, or `-15%` for ribbing.
 - **Walk the edges…** (on the card of a seam and in the menu of a sewn edge) lays the second piece against the first, like a paper
   pattern. Drag along the edge to see the difference at the end and whether the notches meet. Enter puts matching notches on
-  both pieces; they meet in every size.
+  both pieces; they meet in every size. When one side runs over several pieces (a waistband round the front and the back, a sleeve in the
+  armhole), they follow each other along the single piece; the places where they meet are marks too. A band is walked round the whole
+  garment, and its notch is also made for the other half. *Turn round* then starts on the opposite side.
 
 ### Pattern check
 The bottom of the window tells whether the pattern fits **in every size**. SewingCAD compares the lengths of sewn edges
@@ -181,7 +183,7 @@ For the report to recognise an opening, add the zip or the buttons as notions, o
 the edge and call it *slit* or *opening*.
 
 Each material can have a **shrinkage %** (0 by default) that lengthens what to buy, and *Copy shopping list* under the
-fabric estimate copies fabrics, notions and threads as text.
+fabric estimate copies fabrics, notions, threads and the embroidery stabiliser that the instructions ask for as text.
 
 ## 5. 3D preview
 

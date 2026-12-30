@@ -294,9 +294,11 @@ public static class InstructionDraft
     /// <summary>A strip that finishes an opening: what it is longer than the opening is its overlap.</summary>
     private static bool IsBand(Piece piece) => piece.Placement.Region is "waistband" or "collar" || piece.Placement.Region.StartsWith("cuff", StringComparison.Ordinal);
 
-    internal static bool IsInterfacing(Project p, Piece piece) => NamesInterfacing(piece.Name) || NamesInterfacing(p.FindMaterial(piece.MaterialId)?.Name ?? "");
+    internal static bool IsInterfacing(Project p, Piece piece) => NamesInterfacing(piece.Name) || p.FindMaterial(piece.MaterialId) is { } m && IsInterfacing(m);
 
-    internal static bool NamesInterfacing(string name) =>
+    internal static bool IsInterfacing(Material material) => material.Fabric == FabricTypes.Interfacing || NamesInterfacing(material.Name);
+
+    private static bool NamesInterfacing(string name) =>
         name.Contains("flizelin", StringComparison.OrdinalIgnoreCase) || name.Contains("interfacing", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The part of the word that all its forms share.</summary>
