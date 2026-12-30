@@ -7,7 +7,7 @@
 ![Start page](images/en-start.png)
 
 The top of the start page has **New project**, **Open project…** and **My measurements**. Below are your *Recent
-projects* with small pictures of their pieces, and the **25 sample projects** shown in 3D (dots show the difficulty).
+projects* with small pictures of their pieces, and the **29 sample projects** shown in 3D (dots show the difficulty).
 Narrow the samples down by category, difficulty or the search box (Polish letters need no accents). The ⚙ button opens
 *Settings*: language (English/Polish), **appearance** (system, light or dark – the ◐ button flips it too), updates,
 `.swcad` file association (for the portable version) and the **MCP** configuration for AI agents.
@@ -53,6 +53,8 @@ border; point at it to see why.
 - **Draw new piece** creates an empty piece and switches to the **pen**: click = corner, *click and drag* = smooth
   curve, click the first point to close the outline, Enter/Esc ends the line. The length and angle of the edge are shown
   beside the pointer. **Type a number** and press Enter to give the edge exactly that length in the direction of the pointer.
+  An edge after a smooth point leaves it smoothly even if you only click; hold **Alt** while pulling the handle to get a corner.
+  **Backspace** (or Delete) takes back the last point. To finish an open outline later, take the pen again: it goes on from its end.
 - **Snapping**: a point you draw or drag lines up with other points (a pink line shows it) or moves in steps of 0.5 cm. With
   **Shift** the line stays level, upright or at 45°, **Ctrl** turns snapping off, and **Esc** cancels a drag.
 - **Shape** (R): drag a rectangle and type its size – the quickest way to a pocket, flap, tab or bag panel. The bottom can be
@@ -62,7 +64,12 @@ border; point at it to see why.
   smooth joint stays smooth; hold **Alt** to move one handle on its own. The list shows the position of the selected point in cm
   and marks the points its formulas use, also on the drawing. When a drag changes a formula, the bar at the bottom of the window
   shows the old and the new one.
-- Selecting an edge shows the **Selected edge** bar: its length (type another for a straight edge, such as `18.5` or `waist/4 + 2`), *Add point*, *Make curve* / *Make straight*, *Fold*, and *Facing…*, which makes a facing of the given width (neckline, armhole, waist) as a new piece that follows every size. Dragging an edge moves both its ends; Delete removes it and joins its neighbours. Orange squares
+- **Points in one place**: the nearest one is picked; click again to pick the next one there, such as a curve handle under a point.
+- **Ends of the fold** slide only along the fold, so that the middle of the opened piece stays straight. Hold **Alt** to move
+  one off its line. The pattern check reports a fold that is not parallel to the grain line.
+- **Notions, inner lines and notches** can be dragged too. A click on a button or zip opens its card in the *Notions* tab, a click on
+  an inner line marks it in the list. Of a selected zip or ribbon you can drag one end; a row of buttons moves as a whole.
+- Selecting an edge shows the **Selected edge** bar: its length (type another for a straight edge, such as `18.5` or `waist/4 + 2`), *Add point*, *Make curve* / *Make straight*, *Fold*, and *Facing…*, which makes a facing of the given width (neckline, armhole, waist) as a new piece that follows every size. Dragging an edge moves both its ends; Delete removes it and joins its neighbours. Shift+click selects several edges: the bar shows their total length, and they are dragged, put on the fold or deleted together. While you drag an edge or its end, the label shows what it is sewn to: `25.9 cm · back 24.1 → +1.8`. Orange squares
   are **curve handles** – drag them. New points and handles are formulas of existing points, so shapes follow size changes.
 - For a piece that starts at the waist the bar has three more buttons:
   - *Waistband…* (waist edge) drafts a waistband as long as the whole waist with its darts closed, with an overlap for the button and
@@ -80,6 +87,10 @@ border; point at it to see why.
   With both tools the pattern still follows the sizes; the original points stay at the end of the list as hidden points.
 - **Tape measure** (M): point at an edge to see its length, or click two places for the straight distance and the way
   along the outline. With Shift the tape stays level or upright.
+- **Whole pieces**: Ctrl+C and Ctrl+V copy a piece with its notions and embroidery, also into another project; Ctrl+D duplicates it.
+  Click a piece to nudge it with the arrows or remove it with Delete. A **right-click** on a point, edge, notion or piece opens a menu
+  with what can be done with it. For a piece it includes *Flip* and *Rotate 90°*, which keep its formulas. The 3D preview
+  expects the hem at the bottom, so a garment piece that is rotated or flipped top to bottom looks wrong there.
 - Space + drag pans, V selects, P picks the pen; a hint at the bottom of the canvas explains the active tool.
 
 ## 3. Measurements, sizes and variables
@@ -230,7 +241,11 @@ the button beside it hides the piece properties. The **?** under the drawing hid
 | F | fit the canvas |
 | F1 | this list |
 | V / P / S / D / X / M | Select / Pen / Seam / Dart / Slash / Measure tool |
-| Shift+click, Shift+frame, Ctrl+A | select several points |
-| Delete / arrows (canvas) | delete / nudge the selected points |
+| Shift+click, Shift+frame, Ctrl+A | select several points (Shift+click: also edges) |
+| Ctrl+C / Ctrl+V / Ctrl+D | copy / paste / duplicate the piece |
+| Alt while dragging | one curve handle alone; an end off the fold |
+| Backspace (pen) | take back the last point |
+| Right-click | menu of a point, edge, notion or piece |
+| Delete / arrows (canvas) | delete / nudge what is selected (arrows with Shift: ten times further) |
 | Esc | cancel drawing, back to Select |
 | arrows, +/− (3D preview) | rotate, tilt, zoom |

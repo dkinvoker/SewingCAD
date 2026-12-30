@@ -47,6 +47,8 @@ public static partial class Samples
         var back = Half("back", "Tył", true);
         var wb = Rect(p, "waistband", "Pasek", "wool", $"({Len(("front", "W0"), ("back", "W0"))} - dart*2)*2 + 4", "7", "waistband").Allowance("1");
         wb.Piece.Placement.Folded = true;
+        // from the zip: centre front, side, centre back, then the overlap
+        BandNotches(wb, "C", null, "front.W0.len - dart", "M1.x*2", "M2.x + back.W0.len - dart", "M3.x + back.W0.len - dart");
         wb.Place("waistband", top: 39);
         ProjectEditor.AddAccessory(p, AccessoryTypes.Zipper, front.Id, "H.x - 0.3", "1", "H.x - 0.3", "19", size: 0.5, color: "#2F5D50", finish: "plastic", name: "Kryty zamek");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Button, wb.Id, "waist + 2", "1.75", size: 1.5, color: "#1C2B26", finish: "horn", name: "Guzik");
@@ -475,6 +477,7 @@ public static partial class Samples
         ArmholeNotches(p, front, back, sleeve);
         var band = Rect(p, "band", "Ściągacz", "rib", $"{Len(("front", "CN"), ("back", "CN"))}*2*0.9", "4.5", "collar").Allowance("0.7");
         band.Piece.Placement.Folded = true;
+        BandNotches(band, "A", "D", "band.B.x/4", "band.B.x/2", "band.B.x*0.75");
         // rocket (centre front at x = 0: draw the right half and mirror)
         Stroke(p, front, "Rakieta – kadłub", "#E74C3C", "fill", 1.5, true, 0, 12, 2, 15, 2.2, 22, 0, 22, -2.2, 22, -2, 15);
         Stroke(p, front, "Rakieta – okienko", "#5DADE2", "satin", 1.2, true, Circle(0, 17, 0.9, 12));
@@ -505,7 +508,7 @@ public static partial class Samples
             """, [front, back]).Pose(back, rotY: 180);
         Step(p, "Ramiona i ściągacz", """
             1. Zszyj ramiona prawymi stronami owerlokiem.
-            2. Ściągacz zszyj w obwód, złóż na pół wzdłuż, podziel na ćwiartki.
+            2. Ściągacz zszyj w obwód, złóż na pół wzdłuż. Nacięcia dzielą go na ćwiartki – podziel tak samo dekolt.
             3. Przyszyj do dekoltu na 0,7 cm, **lekko naciągając ściągacz**; naddatki do koszulki, przestebnuj podwójną igłą.
             """, [front, back, band], [s1, s2])
             .Seam(p, s1, "Ramiona prawymi stronami")

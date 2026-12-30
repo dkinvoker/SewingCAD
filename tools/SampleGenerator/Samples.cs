@@ -20,7 +20,7 @@ public static partial class Samples
         for (var i = 0; i < p.Embroideries.Count; i++) p.Embroideries[i].Id = $"emb{i + 1}";
     }
 
-    /// <summary>All sample projects: 16 menswear, 4 womenswear, 2 kids, 3 accessories.</summary>
+    /// <summary>All sample projects: 16 menswear, 7 womenswear, 3 kids, 3 accessories.</summary>
     public static IEnumerable<(string Id, Project Project)> All()
     {
         (string, Func<Project>)[] list =
@@ -33,6 +33,8 @@ public static partial class Samples
             ("kids-rocket-tee", KidsTee), ("tote-bag", ToteBag), ("fringed-scarf", Scarf),
             ("wizard-robe", WizardRobe), ("mens-linen-kurta", Kurta), ("womens-half-circle-skirt", HalfCircleSkirt),
             ("kids-superhero-cape", SuperheroCape), ("christmas-stocking", ChristmasStocking),
+            ("womens-wide-trousers", WideTrousers), ("womens-leggings", Leggings), ("womens-knit-dress", KnitDress),
+            ("kids-hoodie", KidsHoodie),
         ];
         foreach (var (id, make) in list)
         {

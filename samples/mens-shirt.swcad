@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 4,
   "summary": "Koszula z oxfordu z karczkiem, ko\u0142nierzem na st\u00F3jce, mankietami i kieszonk\u0105.",
-  "description": "# Koszula m\u0119ska klasyczna\n\nPonadczasowa koszula z **bawe\u0142nianego oxfordu**. Projekt pokazuje karczek, listw\u0119 guzikow\u0105,\nko\u0142nierz ze st\u00F3jk\u0105, mankiety z rozporkiem oraz kiesze\u0144 naszywan\u0105.\n\n## Materia\u0142y\n- oxford bawe\u0142niany 120\u2013140 g/m\u00B2,\n- flizelina klejowa \u015Brednia (ko\u0142nierz, st\u00F3jka, mankiety),\n- guziki 11 mm \u2013 10 szt. (7 na listwie, 1 w st\u00F3jce, po 1 w ka\u017Cdym mankiecie) i 1 zapasowy.\n\n## Parametry\n- \u0060luz\u0060 \u2013 luz (domy\u015Blnie 4 cm na \u0107wiartk\u0119, czyli 16 cm w obwodzie: *regular fit*),\n- \u0060wyd\u0142u\u017CenieTy\u0142u\u0060 \u2013 o ile po\u0142y s\u0105 d\u0142u\u017Csze na \u015Brodku,\n- \u0060szerMankietu\u0060 \u2013 d\u0142ugo\u015B\u0107 mankietu liczona z obwodu nadgarstka.\n\nWymiary dobierzesz z listy rozmiar\u00F3w S\u2013XL albo wpiszesz w\u0142asne.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Oxford b\u0142\u0119kitny (150 cm) | 1,9 m | 2,0 m | 2,0 m | 2,6 m |\n| Flizelina (150 cm) | 0,1 m | 0,1 m | 0,2 m | 0,2 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Koszula m\u0119ska klasyczna\n\nPonadczasowa koszula z **bawe\u0142nianego oxfordu**. Projekt pokazuje karczek, listw\u0119 guzikow\u0105,\nko\u0142nierz ze st\u00F3jk\u0105, mankiety z rozporkiem oraz kiesze\u0144 naszywan\u0105.\n\n## Materia\u0142y\n- oxford bawe\u0142niany 120\u2013140 g/m\u00B2,\n- flizelina klejowa \u015Brednia (ko\u0142nierz, st\u00F3jka, mankiety),\n- guziki 11 mm \u2013 10 szt. (7 na listwie, 1 w st\u00F3jce, po 1 w ka\u017Cdym mankiecie) i 1 zapasowy.\n\n## Parametry\n- \u0060luz\u0060 \u2013 luz (domy\u015Blnie 4 cm na \u0107wiartk\u0119, czyli 16 cm w obwodzie: *regular fit*),\n- \u0060wyd\u0142u\u017CenieTy\u0142u\u0060 \u2013 o ile po\u0142y s\u0105 d\u0142u\u017Csze na \u015Brodku,\n- \u0060szerMankietu\u0060 \u2013 d\u0142ugo\u015B\u0107 mankietu liczona z obwodu nadgarstka.\n\nWymiary dobierzesz z listy rozmiar\u00F3w S\u2013XL albo wpiszesz w\u0142asne.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Oxford b\u0142\u0119kitny (150 cm) | 2,0 m | 2,1 m | 2,0 m | 2,6 m |\n| Flizelina (150 cm) | 0,1 m | 0,1 m | 0,2 m | 0,2 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -166,81 +166,81 @@
     {
       "name": "S",
       "values": {
+        "wzrost": 174,
         "klatka": 92,
         "talia": 78,
         "biodra": 94,
         "szyja": 38,
-        "wzrost": 174,
-        "obw\u00F3dRamienia": 30,
-        "udo": 54,
         "rami\u0119": 15,
+        "szeroko\u015B\u0107Plec\u00F3w": 38.5,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 44,
         "d\u0142ugo\u015B\u0107R\u0119ki": 62,
+        "obw\u00F3dRamienia": 30,
         "nadgarstek": 17.5,
         "d\u0142ugo\u015B\u0107Nogi": 80,
+        "udo": 54,
         "g\u0142\u0119boko\u015B\u0107Siedzenia": 26,
-        "d\u0142ugo\u015B\u0107Plec\u00F3w": 44,
-        "g\u0142owa": 56.5,
-        "szeroko\u015B\u0107Plec\u00F3w": 38.5
+        "g\u0142owa": 56.5
       }
     },
     {
       "name": "M",
       "values": {
+        "wzrost": 178,
         "klatka": 100,
         "talia": 86,
         "biodra": 100,
         "szyja": 40,
-        "wzrost": 178,
-        "obw\u00F3dRamienia": 32,
-        "udo": 58,
         "rami\u0119": 15.5,
+        "szeroko\u015B\u0107Plec\u00F3w": 40,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 45,
         "d\u0142ugo\u015B\u0107R\u0119ki": 63,
+        "obw\u00F3dRamienia": 32,
         "nadgarstek": 18,
         "d\u0142ugo\u015B\u0107Nogi": 81,
+        "udo": 58,
         "g\u0142\u0119boko\u015B\u0107Siedzenia": 27,
-        "d\u0142ugo\u015B\u0107Plec\u00F3w": 45,
-        "g\u0142owa": 57,
-        "szeroko\u015B\u0107Plec\u00F3w": 40
+        "g\u0142owa": 57
       }
     },
     {
       "name": "L",
       "values": {
+        "wzrost": 182,
         "klatka": 108,
         "talia": 96,
         "biodra": 106,
         "szyja": 42,
-        "wzrost": 182,
-        "obw\u00F3dRamienia": 34,
-        "udo": 62,
         "rami\u0119": 16,
+        "szeroko\u015B\u0107Plec\u00F3w": 41.5,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 46,
         "d\u0142ugo\u015B\u0107R\u0119ki": 64,
+        "obw\u00F3dRamienia": 34,
         "nadgarstek": 18.5,
         "d\u0142ugo\u015B\u0107Nogi": 82,
+        "udo": 62,
         "g\u0142\u0119boko\u015B\u0107Siedzenia": 28,
-        "d\u0142ugo\u015B\u0107Plec\u00F3w": 46,
-        "g\u0142owa": 57.5,
-        "szeroko\u015B\u0107Plec\u00F3w": 41.5
+        "g\u0142owa": 57.5
       }
     },
     {
       "name": "XL",
       "values": {
+        "wzrost": 184,
         "klatka": 116,
         "talia": 106,
         "biodra": 112,
         "szyja": 44,
-        "wzrost": 184,
-        "obw\u00F3dRamienia": 36,
-        "udo": 66,
         "rami\u0119": 16.5,
+        "szeroko\u015B\u0107Plec\u00F3w": 43,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 47,
         "d\u0142ugo\u015B\u0107R\u0119ki": 65,
+        "obw\u00F3dRamienia": 36,
         "nadgarstek": 19,
         "d\u0142ugo\u015B\u0107Nogi": 82.5,
+        "udo": 66,
         "g\u0142\u0119boko\u015B\u0107Siedzenia": 29,
-        "d\u0142ugo\u015B\u0107Plec\u00F3w": 47,
-        "g\u0142owa": 58,
-        "szeroko\u015B\u0107Plec\u00F3w": 43
+        "g\u0142owa": 58
       }
     }
   ],
@@ -996,7 +996,10 @@
           "label": "linia z\u0142amania"
         }
       ],
-      "notches": [],
+      "notches": [
+        "M1",
+        "M2"
+      ],
       "grainline": [
         "G1",
         "G2"
@@ -1011,86 +1014,191 @@
       }
     },
     {
-      "id": "collar",
-      "name": "Ko\u0142nierz",
+      "id": "stand",
+      "name": "St\u00F3jka",
       "materialId": "oxford",
       "cutCount": 2,
       "cutOnFold": false,
       "mirroredPair": false,
       "seamAllowance": "1",
-      "notes": "",
-      "layoutX": 38,
-      "layoutY": 93,
+      "notes": "Naci\u0119cia na dole: \u015Brodek przodu, rami\u0119, \u015Brodek ty\u0142u, rami\u0119, \u015Brodek przodu.",
+      "layoutX": 38.1,
+      "layoutY": 92.4,
       "points": [
         {
-          "name": "A",
+          "name": "S",
+          "x": "(front.CN.len \u002B yoke.CN.len) \u002B listwa",
+          "y": "1.2",
+          "isConstruction": true
+        },
+        {
+          "name": "BM",
+          "x": "S.x - 2*S.y^2/(3*S.x)",
+          "y": "4.7",
+          "isConstruction": false
+        },
+        {
+          "name": "BL",
           "x": "0",
-          "y": "0",
+          "y": "BM.y - S.y",
           "isConstruction": false
         },
         {
-          "name": "B",
-          "x": "(front.CN.len \u002B yoke.CN.len)*2",
-          "y": "0",
+          "name": "BR",
+          "x": "BM.x*2",
+          "y": "BL.y",
           "isConstruction": false
         },
         {
-          "name": "C",
-          "x": "B.x",
-          "y": "7",
+          "name": "TM",
+          "x": "BM.x",
+          "y": "BM.y - 3.5",
           "isConstruction": false
         },
         {
-          "name": "D",
-          "x": "0",
-          "y": "C.y",
+          "name": "T1",
+          "x": "listwa \u002B 0.3",
+          "y": "BL.y - 2.9",
           "isConstruction": false
+        },
+        {
+          "name": "T2",
+          "x": "BR.x - T1.x",
+          "y": "T1.y",
+          "isConstruction": false
+        },
+        {
+          "name": "t1",
+          "x": "(T1.x \u002B TM.x)/2",
+          "y": "TM.y",
+          "isConstruction": true
+        },
+        {
+          "name": "t2",
+          "x": "BR.x - t1.x",
+          "y": "TM.y",
+          "isConstruction": true
+        },
+        {
+          "name": "b1",
+          "x": "BM.x/2",
+          "y": "BM.y",
+          "isConstruction": true
+        },
+        {
+          "name": "b2",
+          "x": "BR.x - b1.x",
+          "y": "BM.y",
+          "isConstruction": true
+        },
+        {
+          "name": "e1",
+          "x": "0.3",
+          "y": "T1.y",
+          "isConstruction": true
+        },
+        {
+          "name": "e2",
+          "x": "BR.x - e1.x",
+          "y": "T1.y",
+          "isConstruction": true
         },
         {
           "name": "G1",
-          "x": "B.x/2",
-          "y": "C.y*0.2",
+          "x": "BM.x",
+          "y": "TM.y \u002B 0.5",
           "isConstruction": true
         },
         {
           "name": "G2",
-          "x": "B.x/2",
-          "y": "C.y*0.8",
+          "x": "BM.x",
+          "y": "BM.y - 0.5",
+          "isConstruction": true
+        },
+        {
+          "name": "F1",
+          "x": "listwa",
+          "y": "BL.y \u002B (BM.y - BL.y)*2*listwa/BM.x",
+          "isConstruction": false
+        },
+        {
+          "name": "F2",
+          "x": "BR.x - F1.x",
+          "y": "F1.y",
+          "isConstruction": false
+        },
+        {
+          "name": "R1",
+          "x": "BM.x - yoke.CN.len",
+          "y": "BM.y - S.y*(yoke.CN.len/BM.x)^2",
+          "isConstruction": true
+        },
+        {
+          "name": "R2",
+          "x": "BR.x - R1.x",
+          "y": "R1.y",
           "isConstruction": true
         }
       ],
       "outline": [
         {
-          "kind": "Line",
-          "from": "A",
-          "to": "B",
+          "kind": "Quadratic",
+          "from": "T1",
+          "to": "TM",
+          "control1": "t1",
           "isFold": false,
-          "label": ""
+          "label": "ko\u0142nierz"
         },
         {
-          "kind": "Line",
-          "from": "B",
-          "to": "C",
+          "kind": "Quadratic",
+          "from": "TM",
+          "to": "T2",
+          "control1": "t2",
           "isFold": false,
-          "label": ""
+          "label": "ko\u0142nierz"
         },
         {
-          "kind": "Line",
-          "from": "C",
-          "to": "D",
+          "kind": "Quadratic",
+          "from": "T2",
+          "to": "BR",
+          "control1": "e2",
           "isFold": false,
-          "label": ""
+          "label": "koniec st\u00F3jki"
         },
         {
-          "kind": "Line",
-          "from": "D",
-          "to": "A",
+          "kind": "Quadratic",
+          "from": "BR",
+          "to": "BM",
+          "control1": "b2",
           "isFold": false,
-          "label": ""
+          "label": "dekolt"
+        },
+        {
+          "kind": "Quadratic",
+          "from": "BM",
+          "to": "BL",
+          "control1": "b1",
+          "isFold": false,
+          "label": "dekolt"
+        },
+        {
+          "kind": "Quadratic",
+          "from": "BL",
+          "to": "T1",
+          "control1": "e1",
+          "isFold": false,
+          "label": "koniec st\u00F3jki"
         }
       ],
       "internalLines": [],
-      "notches": [],
+      "notches": [
+        "BM",
+        "TM",
+        "F1",
+        "F2",
+        "R1",
+        "R2"
+      ],
       "grainline": [
         "G1",
         "G2"
@@ -1105,86 +1213,148 @@
       }
     },
     {
-      "id": "stand",
-      "name": "St\u00F3jka",
+      "id": "collar",
+      "name": "Ko\u0142nierz",
       "materialId": "oxford",
       "cutCount": 2,
       "cutOnFold": false,
       "mirroredPair": false,
       "seamAllowance": "1",
-      "notes": "",
-      "layoutX": 89.5,
-      "layoutY": 93,
+      "notes": "Spodni ko\u0142nierz przytnij po trzech bokach o 2 mm. Szew schowa si\u0119 wtedy pod sp\u00F3d.",
+      "layoutX": 93.5,
+      "layoutY": 93.1,
       "points": [
         {
-          "name": "A",
+          "name": "S",
+          "x": "stand.T1.len",
+          "y": "1.2",
+          "isConstruction": true
+        },
+        {
+          "name": "K1",
+          "x": "1.8",
+          "y": "7",
+          "isConstruction": false
+        },
+        {
+          "name": "KM",
+          "x": "K1.x \u002B S.x - 2*S.y^2/(3*S.x)",
+          "y": "K1.y - S.y",
+          "isConstruction": false
+        },
+        {
+          "name": "K2",
+          "x": "KM.x*2 - K1.x",
+          "y": "K1.y",
+          "isConstruction": false
+        },
+        {
+          "name": "P1",
           "x": "0",
           "y": "0",
           "isConstruction": false
         },
         {
-          "name": "B",
-          "x": "((front.CN.len \u002B yoke.CN.len) \u002B listwa)*2",
+          "name": "P2",
+          "x": "KM.x*2",
           "y": "0",
           "isConstruction": false
         },
         {
-          "name": "C",
-          "x": "B.x",
-          "y": "3.5",
+          "name": "PM",
+          "x": "KM.x",
+          "y": "KM.y - 5",
           "isConstruction": false
         },
         {
-          "name": "D",
-          "x": "0",
-          "y": "C.y",
-          "isConstruction": false
+          "name": "p1",
+          "x": "KM.x*0.6",
+          "y": "PM.y",
+          "isConstruction": true
+        },
+        {
+          "name": "p2",
+          "x": "P2.x - p1.x",
+          "y": "PM.y",
+          "isConstruction": true
+        },
+        {
+          "name": "k1",
+          "x": "(K1.x \u002B KM.x)/2",
+          "y": "KM.y",
+          "isConstruction": true
+        },
+        {
+          "name": "k2",
+          "x": "P2.x - k1.x",
+          "y": "KM.y",
+          "isConstruction": true
         },
         {
           "name": "G1",
-          "x": "B.x/2",
-          "y": "C.y*0.2",
+          "x": "KM.x",
+          "y": "PM.y \u002B 0.5",
           "isConstruction": true
         },
         {
           "name": "G2",
-          "x": "B.x/2",
-          "y": "C.y*0.8",
+          "x": "KM.x",
+          "y": "KM.y - 0.5",
           "isConstruction": true
         }
       ],
       "outline": [
         {
-          "kind": "Line",
-          "from": "A",
-          "to": "B",
+          "kind": "Quadratic",
+          "from": "P1",
+          "to": "PM",
+          "control1": "p1",
           "isFold": false,
-          "label": ""
+          "label": "brzeg zewn\u0119trzny"
+        },
+        {
+          "kind": "Quadratic",
+          "from": "PM",
+          "to": "P2",
+          "control1": "p2",
+          "isFold": false,
+          "label": "brzeg zewn\u0119trzny"
         },
         {
           "kind": "Line",
-          "from": "B",
-          "to": "C",
+          "from": "P2",
+          "to": "K2",
           "isFold": false,
-          "label": ""
+          "label": "szpic"
+        },
+        {
+          "kind": "Quadratic",
+          "from": "K2",
+          "to": "KM",
+          "control1": "k2",
+          "isFold": false,
+          "label": "st\u00F3jka"
+        },
+        {
+          "kind": "Quadratic",
+          "from": "KM",
+          "to": "K1",
+          "control1": "k1",
+          "isFold": false,
+          "label": "st\u00F3jka"
         },
         {
           "kind": "Line",
-          "from": "C",
-          "to": "D",
+          "from": "K1",
+          "to": "P1",
           "isFold": false,
-          "label": ""
-        },
-        {
-          "kind": "Line",
-          "from": "D",
-          "to": "A",
-          "isFold": false,
-          "label": ""
+          "label": "szpic"
         }
       ],
       "internalLines": [],
-      "notches": [],
+      "notches": [
+        "KM"
+      ],
       "grainline": [
         "G1",
         "G2"
@@ -1207,7 +1377,7 @@
       "mirroredPair": false,
       "seamAllowance": "1",
       "notes": "",
-      "layoutX": 144.6,
+      "layoutX": 148.2,
       "layoutY": 95.5,
       "points": [
         {
@@ -1302,7 +1472,7 @@
       "mirroredPair": false,
       "seamAllowance": "0",
       "notes": "Pasek na obie kraw\u0119dzie rozci\u0119cia d\u0142ugo\u015Bci 12 cm.",
-      "layoutX": 165.6,
+      "layoutX": 169.2,
       "layoutY": 92,
       "points": [
         {
@@ -1396,74 +1566,134 @@
       "mirroredPair": false,
       "seamAllowance": "0",
       "notes": "",
-      "layoutX": 0,
+      "layoutX": -0,
       "layoutY": 125,
       "points": [
         {
-          "name": "A",
+          "name": "S",
+          "x": "stand.T1.len",
+          "y": "1.2",
+          "isConstruction": true
+        },
+        {
+          "name": "K1",
+          "x": "1.8",
+          "y": "7",
+          "isConstruction": false
+        },
+        {
+          "name": "KM",
+          "x": "K1.x \u002B S.x - 2*S.y^2/(3*S.x)",
+          "y": "K1.y - S.y",
+          "isConstruction": false
+        },
+        {
+          "name": "K2",
+          "x": "KM.x*2 - K1.x",
+          "y": "K1.y",
+          "isConstruction": false
+        },
+        {
+          "name": "P1",
           "x": "0",
           "y": "0",
           "isConstruction": false
         },
         {
-          "name": "B",
-          "x": "collar.B.x",
+          "name": "P2",
+          "x": "KM.x*2",
           "y": "0",
           "isConstruction": false
         },
         {
-          "name": "C",
-          "x": "B.x",
-          "y": "collar.C.y",
+          "name": "PM",
+          "x": "KM.x",
+          "y": "KM.y - 5",
           "isConstruction": false
         },
         {
-          "name": "D",
-          "x": "0",
-          "y": "C.y",
-          "isConstruction": false
+          "name": "p1",
+          "x": "KM.x*0.6",
+          "y": "PM.y",
+          "isConstruction": true
+        },
+        {
+          "name": "p2",
+          "x": "P2.x - p1.x",
+          "y": "PM.y",
+          "isConstruction": true
+        },
+        {
+          "name": "k1",
+          "x": "(K1.x \u002B KM.x)/2",
+          "y": "KM.y",
+          "isConstruction": true
+        },
+        {
+          "name": "k2",
+          "x": "P2.x - k1.x",
+          "y": "KM.y",
+          "isConstruction": true
         },
         {
           "name": "G1",
-          "x": "B.x/2",
-          "y": "C.y*0.2",
+          "x": "KM.x",
+          "y": "PM.y \u002B 0.5",
           "isConstruction": true
         },
         {
           "name": "G2",
-          "x": "B.x/2",
-          "y": "C.y*0.8",
+          "x": "KM.x",
+          "y": "KM.y - 0.5",
           "isConstruction": true
         }
       ],
       "outline": [
         {
-          "kind": "Line",
-          "from": "A",
-          "to": "B",
+          "kind": "Quadratic",
+          "from": "P1",
+          "to": "PM",
+          "control1": "p1",
           "isFold": false,
-          "label": ""
+          "label": "brzeg zewn\u0119trzny"
+        },
+        {
+          "kind": "Quadratic",
+          "from": "PM",
+          "to": "P2",
+          "control1": "p2",
+          "isFold": false,
+          "label": "brzeg zewn\u0119trzny"
         },
         {
           "kind": "Line",
-          "from": "B",
-          "to": "C",
+          "from": "P2",
+          "to": "K2",
           "isFold": false,
-          "label": ""
+          "label": "szpic"
+        },
+        {
+          "kind": "Quadratic",
+          "from": "K2",
+          "to": "KM",
+          "control1": "k2",
+          "isFold": false,
+          "label": "st\u00F3jka"
+        },
+        {
+          "kind": "Quadratic",
+          "from": "KM",
+          "to": "K1",
+          "control1": "k1",
+          "isFold": false,
+          "label": "st\u00F3jka"
         },
         {
           "kind": "Line",
-          "from": "C",
-          "to": "D",
+          "from": "K1",
+          "to": "P1",
           "isFold": false,
-          "label": ""
-        },
-        {
-          "kind": "Line",
-          "from": "D",
-          "to": "A",
-          "isFold": false,
-          "label": ""
+          "label": "szpic"
         }
       ],
       "internalLines": [],
@@ -1490,74 +1720,148 @@
       "mirroredPair": false,
       "seamAllowance": "0",
       "notes": "",
-      "layoutX": 49.5,
-      "layoutY": 125,
+      "layoutX": 52.4,
+      "layoutY": 124.4,
       "points": [
         {
-          "name": "A",
+          "name": "S",
+          "x": "(front.CN.len \u002B yoke.CN.len) \u002B listwa",
+          "y": "1.2",
+          "isConstruction": true
+        },
+        {
+          "name": "BM",
+          "x": "S.x - 2*S.y^2/(3*S.x)",
+          "y": "4.7",
+          "isConstruction": false
+        },
+        {
+          "name": "BL",
           "x": "0",
-          "y": "0",
+          "y": "BM.y - S.y",
           "isConstruction": false
         },
         {
-          "name": "B",
-          "x": "stand.B.x",
-          "y": "0",
+          "name": "BR",
+          "x": "BM.x*2",
+          "y": "BL.y",
           "isConstruction": false
         },
         {
-          "name": "C",
-          "x": "B.x",
-          "y": "stand.C.y",
+          "name": "TM",
+          "x": "BM.x",
+          "y": "BM.y - 3.5",
           "isConstruction": false
         },
         {
-          "name": "D",
-          "x": "0",
-          "y": "C.y",
+          "name": "T1",
+          "x": "listwa \u002B 0.3",
+          "y": "BL.y - 2.9",
           "isConstruction": false
+        },
+        {
+          "name": "T2",
+          "x": "BR.x - T1.x",
+          "y": "T1.y",
+          "isConstruction": false
+        },
+        {
+          "name": "t1",
+          "x": "(T1.x \u002B TM.x)/2",
+          "y": "TM.y",
+          "isConstruction": true
+        },
+        {
+          "name": "t2",
+          "x": "BR.x - t1.x",
+          "y": "TM.y",
+          "isConstruction": true
+        },
+        {
+          "name": "b1",
+          "x": "BM.x/2",
+          "y": "BM.y",
+          "isConstruction": true
+        },
+        {
+          "name": "b2",
+          "x": "BR.x - b1.x",
+          "y": "BM.y",
+          "isConstruction": true
+        },
+        {
+          "name": "e1",
+          "x": "0.3",
+          "y": "T1.y",
+          "isConstruction": true
+        },
+        {
+          "name": "e2",
+          "x": "BR.x - e1.x",
+          "y": "T1.y",
+          "isConstruction": true
         },
         {
           "name": "G1",
-          "x": "B.x/2",
-          "y": "C.y*0.2",
+          "x": "BM.x",
+          "y": "TM.y \u002B 0.5",
           "isConstruction": true
         },
         {
           "name": "G2",
-          "x": "B.x/2",
-          "y": "C.y*0.8",
+          "x": "BM.x",
+          "y": "BM.y - 0.5",
           "isConstruction": true
         }
       ],
       "outline": [
         {
-          "kind": "Line",
-          "from": "A",
-          "to": "B",
+          "kind": "Quadratic",
+          "from": "T1",
+          "to": "TM",
+          "control1": "t1",
           "isFold": false,
-          "label": ""
+          "label": "ko\u0142nierz"
         },
         {
-          "kind": "Line",
-          "from": "B",
-          "to": "C",
+          "kind": "Quadratic",
+          "from": "TM",
+          "to": "T2",
+          "control1": "t2",
           "isFold": false,
-          "label": ""
+          "label": "ko\u0142nierz"
         },
         {
-          "kind": "Line",
-          "from": "C",
-          "to": "D",
+          "kind": "Quadratic",
+          "from": "T2",
+          "to": "BR",
+          "control1": "e2",
           "isFold": false,
-          "label": ""
+          "label": "koniec st\u00F3jki"
         },
         {
-          "kind": "Line",
-          "from": "D",
-          "to": "A",
+          "kind": "Quadratic",
+          "from": "BR",
+          "to": "BM",
+          "control1": "b2",
           "isFold": false,
-          "label": ""
+          "label": "dekolt"
+        },
+        {
+          "kind": "Quadratic",
+          "from": "BM",
+          "to": "BL",
+          "control1": "b1",
+          "isFold": false,
+          "label": "dekolt"
+        },
+        {
+          "kind": "Quadratic",
+          "from": "BL",
+          "to": "T1",
+          "control1": "e1",
+          "isFold": false,
+          "label": "koniec st\u00F3jki"
         }
       ],
       "internalLines": [],
@@ -1584,7 +1888,7 @@
       "mirroredPair": false,
       "seamAllowance": "0",
       "notes": "",
-      "layoutX": 102.6,
+      "layoutX": 105.3,
       "layoutY": 125,
       "points": [
         {
@@ -1730,8 +2034,8 @@
       "type": "button",
       "name": "Guzik st\u00F3jki",
       "pieceId": "stand",
-      "x": "1.2",
-      "y": "1.75",
+      "x": "listwa",
+      "y": "BL.y - 1.3",
       "size": 1.1,
       "color": "#F4F4F0",
       "finish": "pearl",
@@ -1852,10 +2156,19 @@
       "pieceA": "stand",
       "edgeA": 0,
       "pieceB": "collar",
-      "edgeB": 2,
-      "moreA": [],
-      "moreB": [],
-      "ease": "listwa*2",
+      "edgeB": 3,
+      "moreA": [
+        {
+          "piece": "stand",
+          "edge": 1
+        }
+      ],
+      "moreB": [
+        {
+          "piece": "collar",
+          "edge": 4
+        }
+      ],
       "threadColor": "#A9C3E0",
       "topstitchRows": 1,
       "topstitchDistance": 0.6,
@@ -1865,10 +2178,15 @@
       "id": "seam8",
       "name": "St\u00F3jka do dekoltu",
       "pieceA": "stand",
-      "edgeA": 2,
+      "edgeA": 3,
       "pieceB": "front",
       "edgeB": 7,
-      "moreA": [],
+      "moreA": [
+        {
+          "piece": "stand",
+          "edge": 4
+        }
+      ],
       "moreB": [
         {
           "piece": "front",
@@ -2239,7 +2557,7 @@
     },
     {
       "title": "Ko\u0142nierz",
-      "body": "1. Z\u0142\u00F3\u017C dwie cz\u0119\u015Bci ko\u0142nierza prawymi stronami do siebie (wierzchnia z flizelin\u0105 na g\u00F3rze).\n2. Zszyj trzy boki \u2013 zostaw otwart\u0105 doln\u0105 kraw\u0119d\u017A. Na rogach zr\u00F3b **jeden uko\u015Bny \u015Bcieg**, r\u00F3g b\u0119dzie ostrzejszy.\n3. Przytnij naddatki do 3 mm, rogi uko\u015Bnie. Wywr\u00F3\u0107, wypchnij rogi t\u0119pym szpikulcem.\n4. Zaprasuj tak, \u017Ceby szew by\u0142 lekko schowany pod sp\u00F3d. Przestebnuj 6 mm od brzegu.",
+      "body": "1. Z\u0142\u00F3\u017C dwie cz\u0119\u015Bci ko\u0142nierza prawymi stronami do siebie (wierzchnia z flizelin\u0105 na g\u00F3rze).\n2. Zszyj brzeg zewn\u0119trzny i oba szpice, doln\u0105 kraw\u0119d\u017A (wkl\u0119s\u0142\u0105, z naci\u0119ciem na \u015Brodku) zostaw otwart\u0105. Na czubku szpica zr\u00F3b\n   **jeden uko\u015Bny \u015Bcieg**, b\u0119dzie ostrzejszy.\n3. Przytnij naddatki do 3 mm, rogi uko\u015Bnie. Wywr\u00F3\u0107, wypchnij rogi t\u0119pym szpikulcem.\n4. Zaprasuj tak, \u017Ceby szew by\u0142 lekko schowany pod sp\u00F3d. Przestebnuj 6 mm od brzegu.",
       "pieces": [
         "collar"
       ],
@@ -2264,7 +2582,7 @@
           "stitches": [
             {
               "pieceId": "collar",
-              "edge": 3,
+              "edge": 5,
               "offset": -1,
               "style": "topstitch",
               "from": 0,
@@ -2281,6 +2599,14 @@
             {
               "pieceId": "collar",
               "edge": 1,
+              "offset": -1,
+              "style": "topstitch",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "collar",
+              "edge": 2,
               "offset": -1,
               "style": "topstitch",
               "from": 0,
@@ -2303,7 +2629,7 @@
     },
     {
       "title": "St\u00F3jka i wszycie w dekolt",
-      "body": "1. W\u0142\u00F3\u017C ko\u0142nierz mi\u0119dzy dwie cz\u0119\u015Bci st\u00F3jki (prawe strony st\u00F3jki do ko\u0142nierza) i zszyj g\u00F3rny brzeg st\u00F3jki.\n2. Wywr\u00F3\u0107 st\u00F3jk\u0119, zaprasuj.\n3. Przyszyj **spodni\u0105** st\u00F3jk\u0119 do dekoltu: prawa strona st\u00F3jki do lewej strony koszuli, \u015Brodki dopasowane.\n4. Wierzchni\u0105 st\u00F3jk\u0119 podwi\u0144 na 1 cm, przypnij tak, \u017Ceby zakry\u0142a szew, i przestebnuj 2 mm od brzegu\n   dooko\u0142a ca\u0142ej st\u00F3jki.",
+      "body": "1. W\u0142\u00F3\u017C ko\u0142nierz mi\u0119dzy dwie cz\u0119\u015Bci st\u00F3jki (prawe strony st\u00F3jki do ko\u0142nierza). Naci\u0119cia \u015Brodka ty\u0142u trafiaj\u0105 na siebie, a szpice\n   ko\u0144cz\u0105 si\u0119 2 cm przed ko\u0144cami st\u00F3jki, na linii \u015Brodka przodu. Zszyj g\u00F3rny brzeg i zaokr\u0105glone ko\u0144ce. \u0141uki natnij co 1 cm.\n2. Wywr\u00F3\u0107 st\u00F3jk\u0119, zaprasuj.\n3. Przyszyj **spodni\u0105** st\u00F3jk\u0119 do dekoltu: prawa strona st\u00F3jki do lewej strony koszuli. Dopasuj naci\u0119cia: \u015Brodek ty\u0142u,\n   ramiona i \u015Brodek przodu.\n4. Wierzchni\u0105 st\u00F3jk\u0119 podwi\u0144 na 1 cm, przypnij tak, \u017Ceby zakry\u0142a szew, i przestebnuj 2 mm od brzegu\n   dooko\u0142a ca\u0142ej st\u00F3jki.",
       "pieces": [
         "collar",
         "stand",
@@ -2340,7 +2666,7 @@
           "caption": "Ko\u0142nierz mi\u0119dzy warstwami st\u00F3jki",
           "pieces": [
             {
-              "pieceId": "collar",
+              "pieceId": "stand",
               "side": "right",
               "edge": -1,
               "rotation": 0,
@@ -2350,10 +2676,9 @@
               "dy": 0
             },
             {
-              "pieceId": "stand",
-              "side": "wrong",
-              "alignTo": "collar:2",
-              "edge": 0,
+              "pieceId": "collar",
+              "side": "right",
+              "edge": -1,
               "rotation": 0,
               "mirror": false,
               "interfacing": false,
@@ -2369,10 +2694,34 @@
               "style": "seam",
               "from": 0,
               "to": 1
+            },
+            {
+              "pieceId": "stand",
+              "edge": 1,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "collar",
+              "edge": 3,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "collar",
+              "edge": 4,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
             }
           ],
           "marks": [],
-          "pins": true
+          "pins": false
         },
         {
           "kind": "diagram",
@@ -2412,7 +2761,15 @@
           "stitches": [
             {
               "pieceId": "stand",
-              "edge": 2,
+              "edge": 3,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "stand",
+              "edge": 4,
               "offset": -1,
               "style": "seam",
               "from": 0,
@@ -2706,7 +3063,7 @@
     },
     {
       "title": "D\u00F3\u0142, dziurki i guziki",
-      "body": "1. Pod\u0142\u00F3\u017C d\u00F3\u0142 koszuli w\u0105skim podwini\u0119ciem **2 \u00D7 6 mm**; na zaokr\u0105gleniach zaprasuj ostro\u017Cnie par\u0105.\n2. Na lewej listwie zaznacz 7 pionowych dziurek co 9\u201310 cm. Wykonaj je programem maszyny\n   i rozetnij przecinakiem od ko\u0144c\u00F3w do \u015Brodka.\n3. W st\u00F3jce (lewa strona przodu) zr\u00F3b jedn\u0105 **poziom\u0105** dziurk\u0119, 1,2 cm od ko\u0144ca.\n4. W ka\u017Cdym mankiecie zr\u00F3b po jednej poziomej dziurce 1,5 cm od ko\u0144ca, po stronie bli\u017Cej rozporka od strony przodu.\n5. Przyszyj guziki: 7 na prawej listwie, 1 na prawym ko\u0144cu st\u00F3jki i po 1 na drugim ko\u0144cu ka\u017Cdego mankietu.\n   Miejsce zaznacz przez gotow\u0105 dziurk\u0119.\n6. Zaprasuj gotow\u0105 koszul\u0119: najpierw ko\u0142nierz i mankiety, potem r\u0119kawy, na ko\u0144cu korpus.",
+      "body": "1. Pod\u0142\u00F3\u017C d\u00F3\u0142 koszuli w\u0105skim podwini\u0119ciem **2 \u00D7 6 mm**; na zaokr\u0105gleniach zaprasuj ostro\u017Cnie par\u0105.\n2. Na lewej listwie zaznacz 7 pionowych dziurek co 9\u201310 cm. Wykonaj je programem maszyny\n   i rozetnij przecinakiem od ko\u0144c\u00F3w do \u015Brodka.\n3. W st\u00F3jce (lewa strona przodu) zr\u00F3b jedn\u0105 **poziom\u0105** dziurk\u0119 na linii \u015Brodka przodu, 1,75 cm od ko\u0144ca.\n4. W ka\u017Cdym mankiecie zr\u00F3b po jednej poziomej dziurce 1,5 cm od ko\u0144ca, po stronie bli\u017Cej rozporka od strony przodu.\n5. Przyszyj guziki: 7 na prawej listwie, 1 na prawym ko\u0144cu st\u00F3jki i po 1 na drugim ko\u0144cu ka\u017Cdego mankietu.\n   Miejsce zaznacz przez gotow\u0105 dziurk\u0119.\n6. Zaprasuj gotow\u0105 koszul\u0119: najpierw ko\u0142nierz i mankiety, potem r\u0119kawy, na ko\u0144cu korpus.",
       "pieces": [
         "cuff",
         "sleeve",

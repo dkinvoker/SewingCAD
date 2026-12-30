@@ -72,6 +72,9 @@ Use this skill when the user asks to design, draft, grade, modify or document a 
 
 - Group edits with `batch`: `[{"tool": "set_point", "args": {…}}, …]` is applied completely or not at all.
 - `get_project` is a short overview, `get_piece` one piece in full; `detail: "full"` returns everything and is long.
+- `duplicate_piece` copies a piece with its notions and embroidery; `turn_piece` flips it or rotates it by 90° and keeps
+  its formulas. Turn a piece only when the user asks: the 3D view expects the hem of a garment piece at the bottom, so only
+  `flip-horizontal` keeps it right.
 - A failed call returns `ok: false` with the reason and changes nothing; `problems` lists formulas that do not work yet.
 - A note that the file "was changed outside this session" means the user edited it in the app: read the pieces again
   before you go on. Never overwrite the user's version without asking.

@@ -66,9 +66,17 @@ public partial class EditorView : UserControl
         if (e.PropertyName == nameof(EditorViewModel.ShowPieceProperties)) ShowPropertiesColumn();
         if (e.PropertyName == nameof(EditorViewModel.IsSewing)) ShowSewing();
         // the panel follows what is selected on the canvas
+        RevealPicked(e.PropertyName);
         if (e.PropertyName == nameof(EditorViewModel.SelectedEdgeIndex) && _editor is { HasSelectedEdge: true } edges) Reveal(EdgesList, edges.SelectedEdgeIndex);
         if (e.PropertyName == nameof(EditorViewModel.SelectedPointName) && _editor is { SelectedPointName: { } name } points && Canvas.IsFocused)
             Reveal(PointsList, points.Points.Select(p => p.Name).ToList().IndexOf(name));
+    }
+
+    private void RevealPicked(string? property)
+    {
+        if (_editor is not { } editor) return;
+        if (property == nameof(EditorViewModel.SelectedNotion) && editor.SelectedNotion is { } notion) Reveal(NotionList, editor.Project.Accessories.IndexOf(notion));
+        if (property == nameof(EditorViewModel.SelectedLine) && editor is { SelectedLine: { } line, CurrentPiece: { } piece }) Reveal(LinesList, piece.InternalLines.IndexOf(line));
     }
 
     private static void Reveal(ItemsControl list, int index) =>
@@ -124,8 +132,8 @@ public partial class EditorView : UserControl
         if ((arrows || e.Key == Key.Delete) && (source.FindAncestorOfType<ListBox>(true) != null || source.FindAncestorOfType<Slider>(true) != null
                        || source.FindAncestorOfType<TabItem>(true) != null || source.FindAncestorOfType<RadioButton>(true) != null)) return;
         if (e.Key is Key.Space or Key.Enter) return;
-        // Ctrl, Alt combinations other than "select all" belong to the window
-        if (e.KeyModifiers is not (KeyModifiers.None or KeyModifiers.Shift) && !(e.Key == Key.A && e.KeyModifiers == KeyModifiers.Control)) return;
+        // Ctrl, Alt combinations other than "select all" and those for whole pieces belong to the window
+        if (e.KeyModifiers is not (KeyModifiers.None or KeyModifiers.Shift) && !(e.Key is Key.A or Key.C or Key.V or Key.D && e.KeyModifiers == KeyModifiers.Control)) return;
         if (e.KeyModifiers == KeyModifiers.Shift && !arrows) return;
         e.Handled = Canvas.HandleShortcut(e.Key, e.KeyModifiers);
     }

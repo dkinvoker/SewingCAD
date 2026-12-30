@@ -31,6 +31,9 @@ public sealed partial class PatternCanvas
         DrawGrid(ctx, bounds);
         var ev = _shown = LivePattern ?? ed.Evaluated;
         MeasureText = null;
+        PenEdge = null;
+        _edgeTexts.Clear();
+        _edgeLabels.Clear();
         foreach (var piece in ev.Pieces)
             DrawPiece(ctx, ed, piece, piece.Source.Id == ed.CurrentPiece?.Id);
         if (ev != ed.Evaluated) DrawGhost(ctx, ed);
@@ -38,7 +41,17 @@ public sealed partial class PatternCanvas
         if (ed.ShowAccessories)
         {
             foreach (var emb in ev.Source.Embroideries) DrawEmbroidery(ctx, ev.Source, emb);
-            foreach (var acc in ev.Source.Accessories) DrawAccessory(ctx, ev.Source, acc);
+            foreach (var acc in ev.Source.Accessories)
+            {
+                if (_drag == DragMode.Notion && _dragStarted && _notionDrag is { } moving && moving.Notion == acc)
+                {
+                    using (ctx.PushOpacity(0.35)) DrawAccessory(ctx, ev.Source, acc);
+                    DrawAccessory(ctx, ev.Source, moving.Moved());
+                    DrawMovedNotion(ctx, moving);
+                }
+                else DrawAccessory(ctx, ev.Source, acc);
+            }
+            if (ed.SelectedNotion is { } picked && _notionDrag == null) DrawNotionSelection(ctx, ed, picked);
         }
 
         // live embroidery stroke
@@ -126,7 +139,13 @@ public sealed partial class PatternCanvas
         var color = Color.Parse(material?.Color ?? "#DDDDDD");
         var fill = new SolidColorBrush(color, selected ? 0.55 : 0.4);
 
-        if (piece.CutLine.Count >= 3 && ed.ShowSeamAllowance)
+        if (piece.IsOpen)
+        {
+            // not closed (yet): only the edges that are there. An abandoned outline looks wrong, one being drawn does not
+            foreach (var e in piece.Edges)
+                ctx.DrawGeometry(null, ed.DrawnPieceId == piece.Source.Id ? P.SelectedCutPen : P.ErrorPen, Polyline(e.Points.Select(p => p + off), false));
+        }
+        else if (piece.CutLine.Count >= 3 && ed.ShowSeamAllowance)
         {
             ctx.DrawGeometry(fill, selected ? P.SelectedCutPen : P.CutPen, Polyline(piece.CutLine.Select(p => p + off), true));
             ctx.DrawGeometry(null, P.SeamPen, Polyline(piece.SeamLine.Select(p => p + off), true));
@@ -142,12 +161,19 @@ public sealed partial class PatternCanvas
                 ctx.DrawGeometry(null, P.ErrorPen, Polyline(e.Points.Select(p => p + off), false));
         }
 
-        if (selected && ed.SelectedEdgeIndex >= 0 && ed.SelectedEdgeIndex < piece.Edges.Count)
-            ctx.DrawGeometry(null, P.EdgeHighlightPen, Polyline(piece.Edges[ed.SelectedEdgeIndex].Points.Select(p => p + off), false));
+        if (selected)
+        {
+            var chosen = ed.SelectedEdgeIndexes.Where(i => i < piece.Source.Outline.Count).Select(i => piece.Source.Outline[i]).ToHashSet();
+            foreach (var e in piece.Edges.Where(e => chosen.Contains(e.Source))) ctx.DrawGeometry(null, P.EdgeHighlightPen, Polyline(e.Points.Select(p => p + off), false));
+        }
 
         foreach (var e in piece.Edges.Where(e => e.Source.IsFold))
             ctx.DrawGeometry(null, P.FoldPen, Polyline(e.Points.Select(p => p + off), false));
 
+        // while points are dragged the pieces drawn are copies: the line is known by its number
+        var chosenLine = selected && ed.SelectedLine is { } sl ? ed.CurrentPiece!.InternalLines.IndexOf(sl) : -1;
+        if (chosenLine >= 0 && chosenLine < piece.Source.InternalLines.Count && piece.InternalLines.FirstOrDefault(l => l.Source == piece.Source.InternalLines[chosenLine]) is { } shownLine)
+            ctx.DrawGeometry(null, P.EdgeHighlightPen, Polyline(shownLine.Points.Select(p => p + off), false));
         foreach (var line in piece.InternalLines)
             ctx.DrawGeometry(null, P.InternalPen, Polyline(line.Points.Select(p => p + off), false));
 
@@ -167,7 +193,7 @@ public sealed partial class PatternCanvas
         }
 
         // label
-        if (piece.SeamLine.Count >= 3)
+        if (piece.SeamLine.Count >= 3 && !piece.IsOpen)
         {
             DrawPieceName(ctx, piece, off);
         }
@@ -208,7 +234,7 @@ public sealed partial class PatternCanvas
                 ctx.DrawEllipse(null, P.ReferencePen, ToScreen(rp + Place(other.Source)), 9, 9);
 
         if (_pointDrag is { } drag && LivePattern != null && piece.Source.Id == drag.PieceId) DrawDragged(ctx, ed, piece, drag, off);
-        else if (_drag == DragMode.None && ed.SelectedEdgeIndex >= 0 && ed.SelectedEdgeIndex < piece.Source.Outline.Count)
+        else if (_drag == DragMode.None && !ed.HasEdgeGroup && ed.SelectedEdgeIndex >= 0 && ed.SelectedEdgeIndex < piece.Source.Outline.Count)
             DrawEdgeLength(ctx, piece, piece.Source.Outline[ed.SelectedEdgeIndex], off);
     }
 
@@ -226,13 +252,15 @@ public sealed partial class PatternCanvas
     {
         DrawGuides(ctx, drag.Place, off);
         var changing = _drag == DragMode.Edge
-            ? piece.Source.Outline.Where((_, i) => i == ed.SelectedEdgeIndex)
+            ? piece.Source.Outline.Where(s => (drag.Holds(s.From) || drag.Holds(s.To)) && !(ed.HasSelectedEdge && drag.Holds(s.From) && drag.Holds(s.To) && !ed.SelectedEdgeIndexes.Contains(piece.Source.Outline.IndexOf(s))))
             : piece.Source.Outline.Where(s => s.From == drag.Primary || s.To == drag.Primary || s.Control1 == drag.Primary || s.Control2 == drag.Primary);
         foreach (var edge in changing.ToList()) DrawEdgeLength(ctx, piece, edge, off);
         var at = drag.Place.At;
         var held = _drag == DragMode.Edge ? _lastPointer : ToScreen(at + off);
         var by = Loc.Numbers($"Δ {drag.Delta.X:+0.0#;-0.0#;0}; {drag.Delta.Y:+0.0#;-0.0#;0}");
-        DrawLabel(ctx, _drag == DragMode.Edge ? [by] : [Loc.Numbers($"{at.X:0.0#}; {at.Y:0.0#}"), by], held);
+        List<string> lines = _drag == DragMode.Edge ? [by] : [Loc.Numbers($"{at.X:0.0#}; {at.Y:0.0#}"), by];
+        if (drag.KeptOnFold) lines.Add(Loc.Instance["AlongFold"]);
+        DrawLabel(ctx, lines, held);
     }
 
     /// <summary>Lines to the points a place is in line with.</summary>
@@ -250,11 +278,26 @@ public sealed partial class PatternCanvas
         }
     }
 
+    /// <summary>"25,9 cm · Tył 24,1 → +1,8 ⚠": an edge and what it is sewn to; just its length when it is not sewn.</summary>
+    private string EdgeText(EvaluatedPiece piece, EvaluatedSegment edge)
+    {
+        var own = Loc.Numbers($"{edge.Length:0.0} cm");
+        if (_shown == null || SeamCheck.Partner(_shown, piece.Source.Id, piece.Source.Outline.IndexOf(edge.Source)) is not { } to) return own;
+        var other = $"{to.Partner} {Loc.Numbers($"{to.Other:0.0}")} → {Loc.Numbers($"{to.Difference:+0.0;-0.0;0.0}")} {(to.Fits ? "✓" : "⚠")}";
+        // the seam has more edges on this side, or goes round the whole garment
+        return Math.Abs(to.Own - edge.Length) < 0.06 ? $"{own} · {other}" : $"{own}\n{Loc.Numbers($"{to.Own:0.0}")} · {other}";
+    }
+
+    /// <summary>A text box moved so that all of it is inside the canvas.</summary>
+    private Rect InView(Rect box) => new(new Point(
+        Math.Clamp(box.X, 4, Math.Max(4, Bounds.Width - box.Width - 4)), Math.Clamp(box.Y, 4, Math.Max(4, Bounds.Height - box.Height - 4))), box.Size);
+
     /// <summary>"14,0 cm" in the middle of an edge; beside it when the edge is short.</summary>
     private void DrawEdgeLength(DrawingContext ctx, EvaluatedPiece piece, Segment edge, Vec2 off)
     {
         if (piece.Edges.FirstOrDefault(e => e.Source == edge) is not { Points.Count: > 1 } e) return;
-        var ft = new FormattedText(Loc.Numbers($"{e.Length:0.0} cm"), CultureInfo.CurrentCulture, FlowDirection.LeftToRight, UiFont, 11, P.Ink);
+        var ft = new FormattedText(EdgeText(piece, e), CultureInfo.CurrentCulture, FlowDirection.LeftToRight, UiFont, 11, P.Ink);
+        _edgeTexts.Add(EdgeText(piece, e));
         var half = e.Length / 2;
         var middle = e.Points[0];
         var along = new Vec2(1, 0);
@@ -278,7 +321,10 @@ public sealed partial class PatternCanvas
             var inside = piece.SeamLine.Count >= 3 && Core.Geometry.Polygon.Contains(piece.SeamLine, middle + along.Perp * 0.05) ? along.Perp : along.Perp * -1;
             at += new Point(inside.X * (size.Width / 2 + 8), inside.Y * (size.Height / 2 + 8));
         }
-        var box = new Rect(at.X - size.Width / 2, at.Y - size.Height / 2, size.Width, size.Height);
+        var box = InView(new Rect(at.X - size.Width / 2, at.Y - size.Height / 2, size.Width, size.Height));
+        while (_edgeLabels.FirstOrDefault(l => l.Intersects(box)) is { Height: > 0 } taken && taken.Bottom + size.Height + 7 < Bounds.Height)
+            box = new Rect(box.X, taken.Bottom + 3, size.Width, size.Height);
+        _edgeLabels.Add(box);
         ctx.DrawRectangle(P.LabelBack, P.EdgeLabelPen, box, 4, 4);
         ctx.DrawText(ft, new Point(box.X + 5, box.Y + 2));
     }
@@ -342,6 +388,29 @@ public sealed partial class PatternCanvas
                 pen = new Pen(pen.Brush, Math.Max(1, s.Width / 10 * _scale), new DashStyle([2, 1], 0), PenLineCap.Round);
             ctx.DrawGeometry(s.Closed && s.Stitch == "fill" ? pen.Brush : null, pen, Polyline(pts, s.Closed));
         }
+    }
+
+    /// <summary>A frame round the notion picked, and the ends of a long one, which can be dragged on their own.</summary>
+    private void DrawNotionSelection(DrawingContext ctx, EditorViewModel ed, Accessory acc)
+    {
+        if (ed.Project.FindPiece(acc.PieceId) is not { } piece) return;
+        if (IsLong(acc) && AccessoryGeometry.Line(ed.Project, acc) is var (a, b))
+        {
+            foreach (var end in new[] { a, b }) ctx.DrawRectangle(P.Halo, P.SelectedCutPen, new Rect(ToScreen(end + Place(piece)) - new Vector(5, 5), new Size(10, 10)));
+            return;
+        }
+        var r = Math.Max(4, acc.Size / 2 * _scale) + 4;
+        foreach (var at in AccessoryGeometry.Positions(ed.Project, acc).Select(p => ToScreen(p + Place(piece))))
+            if (acc.Type is AccessoryTypes.Patch or AccessoryTypes.Label) ctx.DrawRectangle(null, P.SelectedCutPen, new Rect(at - new Vector(r, r * 0.8), new Size(2 * r, 1.6 * r)));
+            else ctx.DrawEllipse(null, P.SelectedCutPen, at, r, r);
+    }
+
+    private void DrawMovedNotion(DrawingContext ctx, NotionDrag drag)
+    {
+        if (Editor?.Project.FindPiece(drag.Notion.PieceId) is not { } piece) return;
+        DrawGuides(ctx, drag.Place, Layout(piece));
+        var at = drag.Place.At;
+        DrawLabel(ctx, [Loc.Numbers($"{at.X:0.0#}; {at.Y:0.0#}"), Loc.Numbers($"Δ {drag.Delta.X:+0.0#;-0.0#;0}; {drag.Delta.Y:+0.0#;-0.0#;0}")], ToScreen(at + Layout(piece)));
     }
 
     private void DrawAccessory(DrawingContext ctx, Project project, Accessory acc)

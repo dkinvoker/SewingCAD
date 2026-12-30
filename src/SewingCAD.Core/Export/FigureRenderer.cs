@@ -207,6 +207,17 @@ public static class FigureRenderer
         }
 
         // ---- labels (placed where the piece is visible)
+        // names of small neighbouring pieces are wider than the pieces: a later one moves below those already written
+        var taken = new List<Rect>();
+        Vec2 Free(Vec2 at, double size, params string[] lines)
+        {
+            var width = lines.Max(l => PdfText.MeasureWidth(l, size));
+            var area = new Rect(at.X - width / 2, at.Y - size, width, size * 2.4);
+            while (taken.FirstOrDefault(t => t.X < area.Right && area.X < t.Right && t.Y < area.Bottom && area.Y < t.Bottom) is { Width: > 0 } hit)
+                area = area with { Y = hit.Bottom + size * 0.1 };
+            taken.Add(area);
+            return new Vec2(at.X, area.Y + size);
+        }
         for (var i = 0; i < placed.Count; i++)
         {
             var pl = placed[i];
@@ -221,6 +232,7 @@ public static class FigureRenderer
             if (visible)
             {
                 var dark = pl.Spec.Side != "wrong" && ColorUtil.Luminance(RightSideFill(pl.Color)) < 0.5;
+                at = Free(at, size, name);
                 d.Text(at, name, size, dark ? "#FFFFFF" : Ink, TextAnchor.Middle);
                 d.Text(at + new Vec2(0, size * 1.15), "(" + side + ")", size * 0.72, dark ? "#F3F4F6" : "#4B5563", TextAnchor.Middle);
             }
@@ -228,8 +240,9 @@ public static class FigureRenderer
             {
                 // small piece, nothing on top: label centred under it
                 var b = Rect.FromPoints(pl.Cut);
-                d.Text(new Vec2(b.Center.X, b.Bottom + size * 1.1), name, size * 0.85, Ink, TextAnchor.Middle);
-                d.Text(new Vec2(b.Center.X, b.Bottom + size * 2.0), "(" + side + ")", size * 0.65, "#4B5563", TextAnchor.Middle);
+                var below = Free(new Vec2(b.Center.X, b.Bottom + size * 1.1), size * 0.85, name);
+                d.Text(below, name, size * 0.85, Ink, TextAnchor.Middle);
+                d.Text(below + new Vec2(0, size * 0.9), "(" + side + ")", size * 0.65, "#4B5563", TextAnchor.Middle);
             }
             else
             {
@@ -831,10 +844,10 @@ public static class FigureRenderer
         var pl = style.Language == "pl";
         var fold = layout.Folded ? Math.Min(layout.FoldedLength, len) : 0;
         if (fold > 0 && len - layout.Length < 10 && layout.Length - fold < 0.5) fold = len; // nothing is cut from one layer
-        void Zone(double from, double to, double across)
+        void Zone(double from, double to, double across, bool selvedge = true)
         {
             d.Line([new(from, 0), new(to, 0), new(to, across), new(from, across)], true, Muted, 0.3, null, fabricColor);
-            d.Line([new(from, across - P(0.12)), new(to, across - P(0.12))], false, Muted, 0.2, [1, 1]);
+            if (selvedge) d.Line([new(from, across - P(0.12)), new(to, across - P(0.12))], false, Muted, 0.2, [1, 1]);
         }
         if (fold > 0)
         {
@@ -843,9 +856,17 @@ public static class FigureRenderer
             d.Text(new Vec2(0, -P(0.25)), T(style, "fold – fabric folded lengthwise, two layers", "złożenie – tkanina złożona wzdłuż, dwie warstwy"), P(0.26), Ink);
             d.Text(new Vec2(0, w / 2 + P(0.4)), T(style, "selvedges together", "brzegi tkaniny razem"), P(0.24), Muted);
         }
+        // where the drawing of the fabric ends: the captions below go under it
+        var bottom = fold > 0 ? w / 2 + P(0.35) : w;
         if (len - fold > 0.1)
         {
-            Zone(fold, len, w);
+            // behind a folded part only as much of the width is drawn as the pieces there take: the rest of the fabric
+            // would be a tall empty column
+            var across = w;
+            if (fold > 0)
+                across = Math.Min(w, Math.Max(w / 2, layout.Pieces.Where(x => x.Box.Bottom > fold + 0.1).Select(x => x.Box.Right + 3).DefaultIfEmpty(0).Max()));
+            Zone(fold, len, across, across >= w - 0.1);
+            bottom = Math.Max(bottom, across);
             d.Line([new(fold, P(0.12)), new(len, P(0.12))], false, Muted, 0.2, [1, 1]);
             if (fold > 0)
                 d.Text(new Vec2(len, -P(0.65)), T(style, "open the fabric: one layer", "rozłóż tkaninę: jedna warstwa"), P(0.26), Ink, TextAnchor.End);
@@ -862,8 +883,8 @@ public static class FigureRenderer
         var (labels, legend) = PlanLabels.Place(layout.Pieces.Select(x =>
             (MaterialLayout.Name(x, pl), F(x.LabelPoint), new Rect(x.Box.Y, x.Box.X, x.Box.Height, x.Box.Width))).ToList(), P(0.26));
         foreach (var l in labels) d.Text(l.At, l.Text, l.Size, Ink, TextAnchor.Middle, l.Rotation);
-        for (var i = 0; i < legend.Count; i++) d.Text(new Vec2(0, w + P(0.45 + 0.4 * (i + 1))), legend[i], P(0.26), Ink);
-        d.Text(new Vec2(len, w + P(0.45)), $"{BookletExporter.Number(len / 100, style.Language == "pl", "0.0#")} m × {w:0} cm — {layout.Material.Name}", P(0.28), Ink, TextAnchor.End);
+        for (var i = 0; i < legend.Count; i++) d.Text(new Vec2(0, bottom + P(0.45 + 0.4 * (i + 1))), legend[i], P(0.26), Ink);
+        d.Text(new Vec2(len, bottom + P(0.45)), $"{BookletExporter.Number(len / 100, style.Language == "pl", "0.0#")} m × {w:0} cm — {layout.Material.Name}", P(0.28), Ink, TextAnchor.End);
         d.Bounds = d.ComputeBounds().Inflate(P(0.3));
         return d;
     }

@@ -1,0 +1,2674 @@
+{
+  "formatVersion": 1,
+  "name": "Bluza dzieci\u0119ca z kapturem",
+  "author": "SewingCAD",
+  "category": "Dzieci",
+  "audience": "kids",
+  "kind": "garment",
+  "difficulty": 3,
+  "summary": "Ciep\u0142a bluza z misiem, kieszeni\u0105 kangurk\u0105 i kapturem na podszewce. Bez sznurka, bezpieczna na placu zabaw.",
+  "description": "# Bluza dzieci\u0119ca z kapturem\n\nBluza z **dres\u00F3wki** na ka\u017Cdy dzie\u0144 (domy\u015Blnie dla 8-latka, wzrost 128 cm; rozmiary 98\u2013152). Kaptur ma mi\u0119kk\u0105 podszewk\u0119,\nna piersi jest haftowany mi\u015B, a przy r\u0119kawach i dole s\u0105 \u015Bci\u0105gacze, kt\u00F3re rosn\u0105 razem z dzieckiem.\n\n\u003E **Bezpiecze\u0144stwo:** kaptur celowo nie ma sznurka. W ubraniach dla ma\u0142ych dzieci sznurki przy szyi s\u0105 niedopuszczalne\n\u003E (norma EN 14682), bo mog\u0105 zahaczy\u0107 si\u0119 na zje\u017Cd\u017Calni albo o drzwi autobusu.\n\n## Materia\u0142y\n- dres\u00F3wka 260\u2013300 g/m\u00B2, jersey na podszewk\u0119 kaptura, \u015Bci\u0105gacz o rozci\u0105gliwo\u015Bci min. 40%,\n- mulina w 3 kolorach, flizelina zrywalna pod haft.\n\n## Na wyrost\nWybierz rozmiar wed\u0142ug wzrostu. \u017Beby bluza starczy\u0142a na dwa sezony, dodaj 3 cm do \u0060d\u0142R\u0119kawa\u0060 i 2 cm do \u0060d\u0142ugo\u015B\u0107\u0060:\n\u015Bci\u0105gacze przytrzymaj\u0105 nadmiar.\n\n## Ile materia\u0142u kupi\u0107\n| Rozmiar | Dres\u00F3wka mi\u0119towa (150 cm) | Jersey w paski (150 cm) | \u015Aci\u0105gacz musztardowy (150 cm) |\n|---|---|---|---|\n| 98 | 1,0 m | 0,4 m | 0,2 m |\n| 104 | 1,0 m | 0,4 m | 0,2 m |\n| 110 | 1,0 m | 0,4 m | 0,2 m |\n| 116 | 1,1 m | 0,4 m | 0,2 m |\n| 122 | 1,1 m | 0,4 m | 0,2 m |\n| 128 | 1,2 m | 0,4 m | 0,2 m |\n| 134 | 1,2 m | 0,4 m | 0,2 m |\n| 140 | 1,2 m | 0,4 m | 0,2 m |\n| 146 | 1,3 m | 0,4 m | 0,2 m |\n| 152 | 1,3 m | 0,4 m | 0,2 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "measurements": [
+    {
+      "name": "wzrost",
+      "value": 128,
+      "description": "Wzrost"
+    },
+    {
+      "name": "klatka",
+      "value": 64,
+      "description": "Obw\u00F3d klatki piersiowej / biustu"
+    },
+    {
+      "name": "talia",
+      "value": 58,
+      "description": "Obw\u00F3d talii"
+    },
+    {
+      "name": "biodra",
+      "value": 68,
+      "description": "Obw\u00F3d bioder"
+    },
+    {
+      "name": "szyja",
+      "value": 29,
+      "description": "Obw\u00F3d szyi"
+    },
+    {
+      "name": "rami\u0119",
+      "value": 9.5,
+      "description": "D\u0142ugo\u015B\u0107 ramienia (od szyi do barku)"
+    },
+    {
+      "name": "szeroko\u015B\u0107Plec\u00F3w",
+      "value": 27,
+      "description": "Szeroko\u015B\u0107 plec\u00F3w"
+    },
+    {
+      "name": "d\u0142ugo\u015B\u0107Plec\u00F3w",
+      "value": 30,
+      "description": "D\u0142ugo\u015B\u0107 plec\u00F3w (od karku do talii)"
+    },
+    {
+      "name": "d\u0142ugo\u015B\u0107R\u0119ki",
+      "value": 43,
+      "description": "D\u0142ugo\u015B\u0107 r\u0119ki (od barku do nadgarstka)"
+    },
+    {
+      "name": "obw\u00F3dRamienia",
+      "value": 20,
+      "description": "Obw\u00F3d ramienia"
+    },
+    {
+      "name": "nadgarstek",
+      "value": 13.5,
+      "description": "Obw\u00F3d nadgarstka"
+    },
+    {
+      "name": "d\u0142ugo\u015B\u0107Nogi",
+      "value": 56,
+      "description": "D\u0142ugo\u015B\u0107 nogawki wewn\u0119trzna"
+    },
+    {
+      "name": "udo",
+      "value": 40,
+      "description": "Obw\u00F3d uda"
+    },
+    {
+      "name": "g\u0142\u0119boko\u015B\u0107Siedzenia",
+      "value": 20,
+      "description": "G\u0142\u0119boko\u015B\u0107 siedzenia"
+    },
+    {
+      "name": "g\u0142owa",
+      "value": 52,
+      "description": "Obw\u00F3d g\u0142owy"
+    }
+  ],
+  "variables": [
+    {
+      "name": "luz",
+      "formula": "4",
+      "description": "Luz na \u0107wiartk\u0119 obwodu"
+    },
+    {
+      "name": "q",
+      "formula": "klatka/4 \u002B luz",
+      "description": "\u0106wiartka obwodu z luzem"
+    },
+    {
+      "name": "d\u0142ugo\u015B\u0107",
+      "formula": "wzrost*0.33",
+      "description": "D\u0142ugo\u015B\u0107 bez \u015Bci\u0105gacza"
+    },
+    {
+      "name": "szerDekoltu",
+      "formula": "szyja/6 \u002B 2.7",
+      "description": "Po\u0142owa szeroko\u015Bci dekoltu (g\u0142owa dziecka jest du\u017Ca)"
+    },
+    {
+      "name": "g\u0142\u0119bPachy",
+      "formula": "klatka/8 \u002B 10.5",
+      "description": "G\u0142\u0119boko\u015B\u0107 pachy"
+    },
+    {
+      "name": "szerR\u0119kawa",
+      "formula": "obw\u00F3dRamienia \u002B 8",
+      "description": "Szeroko\u015B\u0107 r\u0119kawa"
+    },
+    {
+      "name": "szczytG\u0142\u00F3wki",
+      "formula": "szerR\u0119kawa/2 \u002B ((back.SH.len/1.027)^2 - (front.SH.len/1.04)^2)/(2*szerR\u0119kawa)",
+      "description": "Szczyt g\u0142\u00F3wki od tylnej pachy"
+    },
+    {
+      "name": "wysG\u0142\u00F3wki",
+      "formula": "sqrt(max((back.SH.len/1.027)^2 - szczytG\u0142\u00F3wki^2; 16))",
+      "description": "Wysoko\u015B\u0107 g\u0142\u00F3wki dopasowana do podkroju"
+    },
+    {
+      "name": "d\u0142R\u0119kawa",
+      "formula": "d\u0142ugo\u015B\u0107R\u0119ki - 4.5",
+      "description": "D\u0142ugo\u015B\u0107 r\u0119kawa bez mankietu"
+    },
+    {
+      "name": "szerDo\u0142uR\u0119kawa",
+      "formula": "nadgarstek \u002B 5",
+      "description": "D\u00F3\u0142 r\u0119kawa"
+    },
+    {
+      "name": "wysKaptura",
+      "formula": "g\u0142owa*0.6",
+      "description": "Wysoko\u015B\u0107 kaptura"
+    },
+    {
+      "name": "szerKaptura",
+      "formula": "front.CN.len \u002B back.CN.len \u002B 3",
+      "description": "G\u0142\u0119boko\u015B\u0107 kaptura: d\u00F3\u0142 r\u00F3wny po\u0142owie dekoltu"
+    },
+    {
+      "name": "kiesze\u0144",
+      "formula": "q*1.15",
+      "description": "Szeroko\u015B\u0107 kieszeni u do\u0142u"
+    }
+  ],
+  "profiles": [
+    {
+      "name": "98",
+      "values": {
+        "wzrost": 98,
+        "klatka": 54.5,
+        "talia": 52,
+        "biodra": 57,
+        "szyja": 25.3,
+        "rami\u0119": 7.6,
+        "szeroko\u015B\u0107Plec\u00F3w": 22.1,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 23.9,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 33,
+        "obw\u00F3dRamienia": 17,
+        "nadgarstek": 12,
+        "d\u0142ugo\u015B\u0107Nogi": 39.5,
+        "udo": 32.6,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 16.4,
+        "g\u0142owa": 50
+      }
+    },
+    {
+      "name": "104",
+      "values": {
+        "wzrost": 104,
+        "klatka": 56,
+        "talia": 53,
+        "biodra": 59,
+        "szyja": 26,
+        "rami\u0119": 8,
+        "szeroko\u015B\u0107Plec\u00F3w": 23,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 25,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 35,
+        "obw\u00F3dRamienia": 17.5,
+        "nadgarstek": 12.3,
+        "d\u0142ugo\u015B\u0107Nogi": 43,
+        "udo": 34,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 17,
+        "g\u0142owa": 50.5
+      }
+    },
+    {
+      "name": "110",
+      "values": {
+        "wzrost": 110,
+        "klatka": 58,
+        "talia": 54.3,
+        "biodra": 61,
+        "szyja": 26.8,
+        "rami\u0119": 8.4,
+        "szeroko\u015B\u0107Plec\u00F3w": 24,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 26.3,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 37,
+        "obw\u00F3dRamienia": 18.1,
+        "nadgarstek": 12.6,
+        "d\u0142ugo\u015B\u0107Nogi": 46.5,
+        "udo": 35.5,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 17.8,
+        "g\u0142owa": 50.9
+      }
+    },
+    {
+      "name": "116",
+      "values": {
+        "wzrost": 116,
+        "klatka": 60,
+        "talia": 55.5,
+        "biodra": 63,
+        "szyja": 27.5,
+        "rami\u0119": 8.7,
+        "szeroko\u015B\u0107Plec\u00F3w": 25,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 27.5,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 39,
+        "obw\u00F3dRamienia": 18.7,
+        "nadgarstek": 12.9,
+        "d\u0142ugo\u015B\u0107Nogi": 50,
+        "udo": 37,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 18.5,
+        "g\u0142owa": 51.3
+      }
+    },
+    {
+      "name": "122",
+      "values": {
+        "wzrost": 122,
+        "klatka": 62,
+        "talia": 56.8,
+        "biodra": 65.5,
+        "szyja": 28.3,
+        "rami\u0119": 9.1,
+        "szeroko\u015B\u0107Plec\u00F3w": 26,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 28.8,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 41,
+        "obw\u00F3dRamienia": 19.4,
+        "nadgarstek": 13.2,
+        "d\u0142ugo\u015B\u0107Nogi": 53,
+        "udo": 38.5,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 19.3,
+        "g\u0142owa": 51.7
+      }
+    },
+    {
+      "name": "128",
+      "values": {
+        "wzrost": 128,
+        "klatka": 64,
+        "talia": 58,
+        "biodra": 68,
+        "szyja": 29,
+        "rami\u0119": 9.5,
+        "szeroko\u015B\u0107Plec\u00F3w": 27,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 30,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 43,
+        "obw\u00F3dRamienia": 20,
+        "nadgarstek": 13.5,
+        "d\u0142ugo\u015B\u0107Nogi": 56,
+        "udo": 40,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 20,
+        "g\u0142owa": 52
+      }
+    },
+    {
+      "name": "134",
+      "values": {
+        "wzrost": 134,
+        "klatka": 67,
+        "talia": 59.8,
+        "biodra": 71,
+        "szyja": 29.8,
+        "rami\u0119": 9.9,
+        "szeroko\u015B\u0107Plec\u00F3w": 28.3,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 31.5,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 45,
+        "obw\u00F3dRamienia": 20.8,
+        "nadgarstek": 13.9,
+        "d\u0142ugo\u015B\u0107Nogi": 59.3,
+        "udo": 41.8,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 20.8,
+        "g\u0142owa": 52.5
+      }
+    },
+    {
+      "name": "140",
+      "values": {
+        "wzrost": 140,
+        "klatka": 70,
+        "talia": 61.5,
+        "biodra": 74,
+        "szyja": 30.5,
+        "rami\u0119": 10.3,
+        "szeroko\u015B\u0107Plec\u00F3w": 29.5,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 33,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 47,
+        "obw\u00F3dRamienia": 21.5,
+        "nadgarstek": 14.2,
+        "d\u0142ugo\u015B\u0107Nogi": 62.5,
+        "udo": 43.5,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 21.5,
+        "g\u0142owa": 53
+      }
+    },
+    {
+      "name": "146",
+      "values": {
+        "wzrost": 146,
+        "klatka": 73.5,
+        "talia": 63.5,
+        "biodra": 78,
+        "szyja": 31.5,
+        "rami\u0119": 10.8,
+        "szeroko\u015B\u0107Plec\u00F3w": 31,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 34.7,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 49,
+        "obw\u00F3dRamienia": 22.5,
+        "nadgarstek": 14.6,
+        "d\u0142ugo\u015B\u0107Nogi": 66,
+        "udo": 45.5,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 22.4,
+        "g\u0142owa": 53.5
+      }
+    },
+    {
+      "name": "152",
+      "values": {
+        "wzrost": 152,
+        "klatka": 77,
+        "talia": 65.5,
+        "biodra": 82,
+        "szyja": 32.4,
+        "rami\u0119": 11.3,
+        "szeroko\u015B\u0107Plec\u00F3w": 32.5,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 36.4,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 51.2,
+        "obw\u00F3dRamienia": 23.5,
+        "nadgarstek": 15,
+        "d\u0142ugo\u015B\u0107Nogi": 69.5,
+        "udo": 47.8,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 23.3,
+        "g\u0142owa": 54
+      }
+    }
+  ],
+  "activeProfile": "",
+  "pieces": [
+    {
+      "id": "front",
+      "name": "Prz\u00F3d",
+      "materialId": "fleece",
+      "cutCount": 1,
+      "cutOnFold": true,
+      "mirroredPair": false,
+      "seamAllowance": "1",
+      "notes": "",
+      "layoutX": 0,
+      "layoutY": 1.3,
+      "points": [
+        {
+          "name": "CN",
+          "x": "0",
+          "y": "szerDekoltu \u002B 2.5",
+          "isConstruction": false
+        },
+        {
+          "name": "NS",
+          "x": "szerDekoltu",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "SH",
+          "x": "NS.x \u002B (rami\u0119 \u002B 1)*cos(21)",
+          "y": "(rami\u0119 \u002B 1)*sin(21)",
+          "isConstruction": false
+        },
+        {
+          "name": "AP",
+          "x": "q",
+          "y": "g\u0142\u0119bPachy",
+          "isConstruction": false
+        },
+        {
+          "name": "HS",
+          "x": "q - 0.5",
+          "y": "d\u0142ugo\u015B\u0107 \u002B 0.5*HS.x*0.3/(d\u0142ugo\u015B\u0107 - AP.y)",
+          "isConstruction": false
+        },
+        {
+          "name": "CH",
+          "x": "0",
+          "y": "d\u0142ugo\u015B\u0107",
+          "isConstruction": false
+        },
+        {
+          "name": "nc",
+          "x": "NS.x*0.6",
+          "y": "CN.y",
+          "isConstruction": true
+        },
+        {
+          "name": "ns",
+          "x": "NS.x - CN.y*0.6*tan(21)",
+          "y": "CN.y*0.6",
+          "isConstruction": true
+        },
+        {
+          "name": "a1",
+          "x": "SH.x - (AP.y - SH.y)*0.35*tan(21)",
+          "y": "SH.y \u002B (AP.y - SH.y)*0.35",
+          "isConstruction": true
+        },
+        {
+          "name": "a2",
+          "x": "AP.x - (AP.x - SH.x)*0.2 - (AP.y - SH.y)*0.35",
+          "y": "AP.y",
+          "isConstruction": true
+        },
+        {
+          "name": "hs",
+          "x": "HS.x*(1 - 0.3)",
+          "y": "HS.y \u002B HS.x*0.3*(HS.x - AP.x)/(HS.y - AP.y)",
+          "isConstruction": true
+        },
+        {
+          "name": "hc",
+          "x": "HS.x*0.35",
+          "y": "CH.y",
+          "isConstruction": true
+        },
+        {
+          "name": "G1",
+          "x": "q * 0.45",
+          "y": "g\u0142\u0119bPachy",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "q * 0.45",
+          "y": "d\u0142ugo\u015B\u0107 - 8",
+          "isConstruction": true
+        },
+        {
+          "name": "N1",
+          "x": "SH.x*0.0637 \u002B a1.x*0.2874 \u002B a2.x*0.4322 \u002B AP.x*0.2166",
+          "y": "SH.y*0.0637 \u002B a1.y*0.2874 \u002B a2.y*0.4322 \u002B AP.y*0.2166",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Cubic",
+          "from": "CN",
+          "to": "NS",
+          "control1": "nc",
+          "control2": "ns",
+          "isFold": false,
+          "label": "dekolt"
+        },
+        {
+          "kind": "Line",
+          "from": "NS",
+          "to": "SH",
+          "isFold": false,
+          "label": "rami\u0119"
+        },
+        {
+          "kind": "Cubic",
+          "from": "SH",
+          "to": "AP",
+          "control1": "a1",
+          "control2": "a2",
+          "isFold": false,
+          "label": "pacha"
+        },
+        {
+          "kind": "Line",
+          "from": "AP",
+          "to": "HS",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Cubic",
+          "from": "HS",
+          "to": "CH",
+          "control1": "hs",
+          "control2": "hc",
+          "seamAllowance": "1",
+          "isFold": false,
+          "label": "d\u00F3\u0142"
+        },
+        {
+          "kind": "Line",
+          "from": "CH",
+          "to": "CN",
+          "isFold": true,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [
+        "AP",
+        "N1"
+      ],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "front",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "back",
+      "name": "Ty\u0142",
+      "materialId": "fleece",
+      "cutCount": 1,
+      "cutOnFold": true,
+      "mirroredPair": false,
+      "seamAllowance": "1",
+      "notes": "",
+      "layoutX": 29,
+      "layoutY": 1.2,
+      "points": [
+        {
+          "name": "CN",
+          "x": "0",
+          "y": "1.8",
+          "isConstruction": false
+        },
+        {
+          "name": "NS",
+          "x": "szerDekoltu",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "SH",
+          "x": "NS.x \u002B (rami\u0119 \u002B 1)*cos(15)",
+          "y": "(rami\u0119 \u002B 1)*sin(15)",
+          "isConstruction": false
+        },
+        {
+          "name": "AP",
+          "x": "q",
+          "y": "g\u0142\u0119bPachy",
+          "isConstruction": false
+        },
+        {
+          "name": "HS",
+          "x": "q - 0.5",
+          "y": "d\u0142ugo\u015B\u0107 \u002B 0.5*HS.x*0.3/(d\u0142ugo\u015B\u0107 - AP.y)",
+          "isConstruction": false
+        },
+        {
+          "name": "CH",
+          "x": "0",
+          "y": "d\u0142ugo\u015B\u0107",
+          "isConstruction": false
+        },
+        {
+          "name": "nc",
+          "x": "NS.x*0.6",
+          "y": "CN.y",
+          "isConstruction": true
+        },
+        {
+          "name": "ns",
+          "x": "NS.x - CN.y*0.6*tan(15)",
+          "y": "CN.y*0.6",
+          "isConstruction": true
+        },
+        {
+          "name": "a1",
+          "x": "SH.x - (AP.y - SH.y)*0.35*tan(15)",
+          "y": "SH.y \u002B (AP.y - SH.y)*0.35",
+          "isConstruction": true
+        },
+        {
+          "name": "a2",
+          "x": "AP.x - (AP.x - SH.x)*0.2 - (AP.y - SH.y)*0.2",
+          "y": "AP.y",
+          "isConstruction": true
+        },
+        {
+          "name": "hs",
+          "x": "HS.x*(1 - 0.3)",
+          "y": "HS.y \u002B HS.x*0.3*(HS.x - AP.x)/(HS.y - AP.y)",
+          "isConstruction": true
+        },
+        {
+          "name": "hc",
+          "x": "HS.x*0.35",
+          "y": "CH.y",
+          "isConstruction": true
+        },
+        {
+          "name": "G1",
+          "x": "q * 0.45",
+          "y": "g\u0142\u0119bPachy",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "q * 0.45",
+          "y": "d\u0142ugo\u015B\u0107 - 8",
+          "isConstruction": true
+        },
+        {
+          "name": "N2",
+          "x": "SH.x*0.0843 \u002B a1.x*0.3238 \u002B a2.x*0.4148 \u002B AP.x*0.1771",
+          "y": "SH.y*0.0843 \u002B a1.y*0.3238 \u002B a2.y*0.4148 \u002B AP.y*0.1771",
+          "isConstruction": true
+        },
+        {
+          "name": "N3",
+          "x": "SH.x*0.1182 \u002B a1.x*0.368 \u002B a2.x*0.3818 \u002B AP.x*0.132",
+          "y": "SH.y*0.1182 \u002B a1.y*0.368 \u002B a2.y*0.3818 \u002B AP.y*0.132",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Cubic",
+          "from": "CN",
+          "to": "NS",
+          "control1": "nc",
+          "control2": "ns",
+          "isFold": false,
+          "label": "dekolt"
+        },
+        {
+          "kind": "Line",
+          "from": "NS",
+          "to": "SH",
+          "isFold": false,
+          "label": "rami\u0119"
+        },
+        {
+          "kind": "Cubic",
+          "from": "SH",
+          "to": "AP",
+          "control1": "a1",
+          "control2": "a2",
+          "isFold": false,
+          "label": "pacha"
+        },
+        {
+          "kind": "Line",
+          "from": "AP",
+          "to": "HS",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Cubic",
+          "from": "HS",
+          "to": "CH",
+          "control1": "hs",
+          "control2": "hc",
+          "seamAllowance": "1",
+          "isFold": false,
+          "label": "d\u00F3\u0142"
+        },
+        {
+          "kind": "Line",
+          "from": "CH",
+          "to": "CN",
+          "isFold": true,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [
+        "AP",
+        "N2",
+        "N3"
+      ],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "back",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "sleeve",
+      "name": "R\u0119kaw",
+      "materialId": "fleece",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": true,
+      "seamAllowance": "1",
+      "notes": "",
+      "layoutX": 59.2,
+      "layoutY": 1,
+      "points": [
+        {
+          "name": "L",
+          "x": "0",
+          "y": "wysG\u0142\u00F3wki",
+          "isConstruction": false
+        },
+        {
+          "name": "CT",
+          "x": "szczytG\u0142\u00F3wki",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "R",
+          "x": "szerR\u0119kawa",
+          "y": "wysG\u0142\u00F3wki",
+          "isConstruction": false
+        },
+        {
+          "name": "WR",
+          "x": "szerR\u0119kawa/2 \u002B szerDo\u0142uR\u0119kawa/2",
+          "y": "d\u0142R\u0119kawa",
+          "isConstruction": false
+        },
+        {
+          "name": "WL",
+          "x": "szerR\u0119kawa/2 - szerDo\u0142uR\u0119kawa/2",
+          "y": "d\u0142R\u0119kawa",
+          "isConstruction": false
+        },
+        {
+          "name": "l1",
+          "x": "CT.x*0.4",
+          "y": "wysG\u0142\u00F3wki*0.93",
+          "isConstruction": true
+        },
+        {
+          "name": "l2",
+          "x": "CT.x*0.6",
+          "y": "0",
+          "isConstruction": true
+        },
+        {
+          "name": "r1",
+          "x": "CT.x \u002B (R.x - CT.x)*0.42",
+          "y": "0",
+          "isConstruction": true
+        },
+        {
+          "name": "r2",
+          "x": "CT.x \u002B (R.x - CT.x)*0.52",
+          "y": "wysG\u0142\u00F3wki*0.98",
+          "isConstruction": true
+        },
+        {
+          "name": "G1",
+          "x": "szerR\u0119kawa/2",
+          "y": "wysG\u0142\u00F3wki \u002B 3",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "szerR\u0119kawa/2",
+          "y": "d\u0142R\u0119kawa - 5",
+          "isConstruction": true
+        },
+        {
+          "name": "N1",
+          "x": "CT.x*0.0386 \u002B r1.x*0.2269 \u002B r2.x*0.4444 \u002B R.x*0.2901",
+          "y": "CT.y*0.0386 \u002B r1.y*0.2269 \u002B r2.y*0.4444 \u002B R.y*0.2901",
+          "isConstruction": true
+        },
+        {
+          "name": "N2",
+          "x": "L.x*0.2715 \u002B l1.x*0.4434 \u002B l2.x*0.2414 \u002B CT.x*0.0438",
+          "y": "L.y*0.2715 \u002B l1.y*0.4434 \u002B l2.y*0.2414 \u002B CT.y*0.0438",
+          "isConstruction": true
+        },
+        {
+          "name": "N3",
+          "x": "L.x*0.2064 \u002B l1.x*0.4286 \u002B l2.x*0.2966 \u002B CT.x*0.0684",
+          "y": "L.y*0.2064 \u002B l1.y*0.4286 \u002B l2.y*0.2966 \u002B CT.y*0.0684",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Cubic",
+          "from": "L",
+          "to": "CT",
+          "control1": "l1",
+          "control2": "l2",
+          "isFold": false,
+          "label": "g\u0142\u00F3wka ty\u0142"
+        },
+        {
+          "kind": "Cubic",
+          "from": "CT",
+          "to": "R",
+          "control1": "r1",
+          "control2": "r2",
+          "isFold": false,
+          "label": "g\u0142\u00F3wka prz\u00F3d"
+        },
+        {
+          "kind": "Line",
+          "from": "R",
+          "to": "WR",
+          "isFold": false,
+          "label": "szew r\u0119kawa"
+        },
+        {
+          "kind": "Line",
+          "from": "WR",
+          "to": "WL",
+          "isFold": false,
+          "label": "d\u00F3\u0142"
+        },
+        {
+          "kind": "Line",
+          "from": "WL",
+          "to": "L",
+          "isFold": false,
+          "label": "szew r\u0119kawa"
+        }
+      ],
+      "internalLines": [],
+      "notches": [
+        "CT",
+        "N1",
+        "N2",
+        "N3"
+      ],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "sleeve-right",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "hood",
+      "name": "Kaptur",
+      "materialId": "fleece",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": true,
+      "seamAllowance": "1",
+      "notes": "",
+      "layoutX": 97.4,
+      "layoutY": 1.8,
+      "points": [
+        {
+          "name": "FT",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "FN",
+          "x": "0",
+          "y": "wysKaptura",
+          "isConstruction": false
+        },
+        {
+          "name": "BN",
+          "x": "szerKaptura - 3",
+          "y": "wysKaptura - 1",
+          "isConstruction": false
+        },
+        {
+          "name": "BT",
+          "x": "szerKaptura",
+          "y": "wysKaptura*0.3",
+          "isConstruction": false
+        },
+        {
+          "name": "n1",
+          "x": "szerKaptura*0.5",
+          "y": "wysKaptura \u002B 1",
+          "isConstruction": true
+        },
+        {
+          "name": "b1",
+          "x": "szerKaptura \u002B 1",
+          "y": "wysKaptura*0.7",
+          "isConstruction": true
+        },
+        {
+          "name": "t1",
+          "x": "szerKaptura*0.85",
+          "y": "-1",
+          "isConstruction": true
+        },
+        {
+          "name": "t2",
+          "x": "szerKaptura*0.3",
+          "y": "-2",
+          "isConstruction": true
+        },
+        {
+          "name": "G1",
+          "x": "szerKaptura*0.45",
+          "y": "5",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "szerKaptura*0.45",
+          "y": "wysKaptura - 5",
+          "isConstruction": true
+        },
+        {
+          "name": "SN",
+          "x": "BN.x - (BN.x - FN.x)*back.CN.len/(front.CN.len \u002B back.CN.len)",
+          "y": "wysKaptura \u002B 0.3",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "FT",
+          "to": "FN",
+          "isFold": false,
+          "label": "prz\u00F3d kaptura"
+        },
+        {
+          "kind": "Quadratic",
+          "from": "FN",
+          "to": "BN",
+          "control1": "n1",
+          "isFold": false,
+          "label": "dekolt"
+        },
+        {
+          "kind": "Quadratic",
+          "from": "BN",
+          "to": "BT",
+          "control1": "b1",
+          "isFold": false,
+          "label": "szew \u015Brodkowy"
+        },
+        {
+          "kind": "Cubic",
+          "from": "BT",
+          "to": "FT",
+          "control1": "t1",
+          "control2": "t2",
+          "isFold": false,
+          "label": "szew \u015Brodkowy"
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "hood",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "hoodLining",
+      "name": "Podszewka kaptura",
+      "materialId": "lining",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": true,
+      "seamAllowance": "1",
+      "notes": "Ten sam kszta\u0142t co kaptur, z mi\u0119kkiego jerseyu.",
+      "layoutX": 132.1,
+      "layoutY": 1.8,
+      "points": [
+        {
+          "name": "FT",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "FN",
+          "x": "0",
+          "y": "wysKaptura",
+          "isConstruction": false
+        },
+        {
+          "name": "BN",
+          "x": "szerKaptura - 3",
+          "y": "wysKaptura - 1",
+          "isConstruction": false
+        },
+        {
+          "name": "BT",
+          "x": "szerKaptura",
+          "y": "wysKaptura*0.3",
+          "isConstruction": false
+        },
+        {
+          "name": "n1",
+          "x": "szerKaptura*0.5",
+          "y": "wysKaptura \u002B 1",
+          "isConstruction": true
+        },
+        {
+          "name": "b1",
+          "x": "szerKaptura \u002B 1",
+          "y": "wysKaptura*0.7",
+          "isConstruction": true
+        },
+        {
+          "name": "t1",
+          "x": "szerKaptura*0.85",
+          "y": "-1",
+          "isConstruction": true
+        },
+        {
+          "name": "t2",
+          "x": "szerKaptura*0.3",
+          "y": "-2",
+          "isConstruction": true
+        },
+        {
+          "name": "G1",
+          "x": "szerKaptura*0.45",
+          "y": "5",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "szerKaptura*0.45",
+          "y": "wysKaptura - 5",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "FT",
+          "to": "FN",
+          "isFold": false,
+          "label": "prz\u00F3d kaptura"
+        },
+        {
+          "kind": "Quadratic",
+          "from": "FN",
+          "to": "BN",
+          "control1": "n1",
+          "isFold": false,
+          "label": "dekolt"
+        },
+        {
+          "kind": "Quadratic",
+          "from": "BN",
+          "to": "BT",
+          "control1": "b1",
+          "isFold": false,
+          "label": "szew \u015Brodkowy"
+        },
+        {
+          "kind": "Cubic",
+          "from": "BT",
+          "to": "FT",
+          "control1": "t1",
+          "control2": "t2",
+          "isFold": false,
+          "label": "szew \u015Brodkowy"
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "pocket",
+      "name": "Kiesze\u0144 kangurka",
+      "materialId": "fleece",
+      "cutCount": 1,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "1",
+      "notes": "Wchodzi w szew \u015Bci\u0105gacza. Sko\u015Bne wej\u015Bcie ma ok. 10 cm, tyle potrzebuje d\u0142o\u0144 dziecka.",
+      "layoutX": 1,
+      "layoutY": 53.7,
+      "points": [
+        {
+          "name": "A",
+          "x": "kiesze\u0144*0.2",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "kiesze\u0144*0.8",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "kiesze\u0144",
+          "y": "9",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "kiesze\u0144",
+          "y": "15",
+          "isConstruction": false
+        },
+        {
+          "name": "E",
+          "x": "0",
+          "y": "15",
+          "isConstruction": false
+        },
+        {
+          "name": "F",
+          "x": "0",
+          "y": "9",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "kiesze\u0144/2",
+          "y": "3",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "kiesze\u0144/2",
+          "y": "12",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": "g\u00F3ra"
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "seamAllowance": "2",
+          "isFold": false,
+          "label": "wej\u015Bcie"
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "E",
+          "isFold": false,
+          "label": "d\u00F3\u0142"
+        },
+        {
+          "kind": "Line",
+          "from": "E",
+          "to": "F",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Line",
+          "from": "F",
+          "to": "A",
+          "seamAllowance": "2",
+          "isFold": false,
+          "label": "wej\u015Bcie"
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "pocket",
+        "top": 27,
+        "offset": -11.5,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "cuff",
+      "name": "Mankiet",
+      "materialId": "rib",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "1",
+      "notes": "",
+      "layoutX": 34,
+      "layoutY": 53.7,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "nadgarstek \u002B 0.5",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "B.x",
+          "y": "10",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "B.x/2",
+          "y": "C.y*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "B.x/2",
+          "y": "C.y*0.8",
+          "isConstruction": true
+        },
+        {
+          "name": "M1",
+          "x": "B.x/2",
+          "y": "A.y",
+          "isConstruction": true
+        },
+        {
+          "name": "M2",
+          "x": "B.x/2",
+          "y": "D.y",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [
+        "M1",
+        "M2"
+      ],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "cuff-right",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": true
+      }
+    },
+    {
+      "id": "band",
+      "name": "\u015Aci\u0105gacz do\u0142u",
+      "materialId": "rib",
+      "cutCount": 1,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "1",
+      "notes": "",
+      "layoutX": 58,
+      "layoutY": 53.7,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "(front.HS.len \u002B back.HS.len)*2*0.86",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "B.x",
+          "y": "10",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "B.x/2",
+          "y": "C.y*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "B.x/2",
+          "y": "C.y*0.8",
+          "isConstruction": true
+        },
+        {
+          "name": "M1",
+          "x": "B.x/4",
+          "y": "A.y",
+          "isConstruction": true
+        },
+        {
+          "name": "M2",
+          "x": "B.x/2",
+          "y": "A.y",
+          "isConstruction": true
+        },
+        {
+          "name": "M3",
+          "x": "B.x*0.75",
+          "y": "A.y",
+          "isConstruction": true
+        },
+        {
+          "name": "M4",
+          "x": "B.x/4",
+          "y": "D.y",
+          "isConstruction": true
+        },
+        {
+          "name": "M5",
+          "x": "B.x/2",
+          "y": "D.y",
+          "isConstruction": true
+        },
+        {
+          "name": "M6",
+          "x": "B.x*0.75",
+          "y": "D.y",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [
+        "M1",
+        "M2",
+        "M3",
+        "M4",
+        "M5",
+        "M6"
+      ],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "waistband",
+        "top": 42,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": true
+      }
+    }
+  ],
+  "materials": [
+    {
+      "id": "fleece",
+      "name": "Dres\u00F3wka mi\u0119towa",
+      "fabric": "fleece",
+      "color": "#6FA79A",
+      "pattern": "none",
+      "gsm": 280,
+      "width": 150,
+      "cutFolded": true,
+      "notes": ""
+    },
+    {
+      "id": "lining",
+      "name": "Jersey w paski",
+      "fabric": "jersey",
+      "color": "#F3E9D2",
+      "patternColor": "#E0A23B",
+      "pattern": "stripes",
+      "gsm": 170,
+      "width": 150,
+      "cutFolded": false,
+      "notes": "Podszewka kaptura"
+    },
+    {
+      "id": "rib",
+      "name": "\u015Aci\u0105gacz musztardowy",
+      "fabric": "knit",
+      "color": "#E0A23B",
+      "pattern": "none",
+      "gsm": 240,
+      "width": 150,
+      "cutFolded": false,
+      "notes": ""
+    }
+  ],
+  "accessories": [],
+  "embroideries": [
+    {
+      "id": "emb1",
+      "name": "Mi\u015B \u2013 ucho",
+      "pieceId": "front",
+      "strokes": [
+        {
+          "stitch": "fill",
+          "color": "#8A5B3C",
+          "width": 1.5,
+          "points": [
+            -1.5,
+            13.4,
+            -1.65,
+            14.05,
+            -2.06,
+            14.57,
+            -2.67,
+            14.86,
+            -3.33,
+            14.86,
+            -3.94,
+            14.57,
+            -4.35,
+            14.05,
+            -4.5,
+            13.4,
+            -4.35,
+            12.75,
+            -3.94,
+            12.23,
+            -3.33,
+            11.94,
+            -2.67,
+            11.94,
+            -2.06,
+            12.23,
+            -1.65,
+            12.75
+          ],
+          "closed": true
+        },
+        {
+          "stitch": "fill",
+          "color": "#8A5B3C",
+          "width": 1.5,
+          "points": [
+            4.5,
+            13.4,
+            4.35,
+            14.05,
+            3.94,
+            14.57,
+            3.33,
+            14.86,
+            2.67,
+            14.86,
+            2.06,
+            14.57,
+            1.65,
+            14.05,
+            1.5,
+            13.4,
+            1.65,
+            12.75,
+            2.06,
+            12.23,
+            2.67,
+            11.94,
+            3.33,
+            11.94,
+            3.94,
+            12.23,
+            4.35,
+            12.75
+          ],
+          "closed": true
+        }
+      ]
+    },
+    {
+      "id": "emb2",
+      "name": "Mi\u015B \u2013 \u015Brodek ucha",
+      "pieceId": "front",
+      "strokes": [
+        {
+          "stitch": "fill",
+          "color": "#F3E3C7",
+          "width": 1.2,
+          "points": [
+            -2.3,
+            13.5,
+            -2.43,
+            13.91,
+            -2.78,
+            14.17,
+            -3.22,
+            14.17,
+            -3.57,
+            13.91,
+            -3.7,
+            13.5,
+            -3.57,
+            13.09,
+            -3.22,
+            12.83,
+            -2.78,
+            12.83,
+            -2.43,
+            13.09
+          ],
+          "closed": true
+        },
+        {
+          "stitch": "fill",
+          "color": "#F3E3C7",
+          "width": 1.2,
+          "points": [
+            3.7,
+            13.5,
+            3.57,
+            13.91,
+            3.22,
+            14.17,
+            2.78,
+            14.17,
+            2.43,
+            13.91,
+            2.3,
+            13.5,
+            2.43,
+            13.09,
+            2.78,
+            12.83,
+            3.22,
+            12.83,
+            3.57,
+            13.09
+          ],
+          "closed": true
+        }
+      ]
+    },
+    {
+      "id": "emb3",
+      "name": "Mi\u015B \u2013 g\u0142owa",
+      "pieceId": "front",
+      "strokes": [
+        {
+          "stitch": "fill",
+          "color": "#8A5B3C",
+          "width": 1.5,
+          "points": [
+            4,
+            17,
+            3.9,
+            17.89,
+            3.6,
+            18.74,
+            3.13,
+            19.49,
+            2.49,
+            20.13,
+            1.74,
+            20.6,
+            0.89,
+            20.9,
+            0,
+            21,
+            -0.89,
+            20.9,
+            -1.74,
+            20.6,
+            -2.49,
+            20.13,
+            -3.13,
+            19.49,
+            -3.6,
+            18.74,
+            -3.9,
+            17.89,
+            -4,
+            17,
+            -3.9,
+            16.11,
+            -3.6,
+            15.26,
+            -3.13,
+            14.51,
+            -2.49,
+            13.87,
+            -1.74,
+            13.4,
+            -0.89,
+            13.1,
+            -0,
+            13,
+            0.89,
+            13.1,
+            1.74,
+            13.4,
+            2.49,
+            13.87,
+            3.13,
+            14.51,
+            3.6,
+            15.26,
+            3.9,
+            16.11
+          ],
+          "closed": true
+        }
+      ]
+    },
+    {
+      "id": "emb4",
+      "name": "Mi\u015B \u2013 pyszczek",
+      "pieceId": "front",
+      "strokes": [
+        {
+          "stitch": "fill",
+          "color": "#F3E3C7",
+          "width": 1.5,
+          "points": [
+            1.8,
+            18.6,
+            1.69,
+            19.22,
+            1.38,
+            19.76,
+            0.9,
+            20.16,
+            0.31,
+            20.37,
+            -0.31,
+            20.37,
+            -0.9,
+            20.16,
+            -1.38,
+            19.76,
+            -1.69,
+            19.22,
+            -1.8,
+            18.6,
+            -1.69,
+            17.98,
+            -1.38,
+            17.44,
+            -0.9,
+            17.04,
+            -0.31,
+            16.83,
+            0.31,
+            16.83,
+            0.9,
+            17.04,
+            1.38,
+            17.44,
+            1.69,
+            17.98
+          ],
+          "closed": true
+        }
+      ]
+    },
+    {
+      "id": "emb5",
+      "name": "Mi\u015B \u2013 oko",
+      "pieceId": "front",
+      "strokes": [
+        {
+          "stitch": "fill",
+          "color": "#3A2A20",
+          "width": 1.5,
+          "points": [
+            -1.25,
+            16,
+            -1.32,
+            16.21,
+            -1.49,
+            16.33,
+            -1.71,
+            16.33,
+            -1.88,
+            16.21,
+            -1.95,
+            16,
+            -1.88,
+            15.79,
+            -1.71,
+            15.67,
+            -1.49,
+            15.67,
+            -1.32,
+            15.79
+          ],
+          "closed": true
+        },
+        {
+          "stitch": "fill",
+          "color": "#3A2A20",
+          "width": 1.5,
+          "points": [
+            1.95,
+            16,
+            1.88,
+            16.21,
+            1.71,
+            16.33,
+            1.49,
+            16.33,
+            1.32,
+            16.21,
+            1.25,
+            16,
+            1.32,
+            15.79,
+            1.49,
+            15.67,
+            1.71,
+            15.67,
+            1.88,
+            15.79
+          ],
+          "closed": true
+        }
+      ]
+    },
+    {
+      "id": "emb6",
+      "name": "Mi\u015B \u2013 nos",
+      "pieceId": "front",
+      "strokes": [
+        {
+          "stitch": "fill",
+          "color": "#3A2A20",
+          "width": 1.5,
+          "points": [
+            -0.7,
+            17.7,
+            0.7,
+            17.7,
+            0,
+            18.6
+          ],
+          "closed": true
+        }
+      ]
+    },
+    {
+      "id": "emb7",
+      "name": "Mi\u015B \u2013 u\u015Bmiech",
+      "pieceId": "front",
+      "strokes": [
+        {
+          "stitch": "stem",
+          "color": "#3A2A20",
+          "width": 1,
+          "points": [
+            -0.8,
+            19.3,
+            -0.3,
+            19.6,
+            0,
+            19.2,
+            0.3,
+            19.6,
+            0.8,
+            19.3
+          ],
+          "closed": false
+        }
+      ]
+    }
+  ],
+  "seams": [
+    {
+      "id": "seam1",
+      "name": "Ramiona",
+      "pieceA": "front",
+      "edgeA": 1,
+      "pieceB": "back",
+      "edgeB": 1,
+      "moreA": [],
+      "moreB": [],
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam2",
+      "name": "Kaptur \u2013 g\u00F3ra",
+      "pieceA": "hood",
+      "edgeA": 3,
+      "pieceB": "hood",
+      "edgeB": 3,
+      "moreA": [],
+      "moreB": [],
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam3",
+      "name": "Kaptur \u2013 ty\u0142",
+      "pieceA": "hood",
+      "edgeA": 2,
+      "pieceB": "hood",
+      "edgeB": 2,
+      "moreA": [],
+      "moreB": [],
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam4",
+      "name": "Kaptur do dekoltu",
+      "pieceA": "hood",
+      "edgeA": 1,
+      "pieceB": "front",
+      "edgeB": 0,
+      "moreA": [],
+      "moreB": [
+        {
+          "piece": "back",
+          "edge": 0
+        }
+      ],
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam5",
+      "name": "R\u0119kawy \u2013 prz\u00F3d",
+      "pieceA": "sleeve",
+      "edgeA": 1,
+      "pieceB": "front",
+      "edgeB": 2,
+      "moreA": [],
+      "moreB": [],
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam6",
+      "name": "R\u0119kawy \u2013 ty\u0142",
+      "pieceA": "sleeve",
+      "edgeA": 0,
+      "pieceB": "back",
+      "edgeB": 2,
+      "moreA": [],
+      "moreB": [],
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam7",
+      "name": "Boki",
+      "pieceA": "front",
+      "edgeA": 3,
+      "pieceB": "back",
+      "edgeB": 3,
+      "moreA": [],
+      "moreB": [],
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam8",
+      "name": "Szew r\u0119kawa",
+      "pieceA": "sleeve",
+      "edgeA": 2,
+      "pieceB": "sleeve",
+      "edgeB": 4,
+      "moreA": [],
+      "moreB": [],
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam9",
+      "name": "Mankiet w obw\u00F3d",
+      "pieceA": "cuff",
+      "edgeA": 1,
+      "pieceB": "cuff",
+      "edgeB": 3,
+      "moreA": [],
+      "moreB": [],
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam10",
+      "name": "\u015Aci\u0105gacz do\u0142u w obw\u00F3d",
+      "pieceA": "band",
+      "edgeA": 1,
+      "pieceB": "band",
+      "edgeB": 3,
+      "moreA": [],
+      "moreB": [],
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam11",
+      "name": "Mankiety",
+      "pieceA": "cuff",
+      "edgeA": 0,
+      "pieceB": "sleeve",
+      "edgeB": 3,
+      "moreA": [],
+      "moreB": [],
+      "ease": "nadgarstek \u002B 0.5 - szerDo\u0142uR\u0119kawa",
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam12",
+      "name": "\u015Aci\u0105gacz do\u0142u",
+      "pieceA": "band",
+      "edgeA": 0,
+      "pieceB": "front",
+      "edgeB": 4,
+      "moreA": [],
+      "moreB": [
+        {
+          "piece": "back",
+          "edge": 4
+        }
+      ],
+      "ease": "-14%",
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    }
+  ],
+  "instructions": [
+    {
+      "title": "Krojenie",
+      "body": "1. Dres\u00F3wk\u0119 i jersey wypierz w 40\u00B0C \u2013 ubrania dzieci\u0119ce pierze si\u0119 cz\u0119sto i nie mog\u0105 si\u0119 potem skurczy\u0107.\n2. Z\u0142\u00F3\u017C dres\u00F3wk\u0119 wzd\u0142u\u017C praw\u0105 stron\u0105 do \u015Brodka. Prz\u00F3d i ty\u0142 przy\u0142\u00F3\u017C do z\u0142o\u017Cenia, r\u0119kawy i kaptur wytnij w parze, kiesze\u0144\n   z pojedynczej warstwy.\n3. Podszewk\u0119 kaptura wytnij z jerseyu w paski: dwie cz\u0119\u015Bci w lustrzanym odbiciu.\n4. \u015Aci\u0105gacz tnij tak, \u017Ceby rozci\u0105ga\u0142 si\u0119 **wzd\u0142u\u017C** pask\u00F3w.\n5. Zaznacz naci\u0119cia: szczyt g\u0142\u00F3wki, znaki na pachach (jedno to prz\u00F3d, dwa to ty\u0142), \u015Brodek przodu, po\u0142o\u017Cenie kieszeni.",
+      "pieces": [
+        "front",
+        "back",
+        "sleeve",
+        "hood",
+        "hoodLining",
+        "pocket",
+        "cuff",
+        "band"
+      ],
+      "seams": [],
+      "poses": {},
+      "figures": [
+        {
+          "kind": "cutting",
+          "caption": "Uk\u0142ad na dres\u00F3wce z\u0142o\u017Conej wzd\u0142u\u017C",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "materialId": "fleece"
+        },
+        {
+          "kind": "cutting",
+          "caption": "Podszewka kaptura",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "materialId": "lining"
+        },
+        {
+          "kind": "cutting",
+          "caption": "\u015Aci\u0105gacze",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "materialId": "rib"
+        },
+        {
+          "kind": "machine",
+          "caption": "",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "machine": {
+            "stitch": "overlock",
+            "length": 3,
+            "width": 4.5,
+            "needle": "80/12 stretch",
+            "foot": "standardowa",
+            "thread": "",
+            "notes": "Transport r\u00F3\u017Cnicowy 1,5"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Haft misia",
+      "body": "Haftuj **przed zszyciem bluzy**, kiedy prz\u00F3d le\u017Cy p\u0142asko.\n\n1. Pod\u0142\u00F3\u017C pod prz\u00F3d flizelin\u0119 zrywaln\u0105 i napnij w tamborku, nie rozci\u0105gaj\u0105c dres\u00F3wki.\n2. Zacznij od uszu i g\u0142owy (\u015Bcieg wype\u0142niaj\u0105cy), potem pyszczek, na ko\u0144cu oczy, nos i u\u015Bmiech.\n3. Oderwij flizelin\u0119 i zaprasuj haft od lewej strony na r\u0119czniku. Lew\u0105 stron\u0119 podklej mi\u0119kk\u0105 flizelin\u0105, \u017Ceby nitki nie drapa\u0142y.\n4. Nie masz hafciarki? Wytnij misia z filcu i naszyj g\u0119stym zygzakiem. Nie przyszywaj guzik\u00F3w zamiast oczu, dziecko mo\u017Ce je\n   odgry\u017A\u0107.",
+      "pieces": [
+        "front"
+      ],
+      "seams": [],
+      "poses": {},
+      "figures": [
+        {
+          "kind": "diagram",
+          "caption": "Po\u0142o\u017Cenie misia na przodzie",
+          "pieces": [
+            {
+              "pieceId": "front",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [],
+          "marks": [],
+          "pins": false
+        },
+        {
+          "kind": "machine",
+          "caption": "",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "machine": {
+            "stitch": "zigzag",
+            "length": 0.4,
+            "width": 2,
+            "needle": "80/12 haft",
+            "foot": "do haftu",
+            "thread": "",
+            "notes": "Flizelina zrywalna pod spodem"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Kiesze\u0144 kangurka",
+      "body": "1. Sko\u015Bne wej\u015Bcia podwi\u0144 na 2 cm i przestebnuj podw\u00F3jn\u0105 ig\u0142\u0105 1,5 cm od brzegu.\n2. G\u00F3r\u0119 i proste boki zaprasuj na 1 cm do lewej strony.\n3. Przypnij kiesze\u0144 na \u015Brodku przodu, dolnym brzegiem r\u00F3wno z do\u0142em przodu.\n4. Przyszyj g\u00F3r\u0119 i boki 2 mm od brzegu. Ko\u0144ce wej\u015B\u0107 wzmocnij ryglem. D\u00F3\u0142 przyfastryguj, zamknie go szew \u015Bci\u0105gacza.",
+      "pieces": [
+        "pocket",
+        "front"
+      ],
+      "seams": [],
+      "poses": {
+        "pocket": {
+          "x": 0,
+          "y": 0,
+          "z": 5,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "flipped": false
+        }
+      },
+      "figures": [
+        {
+          "kind": "diagram",
+          "caption": "Przyszycie g\u00F3ry i bok\u00F3w",
+          "pieces": [
+            {
+              "pieceId": "pocket",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "pocket",
+              "edge": 0,
+              "offset": -1,
+              "style": "edgestitch",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "pocket",
+              "edge": 2,
+              "offset": -1,
+              "style": "edgestitch",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "pocket",
+              "edge": 4,
+              "offset": -1,
+              "style": "edgestitch",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [],
+          "pins": false
+        }
+      ]
+    },
+    {
+      "title": "Ramiona, r\u0119kawy, boki",
+      "body": "1. Zszyj ramiona prawymi stronami do siebie, naddatki zaprasuj do ty\u0142u.\n2. Wszyj r\u0119kawy na p\u0142asko: szczyt g\u0142\u00F3wki do szwu ramienia, pojedyncze naci\u0119cie do przodu.\n3. Zszyj jednym szwem r\u0119kaw i bok, od nadgarstka do do\u0142u. Szwy pach maj\u0105 si\u0119 spotka\u0107.",
+      "pieces": [
+        "front",
+        "back",
+        "sleeve"
+      ],
+      "seams": [
+        "seam1",
+        "seam5",
+        "seam6",
+        "seam7",
+        "seam8"
+      ],
+      "poses": {},
+      "figures": [
+        {
+          "kind": "diagram",
+          "caption": "Ramiona prawymi stronami",
+          "pieces": [
+            {
+              "pieceId": "back",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "front",
+              "side": "wrong",
+              "alignTo": "back:1",
+              "edge": 1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "front",
+              "edge": 1,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [],
+          "pins": true
+        },
+        {
+          "kind": "diagram",
+          "caption": "R\u0119kaw do podkroju",
+          "pieces": [
+            {
+              "pieceId": "sleeve",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "front",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "sleeve",
+              "edge": 1,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "front",
+              "edge": 2,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [],
+          "pins": false
+        },
+        {
+          "kind": "diagram",
+          "caption": "Boki",
+          "pieces": [
+            {
+              "pieceId": "back",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "front",
+              "side": "wrong",
+              "alignTo": "back:3",
+              "edge": 3,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "front",
+              "edge": 3,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [],
+          "pins": true
+        }
+      ]
+    },
+    {
+      "title": "Kaptur z podszewk\u0105",
+      "body": "1. Zszyj szew \u015Brodkowy kaptura z dres\u00F3wki, od przodu przez czubek g\u0142owy do karku. To samo zr\u00F3b z podszewk\u0105.\n2. Na \u0142uku natnij naddatki co 2 cm i rozprasuj je na zwini\u0119tym r\u0119czniku.\n3. W\u0142\u00F3\u017C podszewk\u0119 w kaptur prawymi stronami do siebie, dopasuj szwy \u015Brodkowe i zszyj **brzeg wok\u00F3\u0142 twarzy**.\n4. Wywr\u00F3\u0107, zaprasuj tak, \u017Ceby podszewka schowa\u0142a si\u0119 1 mm pod dres\u00F3wk\u0119, i przestebnuj brzeg 2 cm od kraw\u0119dzi.\n5. Z\u0142\u00F3\u017C dolne brzegi kaptura i podszewki razem i przyfastryguj. Dalej traktuj je jak jedn\u0105 warstw\u0119.\n6. Przypnij kaptur do dekoltu prawymi stronami do siebie: szew kaptura na \u015Brodek ty\u0142u, przednie kraw\u0119dzie stykaj\u0105 si\u0119\n   na \u015Brodku przodu. Zszyj owerlokiem przez wszystkie warstwy.\n7. Na szew karku naszyj od \u015Brodka tasiemk\u0119 albo pasek jerseyu, \u017Ceby nie ociera\u0142 szyi.",
+      "pieces": [
+        "hood",
+        "hoodLining",
+        "front",
+        "back"
+      ],
+      "seams": [
+        "seam2",
+        "seam3",
+        "seam4"
+      ],
+      "poses": {
+        "hood": {
+          "x": 0,
+          "y": 0,
+          "z": 10,
+          "rotX": 0,
+          "rotY": -30,
+          "rotZ": 0,
+          "flipped": false
+        }
+      },
+      "figures": [
+        {
+          "kind": "diagram",
+          "caption": "Dwie cz\u0119\u015Bci kaptura",
+          "pieces": [
+            {
+              "pieceId": "hood",
+              "side": "wrong",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "hood",
+              "edge": 3,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "hood",
+              "edge": 3,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "hood",
+              "edge": 2,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "hood",
+              "edge": 2,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [
+            {
+              "type": "arrow",
+              "pieceId": "hood",
+              "x": 12.271732226144586,
+              "y": 4.68,
+              "x2": 12.271732226144586,
+              "y2": 4.68,
+              "text": ""
+            },
+            {
+              "type": "arrow",
+              "pieceId": "hood",
+              "x": 23.04346445228917,
+              "y": 19.78,
+              "x2": 23.04346445228917,
+              "y2": 19.78,
+              "text": ""
+            }
+          ],
+          "pins": false
+        },
+        {
+          "kind": "section",
+          "caption": "Brzeg kaptura: dres\u00F3wka i podszewka",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "section": "enclosed-edge"
+        },
+        {
+          "kind": "diagram",
+          "caption": "Kaptur do dekoltu",
+          "pieces": [
+            {
+              "pieceId": "hood",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "front",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "back",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "hood",
+              "edge": 1,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "front",
+              "edge": 0,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "back",
+              "edge": 0,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [],
+          "pins": false
+        }
+      ]
+    },
+    {
+      "title": "\u015Aci\u0105gacze",
+      "body": "1. Mankiety i \u015Bci\u0105gacz do\u0142u zszyj w obw\u00F3d, a potem z\u0142\u00F3\u017C wzd\u0142u\u017C lewymi stronami do \u015Brodka.\n2. \u015Aci\u0105gacz do\u0142u dziel\u0105 naci\u0119cia na \u0107wiartki. Podziel tak samo d\u00F3\u0142 bluzy: szwy boczne, \u015Brodek przodu, \u015Brodek ty\u0142u.\n3. Przypnij \u015Bci\u0105gacz do prawej strony bluzy, szwem przy szwie bocznym. Zszyj od strony \u015Bci\u0105gacza i **naci\u0105gaj tylko jego**.\n   Z\u0142ap dolny brzeg kieszeni.\n4. Mankiet na\u0142\u00F3\u017C na r\u0119kaw, szwem do szwu r\u0119kawa, i przyszyj tak samo. Wygodniej szy\u0107 od \u015Brodka r\u0119kawa.\n5. Naddatki zaprasuj w stron\u0119 bluzy i przestebnuj d\u00F3\u0142 podw\u00F3jn\u0105 ig\u0142\u0105.",
+      "pieces": [
+        "cuff",
+        "band",
+        "sleeve",
+        "front",
+        "back",
+        "pocket"
+      ],
+      "seams": [
+        "seam9",
+        "seam10",
+        "seam11",
+        "seam12"
+      ],
+      "poses": {},
+      "figures": [
+        {
+          "kind": "diagram",
+          "caption": "\u015Aci\u0105gacz z\u0142o\u017Cony na p\u00F3\u0142, do do\u0142u bluzy",
+          "pieces": [
+            {
+              "pieceId": "band",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "front",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "back",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "band",
+              "edge": 0,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "front",
+              "edge": 4,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "back",
+              "edge": 4,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [],
+          "pins": false
+        },
+        {
+          "kind": "section",
+          "caption": "\u015Aci\u0105gacz \u2013 przekr\u00F3j",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "section": "band-folded"
+        }
+      ]
+    }
+  ],
+  "images": [],
+  "threadColor": "#4E7F74",
+  "preview": {
+    "mannequin": "male",
+    "background": "#ECEFF3",
+    "hoodDown": false
+  }
+}

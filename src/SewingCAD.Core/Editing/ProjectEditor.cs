@@ -158,14 +158,12 @@ public static partial class ProjectEditor
         }
     }
 
+    /// <summary>Copies a piece with its notions and embroidery and puts it beside the original.</summary>
     public static Piece DuplicatePiece(Project p, string idOrName, string newName)
     {
-        var src = GetPiece(p, idOrName);
-        var copy = Serialization.CloneObject(src);
-        copy.Id = Piece.NewId();
+        if (string.IsNullOrWhiteSpace(newName)) throw new EditException(CoreText.T("Piece name is required"));
+        var copy = PastePiece(p, CopyPiece(p, idOrName));
         copy.Name = newName;
-        copy.LayoutX += 40;
-        p.Pieces.Add(copy);
         return copy;
     }
 

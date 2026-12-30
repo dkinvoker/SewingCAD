@@ -114,6 +114,8 @@ public partial class EditorViewModel
         }
         if (version != _checkVersion) return;
         Issues.Clear();
+        // a piece that is still being drawn is not wrong, it is not ready
+        found.RemoveAll(i => i.PieceId != null && i.PieceId == DrawnPieceId);
         foreach (var i in found) Issues.Add(new IssueRow(this, i));
         ShowFit(fit.Shown, fit.All);
         CheckDone = true;

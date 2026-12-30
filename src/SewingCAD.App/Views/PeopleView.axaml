@@ -10,7 +10,7 @@
       <DockPanel Margin="0,0,0,12">
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
           <Button Classes="primary" Name="SewButton" Content="{Binding SewText}" Command="{Binding SewCommand}" IsVisible="{Binding CanSew}" />
-          <Button Classes="secondary" Name="PeopleDoneButton" Content="{l:T PeopleClose}" Command="{Binding CloseCommand}" />
+          <Button Classes="primary" Name="PeopleDoneButton" Content="{l:T PeopleClose}" Command="{Binding CloseCommand}" />
         </StackPanel>
         <StackPanel Margin="0,0,16,0">
           <TextBlock Classes="h2" Text="{l:T MyMeasurements}" />

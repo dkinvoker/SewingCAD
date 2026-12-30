@@ -146,6 +146,9 @@ internal sealed class IdentifierNode(string name) : Expression
 
 internal sealed class UnaryNode(char op, Expression operand) : Expression
 {
+    public char Op => op;
+    public Expression Operand => operand;
+
     public override double Evaluate(IIdentifierResolver resolver)
     {
         var v = operand.Evaluate(resolver);
@@ -157,6 +160,10 @@ internal sealed class UnaryNode(char op, Expression operand) : Expression
 
 internal sealed class BinaryNode(char op, Expression left, Expression right) : Expression
 {
+    public char Op => op;
+    public Expression Left => left;
+    public Expression Right => right;
+
     public override double Evaluate(IIdentifierResolver resolver)
     {
         var a = left.Evaluate(resolver);
@@ -182,6 +189,9 @@ internal sealed class BinaryNode(char op, Expression left, Expression right) : E
 
 internal sealed class FunctionNode(string name, IReadOnlyList<Expression> args) : Expression
 {
+    public string Name => name;
+    public IReadOnlyList<Expression> Args => args;
+
     private const double Deg = Math.PI / 180.0;
 
     public override double Evaluate(IIdentifierResolver resolver)
