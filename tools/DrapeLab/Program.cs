@@ -131,6 +131,26 @@ if (mode == "final")
     Save(images, output);
 }
 
+if (mode == "close")
+{
+    // a detail through the public scene: close out id yaw,pitch,x,y,z,radius [yaw,pitch,...]... (y from the neck base)
+    var project = LoadProject(args[2]);
+    if (Environment.GetEnvironmentVariable("HOODDOWN") == "1") project.Preview.HoodDown = true;
+    var drape = GarmentDrape.GetOrSimulate(project);
+    Console.WriteLine($"{args[2]}: drape {drape.Milliseconds:0} ms");
+    if (Environment.GetEnvironmentVariable("SEAMLOG") == "1") foreach (var l in drape.Log) Console.WriteLine("  " + l);
+    var scene = GarmentScene.Build(project, drape);
+    var images = new List<RasterImage>();
+    foreach (var view in args.Skip(3))
+    {
+        var v = view.Split(',').Select(t => float.Parse(t, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+        var cam = new OrbitCamera { Target = new Vector3(v[2], (float)drape.Mannequin.Body.NeckBaseY + v[3], v[4]), Yaw = v[0], Pitch = v[1] };
+        cam.Distance = OrbitCamera.FitDistance(v[5], v[5], 0.9f, cam.FovY);
+        images.Add(SoftwareRenderer.Render(scene, cam, 480, 530));
+    }
+    Save(images, output);
+}
+
 // a sample id, or the path of a .swcad file
 static SewingCAD.Core.Model.Project LoadProject(string id) =>
     File.Exists(id) ? SewingCAD.Core.IO.ProjectSerializer.Load(id) : SampleLibrary.Load(id);
