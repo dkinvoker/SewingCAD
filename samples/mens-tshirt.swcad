@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 2,
   "summary": "Klasyczny T-shirt z dzianiny jersey z kr\u00F3tkim r\u0119kawem i \u015Bci\u0105gaczem przy dekolcie.",
-  "description": "# Koszulka T-shirt m\u0119ska\n\nPodstawowy, lu\u017Any T-shirt z **dzianiny bawe\u0142nianej jersey**. Dobry pierwszy projekt na maszynie\nz owerlokiem albo \u015Bciegiem elastycznym.\n\n## Materia\u0142y\n- jersey bawe\u0142niany 160\u2013180 g/m\u00B2, szeroko\u015B\u0107 150 cm,\n- \u015Bci\u0105gacz (rib) 20 \u00D7 50 cm na wyko\u0144czenie dekoltu,\n- nici poliestrowe w kolorze dzianiny, ig\u0142a do dzianin (stretch) 80.\n\n## Parametry\nWykr\u00F3j jest sparametryzowany: szeroko\u015B\u0107 wynika z obwodu klatki (\u0060q = klatka/4 \u002B 2.5\u0060), d\u0142ugo\u015B\u0107 z wzrostu,\na d\u0142ugo\u015B\u0107 \u015Bci\u0105gacza to 87% zmierzonego obwodu dekoltu. G\u0142\u00F3wka r\u0119kawa sama dopasowuje si\u0119 do podkroju pachy. Zmie\u0144 wymiary w zak\u0142adce *Wymiary* lub wybierz rozmiar S\u2013XL.\n\n\u003E Wskaz\u00F3wka: przy cienkiej dzianinie zwi\u0119ksz luz (\u0060luz\u0060) do 3 cm.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Jersey bawe\u0142niany (150 cm) | 1,1 m | 1,1 m | 1,1 m | 1,2 m |\n| \u015Aci\u0105gacz (150 cm) | 0,1 m | 0,1 m | 0,1 m | 0,1 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Koszulka T-shirt m\u0119ska\n\nPodstawowy, lu\u017Any T-shirt z **dzianiny bawe\u0142nianej jersey**. Dobry pierwszy projekt na maszynie\nz owerlokiem albo \u015Bciegiem elastycznym.\n\n## Materia\u0142y\n- jersey bawe\u0142niany 160\u2013180 g/m\u00B2, szeroko\u015B\u0107 150 cm,\n- \u015Bci\u0105gacz (rib) 20 \u00D7 50 cm na wyko\u0144czenie dekoltu,\n- nici poliestrowe w kolorze dzianiny, ig\u0142a do dzianin (stretch) 80.\n\n## Parametry\nWykr\u00F3j jest sparametryzowany: szeroko\u015B\u0107 wynika z obwodu klatki (\u0060q = klatka/4 \u002B 2.5\u0060), d\u0142ugo\u015B\u0107 z wzrostu,\na d\u0142ugo\u015B\u0107 \u015Bci\u0105gacza to 87% zmierzonego obwodu dekoltu. G\u0142\u00F3wka r\u0119kawa sama dopasowuje si\u0119 do podkroju pachy. Zmie\u0144 wymiary w zak\u0142adce *Wymiary* lub wybierz rozmiar S\u2013XL.\n\n\u003E Wskaz\u00F3wka: przy cienkiej dzianinie zwi\u0119ksz luz (\u0060luz\u0060) do 3 cm.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Jersey bawe\u0142niany (150 cm) | 1,1 m | 1,1 m | 1,1 m | 1,2 m |\n| \u015Aci\u0105gacz (150 cm) | 0,1 m | 0,1 m | 0,1 m | 0,1 m |\n| Flizelina (150 cm) | 0,1 m | 0,1 m | 0,1 m | 0,1 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -869,6 +869,100 @@
         "hidden": false,
         "folded": true
       }
+    },
+    {
+      "id": "shoulderTape",
+      "name": "Ta\u015Bma z flizeliny na ramiona",
+      "materialId": "fuse",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "0",
+      "notes": "",
+      "layoutX": 0,
+      "layoutY": 82.9,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "(front.NS.len)",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "B.x",
+          "y": "1",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "B.x/2",
+          "y": "C.y*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "B.x/2",
+          "y": "C.y*0.8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
     }
   ],
   "materials": [
@@ -894,6 +988,17 @@
       "width": 150,
       "cutFolded": false,
       "notes": "Rozci\u0105gliwo\u015B\u0107 min. 50%"
+    },
+    {
+      "id": "fuse",
+      "name": "Flizelina",
+      "fabric": "interfacing",
+      "color": "#FFFFFF",
+      "pattern": "none",
+      "gsm": 40,
+      "width": 150,
+      "cutFolded": false,
+      "notes": "Klejowa"
     }
   ],
   "accessories": [
@@ -1013,7 +1118,8 @@
         "front",
         "back",
         "sleeve",
-        "band"
+        "band",
+        "shoulderTape"
       ],
       "seams": [],
       "poses": {},
@@ -1026,6 +1132,15 @@
           "marks": [],
           "pins": false,
           "materialId": "jersey"
+        },
+        {
+          "kind": "cutting",
+          "caption": "Flizelina \u2013 bez naddatk\u00F3w",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "materialId": "fuse"
         }
       ]
     },

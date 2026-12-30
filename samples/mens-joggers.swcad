@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 2,
   "summary": "Wygodne joggery z dres\u00F3wki ze \u015Bci\u0105gaczami na dole nogawek i paskiem z gum\u0105.",
-  "description": "# Joggery\n\nSpodnie dresowe zw\u0119\u017Cane ku do\u0142owi, zako\u0144czone **\u015Bci\u0105gaczami**. Pasek z gum\u0105 i sznurkiem, kieszenie boczne.\n\n## Materia\u0142y\n- dres\u00F3wka 280 g/m\u00B2, \u015Bci\u0105gacz, guma 4 cm (obw\u00F3d talii minus 5 cm), sznurek 130 cm.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Dres\u00F3wka grafitowa (150 cm) | 1,4 m | 1,5 m | 1,8 m | 2,1 m |\n| \u015Aci\u0105gacz (150 cm) | 0,3 m | 0,3 m | 0,3 m | 0,3 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Joggery\n\nSpodnie dresowe zw\u0119\u017Cane ku do\u0142owi, zako\u0144czone **\u015Bci\u0105gaczami**. Pasek z gum\u0105 i sznurkiem, kieszenie boczne.\n\n## Materia\u0142y\n- dres\u00F3wka 280 g/m\u00B2, \u015Bci\u0105gacz, guma 3 cm (obw\u00F3d talii minus 5 cm), sznurek 130 cm, skrawek flizeliny pod dziurki.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Dres\u00F3wka grafitowa (150 cm) | 1,4 m | 1,5 m | 1,8 m | 2,1 m |\n| \u015Aci\u0105gacz (150 cm) | 0,3 m | 0,3 m | 0,3 m | 0,3 m |\n| Flizelina (150 cm) | 0,1 m | 0,1 m | 0,1 m | 0,1 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -343,7 +343,7 @@
           "from": "HI",
           "to": "KI",
           "isFold": false,
-          "label": "szew wewn."
+          "label": "szew wewn\u0119trzny"
         },
         {
           "kind": "Cubic",
@@ -352,7 +352,7 @@
           "control1": "ki",
           "control2": "kc",
           "isFold": false,
-          "label": "szew wewn."
+          "label": "szew wewn\u0119trzny"
         },
         {
           "kind": "Quadratic",
@@ -540,7 +540,7 @@
           "from": "HI",
           "to": "KI",
           "isFold": false,
-          "label": "szew wewn."
+          "label": "szew wewn\u0119trzny"
         },
         {
           "kind": "Cubic",
@@ -549,7 +549,7 @@
           "control1": "ki",
           "control2": "kc",
           "isFold": false,
-          "label": "szew wewn."
+          "label": "szew wewn\u0119trzny"
         },
         {
           "kind": "Quadratic",
@@ -917,6 +917,100 @@
         "hidden": false,
         "folded": false
       }
+    },
+    {
+      "id": "holeFuse",
+      "name": "Flizelina pod dziurki",
+      "materialId": "fuse",
+      "cutCount": 1,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "0",
+      "notes": "",
+      "layoutX": 60.4,
+      "layoutY": 113.6,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "8",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "B.x",
+          "y": "3",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "B.x/2",
+          "y": "C.y*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "B.x/2",
+          "y": "C.y*0.8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
     }
   ],
   "materials": [
@@ -942,6 +1036,17 @@
       "width": 150,
       "cutFolded": false,
       "notes": ""
+    },
+    {
+      "id": "fuse",
+      "name": "Flizelina",
+      "fabric": "interfacing",
+      "color": "#FFFFFF",
+      "pattern": "none",
+      "gsm": 40,
+      "width": 150,
+      "cutFolded": false,
+      "notes": "Klejowa"
     }
   ],
   "accessories": [
@@ -956,6 +1061,22 @@
       "y2": "16",
       "size": 0.7,
       "color": "#E6E6E6",
+      "finish": "fabric",
+      "count": 1,
+      "sets": 1,
+      "text": ""
+    },
+    {
+      "id": "acc2",
+      "type": "elastic",
+      "name": "Guma 3 cm",
+      "pieceId": "waistband",
+      "x": "0",
+      "y": "2.5",
+      "x2": "talia - 5",
+      "y2": "2.5",
+      "size": 3,
+      "color": "#F4F4F4",
       "finish": "fabric",
       "count": 1,
       "sets": 1,
@@ -1078,7 +1199,8 @@
         "back",
         "waistband",
         "cuff",
-        "pocket"
+        "pocket",
+        "holeFuse"
       ],
       "seams": [],
       "poses": {},
@@ -1108,6 +1230,15 @@
             "thread": "",
             "notes": "Transport r\u00F3\u017Cnicowy 1,5"
           }
+        },
+        {
+          "kind": "cutting",
+          "caption": "Flizelina \u2013 bez naddatk\u00F3w",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "materialId": "fuse"
         }
       ]
     },

@@ -344,7 +344,7 @@
           "from": "HI",
           "to": "KI",
           "isFold": false,
-          "label": "szew wewn."
+          "label": "szew wewn\u0119trzny"
         },
         {
           "kind": "Cubic",
@@ -353,7 +353,7 @@
           "control1": "ki",
           "control2": "kc",
           "isFold": false,
-          "label": "szew wewn."
+          "label": "szew wewn\u0119trzny"
         },
         {
           "kind": "Quadratic",
@@ -542,7 +542,7 @@
           "from": "HI",
           "to": "KI",
           "isFold": false,
-          "label": "szew wewn."
+          "label": "szew wewn\u0119trzny"
         },
         {
           "kind": "Cubic",
@@ -551,7 +551,7 @@
           "control1": "ki",
           "control2": "kc",
           "isFold": false,
-          "label": "szew wewn."
+          "label": "szew wewn\u0119trzny"
         },
         {
           "kind": "Quadratic",
@@ -617,6 +617,22 @@
       "count": 1,
       "sets": 1,
       "text": "ZZZ"
+    },
+    {
+      "id": "acc2",
+      "type": "elastic",
+      "name": "Guma 2,5 cm",
+      "pieceId": "front",
+      "x": "0",
+      "y": "2",
+      "x2": "talia - 4",
+      "y2": "2",
+      "size": 2.5,
+      "color": "#F4F4F4",
+      "finish": "fabric",
+      "count": 1,
+      "sets": 1,
+      "text": ""
     }
   ],
   "embroideries": [],

@@ -14,7 +14,7 @@ public sealed partial class SewingTools
     private static readonly string[] Patterns = ["none", "stripes", "checks", "dots", "herringbone"];
     private static readonly string[] Finishes = ["plastic", "metal", "wood", "horn", "pearl", "fabric", "leather"];
     private static readonly string[] Stitches = ["running", "backstitch", "satin", "chain", "stem", "cross", "french-knot", "fill"];
-    private static readonly string[] LinearNotions = [AccessoryTypes.Zipper, AccessoryTypes.Ribbon, AccessoryTypes.Fringe, AccessoryTypes.Lace, AccessoryTypes.Drawstring];
+    private static readonly string[] LinearNotions = [AccessoryTypes.Zipper, AccessoryTypes.Ribbon, AccessoryTypes.Fringe, AccessoryTypes.Lace, AccessoryTypes.Drawstring, AccessoryTypes.Elastic];
 
     /// <summary>Returns the allowed value as it is spelt in the project format.</summary>
     private static string OneOf(string value, string what, IEnumerable<string> allowed) =>

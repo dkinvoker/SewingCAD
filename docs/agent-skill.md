@@ -60,7 +60,7 @@ configuration into the agent's settings (`SewingCAD.exe --mcp`) and restart the 
 4. **Materials & notions**: `add_material` (fabric type, colour, print, g/m², width, `cutFolded` when the instructions fold the fabric; `foldLayout`
    `half` or `middle` = both selvedges to the middle – the text of the cutting step must say the same; `get_shopping_list` tells how
    the fabric is laid and when it is shorter opened flat), `set_piece_properties(materialId)`;
-   `add_accessory` for buttons (use `count` with x2/y2 to space them), zippers, rivets, patches, drawstrings, labels…
+   `add_accessory` for buttons (use `count` with x2/y2 to space them), zippers, rivets, patches, drawstrings, elastic, labels…
 5. **Seams**: `add_seam` for every seam with thread colour and topstitching rows; `moreA` / `moreB` continue a side on
    further edges (waistband to front + back), `ease` is an intended difference (cm or `-15%`). Draft bands and sleeve
    caps from edge lengths (`front.SH.len`). The answer compares the two lengths; correct a wrong seam with `update_seam`

@@ -268,9 +268,9 @@ public static partial class BookletExporter
         if (name.Length > 1 && !char.IsUpper(name[1])) name = char.ToLowerInvariant(name[0]) + name[1..];
         if (name.Length == 0) name = word;
         else if (!Says(type, word[..Math.Min(4, word.Length)]) && !(NameStems.TryGetValue(type, out var stems) && Says(stems))) parts.Add(word);
-        var textile = type is AccessoryTypes.Ribbon or AccessoryTypes.Fringe or AccessoryTypes.Lace or AccessoryTypes.Drawstring or AccessoryTypes.Label;
+        var textile = type is AccessoryTypes.Ribbon or AccessoryTypes.Fringe or AccessoryTypes.Lace or AccessoryTypes.Drawstring or AccessoryTypes.Label or AccessoryTypes.Elastic;
         if (!(textile && finish == "fabric") && !Says(finish) && !(NameStems.TryGetValue(finish, out var made) && Says(made))) parts.Add(Word(finish, pl));
-        parts.Add(type == AccessoryTypes.Zipper && size >= BillOfMaterials.ShopZipLength(0) ? pl ? $"długość {Number(size, pl)} cm" : $"{Number(size, pl)} cm long" : $"{Number(size, pl)} cm");
+        parts.Add(type == AccessoryTypes.Elastic || type == AccessoryTypes.Zipper && size >= BillOfMaterials.ShopZipLength(0) ? pl ? $"długość {Number(size, pl)} cm" : $"{Number(size, pl)} cm long" : $"{Number(size, pl)} cm");
         // a plural does not go with "7 ×" in Polish
         var plural = pl && quantity > 1 && PolishPlurals.Contains(name.Split(' ')[0]);
         return (plural ? $"{name} ({quantity} szt.), " : $"{quantity} × {name}, ") + string.Join(", ", parts);
@@ -279,7 +279,7 @@ public static partial class BookletExporter
     /// <summary>Beginnings of Polish words that name a type or a finish.</summary>
     private static readonly Dictionary<string, string[]> NameStems = new(StringComparer.Ordinal)
     {
-        ["zipper"] = ["zam"], ["ribbon"] = ["taśm", "wstążk", "paska", "pasek", "kokard", "gum", "elastic"], ["snap"] = ["nap", "zatrzask"], ["clip"] = ["zapin", "zapięc"],
+        ["zipper"] = ["zam"], ["elastic"] = ["gum", "elastic"], ["ribbon"] = ["taśm", "wstążk", "paska", "pasek", "kokard", "gum", "elastic"], ["snap"] = ["nap", "zatrzask"], ["clip"] = ["zapin", "zapięc"],
         ["rivet"] = ["nit", "przelot", "oczk"], ["buckle"] = ["klamr", "sprzącz"], ["patch"] = ["naszyw", "łat"], ["label"] = ["metk", "wszyw"],
         ["metal"] = ["metal"], ["wood"] = ["drew"], ["horn"] = ["róg", "rog"], ["pearl"] = ["perł"], ["leather"] = ["skór"], ["plastic"] = ["plast"],
         ["fabric"] = ["materiał", "tkanin"],
@@ -294,7 +294,7 @@ public static partial class BookletExporter
     {
         ["cotton"] = "bawełna", ["linen"] = "len", ["wool"] = "wełna", ["silk"] = "jedwab", ["jersey"] = "dżersej",
         ["fleece"] = "polar", ["leather"] = "skóra", ["corduroy"] = "sztruks", ["canvas"] = "płótno żaglowe",
-        ["flannel"] = "flanela", ["satin"] = "satyna", ["knit"] = "dzianina",
+        ["flannel"] = "flanela", ["satin"] = "satyna", ["knit"] = "dzianina", ["interfacing"] = "flizelina", ["elastic"] = "guma",
         ["button"] = "guzik", ["zipper"] = "zamek błyskawiczny", ["ribbon"] = "taśma", ["patch"] = "naszywka",
         ["snap"] = "napa", ["clip"] = "zapięcie", ["fringe"] = "frędzle", ["rivet"] = "nit", ["buckle"] = "sprzączka",
         ["drawstring"] = "sznurek", ["lace"] = "koronka", ["label"] = "metka",

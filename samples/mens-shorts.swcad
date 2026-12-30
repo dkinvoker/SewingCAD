@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 2,
   "summary": "Wakacyjne szorty z lnu z paskiem na gumie i sznurkiem oraz kieszeniami w szwach bocznych.",
-  "description": "# Szorty lniane\n\nPrzewiewne szorty z **lnu**, z paskiem na gumie i ozdobnym sznurkiem. Kieszenie ukryte w szwach bocznych.\n\n## Materia\u0142y\n- len 180 g/m\u00B2, guma 3,5 cm \u00D7 obw\u00F3d talii, sznurek 120 cm.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Len granatowy (150 cm) | 0,9 m | 0,9 m | 1,1 m | 1,3 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Szorty lniane\n\nPrzewiewne szorty z **lnu**, z paskiem na gumie i ozdobnym sznurkiem. Kieszenie ukryte w szwach bocznych.\n\n## Materia\u0142y\n- len 180 g/m\u00B2, guma 3 cm (obw\u00F3d talii minus 5 cm), sznurek 120 cm, skrawek flizeliny pod dziurki.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Len granatowy (150 cm) | 0,9 m | 0,9 m | 1,1 m | 1,3 m |\n| Flizelina (150 cm) | 0,1 m | 0,1 m | 0,1 m | 0,1 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -322,7 +322,7 @@
           "control1": "ki",
           "control2": "kc",
           "isFold": false,
-          "label": "szew wewn."
+          "label": "szew wewn\u0119trzny"
         },
         {
           "kind": "Quadratic",
@@ -493,7 +493,7 @@
           "control1": "ki",
           "control2": "kc",
           "isFold": false,
-          "label": "szew wewn."
+          "label": "szew wewn\u0119trzny"
         },
         {
           "kind": "Quadratic",
@@ -628,6 +628,100 @@
         "hidden": false,
         "folded": false
       }
+    },
+    {
+      "id": "holeFuse",
+      "name": "Flizelina pod dziurki",
+      "materialId": "fuse",
+      "cutCount": 1,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "0",
+      "notes": "",
+      "layoutX": 118,
+      "layoutY": 0,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "8",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "B.x",
+          "y": "3",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "B.x/2",
+          "y": "C.y*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "B.x/2",
+          "y": "C.y*0.8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
     }
   ],
   "materials": [
@@ -642,6 +736,17 @@
       "cutFolded": true,
       "foldLayout": "half",
       "notes": ""
+    },
+    {
+      "id": "fuse",
+      "name": "Flizelina",
+      "fabric": "interfacing",
+      "color": "#FFFFFF",
+      "pattern": "none",
+      "gsm": 40,
+      "width": 150,
+      "cutFolded": false,
+      "notes": "Klejowa"
     }
   ],
   "accessories": [
@@ -656,6 +761,22 @@
       "y2": "13",
       "size": 0.6,
       "color": "#F0EBDD",
+      "finish": "fabric",
+      "count": 1,
+      "sets": 1,
+      "text": ""
+    },
+    {
+      "id": "acc2",
+      "type": "elastic",
+      "name": "Guma 3 cm",
+      "pieceId": "front",
+      "x": "0",
+      "y": "2",
+      "x2": "talia - 5",
+      "y2": "2",
+      "size": 3,
+      "color": "#F4F4F4",
       "finish": "fabric",
       "count": 1,
       "sets": 1,
@@ -734,11 +855,12 @@
   "instructions": [
     {
       "title": "Krojenie i obrzucanie",
-      "body": "1. Len zdekatyzuj (pranie 40\u00B0C) \u2013 kurczy si\u0119 do 5% i po praniu jest przyjemnie mi\u0119kki.\n2. Z\u0142\u00F3\u017C wzd\u0142u\u017C, tnij prz\u00F3d, ty\u0142 i 4 worki kieszeni (dwie pary).\n3. Len mocno si\u0119 strz\u0119pi: **obrzu\u0107 wszystkie brzegi** owerlokiem lub zygzakiem od razu po wykrojeniu.",
+      "body": "1. Len wypierz w 40\u00B0C \u2013 kurczy si\u0119 do 5% i po praniu jest przyjemnie mi\u0119kki.\n2. Z\u0142\u00F3\u017C wzd\u0142u\u017C, tnij prz\u00F3d, ty\u0142 i 4 worki kieszeni (dwie pary).\n3. Len mocno si\u0119 strz\u0119pi: **obrzu\u0107 wszystkie brzegi** owerlokiem lub zygzakiem od razu po wykrojeniu.",
       "pieces": [
         "front",
         "back",
-        "pocket"
+        "pocket",
+        "holeFuse"
       ],
       "seams": [],
       "poses": {},
@@ -768,6 +890,15 @@
             "thread": "",
             "notes": "Len: \u017Celazko gor\u0105ce z par\u0105"
           }
+        },
+        {
+          "kind": "cutting",
+          "caption": "Flizelina \u2013 bez naddatk\u00F3w",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "materialId": "fuse"
         }
       ]
     },

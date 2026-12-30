@@ -56,7 +56,7 @@ you learn a stand collar and a placket without having to sew a yoke or cuffs.
 --- Pre-shrinking and cutting
 === 1. Wypierz len w 40°C i wyprasuj go **jeszcze wilgotny**. Kurczy się nawet o 5%, a po praniu mięknie.
 2. Rozłóż len **w jednej warstwie**, prawą stroną do góry. Przód i tył odrysuj w całości: najpierw jedną połowę, potem
-   odwróć wykrój wzdłuż linii środka i dorysuj drugą. Rękawy odrysuj dwa razy, drugi w lustrzanym odbiciu.
+   odbij wykrój lustrzanie względem linii środka i dorysuj drugą. Rękawy odrysuj dwa razy, drugi w lustrzanym odbiciu.
 3. Nacięciami zaznacz środek główki, środki dekoltu i **początek rozporków** na bokach.
 4. Fastrygą zaznacz linię rozcięcia na środku przodu. Na razie jej nie tnij.
 5. Naprasuj flizelinę na wierzchnią stójkę, obie listwy i pasek 4 cm pod linią rozcięcia.
@@ -1135,7 +1135,7 @@ the ribbing holds up the extra.
 1. Podłóż pod przód flizelinę zrywalną i napnij w tamborku, nie rozciągając dresówki.
 2. Zacznij od uszu i głowy (ścieg wypełniający), potem pyszczek, na końcu oczy, nos i uśmiech.
 3. Oderwij flizelinę i zaprasuj haft od lewej strony na ręczniku. Lewą stronę podklej miękką flizeliną, żeby nitki nie drapały.
-4. Nie masz hafciarki? Wytnij misia z filcu i naszyj gęstym zygzakiem. Nie przyszywaj guzików zamiast oczu, dziecko może je
+4. Nie masz hafciarki? Wytnij misia z filcu i naszyj gęstym zygzakiem. Nie używaj guzików zamiast oczu – dziecko może je
    odgryźć.
 --- Embroider **before making up the hoodie**, while the front lies flat.
 

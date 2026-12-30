@@ -41,7 +41,7 @@ i ostatnich projektów łączą się, a niezapisana praca działającego okna ni
 ![Edytor wykroju](images/pl-pattern.png)
 
 - **Lewy panel** – zakładki *Elementy, Wymiary, Materiały, Dodatki, Szwy*.
-- **Środek** – kanwa. Kółko myszy: zoom, środkowy lub prawy przycisk, Spacja albo Alt + przeciąganie: przesuwanie,
+- **Środek** – kanwa. Kółko myszy: zoom, środkowy lub prawy przycisk, Spacja albo Alt + przeciąganie (poza uchwytami krzywych): przesuwanie,
   przycisk dopasowania (F): cały wykrój. Na dole kanwy jednowierszowa podpowiedź mówi, co robi wybrane narzędzie;
   przycisk **?** obok ją chowa i pokazuje (program to zapamiętuje), a po najechaniu na niego widać całą treść.
   Narzędzia i przyciski mają ikony – nazwa i skrót pojawiają się po najechaniu. W menu **Widok** włączysz nazwy
@@ -125,10 +125,10 @@ w pionie lub poziomie. Zdjęcie przesuwasz myszą, a za narożnik obracasz. Gdy 
 piórem (P). Zdjęcie zapisuje się w projekcie, ale się nie drukuje; ukryjesz je w menu *Widok*.
 
 ### Formuły
-Każda współrzędna punktu to formuła, np. `waist/4 + 2`, `NS.x + shoulder`, `max(chest, hip)/4`, `back.A.y`
+Każda współrzędna punktu to formuła, np. `talia/4 + 2`, `NS.x + ramię`, `max(klatka; biodra)/4`, `Tył.A.y`
 (punkt z innego elementu), `front.SH.len` (długość krawędzi, która zaczyna się w punkcie SH – np. do dopasowania
 rękawa albo kołnierza). Przeciągnięcie punktu myszą **poprawia formułę** (dodaje przesunięcie), nie zamienia jej
-na liczbę. Krawędź może być linią, krzywą Béziera (punkty kontrolne) lub **złożeniem**; może mieć własny naddatek
+na liczbę. Krawędź może być linią, krzywą z uchwytami (krzywa Béziera) lub **złożeniem**; może mieć własny naddatek
 (np. 3 cm na podwinięcie dołu). Punkty pomocnicze (kontrolne) nie są drukowane.
 Ułamki możesz pisać z przecinkiem (`2,5`). Argumenty funkcji rozdzielaj średnikiem: `max(2,5; 3)` – bez średnika
 `max(2,5)` oznacza dwie liczby, 2 i 5, a `min(talia; 2,5)` albo `min(talia, 2,5)` – talię i 2,5. Pole z formułą, której nie da się obliczyć, ma czerwoną ramkę; po najechaniu
@@ -156,12 +156,14 @@ potrzebne i kliknij *Dodaj rozmiary*; bez zaznaczenia dodasz całą tabelę. Roz
 ![Materiały](images/pl-materials.png)
 
 - **Materiały**: rodzaj tkaniny (bawełna, denim, len, wełna, tweed, jedwab, dzianina…), kolor, wzór (paski, krata,
-  groszki, jodełka) i gramatura g/m². Na dole panelu widać szacunkowe zużycie tkaniny, a *Kopiuj listę zakupów* kopiuje tkaniny, dodatki i nici jako
+  kropki, jodełka) i gramatura g/m². Rodzaj **Flizelina** służy do flizeliny: jej elementy trafiają na osobny plan krojenia i na listę zakupów. Na dole panelu widać szacunkowe zużycie tkaniny, a *Kopiuj listę zakupów* kopiuje tkaniny, dodatki i nici jako
   tekst. *Skurcz %* (domyślnie 0) wydłuża odpowiednio długość do kupienia.
-- **Dodatki**: guziki, zamki, wstążki, naszywki, napy, nity, klamry, sznurki, koronki, frędzle, metki – z kolorem
+- **Dodatki**: guziki, zamki, wstążki, naszywki, napy, nity, klamry, sznurki, koronki, frędzle, metki, guma – z kolorem
   i wykończeniem (plastik, metal, drewno, róg, masa perłowa…). Pozycje też mogą być formułami; guziki rozkładasz
   równomiernie podając drugi punkt i liczbę. Wstążka narysowana poza krawędź elementu staje się w podglądzie 3D paskiem:
   para skierowana w górę łączy się za szyją, para skierowana na boki jest zawiązana z tyłu.
+  **Guma** biegnie od punktu do punktu: ta odległość to długość do ucięcia (formuła, np. `talia - 5`), a szerokość
+  wpisz w nazwie – obie trafią na listę zakupów.
 - **Szwy**: wybierz narzędzie *Szew* (S) i kliknij na wykroju dwie krawędzie, które mają być zszyte. Przed drugim
   kliknięciem widać przy kursorze, czy długości pasują. Jeśli szew biegnie po kilku krawędziach (pasek wszyty do przodu
   i tyłu), dołóż je klikając z Shiftem. Dwa kliknięcia w tę samą krawędź zszywają ją z lustrzanym odbiciem. Na liście
@@ -215,7 +217,7 @@ Jeśli szyjesz coś, czego się nie nosi, w karcie *Opis* ustaw **Co szyjesz →
 rzecz samodzielnie, bez manekina: element krojony 2× staje się przodem i tyłem, program zszywa **dokładnie szwy
 z listy** (górny brzeg torby zostaje otwarty), wypełnia kształt jak torbę z papierem w środku albo poduszkę z wkładem
 i stawia go na podłodze. Szew między tą samą krawędzią łączy przód z tyłem; szew między dwiema krawędziami jednego
-elementu zamyka go (np. narożniki dna torby). Uchwytom ustaw region 3D **Uchwyt** i *Przesunięcie* (odległość końców
+elementu zamyka go (np. narożniki dna torby). Uchwytom ustaw w *Położeniu na manekinie (3D)* część ciała **Uchwyt / pasek** i *Przesunięcie* (odległość końców
 od środka, w cm) – staną łukiem nad górnym brzegiem. Element niezszyty z niczym (koc, podkładka) leży płasko.
 
 ## 6. Instrukcja szycia
@@ -247,7 +249,7 @@ Zakładka **Opis** to dłuższy, sformatowany opis projektu.
   z linią szycia, kierunkiem szycia i szpilkami; każdy element możesz obrócić, odwrócić, oznaczyć flizeliną,
 - *Przekrój* – 18 przekrojów szwów i wykończeń (szew francuski, zakładkowy, podwinięcie podwójne, lamówka…),
 - *Ustawienia maszyny* – ścieg, długość, szerokość, igła, stopka, uwagi,
-- *Układ krojenia* i *Zdjęcie / obrazek* (JPEG, PNG – np. zdjęcie zszywania).
+- *Plan krojenia* i *Zdjęcie / obrazek* (JPEG, PNG – np. zdjęcie zszywania).
 Prawa kolumna pokazuje krok tak, jak wydrukuje się w książeczce (*Eksport → Książeczka PDF*). Wszystkie przykładowe
 projekty mają takie instrukcje.
 

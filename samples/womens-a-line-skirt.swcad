@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 2,
   "summary": "Sp\u00F3dnica w kszta\u0142cie litery A z we\u0142ny, z paskiem i krytym zamkiem w boku.",
-  "description": "# Sp\u00F3dnica trapezowa\n\nKlasyczna sp\u00F3dnica **w linii A** \u2013 dopasowana w talii, rozszerzona ku do\u0142owi. Szyta z we\u0142ny garniturowej,\nz krytym zamkiem w lewym boku i paskiem na guzik.\n\n## Materia\u0142y\n- we\u0142na 260 g/m\u00B2, kryty zamek 20 cm, guzik, flizelina do paska.\n\n## Parametry\n\u0060rozkloszowanie\u0060 okre\u015Bla poszerzenie do\u0142u w ka\u017Cdym boku, \u0060d\u0142Sp\u00F3dnicy\u0060 d\u0142ugo\u015B\u0107 od talii.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | 36 | 38 | 40 | 42 |\n|---|---|---|---|---|\n| We\u0142na butelkowa ziele\u0144 (150 cm) | 0,8 m | 0,8 m | 0,8 m | 0,8 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Sp\u00F3dnica trapezowa\n\nKlasyczna sp\u00F3dnica **w linii A** \u2013 dopasowana w talii, rozszerzona ku do\u0142owi. Szyta z we\u0142ny garniturowej,\nz krytym zamkiem w lewym boku i paskiem na guzik.\n\n## Materia\u0142y\n- we\u0142na 260 g/m\u00B2, kryty zamek 20 cm, guzik, flizelina do paska.\n\n## Parametry\n\u0060rozkloszowanie\u0060 okre\u015Bla poszerzenie do\u0142u w ka\u017Cdym boku, \u0060d\u0142Sp\u00F3dnicy\u0060 d\u0142ugo\u015B\u0107 od talii.\n\n## Ile materia\u0142u kupi\u0107\n| Rozmiar | We\u0142na butelkowa ziele\u0144 (150 cm) | Flizelina (150 cm) |\n|---|---|---|\n| 34 | 0,8 m | 0,1 m |\n| 36 | 0,8 m | 0,1 m |\n| 38 | 0,8 m | 0,1 m |\n| 40 | 0,8 m | 0,1 m |\n| 42 | 0,8 m | 0,1 m |\n| 44 | 0,8 m | 0,1 m |\n| 46 | 1,4 m | 0,1 m |\n| 48 | 1,4 m | 0,1 m |\n| 50 | 1,4 m | 0,1 m |\n| 52 | 1,4 m | 0,1 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -104,6 +104,26 @@
   ],
   "profiles": [
     {
+      "name": "34",
+      "values": {
+        "wzrost": 162,
+        "klatka": 80,
+        "talia": 64,
+        "biodra": 88,
+        "szyja": 33,
+        "rami\u0119": 12.4,
+        "szeroko\u015B\u0107Plec\u00F3w": 33.3,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 40.1,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 56.5,
+        "obw\u00F3dRamienia": 25,
+        "nadgarstek": 15.1,
+        "d\u0142ugo\u015B\u0107Nogi": 75,
+        "udo": 50,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 24.8,
+        "g\u0142owa": 54.2
+      }
+    },
+    {
       "name": "36",
       "values": {
         "wzrost": 164,
@@ -181,6 +201,106 @@
         "udo": 58,
         "g\u0142\u0119boko\u015B\u0107Siedzenia": 26.4,
         "g\u0142owa": 55.3
+      }
+    },
+    {
+      "name": "44",
+      "values": {
+        "wzrost": 171,
+        "klatka": 100,
+        "talia": 84,
+        "biodra": 108,
+        "szyja": 38,
+        "rami\u0119": 13.4,
+        "szeroko\u015B\u0107Plec\u00F3w": 37,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 41.6,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 58.8,
+        "obw\u00F3dRamienia": 30.2,
+        "nadgarstek": 16.6,
+        "d\u0142ugo\u015B\u0107Nogi": 77.2,
+        "udo": 60,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 26.9,
+        "g\u0142owa": 55.6
+      }
+    },
+    {
+      "name": "46",
+      "values": {
+        "wzrost": 171.5,
+        "klatka": 104,
+        "talia": 88.5,
+        "biodra": 112,
+        "szyja": 39,
+        "rami\u0119": 13.6,
+        "szeroko\u015B\u0107Plec\u00F3w": 38,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 41.9,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 59,
+        "obw\u00F3dRamienia": 31.5,
+        "nadgarstek": 17,
+        "d\u0142ugo\u015B\u0107Nogi": 77.3,
+        "udo": 62,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 27.5,
+        "g\u0142owa": 55.9
+      }
+    },
+    {
+      "name": "48",
+      "values": {
+        "wzrost": 172,
+        "klatka": 110,
+        "talia": 94.5,
+        "biodra": 117,
+        "szyja": 40.3,
+        "rami\u0119": 13.8,
+        "szeroko\u015B\u0107Plec\u00F3w": 39.5,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 42.2,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 59.2,
+        "obw\u00F3dRamienia": 33.4,
+        "nadgarstek": 17.5,
+        "d\u0142ugo\u015B\u0107Nogi": 77.3,
+        "udo": 64.8,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 28.3,
+        "g\u0142owa": 56.2
+      }
+    },
+    {
+      "name": "50",
+      "values": {
+        "wzrost": 172,
+        "klatka": 116,
+        "talia": 101,
+        "biodra": 122,
+        "szyja": 41.6,
+        "rami\u0119": 14,
+        "szeroko\u015B\u0107Plec\u00F3w": 41,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 42.5,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 59.4,
+        "obw\u00F3dRamienia": 35.3,
+        "nadgarstek": 18,
+        "d\u0142ugo\u015B\u0107Nogi": 77.2,
+        "udo": 67.5,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 29.1,
+        "g\u0142owa": 56.5
+      }
+    },
+    {
+      "name": "52",
+      "values": {
+        "wzrost": 172,
+        "klatka": 122,
+        "talia": 107.5,
+        "biodra": 127,
+        "szyja": 43,
+        "rami\u0119": 14.2,
+        "szeroko\u015B\u0107Plec\u00F3w": 42.5,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 42.8,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 59.5,
+        "obw\u00F3dRamienia": 37.2,
+        "nadgarstek": 18.5,
+        "d\u0142ugo\u015B\u0107Nogi": 77,
+        "udo": 70,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 30,
+        "g\u0142owa": 56.8
       }
     }
   ],
@@ -634,6 +754,100 @@
         "hidden": false,
         "folded": true
       }
+    },
+    {
+      "id": "bandFuse",
+      "name": "Flizelina paska",
+      "materialId": "fuse",
+      "cutCount": 1,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "0",
+      "notes": "",
+      "layoutX": 0,
+      "layoutY": 70.9,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "waistband.B.x",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "B.x",
+          "y": "3.5",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "B.x/2",
+          "y": "C.y*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "B.x/2",
+          "y": "C.y*0.8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
     }
   ],
   "materials": [
@@ -647,6 +861,17 @@
       "width": 150,
       "cutFolded": false,
       "notes": ""
+    },
+    {
+      "id": "fuse",
+      "name": "Flizelina",
+      "fabric": "interfacing",
+      "color": "#FFFFFF",
+      "pattern": "none",
+      "gsm": 40,
+      "width": 150,
+      "cutFolded": false,
+      "notes": "Klejowa"
     }
   ],
   "accessories": [
@@ -731,11 +956,12 @@
   "instructions": [
     {
       "title": "Krojenie i dekatyzacja",
-      "body": "1. We\u0142n\u0119 **zdekatyzuj par\u0105**: roz\u0142\u00F3\u017C na desce, przy\u0142\u00F3\u017C mokr\u0105 zaparzaczk\u0119 i paruj centymetr po centymetrze,\n   nie dociskaj\u0105c \u017Celazka. Zostaw do wyschni\u0119cia na p\u0142asko.\n2. Roz\u0142\u00F3\u017C we\u0142n\u0119 **w jednej warstwie**, praw\u0105 stron\u0105 do g\u00F3ry. Prz\u00F3d i ty\u0142 odrysuj w ca\u0142o\u015Bci: najpierw jedn\u0105 po\u0142ow\u0119,\n   potem odwr\u00F3\u0107 wykr\u00F3j wzd\u0142u\u017C linii \u015Brodka i dorysuj drug\u0105. Obie cz\u0119\u015Bci mieszcz\u0105 si\u0119 obok siebie.\n3. Zaznacz zaszewki fastryg\u0105 odznaczaj\u0105c\u0105 (*tailor\u0027s tacks*) \u2013 kreda na we\u0142nie \u0142atwo si\u0119 \u015Bciera.\n4. Obrzu\u0107 boki i d\u00F3\u0142 owerlokiem.",
+      "body": "1. We\u0142n\u0119 **zdekatyzuj par\u0105**: roz\u0142\u00F3\u017C na desce, przy\u0142\u00F3\u017C mokr\u0105 zaparzaczk\u0119 i paruj centymetr po centymetrze,\n   nie dociskaj\u0105c \u017Celazka. Zostaw do wyschni\u0119cia na p\u0142asko.\n2. Roz\u0142\u00F3\u017C we\u0142n\u0119 **w jednej warstwie**, praw\u0105 stron\u0105 do g\u00F3ry. Prz\u00F3d i ty\u0142 odrysuj w ca\u0142o\u015Bci: najpierw jedn\u0105 po\u0142ow\u0119,\n   potem odbij wykr\u00F3j lustrzanie wzgl\u0119dem linii \u015Brodka i dorysuj drug\u0105. Do rozmiaru 44 obie cz\u0119\u015Bci mieszcz\u0105 si\u0119 obok siebie, od 46 u\u0142\u00F3\u017C je jedna pod drug\u0105.\n3. Zaznacz zaszewki fastryg\u0105 odznaczaj\u0105c\u0105 \u2013 kreda na we\u0142nie \u0142atwo si\u0119 \u015Bciera.\n4. Obrzu\u0107 boki i d\u00F3\u0142 owerlokiem.",
       "pieces": [
         "front",
         "back",
-        "waistband"
+        "waistband",
+        "bandFuse"
       ],
       "seams": [],
       "poses": {},
@@ -765,6 +991,15 @@
             "thread": "",
             "notes": "Do zamka krytego \u2013 stopka do zamk\u00F3w krytych"
           }
+        },
+        {
+          "kind": "cutting",
+          "caption": "Flizelina \u2013 bez naddatk\u00F3w",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "materialId": "fuse"
         }
       ]
     },
@@ -906,7 +1141,7 @@
     },
     {
       "title": "Pasek",
-      "body": "1. Na po\u0142ow\u0119 paska naprasuj flizelin\u0119.\n2. Przyszyj pasek do talii prawymi stronami, z zak\u0142adk\u0105 3 cm na guzik na ko\u0144cu przy zamku.\n3. Z\u0142\u00F3\u017C pasek wzd\u0142u\u017C prawymi stronami, zszyj kr\u00F3tkie ko\u0144ce, przytnij rogi, wywr\u00F3\u0107.\n4. Podwi\u0144 wolny brzeg paska, zakryj szew i przyszyj r\u0119cznie \u015Bciegiem krytym lub od prawej \u201Ew szew\u201D\n   (*stitch in the ditch*).\n5. Wykonaj dziurk\u0119 w zak\u0142adce, przyszyj guzik z rogu.",
+      "body": "1. Na po\u0142ow\u0119 paska naprasuj flizelin\u0119.\n2. Przyszyj pasek do talii prawymi stronami, z zak\u0142adk\u0105 3 cm na guzik na ko\u0144cu przy zamku.\n3. Z\u0142\u00F3\u017C pasek na p\u00F3\u0142 wzd\u0142u\u017C, prawymi stronami do siebie, zszyj kr\u00F3tkie ko\u0144ce, przytnij rogi, wywr\u00F3\u0107.\n4. Podwi\u0144 wolny brzeg paska, zakryj szew i przyszyj r\u0119cznie \u015Bciegiem krytym lub od prawej \u201Ew szew\u201D.\n5. Wykonaj dziurk\u0119 w zak\u0142adce, przyszyj guzik z rogu.",
       "pieces": [
         "waistband",
         "front",

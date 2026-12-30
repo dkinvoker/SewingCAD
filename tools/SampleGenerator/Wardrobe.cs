@@ -33,7 +33,7 @@ public static partial class Samples
             """);
         Mat(p, "gabardine", "Gabardyna bordowa", FabricTypes.Wool, "#7A2B3A", 240, folded: true);
         Mat(p, "pocketing", "Kieszeniówka", FabricTypes.Cotton, "#E8E2D4", 110);
-        Mat(p, "fuse", "Flizelina", FabricTypes.Cotton, "#FFFFFF", 40, width: 90, notes: "Klejowa, do paska");
+        Mat(p, "fuse", "Flizelina", FabricTypes.Interfacing, "#FFFFFF", 40, width: 90, notes: "Klejowa, do paska");
         p.ThreadColor = "#7A2B3A";
         Sizes(p, "34", "36", "38", "40", "42", "44", "46", "48", "50", "52");
         Vars(p,
@@ -244,8 +244,7 @@ public static partial class Samples
         band.Pt("F1", "0", "C.y/2", true).Pt("F2", "B.x", "C.y/2", true).Line("F1", "F2", "linia złamania")
             .Pt("N1", "B.x/4", "C.y", true).Pt("N2", "B.x/2", "C.y", true).Pt("N3", "B.x*0.75", "C.y", true).Notch("N1", "N2", "N3");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Label, back.Id, "W0.x + 1", "1.5", size: 2.5, color: "#C9CEDC", finish: "fabric", name: "Metka", text: "SC");
-        ProjectEditor.AddAccessory(p, AccessoryTypes.Ribbon, band.Id, "0", "4.25", "waist - 8", "4.25", size: 3, color: "#2B3350", finish: "fabric",
-            name: "Guma do pasa (obwód talii minus 8 cm)");
+        Elastic(p, band, "Guma 3 cm do pasa", 3, "0", "4.25", "waist - 8", "4.25");
         var s1 = SewMany(p, "Boki", [(front, "WS"), (front, "H"), (front, "KO")], [(back, "WS"), (back, "H"), (back, "KO")]);
         var s2 = SewMany(p, "Szew wewnętrzny", [(front, "HI"), (front, "KI")], [(back, "HI"), (back, "KI")]);
         var s3 = Sew(p, front, "CX", front, "CX", "Krok przodu");
@@ -447,6 +446,8 @@ public static partial class Samples
             """, [skirtFront, skirtBack, sleeve])
             .Section(SectionTypes.SingleFoldHem, "Podwinięcie podwójną igłą")
             .Stitched("Linia stebnowania dołu", skirtFront, "right", StitchStyles.TwinNeedle, "HM");
+        Elastic(p, skirtFront, "Guma przezroczysta 6 mm – talia", 0.6, "0", "promPrzodu", "waist", "promPrzodu");
+        Elastic(p, front, "Guma przezroczysta 6 mm – ramiona", 0.6, "front.NS.x", "front.NS.y", "front.SH.x", "front.SH.y").Sets = 2;
         return p;
     }
 
@@ -564,7 +565,7 @@ public static partial class Samples
             1. Podłóż pod przód flizelinę zrywalną i napnij w tamborku, nie rozciągając dresówki.
             2. Zacznij od uszu i głowy (ścieg wypełniający), potem pyszczek, na końcu oczy, nos i uśmiech.
             3. Oderwij flizelinę i zaprasuj haft od lewej strony na ręczniku. Lewą stronę podklej miękką flizeliną, żeby nitki nie drapały.
-            4. Nie masz hafciarki? Wytnij misia z filcu i naszyj gęstym zygzakiem. Nie przyszywaj guzików zamiast oczu, dziecko może je
+            4. Nie masz hafciarki? Wytnij misia z filcu i naszyj gęstym zygzakiem. Nie używaj guzików zamiast oczu – dziecko może je
                odgryźć.
             """, [front])
             .Flat("Położenie misia na przodzie", (front, "right"))
@@ -609,6 +610,7 @@ public static partial class Samples
             """, [cuff, band, sleeve, front, back, pocket], [cuffRing, bandRing, cf, bd])
             .Seam(p, bd, "Ściągacz złożony na pół, do dołu bluzy")
             .Section(SectionTypes.FoldedBand, "Ściągacz – przekrój");
+        Interfacing(p, FuseStrip(p, "embroideryFuse", "Flizelina pod haft", "14", "14"));
         return p;
     }
 }

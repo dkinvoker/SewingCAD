@@ -81,7 +81,7 @@ public static class CoreText
         ["Side seams"] = "Boki",
         ["front"] = "przód",
         ["back"] = "tył",
-        ["Sizes without their own value (the default is used): {0}"] = "Rozmiar nie ma własnej wartości (użyto domyślnej): {0}",
+        ["Sizes without their own value (the default is used): {0}"] = "Rozmiary bez własnej wartości (użyto domyślnej): {0}",
         ["{0}: the seam allowances overlap at the slit – the piece can only be cut with narrower ones (open the slit wider or join the piece from two parts)"] =
             "{0}: naddatki na szew nachodzą na siebie przy rozcięciu – element da się wyciąć tylko z węższymi (rozsuń rozcięcie albo zszyj element z dwóch części)",
         ["{0}: the slit is narrower than its seam allowances. The cutting line runs along its middle: finish it with a facing or binding and set the allowance of its edges to 0, or open the slit wider"] =
@@ -90,7 +90,7 @@ public static class CoreText
             "{0}: powyżej kroku przodu nie zszywa się z tyłem. Zrób dwa szwy: oba przody ze sobą i oba tyły ze sobą (każda krawędź ze swoim odbiciem)",
         ["{0}: the outline crosses itself"] = "{0}: kontur przecina sam siebie",
         ["{0} is wider ({1:0} cm) than the fabric {2} ({3:0} cm)"] = "{0} jest szerszy ({1:0} cm) niż tkanina {2} ({3:0} cm)",
-        ["{0} – used in {1} places: {2}"] = "{0} – liczba miejsc: {1} ({2})",
+        ["{0} – used in {1} places: {2}"] = "{0} – występuje w {1} miejscach: {2}",
         ["{0} must be greater than zero"] = "{0}: podaj wartość większą od zera",
         ["{0}: {1:0.##} cm is unusual (typically {2}–{3} cm)"] = "{0}: {1:0.##} cm to nietypowa wartość (zwykle {2}–{3} cm)",
         ["{0}: {1:0.##} cm is far too much"] = "{0}: {1:0.##} cm to o wiele za dużo",
@@ -160,7 +160,7 @@ public static class CoreText
         ["cap front"] = "główka przód",
         ["underarm seam"] = "szew rękawa",
         ["waist"] = "talia",
-        ["inseam"] = "szew wewn.",
+        ["inseam"] = "szew wewnętrzny",
         ["back crotch"] = "krok tył",
         ["front crotch"] = "krok przód",
         ["hem"] = "dół",

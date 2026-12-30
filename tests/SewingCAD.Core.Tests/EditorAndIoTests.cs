@@ -329,7 +329,7 @@ public class EditorAndIoTests
         var bytes = doc.ToBytes();
         Assert.StartsWith("%PDF", Encoding.ASCII.GetString(bytes, 0, 4));
         var bom = BillOfMaterials.Compute(ev);
-        Assert.Equal(2, bom.Fabrics.Count);
+        Assert.Equal(3, bom.Fabrics.Count); // jersey, rib and the interfacing tape of the shoulders
         Assert.Contains(bom.Notions, n => n.Type == "label");
     }
 

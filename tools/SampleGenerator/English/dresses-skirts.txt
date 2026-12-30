@@ -41,13 +41,13 @@ with a concealed zip in the left side seam and a buttoned waistband.
 === 1. Wełnę **zdekatyzuj parą**: rozłóż na desce, przyłóż mokrą zaparzaczkę i paruj centymetr po centymetrze,
    nie dociskając żelazka. Zostaw do wyschnięcia na płasko.
 2. Rozłóż wełnę **w jednej warstwie**, prawą stroną do góry. Przód i tył odrysuj w całości: najpierw jedną połowę,
-   potem odwróć wykrój wzdłuż linii środka i dorysuj drugą. Obie części mieszczą się obok siebie.
-3. Zaznacz zaszewki fastrygą odznaczającą (*tailor's tacks*) – kreda na wełnie łatwo się ściera.
+   potem odbij wykrój lustrzanie względem linii środka i dorysuj drugą. Do rozmiaru 44 obie części mieszczą się obok siebie, od 46 ułóż je jedna pod drugą.
+3. Zaznacz zaszewki fastrygą odznaczającą – kreda na wełnie łatwo się ściera.
 4. Obrzuć boki i dół owerlokiem.
 --- 1. **Steam shrink** the wool: lay it on the board, put a wet pressing cloth on top and steam inch by inch
    without bearing down on the iron. Leave to dry flat.
 2. Spread the wool **in a single layer**, right side up. Draw the front and back in full: first one half,
-   then flip the pattern along the centre line and draw the other. The two fit side by side.
+   then flip the pattern along the centre line and draw the other. Up to size 44 the two fit side by side; from 46 lay them one below the other.
 3. Mark the darts with tailor's tacks – chalk rubs off wool easily.
 4. Overlock the sides and hem.
 === Układ na wełnie w jednej warstwie
@@ -84,9 +84,8 @@ with a concealed zip in the left side seam and a buttoned waistband.
 --- Seam pressed open
 === 1. Na połowę paska naprasuj flizelinę.
 2. Przyszyj pasek do talii prawymi stronami, z zakładką 3 cm na guzik na końcu przy zamku.
-3. Złóż pasek wzdłuż prawymi stronami, zszyj krótkie końce, przytnij rogi, wywróć.
-4. Podwiń wolny brzeg paska, zakryj szew i przyszyj ręcznie ściegiem krytym lub od prawej „w szew”
-   (*stitch in the ditch*).
+3. Złóż pasek na pół wzdłuż, prawymi stronami do siebie, zszyj krótkie końce, przytnij rogi, wywróć.
+4. Podwiń wolny brzeg paska, zakryj szew i przyszyj ręcznie ściegiem krytym lub od prawej „w szew”.
 5. Wykonaj dziurkę w zakładce, przyszyj guzik z rogu.
 --- 1. Fuse interfacing to half of the waistband.
 2. Sew the waistband to the waist, right sides together, with a 3 cm extension for the button at the zip end.
@@ -208,7 +207,7 @@ Cut silk between two layers of paper and use a fine 60/8 needle. Finish the seam
 --- Shoulders with French seams
 === 1. Złóż przód z tyłem **lewymi stronami**, zszyj ramiona 5 mm od brzegu.
 2. Przytnij do 3 mm, wywróć, zaprasuj na szwie.
-3. Zszyj drugi raz 6 mm – surowe brzegi zamknięte w środku.
+3. Zszyj drugi raz, 6 mm od brzegu – surowe brzegi zostaną zamknięte w środku.
 --- 1. Put the front and back **wrong sides together** and sew the shoulders 5 mm from the edge.
 2. Trim to 3 mm, turn and press on the seam.
 3. Stitch again at 6 mm – the raw edges are enclosed.
@@ -244,11 +243,11 @@ Cut silk between two layers of paper and use a fine 60/8 needle. Finish the seam
 --- Sides and narrow hems
 === 1. Zszyj boki i rękawy jednym **szwem francuskim**.
 2. Dół i rękawy: przeszyj 6 mm od brzegu, zaprasuj na tym szwie do lewej strony, przytnij blisko szwu,
-   podwiń drugi raz i przestebnuj – podwinięcie 2 × 4 mm (*baby hem*).
+   podwiń drugi raz i przestebnuj – podwinięcie 2 × 4 mm.
 3. Zaprasuj gotową bluzkę przez organzę.
 --- 1. Sew sides and underarms in one **French seam**.
 2. Hem and sleeves: stitch 6 mm from the edge, press to the wrong side on that stitching, trim close to it,
-   turn again and stitch – a 2 × 4 mm hem (*baby hem*).
+   turn again and stitch – a 2 × 4 mm hem.
 3. Press the finished blouse through organza.
 === Boki – szew francuski
 --- Sides – French seam
