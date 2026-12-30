@@ -22,6 +22,10 @@ measurement; a value unusual for a human body is marked in red. Changes are save
 measurements into the open project as a profile with the person's name (undoable), and **Sew for me** on a sample card
 opens the sample already drafted for you. The list stays on your computer (`people.json` next to the program's
 settings) and is never part of a project until you use it. A project you hand on carries the measurements applied to it.
+A size with the same name (e.g. “M”) is left alone, and the person's profile is then called “M (person)”. Measurements
+with names of their own are not filled – the status line lists them. If the people file is damaged the app says so and
+keeps a dated copy of it. Several copies of the app can run side by side: their lists of people and recent projects are
+merged, and unsaved work of a running copy is not offered as lost.
 
 ## 2. Pattern
 
@@ -47,8 +51,18 @@ border; point at it to see why.
   front with placket, sleeve, trouser front/back, skirt panel, circle skirt (full, three-quarter, half or quarter circle; front and back with the side seam), rectangle, circle. Missing measurements and variables
   (ease, lengths) are added automatically.
 - **Draw new piece** creates an empty piece and switches to the **pen**: click = corner, *click and drag* = smooth
-  curve, click the first point to close the outline, Enter/Esc ends the line.
-- Selecting an edge shows the **Selected edge** bar: *Add point*, *Make curve* / *Make straight*, *Fold*, and *Facing…*, which makes a facing of the given width (neckline, armhole, waist) as a new piece that follows every size. Orange squares
+  curve, click the first point to close the outline, Enter/Esc ends the line. The length and angle of the edge are shown
+  beside the pointer. **Type a number** and press Enter to give the edge exactly that length in the direction of the pointer.
+- **Snapping**: a point you draw or drag lines up with other points (a pink line shows it) or moves in steps of 0.5 cm. With
+  **Shift** the line stays level, upright or at 45°, **Ctrl** turns snapping off, and **Esc** cancels a drag.
+- **Shape** (R): drag a rectangle and type its size – the quickest way to a pocket, flap, tab or bag panel. The bottom can be
+  straight, pointed or rounded. *Half on the fold* draws half of the piece, and *Name the sizes* stores the width and height as
+  variables in the Measurements tab.
+- **Dragging a point** shows the new outline at once, with the old one as a thin line. Curve handles go with their point, and a
+  smooth joint stays smooth; hold **Alt** to move one handle on its own. The list shows the position of the selected point in cm
+  and marks the points its formulas use, also on the drawing. When a drag changes a formula, the bar at the bottom of the window
+  shows the old and the new one.
+- Selecting an edge shows the **Selected edge** bar: its length (type another for a straight edge, such as `18.5` or `waist/4 + 2`), *Add point*, *Make curve* / *Make straight*, *Fold*, and *Facing…*, which makes a facing of the given width (neckline, armhole, waist) as a new piece that follows every size. Dragging an edge moves both its ends; Delete removes it and joins its neighbours. Orange squares
   are **curve handles** – drag them. New points and handles are formulas of existing points, so shapes follow size changes.
 - **Several points at once**: Shift+click, a frame drawn with Shift, or Ctrl+A. Drag the selected points together; *Same x*
   and *Same y* line them up with the one selected last.
@@ -157,6 +171,7 @@ left out (grey on the map), and diamonds with the neighbour's number show how to
 plotter sheet are available.
 In the print settings (⚙), *All sizes nested on one pattern* prints every measurement profile (e.g. S–XL) at once,
 each in its own colour and line style – like a magazine pattern sheet.
+If turning the paper would save sheets, the status line says so (⚙ → *Landscape*).
 
 **Cutting with a projector.** *Export → Projector file* saves a PDF without tiling. Hang the projector straight above the
 table, open page 1 and change the zoom until every square measures 10 × 10 cm and both diagonals are equal. Then, at the

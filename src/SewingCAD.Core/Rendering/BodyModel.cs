@@ -122,10 +122,12 @@ public sealed class BodyModel
         _torso.Add((ShoulderY, ShoulderHalfWidth - 2.5, cb * 0.86, -1));
         _torso.Add((ShoulderY - 5, ShoulderHalfWidth - 3, cb * 0.98, -0.6));
         _torso.Add((ChestY, ca, cb, female ? 0.6 : 0));
-        _torso.Add(((ChestY + WaistY) / 2, (ca + wa) / 2 * 0.98, (cb + wb) / 2, 0));
-        _torso.Add((WaistY, wa, wb, 0));
-        _torso.Add((HipY, ha, hb, -0.8));
-        _torso.Add((CrotchY, ha * 0.97, hb * 0.92, -0.6));
+        _torso.Add(((ChestY + WaistY) / 2, (ca + wa) / 2 * 0.98, (cb + wb) / 2, 0.3));
+        // seen from the side the small of the back is hollow and the seat stands out behind it; the seat and the thighs
+        // (added by the mannequin) make up the rest of the hip measurement
+        _torso.Add((WaistY, wa * 0.985, wb * 0.985, 0.9));
+        _torso.Add((HipY, ha * 0.95, hb * 0.89, -0.5));
+        _torso.Add((CrotchY, ha * 0.92, hb * 0.84, -0.6));
         _torso.Add((CrotchY - 40, ha * 1.02, hb * 0.95, -0.6)); // only used for long garments (skirt-like extrapolation)
         _slopes = Slopes(_torso);
     }
@@ -214,7 +216,7 @@ public sealed class BodyModel
 
     /// <summary>Angle of the arms from vertical (an A pose leaves room for the cloth under the arms).</summary>
     public double ArmAngle { get; } = RestArmAngle;
-    public const double RestArmAngle = 15;
+    public const double RestArmAngle = 18;
 
     public double ArmRadius(double s)
     {

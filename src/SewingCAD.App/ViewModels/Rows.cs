@@ -150,7 +150,11 @@ public sealed partial class PieceRow(EditorViewModel editor, Piece model) : RowB
     public string Name
     {
         get => Model.Name;
-        set => Editor.Apply(_ => Model.Name = string.IsNullOrWhiteSpace(value) ? Model.Name : value);
+        set
+        {
+            // formulas that name the piece ("front.A.x") follow the new name
+            if (!string.IsNullOrWhiteSpace(value) && value != Model.Name) Editor.Apply(p => Renaming.RenamePiece(p, Model, value));
+        }
     }
 
     public string MaterialId
@@ -264,6 +268,12 @@ public sealed partial class PointRow(EditorViewModel editor, Piece piece, Patter
     public PatternPoint Model { get; } = model;
 
     [ObservableProperty] private bool _isSelected;
+    /// <summary>The formulas of the selected point use this one.</summary>
+    [ObservableProperty] private bool _isReferenced;
+
+    /// <summary>What the formulas come to, shown under the selected point.</summary>
+    public string Result => Editor.Evaluated.Piece(Piece.Id)?.Points.TryGetValue(Model.Name, out var v) == true
+        ? Loc.Numbers($"= {v.X:0.0#}; {v.Y:0.0#} cm") : "⚠";
 
     public string Name
     {
@@ -445,6 +455,7 @@ public sealed partial class SegmentRow(EditorViewModel editor, Piece piece, Segm
     }
 
     public bool IsSelected => !IsInternal && Editor.SelectedEdgeIndex == Index;
+    public void SelectionChanged() => OnPropertyChanged(nameof(IsSelected));
 
     [RelayCommand]
     private void Remove() => Editor.RemoveSegmentRow(this);

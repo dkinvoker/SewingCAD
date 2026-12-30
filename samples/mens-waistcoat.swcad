@@ -240,8 +240,8 @@
         },
         {
           "name": "HS",
-          "x": "q \u002B -1",
-          "y": "d\u0142ugo\u015B\u0107 - (-1)*HS.x*0.3/((d\u0142ugo\u015B\u0107) - AP.y)",
+          "x": "q - 1",
+          "y": "d\u0142ugo\u015B\u0107 \u002B HS.x*0.3/(d\u0142ugo\u015B\u0107 - AP.y)",
           "isConstruction": false
         },
         {
@@ -455,8 +455,8 @@
         },
         {
           "name": "HS",
-          "x": "q \u002B -1",
-          "y": "d\u0142ugo\u015B\u0107 - (-1)*HS.x*0.3/((d\u0142ugo\u015B\u0107) - AP.y)",
+          "x": "q - 1",
+          "y": "d\u0142ugo\u015B\u0107 \u002B HS.x*0.3/(d\u0142ugo\u015B\u0107 - AP.y)",
           "isConstruction": false
         },
         {
@@ -633,8 +633,8 @@
         },
         {
           "name": "HS",
-          "x": "q \u002B -1",
-          "y": "d\u0142ugo\u015B\u0107 - (-1)*HS.x*0.3/((d\u0142ugo\u015B\u0107) - AP.y)",
+          "x": "q - 1",
+          "y": "d\u0142ugo\u015B\u0107 \u002B HS.x*0.3/(d\u0142ugo\u015B\u0107 - AP.y)",
           "isConstruction": false
         },
         {

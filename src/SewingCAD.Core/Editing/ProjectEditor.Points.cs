@@ -20,7 +20,7 @@ public static partial class ProjectEditor
     {
         var piece = GetPiece(p, pieceIdOrName);
         var points = RequirePoints(piece, names);
-        var start = ProjectEvaluator.Evaluate(p).Piece(piece.Id)!.Points;
+        var start = ProjectEvaluator.EvaluatePoints(p, piece);
         // depth in the reference graph, separately for x and y (A.x may use B.x while B.y uses A.y)
         var depth = new Dictionary<(string, char), int>();
         int Depth(string name, char axis)
@@ -41,7 +41,7 @@ public static partial class ProjectEditor
         foreach (var level in points.SelectMany(pt => new[] { (Point: pt, Axis: 'x'), (Point: pt, Axis: 'y') })
                      .GroupBy(c => Depth(c.Point.Name, c.Axis)).OrderBy(g => g.Key))
         {
-            var now = ProjectEvaluator.Evaluate(p).Piece(piece.Id)!.Points;
+            var now = ProjectEvaluator.EvaluatePoints(p, piece);
             foreach (var (pt, axis) in level)
             {
                 if (!start.TryGetValue(pt.Name, out var from) || !now.TryGetValue(pt.Name, out var at)) continue;

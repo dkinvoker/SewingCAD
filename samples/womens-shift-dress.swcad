@@ -247,13 +247,13 @@
         {
           "name": "HS",
           "x": "\u0107wiartkaBioder \u002B 3",
-          "y": "d\u0142ugo\u015B\u0107 \u002B 3 - (3)*HS.x*0.3/((d\u0142ugo\u015B\u0107) - HP.y)",
+          "y": "d\u0142ugo\u015B\u0107 \u002B 3 - 3*HS.x*0.3/(d\u0142ugo\u015B\u0107 - HP.y)",
           "isConstruction": false
         },
         {
           "name": "CH",
           "x": "0",
-          "y": "d\u0142ugo\u015B\u0107 \u002B 0",
+          "y": "d\u0142ugo\u015B\u0107",
           "isConstruction": false
         },
         {
@@ -471,13 +471,13 @@
         {
           "name": "HS",
           "x": "\u0107wiartkaBioder \u002B 3",
-          "y": "d\u0142ugo\u015B\u0107 - (3)*HS.x*0.3/((d\u0142ugo\u015B\u0107) - HP.y)",
+          "y": "d\u0142ugo\u015B\u0107 - 3*HS.x*0.3/(d\u0142ugo\u015B\u0107 - HP.y)",
           "isConstruction": false
         },
         {
           "name": "CH",
           "x": "0",
-          "y": "d\u0142ugo\u015B\u0107 \u002B 0",
+          "y": "d\u0142ugo\u015B\u0107",
           "isConstruction": false
         },
         {

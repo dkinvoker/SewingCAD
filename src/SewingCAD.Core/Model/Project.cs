@@ -78,6 +78,8 @@ public sealed class MeasurementProfile
 {
     public string Name { get; set; } = "";
     public Dictionary<string, double> Values { get; set; } = [];
+    /// <summary>Set on a profile made from "My measurements": the name of that person. Sizes have none.</summary>
+    public string? Person { get; set; }
 }
 
 public sealed class PreviewSettings

@@ -189,12 +189,7 @@ public static class FigureRenderer
             // notches
             foreach (var n in pl.Piece.Source.Notches)
             {
-                if (!pl.Piece.Points.TryGetValue(n, out var np) || pl.Piece.SeamLine.Count < 3) continue;
-                var (c, normal) = PatternRenderer.ClosestOnPolygon(pl.Piece.SeamLine, np);
-                var sa = pl.Piece.Edges.Count > 0 ? pl.Piece.Edges.Max(x => x.SeamAllowance) : 1;
-                var o = pl.Xf.Apply(c + normal * sa);
-                var inner = pl.Xf.Apply(c + normal * (sa - Math.Min(0.6, sa * 0.7)));
-                d.Line([o, inner], false, Ink, 0.35);
+                if (PatternRenderer.NotchLine(pl.Piece, n) is var (from, to)) d.Line([pl.Xf.Apply(from), pl.Xf.Apply(to)], false, Ink, 0.35);
             }
         }
 

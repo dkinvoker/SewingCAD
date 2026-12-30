@@ -336,6 +336,27 @@ public sealed partial class SewingTools(McpSession session)
             if (materialId != null) ProjectEditor.AssignMaterial(p, piece.Id, materialId);
         }, p => new { id = p.Pieces[^1].Id });
 
+    [McpServerTool(Name = "add_shape_piece")]
+    [Description("Adds a simple piece from its finished size: pocket, flap, tab, bag panel. width, height and bottomSize are formulas (cm); height includes the point. bottom: Straight, Pointed (bottomSize = height of the point) or Rounded (bottomSize = radius of the corners). halfOnFold draws half of the width with the left edge on the fold. namedVariables stores width and height as project variables (named after the piece) that every point follows; a plain variable name given as width or height is used as it is. Returns the piece id and its numbered edges.")]
+    public string AddShapePiece(string name, string width, string height, string bottom = "Straight", string bottomSize = "3", bool halfOnFold = false,
+        bool namedVariables = true, string? id = null, string? materialId = null)
+    {
+        Piece? made = null;
+        return Mutate(p => made = ProjectEditor.AddShape(p, name, new ShapeSpec(width, height)
+        {
+            Bottom = Enum.Parse<ShapeBottom>(OneOf(bottom, "bottom", Enum.GetNames<ShapeBottom>())),
+            BottomSize = bottomSize, HalfOnFold = halfOnFold, NamedVariables = namedVariables,
+        }, materialId, id), p => new { made!.Id, made.Name, edges = EdgeInfo(ProjectEvaluator.Evaluate(p).Piece(made.Id)!) });
+    }
+
+    [McpServerTool(Name = "set_edge_length")]
+    [Description("Gives the straight outline edge `index` (0-based) a length by moving one end along it (the end on the fold or centre line stays). A number shifts the formulas of that end; a formula such as `waist/4 + 2` ties it to the other end in every size. Returns the moved point.")]
+    public string SetEdgeLength(string piece, int index, string length)
+    {
+        string? moved = null;
+        return Mutate(p => moved = ProjectEditor.SetEdgeLength(p, piece, index, length), _ => moved);
+    }
+
     [McpServerTool(Name = "remove_piece")]
     [Description("Removes a piece (and its seams, notions, embroidery).")]
     public string RemovePiece(string piece) => Mutate(p => ProjectEditor.RemovePiece(p, piece));
@@ -387,8 +408,9 @@ public sealed partial class SewingTools(McpSession session)
         });
 
     [McpServerTool(Name = "move_points")]
-    [Description("Moves several points of a piece together by dx, dy (cm; y grows downward). Formulas are kept and only shifted; points that depend on other moved points are not moved twice.")]
-    public string MovePoints(string piece, List<string> names, double dx, double dy) => Mutate(p => ProjectEditor.MovePoints(p, piece, names, dx, dy));
+    [Description("Moves several points of a piece together by dx, dy (cm; y grows downward). Formulas are kept and only shifted; points that depend on other moved points are not moved twice. Curve handles of a moved point go with it; a handle moved at a smooth joint turns the opposite one unless breakHandles.")]
+    public string MovePoints(string piece, List<string> names, double dx, double dy, bool breakHandles = false) =>
+        Mutate(p => ProjectEditor.DragPoints(p, piece, names, dx, dy, breakHandles));
 
     [McpServerTool(Name = "align_points")]
     [Description("Lines points up with a reference point: vertical=true gives them the same x (one above another), false the same y. They become references to that point, so they stay aligned in every size.")]
@@ -531,10 +553,15 @@ public sealed partial class SewingTools(McpSession session)
         });
 
     [McpServerTool(Name = "remove_segment")]
-    [Description("Removes outline edge (or internal line when internal=true) number `index` (0-based).")]
-    public string RemoveSegment(string piece, int index, bool @internal = false) =>
+    [Description("Removes outline edge (or internal line when internal=true) number `index` (0-based). joinNeighbours takes the edge out and lets the edges beside it meet in one point, so the outline stays closed.")]
+    public string RemoveSegment(string piece, int index, bool @internal = false, bool joinNeighbours = false) =>
         Mutate(p =>
         {
+            if (joinNeighbours && !@internal)
+            {
+                ProjectEditor.RemoveEdge(p, piece, index);
+                return;
+            }
             var pc = ProjectEditor.GetPiece(p, piece);
             var list = @internal ? pc.InternalLines : pc.Outline;
             if (index < 0 || index >= list.Count) throw new EditException("Index out of range");

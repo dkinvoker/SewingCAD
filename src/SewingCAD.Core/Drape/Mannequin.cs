@@ -47,6 +47,11 @@ public sealed class Mannequin
     private readonly float[] _sdf;
     private TriMesh? _mesh;
 
+    /// <summary>Half the gap between the thighs just below the crotch, cm.</summary>
+    private const float LegGap = 1.2f;
+    /// <summary>Half the gap between the trunk and the arm just below the armpit, cm.</summary>
+    private const float ArmGap = 1f;
+
     // limb key points
     private readonly Vector3[] _shoulder = new Vector3[2], _elbow = new Vector3[2], _wrist = new Vector3[2], _hand = new Vector3[2];
     private readonly Vector3[] _hip = new Vector3[2], _knee = new Vector3[2], _ankle = new Vector3[2], _foot = new Vector3[2];
@@ -156,7 +161,7 @@ public sealed class Mannequin
             var (ca, cb, cz) = b.TorsoSection(b.ChestY);
             for (var s = -1; s <= 1; s += 2)
             {
-                var glute = Ellipsoid(p, new Vector3(s * (float)ha * 0.42f, (float)b.HipY - 3, (float)(hz - hb * 0.38)), new Vector3((float)ha * 0.44f, 8, (float)hb * 0.55f));
+                var glute = Ellipsoid(p, new Vector3(s * (float)ha * 0.42f, (float)b.HipY - 1.5f, (float)(hz - hb * 0.5)), new Vector3((float)ha * 0.46f, 8.5f, (float)hb * 0.66f));
                 torso = SmoothMin(torso, glute, 6);
                 if (!b.Female)
                 {
@@ -173,7 +178,14 @@ public sealed class Mannequin
                 torso = SmoothMin(torso, bust, 4);
             }
         }
-        // shoulder blades and chest give the back a little shape
+        // The arms part from the trunk at the armpit: cloth lies there in several layers and needs room between them.
+        var ribs = (float)sa;
+        var down = _shoulder[1].Y - p.Y;
+        var axis = _shoulder[1].X + down * (_elbow[1].X - _shoulder[1].X) / (_shoulder[1].Y - _elbow[1].Y);
+        var inner = axis - _rUpper - Math.Clamp(down / (_shoulder[1].Y - _elbow[1].Y), 0, 1) * (_rElbow - _rUpper);
+        var split = (ribs + inner) / 2;
+        var arch = ArmGap - 10 * Math.Max(0, (p.Y - (float)b.ChestY + 2) / 6);
+        torso = SmoothMax(torso, Math.Abs(p.X) - split + arch, 2.5f);
         var d = torso;
 
         // neck and head
@@ -199,14 +211,18 @@ public sealed class Mannequin
             arm = SmoothMin(arm, hand, 2.2f);
             var deltoid = Ellipsoid(p, _shoulder[i] + new Vector3(side * 0.6f, 0.3f, 0), new Vector3(_rUpper * 1.12f, _rUpper * 1.08f, _rUpper * 1.12f));
             arm = SmoothMin(arm, deltoid, 3f);
+            arm = SmoothMax(arm, split + arch - side * p.X, 2.5f);
             d = SmoothMin(d, arm, 3.5f);
 
             // legs
-            var leg = RoundCone(p, _hip[i], _knee[i], _rThigh, _rKnee);
+            var leg = RoundCone(p, _hip[i], _knee[i], _rThigh * 0.94f, _rKnee);
             leg = SmoothMin(leg, RoundCone(p, _knee[i], _ankle[i], _rKnee, _rAnkle), 5);
             var foot = Ellipsoid(p, _foot[i], new Vector3(4.2f, 3.4f, 11.5f));
             leg = SmoothMin(leg, foot, 3);
-            d = SmoothMin(d, leg, 6);
+            // the legs part at the crotch: without a gap between the thighs trousers could not close under the body
+            var parted = LegGap - 8 * Math.Max(0, (p.Y - (float)b.CrotchY + 3) / 6);
+            leg = SmoothMax(leg, parted - (i == 0 ? -1 : 1) * p.X, 2);
+            d = SmoothMin(d, leg, 4);
         }
         return d;
     }
@@ -257,6 +273,24 @@ public sealed class Mannequin
     }
 
     public float Distance(Vector3 p) => Sample(p, out _);
+
+    /// <summary>Tape measure round the trunk (without the arms) at a height, held a little off the surface.</summary>
+    public float Girth(float y, float off = 0)
+    {
+        const int rays = 90;
+        var c = new Vector3(0, y, (float)Body.TorsoSection(y).Z);
+        var ring = new Vector2[rays];
+        for (var k = 0; k < rays; k++)
+        {
+            var (sin, cos) = MathF.SinCos(k * MathF.Tau / rays);
+            var r = 2f;
+            while (r < 40 && Distance(c + new Vector3(sin * r, 0, cos * r)) < off) r += 0.25f;
+            ring[k] = new Vector2(sin, cos) * r;
+        }
+        float sum = 0;
+        for (var k = 0; k < rays; k++) sum += Vector2.Distance(ring[k], ring[(k + 1) % rays]);
+        return sum;
+    }
 
     // ------------------------------------------------------------------ mesh
 

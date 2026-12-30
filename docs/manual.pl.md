@@ -23,6 +23,10 @@ zrobić; wartość nietypowa dla ludzkiego ciała jest zaznaczona na czerwono. Z
 wpisuje wymiary do otwartego projektu jako profil o imieniu tej osoby (można to cofnąć). Lista zostaje na Twoim
 komputerze (plik `people.json` obok ustawień programu) i nie trafia do żadnego projektu, dopóki sam jej nie użyjesz.
 Pamiętaj, że przekazując taki projekt komuś, przekazujesz też wpisane w nim wymiary.
+Rozmiar o takim samym imieniu (np. „M”) zostaje bez zmian, a profil osoby nazywa się wtedy „M (osoba)”. Wymiary
+o własnych, niestandardowych nazwach nie są wypełniane – pasek stanu je wymienia. Gdy plik z osobami jest uszkodzony,
+program mówi o tym i zachowuje jego kopię z datą. Kilka otwartych okien programu może działać naraz: listy osób
+i ostatnich projektów łączą się, a niezapisana praca działającego okna nie jest pokazywana jako odnaleziona.
 
 ## 2. Wykrój
 
@@ -44,9 +48,21 @@ Pamiętaj, że przekazując taki projekt komuś, przekazujesz też wpisane w nim
   przód koszuli z listwą, rękaw, przód i tył spodni, panel spódnicy, spódnica z pełnego koła, ¾ koła, półkola lub ćwiartki (przód i tył ze szwem bocznym), prostokąt, koło. Brakujące wymiary i zmienne
   (luz, długości) dodają się same – zmień je, a element przerysuje się.
 - **Narysuj nowy element** tworzy pusty element i włącza **pióro**: kliknięcie stawia narożnik, *kliknij i przeciągnij*
-  – krawędź wygina się w gładką krzywą, kliknięcie pierwszego punktu zamyka kontur, Enter/Esc kończy linię.
-- Po kliknięciu krawędzi pojawia się pasek **Zaznaczona krawędź**: *Dodaj punkt* (podział w połowie), *Zamień na
-  krzywą* / *Wyprostuj*, *Na złożeniu* oraz *Odszycie…*, które tworzy odszycie o podanej szerokości (dekoltu, pachy, talii) jako nowy element zmieniający się z rozmiarem. Pomarańczowe kwadraty to **uchwyty krzywej** – przeciągnij je, aby zmienić kształt.
+  – krawędź wygina się w gładką krzywą, kliknięcie pierwszego punktu zamyka kontur, Enter/Esc kończy linię. Obok kursora
+  widać długość i kąt krawędzi. **Wpisz liczbę** i naciśnij Enter, aby krawędź miała dokładnie taką długość w kierunku kursora.
+- **Przyciąganie**: rysowany lub przeciągany punkt ustawia się w linii z innymi punktami (pokazuje to różowa linia) albo co
+  0,5 cm. Z **Shiftem** linia biegnie poziomo, pionowo lub pod kątem 45°, z **Ctrl** przyciąganie nie działa, a **Esc** przerywa
+  przeciąganie.
+- **Kształt** (R): przeciągnij prostokąt i wpisz jego wymiary – tak najszybciej powstaje kieszeń, klapka, patka czy bok torby.
+  Dół może być prosty, w szpic albo zaokrąglony. *Połowa na złożeniu* rysuje pół elementu, a *Nazwij wymiary* zapisuje szerokość
+  i wysokość jako zmienne w zakładce Wymiary.
+- **Przeciąganie punktu** od razu pokazuje nowy obrys, a dawny zostaje widoczny jako cienka linia. Uchwyty krzywych idą za swoim
+  punktem, a gładkie przejście zostaje gładkie; z **Altem** przesuniesz jeden uchwyt niezależnie od drugiego. Pod zaznaczonym
+  punktem na liście widać jego położenie w cm, a punkty użyte w jego formułach są wyróżnione na liście i na rysunku. Gdy
+  przeciągnięcie zmieni formułę, pasek na dole okna pokaże, z czego na co.
+- Po kliknięciu krawędzi pojawia się pasek **Zaznaczona krawędź**: długość (przy prostej krawędzi wpisz inną, np. `18,5` albo
+  `talia/4 + 2`), *Dodaj punkt* (podział w połowie), *Zamień na
+  krzywą* / *Wyprostuj*, *Na złożeniu* oraz *Odszycie…*, które tworzy odszycie o podanej szerokości (dekoltu, pachy, talii) jako nowy element zmieniający się z rozmiarem. Przeciągnięcie krawędzi przesuwa oba jej końce, a Delete ją usuwa i łączy sąsiednie. Pomarańczowe kwadraty to **uchwyty krzywej** – przeciągnij je, aby zmienić kształt.
   Nowe punkty i uchwyty są formułami istniejących punktów, więc kształt podąża za zmianą rozmiaru.
 - **Kilka punktów naraz**: Shift+klik, ramka z Shiftem albo Ctrl+A. Zaznaczone punkty przeciągasz razem, a przyciski
   *W pionie* i *W poziomie* ustawiają je w linii z zaznaczonym jako ostatni.
@@ -171,6 +187,7 @@ bywają obrócone o ćwierć obrotu), puste arkusze są pomijane (na mapie szare
 jak je skleić. Nazwa elementu mieści się na jednej kartce, jeśli tylko element zostawia na nią miejsce. Dostępne formaty: A4, A3, Letter i jeden arkusz ploterowy.
 W ustawieniach wydruku (⚙) opcja *Wszystkie rozmiary na jednym wykroju* drukuje wszystkie zestawy wymiarów (np. S–XL)
 naraz, każdy inną linią i kolorem – jak arkusz z wykrojami w gazecie.
+Jeśli po obróceniu papieru wyjdzie mniej arkuszy, pasek stanu o tym powie (⚙ → *Poziomo*).
 
 **Krojenie z projektorem.** *Eksport → Plik do projektora* zapisuje PDF bez dzielenia na kartki. Zawieś projektor prosto
 nad stołem, otwórz stronę 1 i zmieniaj powiększenie, aż każda kratka będzie miała 10 × 10 cm, a obie przekątne będą równe.

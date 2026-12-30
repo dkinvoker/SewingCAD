@@ -314,7 +314,7 @@ public sealed class McpTests : IAsyncLifetime
     [Fact]
     public async Task ExportTurnsThePaperTheBetterWay()
     {
-        await Ok("open_sample", new { id = "workshop-apron" });
+        await Ok("open_sample", new { id = "mens-jeans" });
         var r = await Ok("export_pdf", new { path = Path.Combine(_dir, "a.pdf") });
         var (portrait, landscape) = (r["sheets"]!["portrait"]!.GetValue<int>(), r["sheets"]!["landscape"]!.GetValue<int>());
         Assert.NotEqual(portrait, landscape);
@@ -462,6 +462,24 @@ public sealed class McpTests : IAsyncLifetime
         Assert.DoesNotContain("TooSmall", (await Ok("get_fit_report")).ToJsonString());
         Assert.Contains("facing", (await Ok("add_facing", new { piece = "circleskirt", edges = new[] { 0 }, width = "4" })).ToJsonString());
         Assert.Contains("wider", await Fails("add_facing", new { piece = "circleskirt", edges = new[] { 0 }, width = "80" }));
+    }
+
+    [Fact]
+    public async Task ShapePiecesAndEdgeLengths()
+    {
+        await New();
+        var made = await Ok("add_shape_piece", new { name = "Pocket", width = 14, height = "16", bottom = "Pointed", bottomSize = "3" });
+        Assert.Contains("\"to\":\"P\"", made.ToJsonString().Replace(" ", ""));
+        var project = (await Raw("get_project", new { detail = "full" })).Text;
+        Assert.Contains("pocket_width", project);
+        Assert.Contains("Pointed", await Fails("add_shape_piece", new { name = "x", width = "14", height = "16", bottom = "wavy" }));
+        Assert.Contains("between 0", await Fails("add_shape_piece", new { name = "x", width = "0", height = "16" }));
+
+        await Ok("add_shape_piece", new { name = "Strap", width = "4", height = "20", namedVariables = false });
+        await Ok("set_edge_length", new { piece = "Strap", index = 1, length = "waist/4" });
+        Assert.Contains("waist/4", (await Ok("get_piece", new { piece = "Strap" })).ToJsonString());
+        await Ok("remove_segment", new { piece = "Pocket", index = 2, joinNeighbours = true });
+        Assert.Equal(4, (await Ok("get_piece", new { piece = "Pocket" }))["outline"]!.AsArray().Count);
     }
 
     [Fact]

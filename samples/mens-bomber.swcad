@@ -254,14 +254,14 @@
         },
         {
           "name": "HS",
-          "x": "q \u002B -1.5",
-          "y": "d\u0142ugo\u015B\u0107 - (-1.5)*HS.x*0.3/((d\u0142ugo\u015B\u0107) - AP.y)",
+          "x": "q - 1.5",
+          "y": "d\u0142ugo\u015B\u0107 \u002B 1.5*HS.x*0.3/(d\u0142ugo\u015B\u0107 - AP.y)",
           "isConstruction": false
         },
         {
           "name": "CH",
           "x": "0",
-          "y": "d\u0142ugo\u015B\u0107 \u002B 0",
+          "y": "d\u0142ugo\u015B\u0107",
           "isConstruction": false
         },
         {
@@ -427,14 +427,14 @@
         },
         {
           "name": "HS",
-          "x": "q \u002B -1.5",
-          "y": "d\u0142ugo\u015B\u0107 - (-1.5)*HS.x*0.3/((d\u0142ugo\u015B\u0107) - AP.y)",
+          "x": "q - 1.5",
+          "y": "d\u0142ugo\u015B\u0107 \u002B 1.5*HS.x*0.3/(d\u0142ugo\u015B\u0107 - AP.y)",
           "isConstruction": false
         },
         {
           "name": "CH",
           "x": "0",
-          "y": "d\u0142ugo\u015B\u0107 \u002B 0",
+          "y": "d\u0142ugo\u015B\u0107",
           "isConstruction": false
         },
         {
@@ -748,7 +748,7 @@
         },
         {
           "name": "B",
-          "x": "nadgarstek \u002B 2",
+          "x": "nadgarstek - 0.5",
           "y": "0",
           "isConstruction": false
         },
@@ -1048,14 +1048,14 @@
         },
         {
           "name": "HS",
-          "x": "q \u002B -1.5",
-          "y": "d\u0142ugo\u015B\u0107 - (-1.5)*HS.x*0.3/((d\u0142ugo\u015B\u0107) - AP.y)",
+          "x": "q - 1.5",
+          "y": "d\u0142ugo\u015B\u0107 \u002B 1.5*HS.x*0.3/(d\u0142ugo\u015B\u0107 - AP.y)",
           "isConstruction": false
         },
         {
           "name": "CH",
           "x": "0",
-          "y": "d\u0142ugo\u015B\u0107 \u002B 0",
+          "y": "d\u0142ugo\u015B\u0107",
           "isConstruction": false
         },
         {
@@ -1221,14 +1221,14 @@
         },
         {
           "name": "HS",
-          "x": "q \u002B -1.5",
-          "y": "d\u0142ugo\u015B\u0107 - (-1.5)*HS.x*0.3/((d\u0142ugo\u015B\u0107) - AP.y)",
+          "x": "q - 1.5",
+          "y": "d\u0142ugo\u015B\u0107 \u002B 1.5*HS.x*0.3/(d\u0142ugo\u015B\u0107 - AP.y)",
           "isConstruction": false
         },
         {
           "name": "CH",
           "x": "0",
-          "y": "d\u0142ugo\u015B\u0107 \u002B 0",
+          "y": "d\u0142ugo\u015B\u0107",
           "isConstruction": false
         },
         {
@@ -1682,7 +1682,7 @@
       "edgeB": 3,
       "moreA": [],
       "moreB": [],
-      "ease": "nadgarstek \u002B 2 - szerDo\u0142uR\u0119kawa",
+      "ease": "nadgarstek - 0.5 - szerDo\u0142uR\u0119kawa",
       "threadColor": "",
       "topstitchRows": 0,
       "topstitchDistance": 0.6,

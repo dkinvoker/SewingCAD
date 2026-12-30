@@ -168,6 +168,67 @@ public sealed partial class GarmentDrape
         for (var v = 0; v < lift.Length; v++) _x[o + v] += lift[v] * Math.Clamp((c.At[v].H - 1) / 2, 0, 1);
     }
 
+    // ================================================================== creases
+
+    /// <summary>
+    /// Under the arms and at the crotch several seams meet and a small flap of cloth can stay folded over itself. Where the
+    /// surface turns back on itself next to a seam it is relaxed between its neighbours, across the seam as well.
+    /// </summary>
+    private void PressFoldedSeams()
+    {
+        const float back = -0.1f;
+        var near = new List<int>[_x.Length];
+        void Link(int a, int b)
+        {
+            (near[a] ??= []).Add(b);
+            (near[b] ??= []).Add(a);
+        }
+        foreach (var (i, j, _, _) in _stretch) Link(i, j);
+        foreach (var at in _attach.Where(a => a.Rest == 0))
+        {
+            // beside a seam lies the cloth of the other side
+            var other = at.T < 0.5f ? at.B0 : at.B1;
+            var (mine, theirs) = (near[at.A]?.ToList() ?? [], near[other]?.ToList() ?? []);
+            foreach (var j in theirs.Take(8)) (near[at.A] ??= []).Add(j);
+            foreach (var j in mine.Take(8)) (near[other] ??= []).Add(j);
+        }
+        for (var pass = 0; pass < 4; pass++)
+        {
+            var creased = new HashSet<int>();
+            foreach (var p in _pieces.Where(p => p.Simulated))
+            {
+                var over = new Dictionary<(int, int), Vector3>();
+                var idx = p.Indices;
+                for (var t = 0; t < idx.Length; t += 3)
+                {
+                    int a = p.Offset + idx[t], b = p.Offset + idx[t + 1], c = p.Offset + idx[t + 2];
+                    if (!_nearSeam[a] && !_nearSeam[b] && !_nearSeam[c]) continue;
+                    var n = Vector3.Cross(_x[b] - _x[a], _x[c] - _x[a]);
+                    n = n.LengthSquared() > 1e-12f ? Vector3.Normalize(n) : Vector3.Zero;
+                    foreach (var (i, j) in new[] { (a, b), (b, c), (c, a) })
+                    {
+                        if (over.TryGetValue((j, i), out var m) && Vector3.Dot(n, m) < back)
+                        {
+                            creased.UnionWith([a, b, c]);
+                            creased.UnionWith(near[i]);
+                            creased.UnionWith(near[j]);
+                        }
+                        over[(i, j)] = n;
+                    }
+                }
+            }
+            if (creased.Count == 0) return;
+            foreach (var i in creased.ToList()) creased.UnionWith(near[i]);
+            var move = creased.Where(i => _w[i] > 0 && !(_snug.Length > 0 && _snug[i])).ToArray();
+            for (var it = 0; it < 6; it++)
+            {
+                var to = move.Select(i => near[i].Aggregate(Vector3.Zero, (sum, j) => sum + _x[j]) / near[i].Count).ToArray();
+                for (var k = 0; k < move.Length; k++) _x[move[k]] = Vector3.Lerp(_x[move[k]], to[k], 0.6f);
+                SolveSeams(0);
+            }
+        }
+    }
+
     // ================================================================== seam lines
 
     /// <summary>A sewn edge runs in an even line: takes out the zigzag left by the triangles on its two sides.</summary>

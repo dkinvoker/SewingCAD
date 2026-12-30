@@ -12,7 +12,7 @@ using SewingCAD.Core.Model;
 
 namespace SewingCAD.App.ViewModels;
 
-public enum EditorTool { Select, Pen, Point, Line, Curve, Embroidery, Seam, Measure, Dart, Slash }
+public enum EditorTool { Select, Pen, Point, Line, Curve, Embroidery, Seam, Measure, Dart, Slash, Shape }
 
 public enum EditorTab { Pattern, Preview3D, Instructions, Description }
 
@@ -321,9 +321,7 @@ public sealed partial class EditorViewModel : ViewModelBase
 
     partial void OnSelectedEdgeIndexChanged(int value)
     {
-        OnPropertyChanged(nameof(HasSelectedEdge));
-        OnPropertyChanged(nameof(SelectedEdgeIsCurve));
-        OnPropertyChanged(nameof(SelectedEdgeIsLine));
+        EdgeSelectionChanged();
         RequestRedraw();
     }
     partial void OnShowPointNamesChanged(bool value) => RequestRedraw();
@@ -553,9 +551,8 @@ public sealed partial class EditorViewModel : ViewModelBase
         RebuildAll();
         OnPropertyChanged(nameof(CurrentEvaluated));
         OnPropertyChanged(nameof(IsEmptyProject));
-        OnPropertyChanged(nameof(HasSelectedEdge));
-        OnPropertyChanged(nameof(SelectedEdgeIsCurve));
-        OnPropertyChanged(nameof(SelectedEdgeIsLine));
+        OnPropertyChanged(nameof(ShowFirstSteps));
+        EdgeSelectionChanged();
         OnPropertyChanged(nameof(CurrentPiece));
         OnPropertyChanged(nameof(CanUndo));
         OnPropertyChanged(nameof(CanRedo));
@@ -631,6 +628,7 @@ public sealed partial class EditorViewModel : ViewModelBase
                 p.Refresh();
                 p.IsSelected = IsPointSelected(p.Name);
             }
+            FindReferencedPoints();
             foreach (var e in Edges) e.Refresh();
             foreach (var e in InternalLines) e.Refresh();
         }
@@ -747,7 +745,24 @@ public sealed partial class EditorViewModel : ViewModelBase
         ExportPdfTo(path);
     }
 
-    public bool ExportPdfTo(string path) => TryExport(path, file => PrintExporter.Save(Evaluated, file, BuildPrintOptions()));
+    public bool ExportPdfTo(string path)
+    {
+        PrintOptions? options = null;
+        if (!TryExport(path, file => PrintExporter.Save(Evaluated, file, options = BuildPrintOptions()))) return false;
+        _paperHint = PaperHint(options!);
+        Status += _paperHint;
+        return true;
+    }
+
+    private string _paperHint = "";
+
+    /// <summary>Says so when turning the paper would save sheets.</summary>
+    private string PaperHint(PrintOptions options)
+    {
+        var (portrait, landscape) = PrintExporter.SheetCounts(Evaluated, options);
+        var (now, other) = options.Landscape ? (landscape, portrait) : (portrait, landscape);
+        return other >= now ? "" : " " + Loc.Instance.Format(options.Landscape ? "PortraitFewerSheets" : "LandscapeFewerSheets", other, now);
+    }
 
     [RelayCommand]
     private async Task ExportSvg()
@@ -816,7 +831,7 @@ public sealed partial class EditorViewModel : ViewModelBase
             return;
         }
         if (!ExportPdfTo(path)) return;
-        if (Main.Dialogs.OpenExternally(path)) ShowExported(L["PrintOpened"], path);
+        if (Main.Dialogs.OpenExternally(path)) ShowExported(L["PrintOpened"] + _paperHint, path);
         else
         {
             ShowExported(Loc.Instance.Format("NoPdfViewer", path), path);
@@ -1032,7 +1047,11 @@ public sealed partial class EditorViewModel : ViewModelBase
     public string? AddPointAt(Piece piece, double x, double y)
     {
         var name = NextPointName(piece);
-        return Apply(p => ProjectEditor.SetPoint(p, piece.Id, name, Expression.FormatNumber(x), Expression.FormatNumber(y))) ? name : null;
+        return Apply(p =>
+        {
+            (x, y) = StartHere(piece, x, y);
+            ProjectEditor.SetPoint(p, piece.Id, name, Fmt(x), Fmt(y));
+        }) ? name : null;
     }
 
     public void AddSegmentBetween(Piece piece, string from, string to, bool curve)

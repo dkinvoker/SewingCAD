@@ -15,7 +15,7 @@ public partial class EditorViewModel
     {
         get
         {
-            if (Main.People.Find(Project.ActiveProfile) is not { } person || Project.FindProfile(Project.ActiveProfile) is not { } profile) return null;
+            if (Project.FindProfile(Project.ActiveProfile) is not { } profile || Main.People.Find(profile.Person ?? profile.Name) is not { } person) return null;
             var same = profile.Values.All(v => person.Values.TryGetValue(Core.Editing.NameLocalizer.Translate(v.Key, "en"), out var x) && x == v.Value);
             return same ? person.Name : null;
         }
@@ -29,9 +29,11 @@ public partial class EditorViewModel
     {
         PersonApplied? applied = null;
         if (!Apply(p => applied = PeopleLibrary.Apply(p, person)) || applied == null) return;
-        Status = applied.Missing.Count == 0
+        var status = applied.Missing.Count == 0
             ? Loc.Instance.Format("PersonAppliedStatus", applied.Profile)
             : Loc.Instance.Format("PersonAppliedMissing", applied.Profile, string.Join(", ", applied.Missing));
+        if (applied.Unmatched.Count > 0) status += " " + Loc.Instance.Format("PersonUnmatched", string.Join(", ", applied.Unmatched));
+        Status = status;
         OnPropertyChanged(nameof(SewingFor));
     }
 

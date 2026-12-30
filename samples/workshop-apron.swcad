@@ -351,7 +351,7 @@
       "seamAllowance": "1.5",
       "notes": "",
       "layoutX": 73.5,
-      "layoutY": 3,
+      "layoutY": 4.5,
       "points": [
         {
           "name": "A",
@@ -419,7 +419,7 @@
           "kind": "Line",
           "from": "A",
           "to": "B",
-          "seamAllowance": "3",
+          "seamAllowance": "4.5",
           "isFold": false,
           "label": ""
         },
@@ -485,7 +485,7 @@
       "seamAllowance": "1.5",
       "notes": "",
       "layoutX": 134.5,
-      "layoutY": 3,
+      "layoutY": 4.5,
       "points": [
         {
           "name": "A",
@@ -529,7 +529,7 @@
           "kind": "Line",
           "from": "A",
           "to": "B",
-          "seamAllowance": "3",
+          "seamAllowance": "4.5",
           "isFold": false,
           "label": ""
         },

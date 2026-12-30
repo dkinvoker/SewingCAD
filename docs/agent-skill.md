@@ -25,7 +25,9 @@ Use this skill when the user asks to design, draft, grade, modify or document a 
    of typing their values.
 3. **Pieces**: when a basic shape fits, start from blocks: `list_blocks`, then `insert_block` (`bodice-front`,
    `bodice-back`, then `sleeve`; `trouser-front` / `-back`; `skirt` / `skirt-back`). The answer lists the numbered edges
-   for `add_seam`. Adjust their variables and points instead of drafting from zero.
+   for `add_seam`. Adjust their variables and points instead of drafting from zero. Pockets, flaps, tabs and bag panels:
+   `add_shape_piece` (width × height, bottom straight, pointed or rounded, half on the fold). `set_edge_length` gives a
+   straight edge an exact length or a formula.
    Otherwise draft half pieces with the **centre line at x = 0** (side seam at positive x, y down from the neck
    base or waist). Use `set_points` with formulas only (never hard-code sizes that depend on the body), `set_outline`,
    then `set_edge` for curves (necklines, armholes, crotch, hems) and fold edges, per-edge seam allowances (hems 2–4 cm),

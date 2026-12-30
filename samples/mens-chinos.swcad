@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 4,
   "summary": "Klasyczne chinosy z diagonalu bawe\u0142nianego z kieszeniami sko\u015Bnymi, rozporkiem na zamek i paskiem.",
-  "description": "# Spodnie chinosy\n\nSpodnie o prostym, lekko zw\u0119\u017Canym kroju z **bawe\u0142nianego diagonalu**. Kieszenie sko\u015Bne z przodu,\nkieszenie wpuszczane z ty\u0142u, rozporek na zamek i pasek ze szlufkami.\n\n## Materia\u0142y\n- diagonal (twill) 240 g/m\u00B2,\n- podszewka kieszeniowa, zamek spodniowy 18 cm, guzik 15 mm,\n- flizelina do paska.\n\n## Parametry\nD\u0142ugo\u015B\u0107 nogawki to \u0060d\u0142ugo\u015B\u0107Nogi \u002B g\u0142\u0119boko\u015B\u0107Siedzenia\u0060. Szeroko\u015B\u0107 w kolanie (\u0060po\u0142Kolana\u0060) i u do\u0142u (\u0060po\u0142Do\u0142u\u0060) ro\u015Bnie razem z obwodem uda;\nobie liczby to po\u0142owa szeroko\u015Bci przodu, a ty\u0142 jest o 1,5 cm szerszy. Dla kroju *slim* dopisz w obu wzorach \u0060- 1\u0060.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Diagonal be\u017Cowy (150 cm) | 1,3 m | 1,3 m | 1,4 m | 2,2 m |\n| Podszewka kieszeni (150 cm) | 0,4 m | 0,4 m | 0,4 m | 0,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Spodnie chinosy\n\nSpodnie o prostym, lekko zw\u0119\u017Canym kroju z **bawe\u0142nianego diagonalu**. Kieszenie sko\u015Bne z przodu,\nkieszenie wpuszczane z ty\u0142u, rozporek na zamek i pasek ze szlufkami.\n\n## Materia\u0142y\n- diagonal (twill) 240 g/m\u00B2,\n- podszewka kieszeniowa, zamek spodniowy 18 cm, 3 guziki 15 mm (pasek i kieszenie tylne),\n- flizelina do paska.\n\n## Parametry\nD\u0142ugo\u015B\u0107 nogawki to \u0060d\u0142ugo\u015B\u0107Nogi \u002B g\u0142\u0119boko\u015B\u0107Siedzenia\u0060. Szeroko\u015B\u0107 w kolanie (\u0060po\u0142Kolana\u0060) i u do\u0142u (\u0060po\u0142Do\u0142u\u0060) ro\u015Bnie razem z obwodem uda;\nobie liczby to po\u0142owa szeroko\u015Bci przodu, a ty\u0142 jest o 1,5 cm szerszy. Dla kroju *slim* dopisz w obu wzorach \u0060- 1\u0060.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Diagonal be\u017Cowy (150 cm) | 1,3 m | 1,3 m | 1,4 m | 2,2 m |\n| Podszewka kieszeni (150 cm) | 0,4 m | 0,4 m | 0,4 m | 0,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -364,7 +364,7 @@
           "kind": "Line",
           "from": "HO",
           "to": "HI",
-          "seamAllowance": "3",
+          "seamAllowance": "4",
           "isFold": false,
           "label": "d\u00F3\u0142"
         },
@@ -606,7 +606,7 @@
           "kind": "Line",
           "from": "HO",
           "to": "HI",
-          "seamAllowance": "3",
+          "seamAllowance": "4",
           "isFold": false,
           "label": "d\u00F3\u0142"
         },
@@ -692,7 +692,7 @@
       "seamAllowance": "1",
       "notes": "Z\u0142\u00F3\u017C na p\u00F3\u0142, flizelina na ca\u0142\u0105 d\u0142ugo\u015B\u0107.",
       "layoutX": 1,
-      "layoutY": 121.6,
+      "layoutY": 122.6,
       "points": [
         {
           "name": "A",
@@ -778,7 +778,7 @@
     },
     {
       "id": "pocketBag",
-      "name": "Worek kieszeni",
+      "name": "Worek kieszeni przedniej",
       "materialId": "pocketing",
       "cutCount": 4,
       "cutOnFold": false,
@@ -786,7 +786,7 @@
       "seamAllowance": "1",
       "notes": "",
       "layoutX": 103.3,
-      "layoutY": 121.6,
+      "layoutY": 122.6,
       "points": [
         {
           "name": "A",
@@ -871,6 +871,100 @@
       }
     },
     {
+      "id": "backPocketBag",
+      "name": "Worek kieszeni tylnej",
+      "materialId": "pocketing",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "1",
+      "notes": "Jeden na kiesze\u0144: kr\u00F3tsze brzegi do wypustek, potem z\u0142\u00F3\u017C i zszyj boki.",
+      "layoutX": 130.3,
+      "layoutY": 122.6,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "17",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "B.x",
+          "y": "36",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "B.x/2",
+          "y": "C.y*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "B.x/2",
+          "y": "C.y*0.8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
       "id": "flyFacing",
       "name": "Ob\u0142o\u017Cenie rozporka",
       "materialId": "twill",
@@ -879,8 +973,8 @@
       "mirroredPair": false,
       "seamAllowance": "1",
       "notes": "Lewa strona zapi\u0119cia: podklej flizelin\u0105.",
-      "layoutX": 130.3,
-      "layoutY": 121.6,
+      "layoutX": 157.3,
+      "layoutY": 122.6,
       "points": [
         {
           "name": "A",
@@ -980,8 +1074,8 @@
       "mirroredPair": false,
       "seamAllowance": "1",
       "notes": "Z\u0142\u00F3\u017C wzd\u0142u\u017C na p\u00F3\u0142 \u2013 os\u0142ania sk\u00F3r\u0119 przed zamkiem.",
-      "layoutX": 144.8,
-      "layoutY": 121.6,
+      "layoutX": 1,
+      "layoutY": 168.6,
       "points": [
         {
           "name": "A",
@@ -1074,8 +1168,8 @@
       "mirroredPair": false,
       "seamAllowance": "0",
       "notes": "Po dwie na kiesze\u0144, z flizelin\u0105.",
-      "layoutX": 161.8,
-      "layoutY": 120.6,
+      "layoutX": 18,
+      "layoutY": 167.6,
       "points": [
         {
           "name": "A",
@@ -1168,8 +1262,8 @@
       "mirroredPair": true,
       "seamAllowance": "1",
       "notes": "Naszyte na worek. Zast\u0119puje odci\u0119ty r\u00F3g przodu i wida\u0107 je w wej\u015Bciu kieszeni.",
-      "layoutX": -15.8,
-      "layoutY": 161.6,
+      "layoutX": 26.2,
+      "layoutY": 168.6,
       "points": [
         {
           "name": "A",
@@ -1271,8 +1365,8 @@
       "mirroredPair": false,
       "seamAllowance": "0.5",
       "notes": "",
-      "layoutX": 19.7,
-      "layoutY": 161.1,
+      "layoutX": 61.7,
+      "layoutY": 168.1,
       "points": [
         {
           "name": "A",
@@ -1395,6 +1489,19 @@
     },
     {
       "id": "acc2",
+      "type": "button",
+      "name": "Guziki kieszeni tylnych",
+      "pieceId": "back",
+      "x": "(K1.x \u002B K2.x)/2",
+      "y": "K1.y \u002B 2",
+      "size": 1.5,
+      "color": "#6B5A3C",
+      "finish": "horn",
+      "count": 2,
+      "text": ""
+    },
+    {
+      "id": "acc3",
       "type": "zipper",
       "name": "Zamek rozporka",
       "pieceId": "front",
@@ -1525,6 +1632,7 @@
         "back",
         "waistband",
         "pocketBag",
+        "backPocketBag",
         "loops",
         "flyFacing",
         "flyShield",
@@ -1545,7 +1653,7 @@
         },
         {
           "kind": "cutting",
-          "caption": "Worki kieszeni",
+          "caption": "Worki kieszeni przednich i tylnych",
           "pieces": [],
           "stitches": [],
           "marks": [],
@@ -1601,11 +1709,11 @@
     },
     {
       "title": "Zaszewki i kieszenie tylne",
-      "body": "1. Zszyj zaszewki ty\u0142u od szerokiego ko\u0144ca do czubka, ostatnie 1 cm szyj **dok\u0142adnie po kraw\u0119dzi** z\u0142o\u017Cenia.\n   Nie cofaj \u015Bciegu na czubku \u2013 zawi\u0105\u017C nitki.\n2. Zaprasuj zaszewki w stron\u0119 \u015Brodka ty\u0142u na r\u0119kawnicy krawieckiej.\n3. Wykonaj kieszenie wpuszczane z dwiema wypustkami: wypustki 1 cm, worek z podszewki, guzik i dziurka\n   na \u015Brodku g\u00F3rnej wypustki.",
+      "body": "1. Zszyj zaszewki ty\u0142u od szerokiego ko\u0144ca do czubka, ostatnie 1 cm szyj **dok\u0142adnie po kraw\u0119dzi** z\u0142o\u017Cenia.\n   Nie cofaj \u015Bciegu na czubku \u2013 zawi\u0105\u017C nitki.\n2. Zaprasuj zaszewki w stron\u0119 \u015Brodka ty\u0142u na r\u0119kawnicy krawieckiej.\n3. Kieszenie wpuszczane: wypustki podklej flizelin\u0105, z\u0142\u00F3\u017C wzd\u0142u\u017C na p\u00F3\u0142 i przyszyj po obu stronach linii\n   kieszeni, tak \u017Ceby styka\u0142y si\u0119 z\u0142o\u017Conymi brzegami. Do dolnej wypustki doszyj jeden kr\u00F3tszy brzeg worka\n   kieszeni tylnej.\n4. Przetnij ty\u0142 mi\u0119dzy szwami, na ko\u0144cach w \u201EY\u201D, prze\u0142\u00F3\u017C wypustki i worek na lew\u0105 stron\u0119 i zaprasuj.\n5. Zagnij worek do g\u00F3ry, przyszyj jego drugi brzeg do g\u00F3rnej wypustki, zszyj boki worka i przestebnuj\n   tr\u00F3jk\u0105ciki na ko\u0144cach wej\u015Bcia.\n6. Na \u015Brodku ka\u017Cdej kieszeni, pod wej\u015Bciem, przyszyj guzik, a nad nim w wypustkach zr\u00F3b dziurk\u0119 (albo p\u0119telk\u0119).",
       "pieces": [
         "back",
         "welt",
-        "pocketBag"
+        "backPocketBag"
       ],
       "seams": [],
       "poses": {

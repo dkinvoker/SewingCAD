@@ -25,6 +25,7 @@ public sealed partial class MainViewModel : ViewModelBase
         ApplyTheme(Settings.Theme);
         Start = new StartViewModel(this);
         Start.Refresh();
+        if (People.DamagedCopy is { } copy) Start.Error = Loc.Instance.Format("PeopleDamaged", copy);
         _content = Start;
         Updates = new UpdateService();
         _recoveryTimer = new Avalonia.Threading.DispatcherTimer(TimeSpan.FromSeconds(60), Avalonia.Threading.DispatcherPriority.Background,
@@ -128,6 +129,7 @@ public sealed partial class MainViewModel : ViewModelBase
     /// <summary>"Sew for me" on a sample: straight away with one person, otherwise through the form.</summary>
     public void SewSample(string id, Person? person)
     {
+        People.Refresh();
         if (person == null && People.People is [{ Values.Count: > 0 } only]) person = only;
         if (person is { Values.Count: > 0 }) OpenSampleFor(id, person);
         else PeoplePage = new PeopleViewModel(this, p => OpenSampleFor(id, p));
@@ -239,7 +241,7 @@ public sealed partial class MainViewModel : ViewModelBase
         {
             Settings.Save(_settingsPath);
         }
-        catch (IOException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             // settings are best effort
         }

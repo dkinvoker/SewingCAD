@@ -131,9 +131,6 @@ public static partial class ProjectEditor
     {
         bool InSeg(Segment s) => s.From == name || s.To == name || s.Control1 == name || s.Control2 == name;
         if (piece.Outline.Any(InSeg) || piece.InternalLines.Any(InSeg) || piece.Notches.Contains(name) || piece.Grainline.Contains(name)) return true;
-        var rx = new System.Text.RegularExpressions.Regex($@"(?<![\p{{L}}\p{{Nd}}_.]){System.Text.RegularExpressions.Regex.Escape(name)}\.([xy]|len)\b");
-        var rxOther = new System.Text.RegularExpressions.Regex($@"\b{System.Text.RegularExpressions.Regex.Escape(piece.Name)}\.{System.Text.RegularExpressions.Regex.Escape(name)}\.");
-        if (piece.Points.Any(pt => pt.Name != name && (rx.IsMatch(pt.X) || rx.IsMatch(pt.Y)))) return true;
-        return p.Pieces.Where(o => o != piece).SelectMany(o => o.Points).Any(pt => rxOther.IsMatch(pt.X) || rxOther.IsMatch(pt.Y));
+        return UsedInFormulas(p, piece, name);
     }
 }

@@ -125,6 +125,58 @@ public class DrapeFitTests
         Assert.True(mirrored[0] > 0 && mirrored[1] == 0);
     }
 
+    [Fact]
+    public void MannequinHasTheMeasuredWaistAndHipAndSeparateLegs()
+    {
+        foreach (var female in new[] { false, true })
+        {
+            var body = new BodyModel(new Dictionary<string, double> { ["waist"] = 80, ["hip"] = 100 }, female);
+            var man = Mannequin.For(body);
+            Assert.InRange(man.Girth((float)body.WaistY), 77, 83);
+            Assert.InRange(man.Girth((float)body.HipY), 96, 105);
+            // the thighs leave room for the cloth (0.5 cm) at the inseams
+            var between = man.Distance(new System.Numerics.Vector3(0, (float)body.CrotchY - 6, -0.6f));
+            Assert.True(between > 0.6f, $"{between} cm");
+        }
+    }
+
+    [Fact]
+    public void ElasticAndFittedWaistsLieOnTheBody()
+    {
+        foreach (var id in new[] { "mens-shorts", "mens-chinos" })
+        {
+            var d = GarmentDrape.Simulate(SampleLibrary.Load(id));
+            var top = d.Pieces.SelectMany(p => p.Positions).Max(q => q.Y);
+            var waist = d.Pieces.SelectMany(p => p.Positions).Where(q => q.Y > top - 2).ToList();
+            Assert.True(waist.Average(q => d.Mannequin.Distance(q)) < 0.8f, $"{id}: {waist.Average(q => d.Mannequin.Distance(q))} cm off the waist");
+            Assert.True(waist.Max(q => d.Mannequin.Distance(q)) < 1.6f, $"{id}: {waist.Max(q => d.Mannequin.Distance(q))} cm off the waist");
+
+            // the crotch is not crumpled: hardly any cloth folded back on itself
+            var crotch = d.Mannequin.Body.CrotchY;
+            int folded = 0, all = 0;
+            foreach (var p in d.Pieces)
+                for (var t = 0; t < p.Indices.Length; t += 3)
+                {
+                    int a = p.Indices[t], b = p.Indices[t + 1], c = p.Indices[t + 2];
+                    if (Math.Abs(p.Positions[a].Y - crotch) > 10 || Math.Abs(p.Positions[a].X) > 6) continue;
+                    var n = System.Numerics.Vector3.Normalize(System.Numerics.Vector3.Cross(p.Positions[b] - p.Positions[a], p.Positions[c] - p.Positions[a]));
+                    all++;
+                    if (new[] { a, b, c }.Any(v => System.Numerics.Vector3.Dot(n, p.Normals[v]) < 0.5f)) folded++;
+                }
+            Assert.True(all > 50 && folded < 0.03 * all, $"{id}: {folded} of {all} triangles creased at the crotch");
+        }
+    }
+
+    [Fact]
+    public void SleeveStartsLevelWithTheArmhole()
+    {
+        var p = SampleLibrary.Load("mens-shirt");
+        var d = GarmentDrape.Simulate(p, new DrapeOptions { Frames = 0 });
+        double Armpit(string region) => d.Pieces.Where(x => x.Instance.Region.StartsWith(region))
+            .Average(x => x.Positions[x.Mesh.Rest.Select((r, i) => (r, i)).MaxBy(t => region == "sleeve" ? t.r.X : t.r.X - t.r.Y * 0.05f).i].Y);
+        Assert.InRange(Armpit("sleeve") - Armpit("front"), -6, 6);
+    }
+
     /// <summary>A curtain or a slip of the pen must not block the program for half a minute.</summary>
     [Fact]
     public void VeryLargePiecesAreMeshedMoreCoarsely()
