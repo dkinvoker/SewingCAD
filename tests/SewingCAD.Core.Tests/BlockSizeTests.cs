@@ -229,40 +229,32 @@ public static class BlockSizeTests
     [InlineData("pl")]
     public static void TheAssistantsWriteTheirStepsInTheSewingOrder(string language)
     {
-        var before = Localization.CoreText.Language;
-        Localization.CoreText.Language = language;
-        try
+        using var _ = Localization.CoreText.Use(language);
+        var p = Make("men", "trouser", language);
+        var front = p.Pieces[0];
+        ProjectEditor.AddInstruction(p, "Cutting", "…");
+        ProjectEditor.AddInstruction(p, "Sides", "…", [front.Id], [p.Seams[0].Id, p.Seams[1].Id]);
+        ProjectEditor.AddInstruction(p, "Crotch", "…", [front.Id], p.Seams.Skip(2).Select(s => s.Id));
+        ProjectEditor.AddInstruction(p, "Hem", "…", [front.Id]);
+        // the waistband first: the order of making must not matter
+        ProjectEditor.AddWaistband(p, ProjectEditor.EdgesAround(p, front.Id, 0), new WaistbandSpec());
+        ProjectEditor.AddSlantPocket(p, front.Id, "WS", new SlantPocketSpec());
+        ProjectEditor.AddZipFly(p, front.Id, front.Outline.FindIndex(s => s.To == "W0"));
+        var titles = language == "pl" ? new[] { "Cutting", "Kieszenie skośne", "Rozporek", "Sides", "Crotch", "Pasek", "Hem" } : ["Cutting", "Slanted pockets", "Zip fly", "Sides", "Crotch", "Waistband", "Hem"];
+        Assert.Equal(titles, p.Instructions.Select(s => s.Title));
+        var ev = ProjectEvaluator.Evaluate(p);
+        foreach (var step in p.Instructions.Where(s => s.Figures.Count > 0))
         {
-            var p = Make("men", "trouser", language);
-            var front = p.Pieces[0];
-            ProjectEditor.AddInstruction(p, "Cutting", "…");
-            ProjectEditor.AddInstruction(p, "Sides", "…", [front.Id], [p.Seams[0].Id, p.Seams[1].Id]);
-            ProjectEditor.AddInstruction(p, "Crotch", "…", [front.Id], p.Seams.Skip(2).Select(s => s.Id));
-            ProjectEditor.AddInstruction(p, "Hem", "…", [front.Id]);
-            // the waistband first: the order of making must not matter
-            ProjectEditor.AddWaistband(p, ProjectEditor.EdgesAround(p, front.Id, 0), new WaistbandSpec());
-            ProjectEditor.AddSlantPocket(p, front.Id, "WS", new SlantPocketSpec());
-            ProjectEditor.AddZipFly(p, front.Id, front.Outline.FindIndex(s => s.To == "W0"));
-            var titles = language == "pl" ? new[] { "Cutting", "Kieszenie skośne", "Rozporek", "Sides", "Crotch", "Pasek", "Hem" } : ["Cutting", "Slanted pockets", "Zip fly", "Sides", "Crotch", "Waistband", "Hem"];
-            Assert.Equal(titles, p.Instructions.Select(s => s.Title));
-            var ev = ProjectEvaluator.Evaluate(p);
-            foreach (var step in p.Instructions.Where(s => s.Figures.Count > 0))
-            {
-                Assert.True(step.Body.Length > 400 && step.Pieces.Count > 0);
-                Assert.All(step.Figures, f => Assert.NotEmpty(FigureRenderer.Render(ev, f, new FigureStyle { Language = language }).Items));
-            }
-            Assert.Equal(3, p.Instructions.Count(s => s.Figures.Count > 0));
-            Assert.Contains("3 cm", p.Instructions[5].Body);
+            Assert.True(step.Body.Length > 400 && step.Pieces.Count > 0);
+            Assert.All(step.Figures, f => Assert.NotEmpty(FigureRenderer.Render(ev, f, new FigureStyle { Language = language }).Items));
+        }
+        Assert.Equal(3, p.Instructions.Count(s => s.Figures.Count > 0));
+        Assert.Contains("3 cm", p.Instructions[5].Body);
 
-            var skirt = Make("women", "skirt", language);
-            ProjectEditor.AddInstruction(skirt, "Darts", "…", [skirt.Pieces[0].Id]);
-            ProjectEditor.AddInstruction(skirt, "Sides", "…", [skirt.Pieces[0].Id], [skirt.Seams[0].Id]);
-            ProjectEditor.AddZip(skirt, skirt.Pieces[0].Id, 1);
-            Assert.Equal(["Darts", language == "pl" ? "Kryty zamek w boku" : "Concealed zip in the side", "Sides"], skirt.Instructions.Select(s => s.Title));
-        }
-        finally
-        {
-            Localization.CoreText.Language = before;
-        }
+        var skirt = Make("women", "skirt", language);
+        ProjectEditor.AddInstruction(skirt, "Darts", "…", [skirt.Pieces[0].Id]);
+        ProjectEditor.AddInstruction(skirt, "Sides", "…", [skirt.Pieces[0].Id], [skirt.Seams[0].Id]);
+        ProjectEditor.AddZip(skirt, skirt.Pieces[0].Id, 1);
+        Assert.Equal(["Darts", language == "pl" ? "Kryty zamek w boku" : "Concealed zip in the side", "Sides"], skirt.Instructions.Select(s => s.Title));
     }
 }

@@ -46,14 +46,29 @@ public class LocalizationAndFigureTests
     [Fact]
     public void CoreMessagesFollowLanguage()
     {
-        var old = CoreText.Language;
-        try
+        using var language = CoreText.Use("pl");
+        var ex = Assert.ThrowsAny<Exception>(() => ProjectEditor.SetVariable(TestProjects.Skirt(), "1bad", "2"));
+        Assert.Contains("Nieprawidłowa", ex.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task TheLanguageOfOneOperationDoesNotLeakIntoAnother()
+    {
+        using var english = CoreText.Use("en");
+        var inside = new TaskCompletionSource();
+        var checkedOutside = new TaskCompletionSource();
+        var polish = Task.Run(async () =>
         {
-            CoreText.Language = "pl";
-            var ex = Assert.ThrowsAny<Exception>(() => ProjectEditor.SetVariable(TestProjects.Skirt(), "1bad", "2"));
-            Assert.Contains("Nieprawidłowa", ex.Message, StringComparison.OrdinalIgnoreCase);
-        }
-        finally { CoreText.Language = old; }
+            using var _ = CoreText.Use("pl");
+            inside.SetResult();
+            await checkedOutside.Task;
+            return CoreText.Language;
+        }, TestContext.Current.CancellationToken);
+        await inside.Task;
+        Assert.Equal("en", CoreText.Language);
+        checkedOutside.SetResult();
+        Assert.Equal("pl", await polish);
+        Assert.Equal("en", CoreText.Language);
     }
 
     [Fact]

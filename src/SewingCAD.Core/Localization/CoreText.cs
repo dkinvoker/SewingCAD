@@ -10,15 +10,31 @@ namespace SewingCAD.Core.Localization;
 public static class CoreText
 {
     private static volatile string _language = "en";
+    private static readonly AsyncLocal<string?> Scoped = new();
 
-    /// <summary>"en" or "pl".</summary>
+    /// <summary>"en" or "pl". Setting it changes the language of the whole program; see <see cref="Use"/> for one operation.</summary>
     public static string Language
     {
-        get => _language;
-        set => _language = value == "pl" ? "pl" : "en";
+        get => Scoped.Value ?? _language;
+        set => _language = Known(value);
     }
 
-    public static bool IsPolish => _language == "pl";
+    public static bool IsPolish => Language == "pl";
+
+    /// <summary>Another language for this flow of execution only, until disposed. Work running side by side keeps its own.</summary>
+    public static IDisposable Use(string language)
+    {
+        var scope = new Scope(Scoped.Value);
+        Scoped.Value = Known(language);
+        return scope;
+    }
+
+    private static string Known(string language) => language == "pl" ? "pl" : "en";
+
+    private sealed class Scope(string? before) : IDisposable
+    {
+        public void Dispose() => Scoped.Value = before;
+    }
 
     /// <summary>Translates a fixed English text.</summary>
     public static string T(string english) =>
