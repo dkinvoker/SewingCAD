@@ -45,7 +45,7 @@
   nested by the real piece outlines**.
 - **Polish and English** user interface, **light and dark theme** (or follow the system), undo/redo everywhere and
   **crash recovery** of unsaved work.
-- **MCP server** – every feature is available to AI agents (Claude, etc.) through 90 tools; the open editor reloads
+- **MCP server** – every feature is available to AI agents (Claude, etc.) through 102 tools; the open editor reloads
   the file live while an agent edits it.
 - **29 sample projects** of varying difficulty (16 menswear): a wizard robe, shirts, jeans, chinos, hoodie, bomber, waistcoat, …
 
@@ -83,7 +83,9 @@ configuration (the exact snippet with your install path is shown on the start pa
 Then ask, e.g., *"Create a men's linen shirt with a mandarin collar for chest 104 cm, add mother-of-pearl buttons and
 write the sewing instructions."* The agent can draft pieces, set formulas, add seams, notions and embroidery, write
 instructions, render 2D/3D previews to check its work and export a print-ready PDF. Call `get_guide` first – it explains
-the drafting conventions. A ready-made agent skill is in [`docs/agent-skill.md`](docs/agent-skill.md).
+the drafting conventions. A ready-made agent skill is in [`docs/agent-skill.md`](docs/agent-skill.md) (the start page copies it together with
+the configuration). The samples are written in Polish and have English texts too: `open_sample` opens them in English
+unless asked for `language: "pl"`.
 
 ## Files
 

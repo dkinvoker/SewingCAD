@@ -3,6 +3,28 @@
 All notable changes to SewingCAD. Versions are `major.minor.build`; the build number is assigned by CI on every push to `main`.
 The newest section is used as the GitHub release notes.
 
+## [0.28] – 2026-12-30
+
+### Added
+- **Your own garment from the first line to every size.** Draw a piece: the program recognises a front, back or sleeve, puts
+  a half on the fold and adds the grain line. **Tie it to body measurements**: its shape stays, other sizes follow.
+  **Make the back** from the front in one click, with its own neckline and seams.
+- **Seam walking.** Slide one edge along the other, see the difference and place matching notches on both pieces.
+- **Trace an existing pattern.** Put a photo or scan under the drawing, click two points a known distance apart to set the
+  scale, and draw over it. It is never printed.
+- **History.** The last 20 saves of every project, with a small picture and the time. Restore any of them, and undo it if you
+  change your mind.
+- *View → All sizes* shows the other sizes as thin coloured outlines around the one you are drawing.
+- **The 29 samples in English**, instructions included, when the program is in English.
+- One button in the settings copies the agent skill and the MCP configuration.
+- MCP: 12 new tools for the grain line, ties, backs, seam walking, history and photos.
+
+### Improved
+- The grain line can be moved and turned on the pattern, or laid along an edge.
+- New children's projects start with a child's measurements; the leggings list the waistband elastic they need; the children's
+  hoodie has a roomier neckline; the knit dress keeps an even hip ease across sizes.
+- Projects with photos use far less memory for undo, and undoing back to the saved state no longer asks you to save.
+
 ## [0.27] – 2026-12-30
 
 ### Added

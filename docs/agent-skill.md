@@ -1,6 +1,6 @@
 ---
 name: sewingcad-garment-design
-description: Design parametric clothing patterns with the SewingCAD MCP server – draft pieces from body measurements, add materials, seams, notions, embroidery and illustrated sewing instructions, check them in 2D/3D and export print-ready PDFs.
+description: Design sewing patterns with the SewingCAD MCP server – clothes, bags, toys, costumes and home textiles. Use it when the user wants to sew, draft, grade or alter a pattern or write sewing instructions, also in Polish (wykrój, szycie, uszyć, rozmiar, spódnica, spodnie, koszula, sukienka, bluza, torba, maskotka, przebranie).
 ---
 
 # Designing garments with SewingCAD
@@ -8,27 +8,31 @@ description: Design parametric clothing patterns with the SewingCAD MCP server �
 Use this skill when the user asks to design, draft, grade, modify or document a garment or sewn accessory and the
 `sewingcad` MCP server is available (tools such as `new_project`, `set_points`, `render_preview`, `insert_block`,
 `add_step_figure`).
+If these tools are missing, the server is not connected: in SewingCAD open the start page, ⚙ Settings, copy the MCP
+configuration into the agent's settings (`SewingCAD.exe --mcp`) and restart the agent.
 
 ## Workflow
 
-1. **Start**: call `get_guide` once. For a garment type that exists among the samples, call `list_samples` and
-   `open_sample` (e.g. `mens-shirt`, `mens-jeans`, `mens-hoodie`, `womens-a-line-skirt`) and either adapt it or study its
-   pieces with `get_piece` – proven drafting is better than inventing from scratch. Otherwise `new_project(path,
-   name, audience, language)` – always give a file path so the work is saved (and the open editor reloads it live).
-   Existing files are only replaced with `overwrite: true`; a mistake is taken back with `undo`.
-   With `language: "pl"` (and in every sample) measurements and variables have Polish names – `klatka`, `talia`,
-   `biodra`, `luz`; `get_guide` lists the pairs. The English formulas below then need those names.
+1. **Start**: call `get_guide` once – it has the coordinates, formulas, drafting conventions and tool details; this
+   file does not repeat them. For a garment or object that exists among the samples, call `list_samples` and
+   `open_sample(id, savePath, language)` (e.g. `mens-shirt`, `mens-jeans`, `mens-hoodie`, `womens-a-line-skirt`,
+   `tote-bag`) and either adapt it or study its pieces with `get_piece` – proven drafting is better than inventing from
+   scratch. Otherwise `new_project(path, name, audience, language)`. Always give a file path so the work is saved (and
+   the open editor reloads it live). Existing files are only replaced with `overwrite: true`; a mistake is taken back
+   with `undo`. Use `language: "pl"` for a Polish user, both for samples and new projects: texts, measurements and
+   variables are then Polish (`klatka`, `talia`, `biodra`, `luz`; `get_guide` lists the pairs).
 2. **Measurements**: keep the standard measurements; set the user's values with `set_measurement` or add a profile per
    person/size with `set_profile` + `set_active_profile`. For grading, `add_sizes("women"|"men"|"children", ["36","38"])` adds
-   standard sizes with all body measurements. Put ease, lengths and derived sizes into **variables**
+   standard sizes with all body measurements; then `set_active_profile` to draft and print one of them. Put ease, lengths and derived sizes into **variables**
    (`set_variable`, e.g. `q = chest/4 + ease`) so the pattern stays parametric.
    To sew for somebody the user saved in the app ("My measurements"), use `list_people` and `apply_person(name)` instead
    of typing their values.
 3. **Pieces**: when a basic shape fits, start from blocks: `list_blocks`, then `insert_block` (`bodice-front`,
-   `bodice-back`, then `sleeve`; `trouser-front` / `-back`; `skirt` / `skirt-back`). The answer lists the numbered edges
-   for `add_seam`. Adjust their variables and points instead of drafting from zero. Pockets, flaps, tabs and bag panels:
-   `add_shape_piece` (width × height, bottom straight, pointed or rounded, half on the fold). `set_edge_length` gives a
-   straight edge an exact length or a formula.
+   `bodice-back`, `shirt-front`, `sleeve` (after the bodice), `trouser-front`, `trouser-back`, `skirt`, `skirt-back`,
+   `circle-skirt-full` / `-three-quarter` / `-half` / `-quarter`, `rectangle`, `circle`). The answer
+   lists the numbered edges for `add_seam`. Adjust their variables and points instead of drafting from zero. Pockets,
+   flaps, tabs and bag panels: `add_shape_piece` (width × height, bottom straight, pointed or rounded, half on the
+   fold). `set_edge_length` gives a straight edge an exact length or a formula.
    Otherwise draft half pieces with the **centre line at x = 0** (side seam at positive x, y down from the neck
    base or waist). Use `set_points` with formulas only (never hard-code sizes that depend on the body), `set_outline`,
    then `set_edge` for curves (necklines, armholes, crotch, hems) and fold edges, per-edge seam allowances (hems 2–4 cm),
@@ -38,6 +42,9 @@ Use this skill when the user asks to design, draft, grade, modify or document a 
    Not a garment (bag, pouch, pillow, toy, blanket)? `set_project_info(kind: "object")`: no mannequin, a piece cut 2×
    is front + back, only listed seams are sewn (same edge = front↔back, two edges of one piece = boxed corner),
    handles get region `strap` with `offset` = distance of the ends from the middle.
+   A piece drafted with plain numbers (traced, copied) becomes a pattern with `place_piece` (region, fold, grain line),
+   `link_piece_to_measurements` (its shape stays, other sizes follow; see `suggest_links`, one edge: `link_edge_to_measurement`)
+   and `make_back_from_front`. `walk_seam` shows how two sewn edges and their notches meet, `add_seam_notches` marks both.
    To change one corner or edge of a finished outline use `cut_corner` or `add_segment(index)`: seams, curves and allowances of the
    other edges stay.
    **Assistants** (they follow every size and sew what they make): `add_waistband` for the waist edges (darts closed, overlap,

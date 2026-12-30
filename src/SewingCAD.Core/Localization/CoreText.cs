@@ -10,15 +10,31 @@ namespace SewingCAD.Core.Localization;
 public static class CoreText
 {
     private static volatile string _language = "en";
+    private static readonly AsyncLocal<string?> Scoped = new();
 
-    /// <summary>"en" or "pl".</summary>
+    /// <summary>"en" or "pl". Setting it changes the language of the whole program; see <see cref="Use"/> for one operation.</summary>
     public static string Language
     {
-        get => _language;
-        set => _language = value == "pl" ? "pl" : "en";
+        get => Scoped.Value ?? _language;
+        set => _language = Known(value);
     }
 
-    public static bool IsPolish => _language == "pl";
+    public static bool IsPolish => Language == "pl";
+
+    /// <summary>Another language for this flow of execution only, until disposed. Work running side by side keeps its own.</summary>
+    public static IDisposable Use(string language)
+    {
+        var scope = new Scope(Scoped.Value);
+        Scoped.Value = Known(language);
+        return scope;
+    }
+
+    private static string Known(string language) => language == "pl" ? "pl" : "en";
+
+    private sealed class Scope(string? before) : IDisposable
+    {
+        public void Dispose() => Scoped.Value = before;
+    }
 
     /// <summary>Translates a fixed English text.</summary>
     public static string T(string english) =>
@@ -155,6 +171,11 @@ public static class CoreText
         ["Edge {0} is already a curve"] = "Krawędź {0} jest już krzywą",
         ["Invalid name '{0}'"] = "Nieprawidłowa nazwa „{0}”",
         ["No image '{0}'"] = "Brak obrazka „{0}”",
+        ["There is no photo under the pattern"] = "Pod wykrojem nie ma zdjęcia",
+        ["The photo is locked"] = "Zdjęcie jest zablokowane",
+        ["The two points must lie apart"] = "Te dwa punkty muszą leżeć w różnych miejscach",
+        ["The distance must be greater than 0"] = "Odległość musi być większa od 0",
+        ["The angle must be a number"] = "Kąt musi być liczbą",
         ["Only JPEG and PNG pictures are supported"] = "Obsługiwane są tylko obrazy JPEG i PNG",
         ["No step {0}"] = "Brak kroku {0}",
         ["The project already has instructions"] = "Projekt ma już instrukcję",
@@ -244,6 +265,38 @@ public static class CoreText
         ["at the centre front"] = "na środku przodu",
         ["at the centre back"] = "na środku tyłu",
         ["at the side"] = "z boku",
+
+        // drafting an own garment
+        ["This edge is too short to give a direction"] = "Ta krawędź jest za krótka, żeby wyznaczyć kierunek",
+        ["There is no room for a grain line in this piece"] = "W tym elemencie nie ma miejsca na nitkę prostą",
+        ["Unknown region '{0}'. Known: {1}"] = "Nieznana część ciała „{0}”. Dostępne: {1}",
+        ["The piece has no straight upright edge at its side that could lie on the fold"] = "Element nie ma z boku prostej, pionowej krawędzi, która mogłaby leżeć na złożeniu",
+        ["There is nothing to tie here: this kind of piece usually keeps one size, or its points are formulas already"] = "Nie ma tu czego powiązać: taki element ma zwykle stały wymiar albo jego punkty są już formułami",
+        ["This piece has no size '{0}'. Known: {1}"] = "Ten element nie ma wymiaru „{0}”. Dostępne: {1}",
+        ["Give at least one place"] = "Podaj co najmniej jedno miejsce",
+        ["Give at least one formula"] = "Podaj co najmniej jedną formułę",
+        ["There is no usual measurement for this edge: write the formula"] = "Dla tej krawędzi nie ma typowego wymiaru – wpisz formułę",
+        ["'{0}' uses no body measurement, so it would be the same in every size"] = "„{0}” nie korzysta z żadnego wymiaru ciała, więc byłoby takie samo w każdym rozmiarze",
+        ["The point '{0}' would move: other formulas depend on this size"] = "Punkt „{0}” zmieniłby położenie: od tego wymiaru zależą inne formuły",
+        ["Width at the widest place"] = "Szerokość w najszerszym miejscu",
+        ["Width at the waist"] = "Szerokość w talii",
+        ["Width of the neckline"] = "Szerokość dekoltu",
+        ["Shoulder, measured across"] = "Ramię (w poziomie)",
+        ["Depth of the armhole"] = "Głębokość pachy",
+        ["Height of the sleeve cap"] = "Wysokość główki rękawa",
+        ["Depth of the crotch"] = "Głębokość kroku",
+        ["Length"] = "Długość",
+        ["Height"] = "Wysokość",
+        ["Choose a front: the piece must be marked as the front or a trouser front"] = "Wybierz przód: element musi być oznaczony jako przód albo przód nogawki",
+        ["The seat needs more room than the front: move the crotch point of the back out by 3–5 cm"] = "Tył potrzebuje więcej miejsca niż przód: odsuń jego punkt kroku o 3–5 cm na zewnątrz",
+        ["The neckline has several edges, so it was copied: raise it at the back by hand"] = "Dekolt składa się z kilku krawędzi, więc został skopiowany – podnieś go z tyłu ręcznie",
+        ["Shoulder seams"] = "Ramiona",
+        ["Inseams"] = "Szwy wewnętrzne nogawek",
+        ["Front crotch seam"] = "Szew środka przodu",
+        ["Back crotch seam"] = "Szew środka tyłu",
+        ["This seam joins an edge to its own mirror image: it always matches"] = "Ten szew łączy krawędź z jej lustrzanym odbiciem – zawsze pasuje",
+        ["Only a seam between two pieces, with edges that follow each other, can be walked"] = "Przyłożyć można tylko szew dwóch elementów, którego krawędzie leżą jedna za drugą",
+        ["A notch must lie at least 0.3 cm from both ends of the seam ({0:0.0} cm)"] = "Nacięcie musi leżeć co najmniej 0,3 cm od obu końców szwu ({0:0.0} cm)",
 
         // evaluation
         ["Unknown point '{0}'"] = "Nieznany punkt „{0}”",

@@ -21,6 +21,7 @@ public sealed partial class MainViewModel : ViewModelBase
         Settings = AppSettings.Load(settingsPath);
         People = PeopleLibrary.Load(PeopleLibrary.PathFor(settingsPath));
         Recovery = new Recovery(Path.Combine(Path.GetDirectoryName(settingsPath ?? AppSettings.DefaultPath)!, "recovery"));
+        History = new VersionHistory(VersionHistory.FolderFor(settingsPath));
         Loc.Instance.Language = string.IsNullOrEmpty(Settings.Language) ? Loc.DetectSystemLanguage() : Settings.Language;
         ApplyTheme(Settings.Theme);
         Start = new StartViewModel(this);
@@ -37,6 +38,9 @@ public sealed partial class MainViewModel : ViewModelBase
 
     /// <summary>Crash-recovery copies of unsaved projects.</summary>
     public Recovery Recovery { get; }
+
+    /// <summary>Earlier saved states of the projects.</summary>
+    public VersionHistory History { get; }
 
     /// <summary>Writes a recovery copy of the open project when it has unsaved changes.</summary>
     public void WriteRecovery()
@@ -134,7 +138,7 @@ public sealed partial class MainViewModel : ViewModelBase
         People.Refresh();
         if (person == null && People.People is [{ Values.Count: > 0 } only]) person = only;
         if (person is { Values.Count: > 0 }) OpenSampleFor(id, person);
-        else PeoplePage = new PeopleViewModel(this, p => OpenSampleFor(id, p), SampleLibrary.Load(id));
+        else PeoplePage = new PeopleViewModel(this, p => OpenSampleFor(id, p), SampleLibrary.Load(id, Loc.Instance.Language));
     }
 
     private void OpenSampleFor(string id, Person person)
@@ -295,9 +299,8 @@ public sealed partial class MainViewModel : ViewModelBase
 
     public void OpenSample(string id)
     {
-        var p = SampleLibrary.Load(id);
-        // samples use Polish measurement names; show English ones ("waist") in the English UI
-        Core.Editing.NameLocalizer.Localize(p, Loc.Instance.Language);
+        // in the English UI with English texts and names ("waist"), the geometry being that of the Polish file
+        var p = SampleLibrary.Load(id, Loc.Instance.Language);
         Content = new EditorViewModel(this, p, null) { IsDirty = false, SampleId = id };
     }
 
@@ -320,6 +323,7 @@ public sealed partial class MainViewModel : ViewModelBase
                 // the same id: ticks made before the crash belong to it
                 IsDirty = true, RecoveryId = Path.GetFileNameWithoutExtension(item.File),
             };
+            Editor!.NeverSaved();
             Recovery.Delete(item);
             WriteRecovery();
         }

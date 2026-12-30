@@ -380,6 +380,16 @@ public static partial class ProjectEditor
     /// before ids began with a letter).</summary>
     private static string NameInFormulas(Piece piece) => IsValidName(piece.Id) || !IsValidName(piece.Name.Replace(" ", "")) ? piece.Id : piece.Name.Replace(" ", "");
 
+    /// <summary>The same, but the name of the piece ("Przód") when its id is only a made-up number; renaming the piece keeps such formulas.</summary>
+    private static string ReadableName(Project p, Piece piece)
+    {
+        var name = piece.Name.Replace(" ", "");
+        return MadeUpId().IsMatch(piece.Id) && IsValidName(name) && p.Pieces.FirstOrDefault(x => x.Id == name || x.Name.Replace(" ", "") == name) == piece ? name : NameInFormulas(piece);
+    }
+
+    [GeneratedRegex("^p[0-9a-f]{7}$")]
+    private static partial Regex MadeUpId();
+
     /// <summary>Replaces "from.len" everywhere; <paramref name="with"/> gets the prefix to use for points of the piece
     /// ("" inside the piece, "id." elsewhere).</summary>
     private static void RewriteEdgeLength(Project p, Piece piece, string from, Func<string, string> with)

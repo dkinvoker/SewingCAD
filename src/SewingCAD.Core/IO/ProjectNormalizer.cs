@@ -93,6 +93,13 @@ internal static class ProjectNormalizer
             i.Data ??= "";
         }
 
+        if (p.Underlay is { } u)
+        {
+            u.Scale = double.IsFinite(u.Scale) && u.Scale > 0 ? u.Scale : new Underlay().Scale;
+            u.Opacity = Math.Clamp(u.Opacity, 0, 1);
+            if (p.FindImage(u.ImageId) is not { Width: > 0, Height: > 0 }) p.Underlay = null;
+        }
+
         // other parts of the project refer to these by id
         RequireUnique("pieces", p.Pieces.Select(x => x.Id));
         RequireUnique("materials", p.Materials.Select(x => x.Id));

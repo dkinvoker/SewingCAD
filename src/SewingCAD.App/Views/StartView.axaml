@@ -59,6 +59,10 @@
           <TextBlock Classes="muted" Text="{Binding AssociationStatus}" TextWrapping="Wrap" />
           <TextBlock Classes="h3" Text="MCP" />
           <TextBlock Classes="muted" Text="{l:T McpHelp}" TextWrapping="Wrap" />
+          <Button Classes="secondary" Name="CopySkillButton" Command="{Binding CopySkillCommand}">
+            <TextBlock Text="{l:T CopySkill}" TextWrapping="Wrap" />
+          </Button>
+          <TextBlock Classes="muted" Name="SkillCopied" Text="{Binding SkillStatus}" TextWrapping="Wrap" />
           <Expander Name="McpExpander" Header="{l:T McpShowConfig}" HorizontalAlignment="Stretch">
             <SelectableTextBlock FontFamily="Cascadia Mono, Consolas, monospace" FontSize="11" Text="{Binding McpCommand}" TextWrapping="Wrap" />
           </Expander>
@@ -172,6 +176,7 @@
                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextStrongBrush}" />
                         <StackPanel Orientation="Horizontal" Spacing="8">
                           <TextBlock Classes="muted" Text="{Binding Category}" />
+                          <TextBlock Classes="muted" Text="{l:T InPolish}" IsVisible="{Binding InPolish}" />
                           <TextBlock Classes="muted" Text="{Binding Stars}" Foreground="{DynamicResource AccentTextBrush}" ToolTip.Tip="{Binding DifficultyText}" />
                         </StackPanel>
                         <TextBlock Classes="muted" Text="{Binding Summary}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />

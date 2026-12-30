@@ -70,6 +70,12 @@ public sealed partial class PatternCanvas
                 else Add("StraightenEdge", ed.StraightenSelectedEdgeCommand);
             }
             Add("Menu_Fold", ed.ToggleFoldSelectedEdgeCommand, ticked: source.IsFold);
+            if (!ed.HasEdgeGroup)
+            {
+                Add("Menu_GrainAlong", ed.GrainAlongEdgeCommand);
+                if (ed.SelectedEdgeIsLine) Add("LinkEdge", ed.StartLinkEdgeCommand);
+                if (ed.SeamOfEdge(index) is { } seam) Add("WalkSeam", Do(() => ed.StartWalk(seam.Id)));
+            }
             Parts();
             Line();
             Add(ed.HasEdgeGroup ? "Menu_DeleteEdges" : "Menu_DeleteEdge", Do(() => ed.RemoveSelection()), key: delete);
@@ -94,6 +100,9 @@ public sealed partial class PatternCanvas
             Line();
             foreach (var turn in Enum.GetValues<PieceTurn>()) Add("Menu_" + turn, ed.TurnPieceCommand, turn);
             Line();
+            if (ed.HasPieceTools) Add("LinkPiece", ed.StartLinkPieceCommand);
+            if (ed.CanMakeBack) Add("MakeBack", ed.MakeBackCommand);
+            Add("Menu_GrainUpright", ed.GrainUprightCommand);
             Parts();
             Line();
             Add("Menu_DeletePiece", Do(() => ed.RemoveSelection()), key: delete);

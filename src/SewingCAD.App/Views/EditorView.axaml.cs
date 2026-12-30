@@ -156,6 +156,9 @@ public partial class EditorView : UserControl
     private void OnZoomIn(object? sender, RoutedEventArgs e) => Canvas.ZoomBy(1.25);
     private void OnZoomOut(object? sender, RoutedEventArgs e) => Canvas.ZoomBy(0.8);
 
+    private void OnAdjustUnderlay(object? sender, RoutedEventArgs e) => ViewMenuButton.Flyout?.Hide();
+    private void OnVersionRestored(object? sender, EventArgs e) => HistoryButton.Flyout?.Hide();
+
     // ---- "Add…": the form of the chosen part opens under the button
 
     private FlyoutBase? _partForm;

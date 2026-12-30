@@ -39,10 +39,11 @@ public static partial class ProjectEditor
         return figure;
     }
 
-    /// <summary>Removes pictures that no figure uses any more.</summary>
+    /// <summary>Removes pictures that neither a figure nor the underlay uses any more.</summary>
     public static int RemoveUnusedImages(Project p)
     {
         var used = p.Instructions.SelectMany(s => s.Figures).Select(f => f.ImageId).OfType<string>().ToHashSet();
+        if (p.Underlay != null) used.Add(p.Underlay.ImageId);
         return p.Images.RemoveAll(i => !used.Contains(i.Id));
     }
 }

@@ -35,6 +35,8 @@ public partial class EditorViewModel
         EditorTool.Dart => L[PickedDart != null ? "HintDartMove" : "HintDart"],
         EditorTool.Slash => L[SlashStart != null ? "HintSlashEnd" : "HintSlash"],
         EditorTool.Shape => L[HasShapeDraft ? "HintShapeSize" : "HintShape"],
+        EditorTool.Walk => L["HintWalk"],
+        EditorTool.Underlay => L[_markA != null && _markB == null ? "HintUnderlaySecond" : _markB != null ? "HintUnderlayMarked" : "HintUnderlay"],
         EditorTool.Select when HasSelectedEdge => L["HintEdge"],
         _ => L["HintSelect"],
     };
@@ -46,6 +48,7 @@ public partial class EditorViewModel
         EditorTool.Dart => PickedDart != null ? "ShortDartMove" : "ShortDart",
         EditorTool.Slash => SlashStart != null ? "ShortSlashEnd" : "ShortSlash",
         EditorTool.Shape => HasShapeDraft ? "ShortShapeSize" : "ShortShape",
+        EditorTool.Underlay => _markA != null && _markB == null ? "ShortUnderlaySecond" : _markB != null ? "ShortUnderlayMarked" : "ShortUnderlay",
         EditorTool.Select when HasSelectedEdge => "ShortEdge",
         _ => "Short" + Tool,
     }];
@@ -55,6 +58,8 @@ public partial class EditorViewModel
         ClearSeamDraft();
         ClearConstruction();
         PrepareShapeTool();
+        ForgetWalk();
+        NotifyPieceTools();
         OnPropertyChanged(nameof(ToolHint));
         OnPropertyChanged(nameof(ShowFirstSteps));
     }
@@ -63,7 +68,7 @@ public partial class EditorViewModel
     public bool IsEmptyProject => Project.Pieces.Count == 0;
 
     /// <summary>The canvas of an empty project shows a "first steps" card until a tool to draw with is picked.</summary>
-    public bool ShowFirstSteps => IsEmptyProject && Tool == EditorTool.Select;
+    public bool ShowFirstSteps => IsEmptyProject && !HasUnderlay && Tool == EditorTool.Select;
 
     [RelayCommand]
     private void AddBlock(string blockId)
@@ -175,7 +180,8 @@ public partial class EditorViewModel
     /// <paramref name="incoming"/> (the one on the near side of the new point) the edge is a curve, see
     /// <see cref="PenDraft.Curve"/>. Returns the point name.
     /// </summary>
-    public string? PenClick(Piece piece, string? previous, string? hitPoint, double x, double y, Vec2? outgoing, Vec2? incoming)
+    /// <param name="closes">The edge closes the outline: the piece gets what it still needs, see <see cref="ProjectEditor.FinishOutline"/>.</param>
+    public string? PenClick(Piece piece, string? previous, string? hitPoint, double x, double y, Vec2? outgoing, Vec2? incoming, bool closes = false)
     {
         string? result = null;
         Apply(p =>
@@ -192,9 +198,11 @@ public partial class EditorViewModel
                 var at = ProjectEvaluator.EvaluatePoints(p, piece);
                 ProjectEditor.AddPenEdge(p, piece.Id, previous, name, PenDraft.Curve(at[previous], outgoing, at[name], incoming));
             }
+            if (closes) FinishDrawnPiece(p, piece);
             result = name;
         });
         if (result != null) SelectedPointName = result;
+        if (result != null && closes) TellWhatWasDrawn();
         return result;
     }
 

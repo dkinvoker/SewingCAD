@@ -25,4 +25,7 @@
     <ProjectReference Include="../SewingCAD.Core/SewingCAD.Core.csproj" />
     <ProjectReference Include="../SewingCAD.Mcp/SewingCAD.Mcp.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../../docs/agent-skill.md" LogicalName="agent-skill.md" />
+  </ItemGroup>
 </Project>

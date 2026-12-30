@@ -39,6 +39,12 @@ public static class ProjectTemplates
                 : "# Project description\n\nDescribe your project here.",
         };
         AddStandardMeasurements(p, polish, audience == "women", localizedNames: localizedNames);
+        // a child's project starts with a child's body (the size 128), not an adult's
+        if (audience == "kids")
+        {
+            var child = SizeTables.Values(SizeTables.Children, "128");
+            foreach (var m in p.Measurements) m.Value = child[NameLocalizer.Translate(m.Name, "en")];
+        }
         p.Materials.Add(new Material { Id = "main", Name = polish ? "Tkanina główna" : "Main fabric", Fabric = FabricTypes.Cotton, Color = "#F4F1EA", Gsm = 140 });
         return p;
     }

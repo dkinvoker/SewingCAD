@@ -86,6 +86,34 @@ public sealed class McpTests : IAsyncLifetime
         foreach (var id in ids) await Ok("add_rectangle_piece", new { name = id, id, width = "30", height = "40" });
     }
 
+    [Fact]
+    public async Task EarlierVersionsAndThePhotoUnderTheDrawing()
+    {
+        _session.History = new VersionHistory(Path.Combine(_dir, "history"));
+        await New();
+        ProjectSerializer.Save(new Project { Name = "By hand" }, File1);
+        await Ok("open_project", new { path = File1 });
+        Assert.Contains("no earlier versions", await Fails("restore_version", new { index = 0 }));
+        await Ok("set_project_info", new { name = "By agent" });
+        await Ok("set_project_info", new { name = "By agent again" });
+        Assert.Single(JsonNode.Parse((await Raw("list_versions")).Text)!.AsArray());
+        await Ok("restore_version", new { index = 0 });
+        Assert.Equal("By hand", ProjectSerializer.Load(File1).Name);
+        await Ok("undo");
+        Assert.Equal("By agent again", ProjectSerializer.Load(File1).Name);
+
+        var photo = Path.Combine(_dir, "photo.png");
+        File.WriteAllBytes(photo, new SewingCAD.Core.Rendering.RasterImage(200, 100).ToPng());
+        Assert.Contains("pass path", await Fails("set_underlay", new { opacity = 0.5 }));
+        await Ok("set_underlay", new { path = photo, pointA = new[] { 0, 0 }, pointB = new[] { 100, 0 }, distance = 10, x = 20, y = 30, locked = true });
+        var underlay = (await Ok("get_project"))["underlay"]!;
+        Assert.Equal("20 x 10 cm", underlay["size"]!.GetValue<string>());
+        Assert.Contains("locked", await Fails("set_underlay", new { rotation = 5 }));
+        Assert.Equal((20.0, 30.0), (_session.Project!.Underlay!.X, _session.Project.Underlay.Y));
+        await Ok("remove_underlay");
+        Assert.Empty(_session.Project.Images);
+    }
+
     // ---------------------------------------------------------------- errors and input
 
     [Fact]
@@ -251,6 +279,13 @@ public sealed class McpTests : IAsyncLifetime
 
         await Ok("open_sample", new { id = "tote-bag" });
         Assert.Contains("no file yet", (await Ok("set_variable", new { name = "ease", formula = "3" }))["notSaved"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public async Task SamplesOpenInEnglishUnlessPolishIsAsked()
+    {
+        Assert.Equal("en", (await Ok("open_sample", new { id = "mens-shirt" }))["language"]!.GetValue<string>());
+        Assert.Equal("pl", (await Ok("open_sample", new { id = "mens-shirt", language = "pl" }))["language"]!.GetValue<string>());
     }
 
     [Theory]
@@ -643,6 +678,33 @@ public sealed class McpTests : IAsyncLifetime
         Assert.Equal("talia", applied["result"]!["applied"]![0]!.GetValue<string>());
         Assert.Contains("68.25", File.ReadAllText(File1));
         Assert.Contains("Ania", await Fails("apply_person", new { name = "Ola" }));
+    }
+
+    [Fact]
+    public async Task ADrawnFrontBecomesAGradedTopWithMatchingNotches()
+    {
+        await New();
+        await Ok("add_piece", new { name = "Front", id = "front" });
+        await Ok("set_points", new { piece = "front", points = new[] { "A;0;8", "B;7;0", "C;19;4", "D;25;23", "E;26;60", "F;0;60" }.Select(x => x.Split(';')).Select(x => new { name = x[0], x = x[1], y = x[2] }) });
+        await Ok("set_outline", new { piece = "front", points = new[] { "A", "B", "C", "D", "E", "F" } });
+        var placed = (await Ok("place_piece", new { piece = "front" }))["result"]!;
+        Assert.Equal("front", placed["region"]!.GetValue<string>());
+        Assert.True(placed["cutOnFold"]!.GetValue<bool>());
+        await Ok("set_grain", new { piece = "front", alongEdge = 4 });
+        Assert.Equal(5, (await Ok("suggest_links", new { piece = "front" }))["links"]!.AsArray().Count);
+        var links = (await Ok("link_piece_to_measurements", new { piece = "front", formulas = new { width = "chest/5", length = "backLength" } }))["result"]!["links"]!.AsArray();
+        Assert.Equal(["chest/5 + 5", "backLength + 15"], links.Select(l => l!["formula"]!.GetValue<string>()));
+        Assert.Contains("no body measurement", await Fails("link_edge_to_measurement", new { piece = "front", edge = 1, formula = "12" }));
+        await Ok("link_edge_to_measurement", new { piece = "front", edge = 1 });
+        var back = (await Ok("make_back_from_front", new { piece = "front" }))["result"]!;
+        Assert.Equal("Back", back["back"]!["name"]!.GetValue<string>());
+        var side = back["seams"]!.AsArray().Single(x => x!["name"]!.GetValue<string>() == "Side seams")!["id"]!.GetValue<string>();
+        var walk = (await Ok("add_seam_notches", new { seam = side, at = new[] { 10, 25 } }))["result"]!;
+        Assert.Equal(2, walk["notchesA"]!.AsArray().Count);
+        walk = await Ok("walk_seam", new { seam = side, fromOtherEnd = true });
+        Assert.Equal(0, walk["drift"]!.GetValue<double>());
+        Assert.All(walk["notchesB"]!.AsArray(), n => Assert.True(n!["ok"]!.GetValue<bool>()));
+        await Fails("add_seam_notches", new { seam = side, at = new[] { 500 } });
     }
 
     [Fact]

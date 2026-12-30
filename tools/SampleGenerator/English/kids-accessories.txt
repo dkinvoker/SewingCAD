@@ -1,0 +1,514 @@
+=== Koszulka dziecięca z rakietą
+--- Kids' rocket T-shirt
+=== Dzieci
+--- Kids
+=== Koszulka dla 8-latka z wyhaftowaną rakietą, gwiazdkami i imieniem.
+--- A T-shirt for an 8-year-old with an embroidered rocket, stars and name.
+=== # Koszulka dziecięca z haftem
+
+T-shirt dla dziecka (domyślnie dla 8-latka, wzrost 128 cm; rozmiary 104–140) z kolorowym **haftem rakiety** z gwiazdkami
+i imieniem na plecach. Imię zmienisz w zakładce *Wykrój* (narzędzie haft) albo przez agenta AI.
+
+## Materiały
+- jersey, ściągacz, mulina w 4 kolorach, flizelina zrywalna.
+--- # Kids' embroidered T-shirt
+
+A child's T-shirt (by default for an 8-year-old, height 128 cm; sizes 104–140) with a bright **embroidered rocket**, stars
+and a name on the back. Change the name on the *Pattern* tab (embroidery tool) or through an AI agent.
+
+## Materials
+- jersey, ribbing, embroidery floss in 4 colours, tear-away stabiliser.
+=== Dekolt (głowa dziecka jest duża, musi przejść przez ściągacz)
+--- Neckline (a child's head is big and must go through the band)
+=== Jersey żółty
+--- Yellow jersey
+=== Ściągacz granatowy
+--- Navy ribbing
+=== Rakieta – kadłub
+--- Rocket – body
+=== Rakieta – okienko
+--- Rocket – window
+=== Rakieta – lotki
+--- Rocket – fins
+=== Rakieta – lotki 2
+--- Rocket – fins 2
+=== Płomień
+--- Flame
+=== Gwiazdka 1
+--- Star 1
+=== Gwiazdka 2
+--- Star 2
+=== Gwiazdka 3
+--- Star 3
+=== Napis: OLEK
+--- Lettering: OLEK
+=== 1. Złóż oba brzegi jerseyu do środka, prawą stroną do wewnątrz, tak żeby się spotkały – powstaną **dwa złożenia**.
+   Do jednego przyłóż przód, do drugiego tył. Rękawy wytnij w parze.
+2. Ściągacz tnij z rozciągliwością wzdłuż paska.
+3. Zaznacz położenie haftu na przodzie (rakieta) i na plecach (imię).
+--- 1. Fold both edges of the jersey in to the middle, right sides inside, so that they meet – this makes **two folds**.
+   Place the front on one and the back on the other. Cut the sleeves as a pair.
+2. Cut the neckband with the stretch along the strip.
+3. Mark the embroidery positions on the front (rocket) and back (name).
+=== Haft
+--- Embroidery
+=== 1. Podklej pod przód flizelinę zrywalną, na wierzch rozpuszczalną folię.
+2. Wyhaftuj rakietę: **najpierw wypełnienia**, potem kontury, na końcu gwiazdki.
+3. Imię na plecach wyhaftuj ściegiem satynowym.
+4. Zerwij flizelinę i zaprasuj haft od lewej strony na ręczniku – haft nie spłaszczy się.
+--- 1. Back the front with tear-away stabiliser and put water-soluble film on top.
+2. Embroider the rocket: **fillings first**, then outlines, and the stars last.
+3. Embroider the name on the back in satin stitch.
+4. Tear away the stabiliser and press the embroidery from the wrong side on a towel – it will not flatten.
+=== Ramiona i ściągacz
+--- Shoulders and neckband
+=== 1. Zszyj ramiona prawymi stronami owerlokiem.
+2. Ściągacz zszyj w obwód, złóż na pół wzdłuż. Nacięcia dzielą go na ćwiartki – podziel tak samo dekolt.
+3. Przyszyj do dekoltu na 0,7 cm, **lekko naciągając ściągacz**; naddatki do koszulki, przestebnuj podwójną igłą.
+--- 1. Overlock the shoulders right sides together.
+2. Sew the band into a ring and fold in half lengthways. The notches divide it into quarters – divide the neckline the same way.
+3. Sew to the neckline at 0.7 cm, **stretching the band slightly**; allowances towards the T-shirt, twin-needle topstitch.
+=== 1. Wszyj rękawy na płasko, środek główki do szwu ramienia.
+2. Zszyj boki z rękawami jednym szwem.
+--- 1. Set in the sleeves flat, top of the cap to the shoulder seam.
+2. Sew sides and underarms in one seam.
+=== Dół
+--- Hem
+=== Podwiń dół koszulki i rękawy na 2 cm, przeszyj podwójną igłą. Dzieci szybko rosną – możesz podwinąć
+rękawy podwójnie na 4 cm i później je wydłużyć.
+--- Turn up the body and sleeve hems by 2 cm and twin-needle. Children grow fast – you can turn the sleeves
+up twice by 4 cm and let them down later.
+=== Torba na zakupy z haftem
+--- Embroidered tote bag
+=== Mocna torba z płótna z dnem, długimi uchwytami, kieszenią wewnętrzną i wyhaftowanym napisem.
+--- A sturdy canvas tote with a boxed base, long handles, an inside pocket and embroidered lettering.
+=== # Torba na zakupy
+
+Torba z grubego **płótna canvas** z płaskim dnem i długimi uchwytami na ramię.
+Na przedniej ściance wyhaftowany napis *„Zakupy”* i listek.
+
+## Materiały
+- canvas 340 g/m² na ścianki i uchwyty, bawełna na podszewkę.
+
+> Torba to przedmiot, nie ubranie: w podglądzie 3D stoi zszyta na podłodze, z wypełnionym dnem i uchwytami.
+--- # Tote bag
+
+A bag in heavy **canvas** with a flat base and long shoulder handles.
+The front is embroidered with the word *“Zakupy”* (Polish for shopping) and a leaf.
+
+## Materials
+- canvas, 340 g/m², for the sides and handles, cotton for the lining.
+
+> A bag is an object, not a garment: in the 3D preview it stands made up on the floor, with its boxed base and handles.
+=== Szerokość
+--- Width
+=== Wysokość
+--- Height
+=== Głębokość dna
+--- Base depth
+=== Ścianka torby
+--- Bag side
+=== Krótsza o 3 cm: obłożenie z canvasu zawija się do środka torby.
+--- 3 cm shorter: a canvas facing folds to the inside of the bag.
+=== Uchwyt
+--- Handle
+=== Złóż na 4 i przestebnuj z obu stron.
+--- Fold in four and topstitch both sides.
+=== Kieszeń wewnętrzna
+--- Inside pocket
+=== Canvas ecru
+--- Natural canvas
+=== Bawełna w kropki
+--- Polka dot cotton
+=== Napis: ZAKUPY
+--- Lettering: ZAKUPY
+=== Listek
+--- Leaf
+=== Ogonek
+--- Leaf stalk
+=== Bok prawy
+--- Right side
+=== Bok lewy
+--- Left side
+=== Dno
+--- Base
+=== Narożnik prawy
+--- Right corner
+=== Narożnik lewy
+--- Left corner
+=== 1. Canvas i podszewkę wypierz przed krojeniem.
+2. Wytnij 2 ścianki z canvasu, 2 z podszewki (są krótsze u góry), uchwyty i kieszeń.
+3. Wycięte narożniki dna zostaw – to z nich powstanie głębokość torby.
+--- 1. Wash the canvas and lining before cutting.
+2. Cut 2 sides from canvas, 2 from lining (shorter at the top), the handles and the pocket.
+3. Keep the base corners cut out – they make the depth of the bag.
+=== Canvas – ścianki i uchwyty
+--- Canvas – sides and handles
+=== Podszewka i kieszeń
+--- Lining and pocket
+=== Gruba nić do stebnowań
+--- Heavy topstitching thread
+=== 1. Wyhaftuj napis i listek na jednej ściance **przed zszyciem torby** – w tamborku lub maszyną hafciarską.
+2. Pod spód podklej flizelinę zrywalną. Najpierw wypełnienie listka, potem łodyżka, na końcu napis.
+3. Zerwij flizelinę i zaprasuj haft od lewej strony na ręczniku.
+--- 1. Embroider the lettering and leaf on one side **before making up the bag** – in a hoop or on an embroidery machine.
+2. Back with tear-away stabiliser. Fill the leaf first, then the stalk, and the lettering last.
+3. Tear away the stabiliser and press the embroidery from the wrong side on a towel.
+=== Kieszeń i boki
+--- Pocket and sides
+=== 1. Kieszeń wewnętrzną podwiń u góry 2 × 1 cm, resztę brzegów zaprasuj na 1 cm, przyszyj do jednej ścianki podszewki.
+2. Złóż ścianki canvasu prawymi stronami i zszyj boki oraz dno, **bez narożników**. Rozprasuj.
+3. Narożniki: rozłóż róg tak, żeby szew boku leżał na szwie dna, i zszyj w poprzek – powstaje płaskie dno.
+4. Tak samo zszyj podszewkę, zostawiając w dnie **otwór 12 cm** do wywrócenia.
+--- 1. Turn down the top of the inside pocket 2 × 1 cm, press the other edges 1 cm under, and sew it to one lining side.
+2. Put the canvas sides right sides together and sew the sides and base, **leaving the corners**. Press open.
+3. Corners: open out each corner so that the side seam lies on the base seam, and stitch across – this boxes the base.
+4. Sew the lining the same way, leaving a **12 cm gap** in the base for turning.
+=== Ścianki prawymi stronami – boki
+--- Sides right sides together
+=== Narożnik dna zszyty w poprzek
+--- Base corner stitched across
+=== Uchwyty
+--- Handles
+=== 1. Złóż uchwyt wzdłuż na pół i zaprasuj, rozłóż i zagnij oba brzegi do środkowego zgięcia, złóż znów na pół – 4 warstwy.
+2. Przestebnuj **2 mm od obu krawędzi**.
+3. Przypnij końce uchwytów do górnej krawędzi canvasu, 9 cm od boków, uchwyty skierowane w dół.
+--- 1. Fold the handle in half lengthways and press, open it, fold both edges to the centre crease and fold in half again – 4 layers.
+2. Topstitch **2 mm from both edges**.
+3. Pin the ends of the handles to the top edge of the canvas, 9 cm from the sides, handles pointing down.
+=== Uchwyt – stebnowanie obu krawędzi
+--- Handle – stitching both edges
+=== Uchwyt złożony na 4
+--- Handle folded in four
+=== Łączenie z podszewką
+--- Joining to the lining
+=== 1. Włóż torbę z canvasu (prawą stroną na zewnątrz) do podszewki (lewą stroną na zewnątrz) – prawe strony do siebie.
+2. Zszyj górne krawędzie na 1 cm, łapiąc uchwyty. Obłożenie z canvasu zawinie się do środka na 3 cm.
+3. Wywróć przez otwór w podszewce, zaszyj otwór na maszynie przy brzegu.
+4. Wciśnij podszewkę do środka, zaprasuj górę i przestebnuj 3 mm oraz 3,5 cm od góry.
+5. Uchwyty dodatkowo przeszyj w kwadrat z krzyżykiem.
+--- 1. Put the canvas bag (right side out) inside the lining (inside out) – right sides together.
+2. Sew the top edges at 1 cm, catching in the handles. The canvas facing will fold 3 cm to the inside.
+3. Turn through the gap in the lining and machine the gap closed close to the edge.
+4. Push the lining inside, press the top and topstitch 3 mm and 3.5 cm from the edge.
+5. Reinforce the handles with a stitched box and cross.
+=== Górna krawędź – canvas i podszewka
+--- Top edge – canvas and lining
+=== Szyj powoli przez uchwyty
+--- Sew slowly over the handles
+=== Szalik z frędzlami
+--- Fringed scarf
+=== Ciepły szalik z wełny w kratę z frędzlami na końcach i haftowanym monogramem.
+--- A warm checked wool scarf with fringed ends and an embroidered monogram.
+=== # Szalik z frędzlami
+
+Najszybszy projekt: prostokąt z **wełny w kratę**, końce wystrzępione we frędzle,
+w rogu monogram wyhaftowany ściegiem łańcuszkowym.
+
+## Materiały
+- wełna lub flanela wełniana: pas na całą długość, dłuższy o 2 × 8 cm na frędzle.
+--- # Fringed scarf
+
+The quickest project: a rectangle of **checked wool** with its ends frayed into a fringe
+and a chain-stitched monogram in one corner.
+
+## Materials
+- wool or wool flannel: a strip the full length, plus 2 × 8 cm for the fringe.
+=== Długość bez frędzli
+--- Length without the fringe
+=== Szalik
+--- Scarf
+=== Wełna w kratę
+--- Checked wool
+=== Frędzle dół
+--- Bottom fringe
+=== Frędzle góra
+--- Top fringe
+=== Napis: JK
+--- Lettering: JK
+=== Przygotowanie
+--- Preparation
+=== 1. Wytnij szalik **dokładnie wzdłuż nitki** – wyciągnij jedną nitkę wątku i tnij wzdłuż powstałej linii.
+   Inaczej frędzle będą nierówne.
+2. Krata powinna być symetryczna: środek szalika na środku pionowego paska.
+--- 1. Cut the scarf **exactly on the grain** – pull out one weft thread and cut along the line it leaves.
+   Otherwise the fringe will be uneven.
+2. The check should be symmetrical: the centre of the scarf in the middle of a vertical stripe.
+=== Szalik z pojedynczej warstwy
+--- Scarf from a single layer
+=== Obrębienie długich brzegów
+--- Hemming the long edges
+=== 1. Podwiń długie brzegi 5 mm, potem jeszcze 5 mm, zaprasuj parą.
+2. Przestebnuj 3 mm od brzegu nicią w kolorze dominującym kraty.
+3. Krótkie brzegi przeszyj **ściegiem prostym 8 cm od końca** – to granica frędzli, szew nie pozwoli
+   tkaninie się dalej pruć.
+--- 1. Turn the long edges 5 mm, then another 5 mm, and steam press.
+2. Stitch 3 mm from the edge in thread matching the main colour of the check.
+3. Run a **straight stitch 8 cm from each short end** – this marks the fringe and stops the fabric
+   fraying any further.
+=== Wąskie obrębienie 2 × 5 mm
+--- Narrow 2 × 5 mm hem
+=== Długie brzegi i linie frędzli
+--- Long edges and fringe lines
+=== Frędzle
+--- Fringe
+=== 1. Od końca szalika wyciągaj nitki wątku jedna po drugiej, aż do linii przeszycia.
+2. Podziel osnowę na pęczki po 8 nitek, skręć dwa sąsiednie pęczki w tę samą stronę,
+   a potem razem w przeciwną – i zawiąż węzeł.
+3. Przytnij frędzle na równo, zaparuj.
+--- 1. Pull out the weft threads one by one from each end up to the line of stitching.
+2. Divide the warp into bunches of 8 threads, twist two neighbouring bunches the same way,
+   then together the opposite way – and knot.
+3. Trim the fringe level and steam.
+=== Monogram
+--- Monogram
+=== Wyhaftuj monogram ściegiem łańcuszkowym w rogu szalika, 10 cm nad frędzlami.
+Pod spód podłóż rozpuszczalną flizelinę, po haftowaniu wypłucz ją w letniej wodzie.
+--- Embroider the monogram in chain stitch in a corner of the scarf, 10 cm above the fringe.
+Put water-soluble stabiliser underneath and rinse it out in lukewarm water afterwards.
+=== Toga czarodzieja
+--- Wizard's robe
+=== Kostiumy
+--- Costumes
+=== Długa, rozpinana toga na imprezę w stylu szkoły magii: spiczasty kaptur, szerokie rękawy, kolorowa lamówka, haftowany herb i kieszeń na różdżkę.
+--- A long open robe for a school-of-magic party: pointed hood, wide sleeves, coloured binding, an embroidered crest and a wand pocket.
+=== # Toga czarodzieja
+
+Toga ucznia **szkoły magii** na imprezę tematyczną, bal przebierańców albo Halloween. Jest długa do kostek,
+otwarta z przodu, z wielkim spiczastym kapturem na kolorowej podszewce i rękawami rozszerzanymi jak dzwon.
+Krój jest luźny i wybacza błędy – nie ma zamków, dziurek ani ściągaczy.
+
+## Materiały
+- czarna gabardyna, wełna kostiumowa lub matowa tkanina zasłonowa 200–260 g/m²,
+- satyna w kolorze twojego domu na listwy przodu i podszewkę kaptura,
+- 1 ozdobna zapinka lub duża haftka, taśma ozdobna 2 cm na rękawy i brzeg kaptura,
+- mulina na herb i flizelina zrywalna, 0,5 m flizeliny do listew.
+
+## Wybierz kolory domu
+Zmień kolor satyny w zakładce *Materiały*, a kolor taśmy i herbu w zakładce *Wykrój*:
+
+- **szkarłat i złoto** (tak jest w projekcie),
+- **butelkowa zieleń i srebro**,
+- **granat i brąz**,
+- **żółć i czerń**.
+
+Prążkowany szalik do kompletu uszyjesz z przykładu *Szalik z frędzlami*: zmień kratę na paski.
+
+## Parametry
+- `length` – długość od podstawy szyi. Skróć ją tak, żeby dół kończył się **5 cm nad podłogą**, inaczej łatwo
+  przydepnąć togę na schodach.
+- `flare` – poszerzenie dołu w każdym boku.
+- `bell` – o ile dół rękawa jest szerszy od góry.
+- `hoodTip` – jak długi jest szpic kaptura.
+
+> Bezpieczeństwo: szerokie rękawy trzymaj z dala od świec i kuchenki.
+--- # Wizard's robe
+
+A **school of magic** student's robe for a themed party, fancy dress or Halloween. It reaches the ankles,
+is open down the front, with a great pointed hood lined in colour and bell sleeves.
+The cut is loose and forgiving – no zips, buttonholes or ribbing.
+
+## Materials
+- black gabardine, costume wool or matt curtaining, 200–260 g/m²,
+- satin in your house colour for the front bands and hood lining,
+- 1 decorative clasp or large hook and eye, 2 cm trim for the sleeves and hood edge,
+- embroidery floss for the crest, tear-away stabiliser, 0.5 m of interfacing for the bands.
+
+## Choose your house colours
+Change the satin colour on the *Materials* tab, and the trim and crest colours on the *Pattern* tab:
+
+- **scarlet and gold** (as in the project),
+- **bottle green and silver**,
+- **navy and bronze**,
+- **yellow and black**.
+
+For a matching striped scarf, use the *Fringed scarf* sample: change the check to stripes.
+
+## Parameters
+- `length` – length from the base of the neck. Shorten it so that the hem ends **5 cm above the floor**, or it is easy
+  to tread on the robe on the stairs.
+- `flare` – extra hem width at each side.
+- `bell` – how much wider the sleeve is at the hem than at the top.
+- `hoodTip` – the length of the point of the hood.
+
+> Safety: keep the wide sleeves away from candles and the cooker.
+=== Długość od podstawy szyi do kostek
+--- Length from the base of the neck to the ankles
+=== Poszerzenie dołu w każdym boku
+--- Extra hem width at each side
+=== Szerokość listwy przodu
+--- Front band width
+=== Poszerzenie dołu rękawa
+--- Extra width at the sleeve hem
+=== Połowa dekoltu
+--- Half the neck width
+=== Długość szpica kaptura
+--- Length of the hood point
+=== Listwa przodu
+--- Front band
+=== 2 × wierzch z flizeliną i 2 × spód.
+--- 2 × outer with interfacing and 2 × under.
+=== przód kaptura
+--- hood front
+=== szew tyłu
+--- back seam
+=== szew góry
+--- top seam
+=== Podszewka kaptura
+--- Hood lining
+=== Kieszeń na różdżkę
+--- Wand pocket
+=== Naszyta od środka na lewym przodzie, pod pachą. Zmieści różdżkę do 38 cm.
+--- Stitched inside the left front, below the arm. Holds a wand up to 38 cm.
+=== Gabardyna czarna
+--- Black gabardine
+=== Satyna szkarłatna
+--- Scarlet satin
+=== Zapinka
+--- Clasp
+=== Taśma rękawa
+--- Sleeve trim
+=== Taśma kaptura
+--- Hood trim
+=== Herb – tarcza
+--- Crest – shield
+=== Herb – obwódka
+--- Crest – border
+=== Herb – różdżka
+--- Crest – wand
+=== Herb – gwiazda
+--- Crest – star
+=== Herb – gwiazdka
+--- Crest – small star
+=== Herb – iskry
+--- Crest – sparks
+=== Tył kaptura
+--- Hood back
+=== Góra kaptura
+--- Hood top
+=== 1. Uprasuj tkaniny. Gabardynę rozłóż **w jednej warstwie**, prawą stroną do góry. Tył odrysuj w całości: najpierw jedną
+   połowę, potem odwróć wykrój wzdłuż linii środka i dorysuj drugą.
+2. Przody, rękawy i kaptur odrysuj po dwa razy, drugi raz w lustrzanym odbiciu (odwróć wykrój na drugą stronę). Toga jest długa – jeśli stół jest za krótki, krój na podłodze.
+3. Z satyny wytnij 4 listwy, podszewkę kaptura i kieszeń na różdżkę. Satyna się ślizga: przypnij ją do papieru
+   i tnij razem z nim.
+4. Na dwie listwy (wierzchnie) naprasuj flizelinę. Dzięki niej przód wisi prosto i się nie faluje.
+5. Obrzuć brzegi gabardyny zygzakiem lub owerlokiem.
+--- 1. Press the fabrics. Spread the gabardine **in a single layer**, right side up. Draw the back in full: first one
+   half, then flip the pattern along the centre line and draw the other.
+2. Draw the fronts, sleeves and hood pieces twice each, the second time mirrored (turn the pattern over). The robe is long – if your table is too short, cut on the floor.
+3. Cut 4 bands, the hood lining and the wand pocket from satin. Satin slips: pin it to paper
+   and cut through both.
+4. Fuse interfacing to two bands (the outer ones). It makes the front hang straight without rippling.
+5. Neaten the gabardine edges with zigzag or an overlocker.
+=== Układ na czarnej tkaninie w jednej warstwie
+--- Layout on black fabric in a single layer
+=== Satyna: listwy, podszewka kaptura i kieszeń
+--- Satin: bands, hood lining and pocket
+=== Do satyny igła 70/10 microtex
+--- For satin, a 70/10 microtex needle
+=== Haft herbu
+--- Embroidering the crest
+=== Herb haftuje się **na płaskim przodzie, zanim cokolwiek zszyjesz**.
+
+1. Przenieś rysunek na lewy przód (kreda albo papier rozpuszczalny). Od spodu podłóż flizelinę zrywalną.
+2. Wypełnij tarczę szkarłatem, potem wyhaftuj różdżkę i gwiazdy, a na końcu złotą obwódkę – zakryje brzegi.
+3. Zerwij flizelinę i zaprasuj haft od lewej strony na ręczniku.
+
+> Nie haftujesz? Wytnij tarczę z filcu, naklej gwiazdki z folii termo i przyszyj ją zygzakiem.
+--- The crest is embroidered **on the flat front, before you sew anything together**.
+
+1. Transfer the drawing to the left front (chalk or soluble paper). Back it with tear-away stabiliser.
+2. Fill the shield in scarlet, then embroider the wand and stars, and last the gold border – it covers the edges.
+3. Tear away the stabiliser and press the embroidery from the wrong side on a towel.
+
+> Not embroidering? Cut the shield from felt, iron on stars of heat transfer film and attach it with zigzag.
+=== Położenie herbu na lewym przodzie
+--- Position of the crest on the left front
+=== 1. Górę kieszeni podwiń 1 cm i jeszcze 2 cm, przestebnuj. Pozostałe brzegi zaprasuj na 1 cm.
+2. Połóż kieszeń na **lewej stronie** lewego przodu, 4 cm od boku, wejściem na wysokości talii.
+3. Przyszyj boki i dół 2 mm od brzegu, złap tylko pojedyncze nitki wierzchu albo użyj czarnej nici.
+4. Na dole przeszyj dwa razy – tam różdżka naciska najmocniej.
+--- 1. Turn down the top of the pocket 1 cm and then 2 cm, and stitch. Press the other edges 1 cm under.
+2. Place the pocket on the **wrong side** of the left front, 4 cm from the side, its opening at waist height.
+3. Sew the sides and bottom 2 mm from the edge, catching only single threads of the outer fabric, or use black thread.
+4. Stitch the bottom twice – that is where the wand presses hardest.
+=== Listwy przodu
+--- Front bands
+=== 1. Wierzchnią listwę przyłóż do krawędzi przodu prawymi stronami i zszyj na 1,5 cm. Naddatki zaprasuj na listwę.
+2. Spodnią listwę połóż na wierzchniej prawymi stronami i zszyj **krawędź przodu** na 1 cm.
+3. Przytnij naddatki do 5 mm, wywróć i zaprasuj tak, żeby szew leżał dokładnie na krawędzi.
+4. Wolny brzeg spodniej listwy podwiń na 1,5 cm, zakryj nim szew i przyszyj ręcznie albo „w szew” od prawej strony.
+--- 1. Lay the outer band on the front edge, right sides together, and sew at 1.5 cm. Press the allowances onto the band.
+2. Lay the under band on the outer one, right sides together, and sew the **front edge** at 1 cm.
+3. Trim the allowances to 5 mm, turn and press with the seam exactly on the edge.
+4. Turn under 1.5 cm on the free edge of the under band, cover the seam and sew by hand or stitch in the ditch from the right side.
+=== Listwa na krawędzi przodu, prawymi stronami
+--- Band on the front edge, right sides together
+=== Listwa zakrywa szew od środka
+--- The band covers the seam on the inside
+=== Ramiona i rękawy
+--- Shoulders and sleeves
+=== 1. Zszyj ramiona prawymi stronami do siebie i rozprasuj szwy.
+2. Naszyj ozdobną taśmę na płaskie rękawy, 4 cm nad linią dołu – teraz jest to łatwe, po zszyciu rękawa już nie.
+3. Rozłóż togę na płasko. Środek główki rękawa przypnij do szwu ramienia, końce główki do końców podkroju.
+4. Wszyj oba rękawy, naddatki zaprasuj w stronę rękawa.
+--- 1. Sew the shoulders right sides together and press the seams open.
+2. Stitch the decorative trim on the flat sleeves, 4 cm above the hem line – easy now, impossible once the sleeve is sewn up.
+3. Spread the robe flat. Pin the top of the sleeve cap to the shoulder seam and the ends of the cap to the ends of the armhole.
+4. Set in both sleeves and press the allowances towards the sleeve.
+=== Rękaw do podkroju – środek główki przy szwie ramienia
+--- Sleeve to armhole – top of the cap at the shoulder seam
+=== Kaptur ze szpicem
+--- Pointed hood
+=== 1. Zszyj obie części kaptura prawymi stronami: najpierw tył od dekoltu do szpica, potem górę od szpica do przodu.
+   W szpicu **zrób jeden ścieg w poprzek** – czubek będzie ostrzejszy i się nie zgrubi.
+2. Przytnij naddatki przy szpicu do 3 mm. Tak samo zszyj podszewkę z satyny.
+3. Włóż kaptur w podszewkę prawymi stronami do siebie i zszyj brzeg przy twarzy.
+4. Wywróć, wypchnij szpic tępym ołówkiem, zaprasuj i przestebnuj brzeg 6 mm.
+5. Naszyj taśmę wzdłuż brzegu. Dolne krawędzie kaptura i podszewki sfastryguj razem.
+--- 1. Sew the two hood pieces right sides together: first the back from neckline to point, then the top from the point to the front.
+   At the point **take one stitch across** – the tip will be sharper and not bulky.
+2. Trim the allowances at the point to 3 mm. Sew the satin lining the same way.
+3. Put the hood into the lining, right sides together, and sew the face edge.
+4. Turn, ease out the point with a blunt pencil, press and topstitch the edge at 6 mm.
+5. Stitch the trim along the edge. Baste the lower edges of hood and lining together.
+=== Dwie części kaptura – tył i góra
+--- Two hood pieces – back and top
+=== Brzeg kaptura – wierzch i podszewka
+--- Hood edge – outer and lining
+=== 1. Przypnij środek tyłu kaptura do środka tyłu togi, a przednie brzegi kaptura do **krawędzi listew**.
+2. Dopasuj szwy ramion, resztę rozłóż równo i zszyj na 1 cm.
+3. Natnij naddatek na zaokrągleniu tyłu co 1,5 cm.
+4. Zakryj szew tasiemką bawełnianą i przestebnuj obie jej krawędzie – kaptur jest ciężki i ciągnie dekolt.
+--- 1. Pin the centre back of the hood to the centre back of the robe, and the front edges of the hood to the **edges of the bands**.
+2. Match the shoulder seams, spread the rest evenly and sew at 1 cm.
+3. Clip the allowance round the back curve every 1.5 cm.
+4. Cover the seam with cotton tape and topstitch both its edges – the hood is heavy and drags on the neckline.
+=== Kaptur do listwy, przodu i tyłu
+--- Hood to band, front and back
+=== 1. Złóż togę prawymi stronami do siebie. Najpierw przypnij miejsce, w którym **spotykają się szwy pod pachą**.
+2. Zszyj jednym szwem: od dołu rękawa, przez pachę, do dołu togi.
+3. Pod pachą przeszyj jeszcze raz 2 mm obok i natnij naddatek, żeby szew nie ciągnął.
+4. Rozprasuj szwy.
+--- 1. Fold the robe right sides together. First pin the place where **the underarm seams meet**.
+2. Sew in one seam: from the sleeve hem, through the underarm, to the hem of the robe.
+3. Stitch the underarm again 2 mm away and clip the allowance so that the seam does not pull.
+4. Press the seams open.
+=== Dół i zapinka
+--- Hem and clasp
+=== 1. Powieś togę na wieszaku **na całą noc**. Ukośne boki się wyciągną i dopiero wtedy warto równać dół.
+2. Załóż ją i poproś kogoś o zaznaczenie dołu w równej odległości od podłogi.
+3. Podwiń dół i rękawy 1 + 3 cm. Na łukach zmarszcz lekko naddatek, zaprasuj i podszyj ściegiem krytym.
+4. Przyszyj zapinkę na listwach, 1,5 cm pod dekoltem.
+5. Różdżka do kieszeni i gotowe!
+--- 1. Hang the robe on a hanger **overnight**. The slanted sides will drop, and only then is it worth levelling the hem.
+2. Put it on and have someone mark the hem an equal distance from the floor.
+3. Turn up the hem and sleeves 1 + 3 cm. On the curves ease the allowance slightly, press and blind hem.
+4. Sew the clasp to the bands, 1.5 cm below the neckline.
+5. Wand in the pocket, and it is ready!
+=== Podwinięcie dołu 1 + 3 cm
+--- Hem 1 + 3 cm
+=== Możesz też podszyć ręcznie
+--- You can also hem it by hand
+=== Lniana koszula ze stójką
+--- Linen shirt with a stand collar

@@ -10,11 +10,15 @@ U góry strony startowej utworzysz **nowy projekt**, otworzysz plik `.swcad` i *
 projekty* z miniaturami wykrojów, a pod nimi **29 przykładowych projektów** pokazanych w 3D (kropki oznaczają
 trudność). Przykłady zawęzisz kategorią, trudnością albo wyszukiwarką (polskich znaków nie trzeba pisać: „spodnica”
 znajdzie spódnice). **Uszyj dla mnie** na karcie przykładu otwiera go od razu w Twoich wymiarach (przy kilku osobach
-pyta, dla kogo). Przycisk ⚙ otwiera *Ustawienia*: język (polski/angielski), **wygląd** (systemowy, jasny lub ciemny –
+pyta, dla kogo). Przy angielskim interfejsie przykłady (nazwy, opisy, instrukcje i nazwy zmiennych) otwierają się po
+angielsku, z tym samym wykrojem; już otwartego projektu zmiana języka nie tłumaczy. Przycisk ⚙ otwiera *Ustawienia*: język (polski/angielski), **wygląd** (systemowy, jasny lub ciemny –
 przełącza go też przycisk ◐), aktualizacje, skojarzenie plików `.swcad` (w wersji przenośnej) i konfigurację **MCP**
 dla agentów AI. Chcesz po prostu uszyć któryś wzór? Wybierz go i rozmiar (lista *Wymiary*) albo osobę, wydrukuj w skali
 100% i kliknij **Szyję to** – na karcie przykładu albo u góry edytora. Jeśli program zamknął się przed zapisaniem projektu (awaria, brak prądu), na górze strony pojawi się
 *Odnaleziona niezapisana praca* – kopia robiona co minutę – z przyciskami *Przywróć* i *Odrzuć*.
+
+**Historia** (zegar na pasku edytora) pokazuje 20 ostatnich zapisów projektu z miniaturą i godziną. *Przywróć* wczytuje
+wybraną wersję, a Ctrl+Z wraca do tej sprzed przywrócenia. Wersje leżą na tym komputerze, nie w pliku projektu.
 
 ### Moje wymiary
 
@@ -38,7 +42,7 @@ i ostatnich projektów łączą się, a niezapisana praca działającego okna ni
   przycisk dopasowania (F): cały wykrój. Na dole kanwy jednowierszowa podpowiedź mówi, co robi wybrane narzędzie;
   przycisk **?** obok ją chowa i pokazuje (program to zapamiętuje), a po najechaniu na niego widać całą treść.
   Narzędzia i przyciski mają ikony – nazwa i skrót pojawiają się po najechaniu. W menu **Widok** włączysz nazwy
-  punktów, naddatki, linie pomocnicze i dodatki, a przycisk obok chowa prawy panel, żeby zrobić więcej miejsca.
+  punktów, naddatki, linie pomocnicze, dodatki i **wszystkie rozmiary** naraz (cienkie, kolorowe kontury), a przycisk obok chowa prawy panel, żeby zrobić więcej miejsca.
   Narzędzia: **Zaznacz** (V – przeciąganie punktów, uchwytów krzywych i elementów; dwuklik na krawędzi dodaje punkt),
   **Pióro** (P – rysowanie konturu), **Punkt**, **Linia**, **Krzywa**, **Haft** (rysowanie ściegu myszą).
 - **Prawy panel** – właściwości wybranego elementu: materiał, liczba sztuk (*Sztuk ×*), na złożeniu / para lustrzana, naddatek
@@ -54,6 +58,12 @@ i ostatnich projektów łączą się, a niezapisana praca działającego okna ni
   widać długość i kąt krawędzi. **Wpisz liczbę** i naciśnij Enter, aby krawędź miała dokładnie taką długość w kierunku kursora.
   Krawędź za gładkim punktem wychodzi z niego gładko, nawet gdy tylko klikniesz; z **Altem** podczas wyciągania uchwytu powstaje
   załamanie. **Backspace** (lub Delete) cofa ostatni punkt. Niedokończony obrys możesz dorysować później: pióro zacznie od jego końca.
+- **Własny element od zera**: po zamknięciu konturu program sam rozpoznaje, co to jest (przód, tył, rękaw…), kładzie połowę
+  na złożeniu i rysuje nitkę prostą. Jeśli się pomyli, popraw to nad rysunkiem w polu *To jest*, widocznym po kliknięciu elementu. Dalej:
+  - *Powiąż z wymiarami…* zamienia narysowane liczby na formuły (np. `klatka/4 + 2`). W bieżącym rozmiarze kształt się nie
+    zmienia, a w innych rośnie razem z ciałem. Pojedynczą prostą krawędź powiążesz przyciskiem *Z wymiaru…*.
+  - *Zrób tył* tworzy z przodu tył z wyższym dekoltem, zszyty na ramionach i bokach. Tył zmienia się razem z przodem.
+  - **Nitkę prostą** kliknij i przeciągnij (za koniec – obrócisz); menu krawędzi kładzie ją wzdłuż krawędzi.
 - **Przyciąganie**: rysowany lub przeciągany punkt ustawia się w linii z innymi punktami (pokazuje to różowa linia) albo co
   0,5 cm. Z **Shiftem** linia biegnie poziomo, pionowo lub pod kątem 45°, z **Ctrl** przyciąganie nie działa, a **Esc** przerywa
   przeciąganie.
@@ -102,6 +112,14 @@ i ostatnich projektów łączą się, a niezapisana praca działającego okna ni
   otwiera menu z tym, co można z nim zrobić. W menu elementu są też *Odbij* i *Obróć o 90°*, które zachowują formuły. Podgląd 3D
   zakłada, że dół ubrania jest na dole rysunku, więc część ubrania obrócona lub odbita w pionie wygląda w nim źle.
 
+### Odrysowanie gotowego wykroju ze zdjęcia
+
+*Widok → Zdjęcie do odrysowania…* podkłada pod rysunek zdjęcie lub skan papierowego wykroju (zdjęcie rób z góry, na
+wprost, z linijką w kadrze). Kliknij na zdjęciu oba końce znanej odległości – linijki albo kwadratu kontrolnego 5 cm – wpisz
+ją na pasku i naciśnij Enter: od tej chwili zdjęcie jest w skali. *Wyprostuj* ustawia zaznaczoną linię, np. nitkę prostą,
+w pionie lub poziomie. Zdjęcie przesuwasz myszą, a za narożnik obracasz. Gdy leży dobrze, *Zablokuj* je i odrysuj kontur
+piórem (P). Zdjęcie zapisuje się w projekcie, ale się nie drukuje; ukryjesz je w menu *Widok*.
+
 ### Formuły
 Każda współrzędna punktu to formuła, np. `waist/4 + 2`, `NS.x + shoulder`, `max(chest, hip)/4`, `back.A.y`
 (punkt z innego elementu), `front.SH.len` (długość krawędzi, która zaczyna się w punkcie SH – np. do dopasowania
@@ -145,6 +163,9 @@ potrzebne i kliknij *Dodaj rozmiary*; bez zaznaczenia dodasz całą tabelę. Roz
   i tyłu), dołóż je klikając z Shiftem. Dwa kliknięcia w tę samą krawędź zszywają ją z lustrzanym odbiciem. Na liście
   ustawisz kolor nici i liczbę rzędów przeszycia, a *Wskaż na wykroju* pozwala wybrać krawędzie od nowa. *Zamierzona różnica* to luz albo
   naciągnięcie: `3` (cm), formuła lub `-15%` dla ściągacza.
+- **Przyłóż krawędzie…** (na karcie szwu i w menu zszytej krawędzi) kładzie drugi element przy pierwszym, jak papierowy wykrój.
+  Przeciągaj wzdłuż krawędzi: widać różnicę na końcu i to, czy nacięcia się spotykają. Enter robi pasujące nacięcia na obu
+  elementach – spotkają się w każdym rozmiarze.
 
 ### Kontrola wykroju
 Na dole okna widać, czy wykrój pasuje **we wszystkich rozmiarach**. Program porównuje długości zszywanych krawędzi
@@ -254,12 +275,13 @@ mają być cięte. Przy włączonej opcji *Wszystkie rozmiary* plik zawiera każ
 
 ## 8. Agent AI (MCP)
 
-Skopiuj konfigurację ze strony startowej (⚙ *Ustawienia*) do ustawień MCP swojego agenta (np. Claude Desktop). Agent może tworzyć
+Skopiuj konfigurację ze strony startowej (⚙ *Ustawienia*) do ustawień MCP swojego agenta (np. Claude Desktop) albo użyj
+**Kopiuj instrukcję dla agenta i konfigurację MCP** i wklej całość agentowi. Agent może tworzyć
 i edytować projekty, renderować podgląd i eksportować PDF. Jeśli ten sam plik jest otwarty w SewingCAD, zmiany
 agenta pojawiają się w edytorze automatycznie, a agent przed każdym krokiem wczytuje to, co zapiszesz w edytorze. Swoje
 zmiany potrafi cofnąć i nie zastąpi istniejącego pliku bez wyraźnego polecenia. Jeśli plik zmieni się na dysku,
 gdy masz w programie niezapisane zmiany, nic nie zostanie nadpisane po cichu: na górze pojawi się pasek
-*Wczytaj z dysku* / *Zachowaj moje* / *Zapisz jako…*.
+*Wczytaj z dysku* / *Zachowaj moje* / *Zapisz jako…*. Stan pliku sprzed zmian agenta znajdziesz w *Historii*.
 
 ## Skróty
 
@@ -286,6 +308,7 @@ kursor – poza polami, w których się pisze.
 | Prawy przycisk myszy | menu punktu, krawędzi, dodatku lub elementu |
 | Spacja + przeciąganie | przesuń widok |
 | Enter / Esc (pióro) | zakończ rysowaną linię |
+| strzałki / Enter / Esc (przykładanie krawędzi) | przesuń o 1 mm (z Shiftem 1 cm) / zrób nacięcia / zakończ |
 | Delete / strzałki (kanwa) | usuń / przesuń to, co zaznaczone (strzałki z Shiftem: dziesięć razy dalej) |
 | Esc | anuluj rysowanie, wróć do zaznaczania |
 | strzałki, +/− (podgląd 3D) | obrót, pochylenie, zoom |

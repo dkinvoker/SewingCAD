@@ -20,13 +20,12 @@ public static class ToolGate
         async (context, ct) =>
         {
             await Lock.WaitAsync(ct);
-            var language = CoreText.Language;
             string? note = null;
             CallToolResult result;
             try
             {
                 note = session.TakeStartNote() ?? session.Refresh();
-                CoreText.Language = session.Language;
+                using var language = CoreText.Use(session.Language);
                 if (context.MatchedPrimitive is McpServerTool tool && context.Params is { } call)
                 {
                     CheckArguments(tool.ProtocolTool.InputSchema, call.Arguments?.Keys ?? []);
@@ -48,7 +47,6 @@ public static class ToolGate
             }
             finally
             {
-                CoreText.Language = language;
                 Lock.Release();
             }
             if (note != null) result.Content = [.. result.Content, new TextContentBlock { Text = note }];

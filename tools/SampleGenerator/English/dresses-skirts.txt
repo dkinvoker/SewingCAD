@@ -1,0 +1,354 @@
+=== Spódnica trapezowa
+--- A-line skirt
+=== Spódnice
+--- Skirts
+=== Spódnica w kształcie litery A z wełny, z paskiem i krytym zamkiem w boku.
+--- A wool A-line skirt with a waistband and a concealed zip at the side.
+=== # Spódnica trapezowa
+
+Klasyczna spódnica **w linii A** – dopasowana w talii, rozszerzona ku dołowi. Szyta z wełny garniturowej,
+z krytym zamkiem w lewym boku i paskiem na guzik.
+
+## Materiały
+- wełna 260 g/m², kryty zamek 20 cm, guzik, flizelina do paska.
+
+## Parametry
+`flare` określa poszerzenie dołu w każdym boku, `skirtLen` długość od talii.
+--- # A-line skirt
+
+A classic **A-line** skirt – fitted at the waist and flaring towards the hem. Made in suiting wool,
+with a concealed zip in the left side seam and a buttoned waistband.
+
+## Materials
+- wool, 260 g/m², a 20 cm concealed zip, a button, interfacing for the waistband.
+
+## Parameters
+`flare` sets how far the hem widens at each side, `skirtLen` the length from the waist.
+=== Długość od talii
+--- Length from the waist
+=== Poszerzenie dołu (na bok)
+--- Extra hem width (each side)
+=== Szerokość zaszewki
+--- Dart width
+=== Wełna butelkowa zieleń
+--- Bottle green wool
+=== Kryty zamek
+--- Concealed zip
+=== Guzik
+--- Button
+=== Krojenie i dekatyzacja
+--- Cutting and pre-shrinking
+=== 1. Wełnę **zdekatyzuj parą**: rozłóż na desce, przyłóż mokrą zaparzaczkę i paruj centymetr po centymetrze,
+   nie dociskając żelazka. Zostaw do wyschnięcia na płasko.
+2. Rozłóż wełnę **w jednej warstwie**, prawą stroną do góry. Przód i tył odrysuj w całości: najpierw jedną połowę,
+   potem odwróć wykrój wzdłuż linii środka i dorysuj drugą. Obie części mieszczą się obok siebie.
+3. Zaznacz zaszewki fastrygą odznaczającą (*tailor's tacks*) – kreda na wełnie łatwo się ściera.
+4. Obrzuć boki i dół owerlokiem.
+--- 1. **Steam shrink** the wool: lay it on the board, put a wet pressing cloth on top and steam inch by inch
+   without bearing down on the iron. Leave to dry flat.
+2. Spread the wool **in a single layer**, right side up. Draw the front and back in full: first one half,
+   then flip the pattern along the centre line and draw the other. The two fit side by side.
+3. Mark the darts with tailor's tacks – chalk rubs off wool easily.
+4. Overlock the sides and hem.
+=== Układ na wełnie w jednej warstwie
+--- Layout on wool in a single layer
+=== Do zamka krytego – stopka do zamków krytych
+--- For a concealed zip – a concealed zip foot
+=== Zaszewki
+--- Darts
+=== 1. Złóż zaszewkę prawymi stronami, dopasowując linie zaszewki; przypnij szpilkami w poprzek.
+2. Szyj od talii do czubka, ostatnie 2 cm **dokładnie po złożeniu** – czubek nie może tworzyć „bąbla”.
+3. Nie cofaj ściegu na czubku: zostaw 10 cm nitek i zawiąż je podwójnym węzłem.
+4. Zaprasuj zaszewki w stronę środka na poduszce krawieckiej, przez wilgotną zaparzaczkę.
+--- 1. Fold the dart right sides together, matching the dart lines; pin across.
+2. Stitch from the waist to the point, the last 2 cm **right on the fold** – the point must not form a “bubble”.
+3. Do not backstitch at the point: leave 10 cm thread ends and tie them in a double knot.
+4. Press the darts towards the centre on a tailor's cushion, through a damp cloth.
+=== Przód i tył z zaszewkami (lewa strona)
+--- Front and back with darts (wrong side)
+=== Kryty zamek i boki
+--- Concealed zip and side seams
+=== 1. Zamek kryty wszywa się **przed** zszyciem boku. Rozprasuj ząbki zamka żelazkiem (letnie), żeby się rozwinęły.
+2. Przyłóż zamek prawą stroną do prawej strony przodu (lewy bok), ząbki na linii szwu, i przyszyj
+   stopką do zamków krytych aż do suwaka.
+3. Tak samo przyszyj drugą taśmę do tyłu.
+4. Zamknij zamek, zszyj resztę lewego boku od końca zamka do dołu (zwykłą stopką do zamków).
+5. Zszyj prawy bok, rozprasuj oba szwy.
+--- 1. A concealed zip goes in **before** the side seam is sewn. Uncurl its teeth with a warm iron.
+2. Lay the zip right side to the right side of the front (left side), teeth on the seam line, and sew with a concealed
+   zip foot down to the slider.
+3. Sew the other tape to the back in the same way.
+4. Close the zip and sew the rest of the left side from the end of the zip to the hem (with an ordinary zip foot).
+5. Sew the right side and press both seams open.
+=== Szew rozprasowany
+--- Seam pressed open
+=== 1. Na połowę paska naprasuj flizelinę.
+2. Przyszyj pasek do talii prawymi stronami, z zakładką 3 cm na guzik na końcu przy zamku.
+3. Złóż pasek wzdłuż prawymi stronami, zszyj krótkie końce, przytnij rogi, wywróć.
+4. Podwiń wolny brzeg paska, zakryj szew i przyszyj ręcznie ściegiem krytym lub od prawej „w szew”
+   (*stitch in the ditch*).
+5. Wykonaj dziurkę w zakładce, przyszyj guzik z rogu.
+--- 1. Fuse interfacing to half of the waistband.
+2. Sew the waistband to the waist, right sides together, with a 3 cm extension for the button at the zip end.
+3. Fold the waistband lengthways right sides together, stitch the short ends, clip the corners and turn.
+4. Turn under the free edge, cover the seam and slip stitch by hand, or “stitch in the ditch”
+   from the right side.
+5. Work a buttonhole in the extension and sew on the horn button.
+=== Pasek do talii spódnicy
+--- Waistband to the skirt waist
+=== Pasek – przekrój
+--- Waistband – cross-section
+=== Podłożenie dołu
+--- Hemming
+=== 1. Przymierz spódnicę i zaznacz długość szpilkami.
+2. Podwiń dół 3 cm, zaprasuj. Na kloszowym dole naddatek ma nadmiar – zmarszcz go lekko fastrygą i wyparuj.
+3. Przyszyj ręcznie **ściegiem krytym** (podszywanie) – łapiąc tylko 1–2 nitki wierzchu,
+   albo maszynowo ściegiem krytym z odpowiednią stopką.
+--- 1. Try the skirt on and pin the length.
+2. Turn up the hem by 3 cm and press. On a flared hem the allowance is too full – ease it with a gathering baste and steam it in.
+3. Hem by hand with a **blind hemming stitch**, catching only 1–2 threads of the outer fabric,
+   or by machine with a blind stitch and the matching foot.
+=== Dół podłożony ściegiem krytym
+--- Hem finished with a blind stitch
+=== do ściegu krytego
+--- blind hem
+=== Ustaw prowadnik na zagięciu
+--- Set the guide at the fold
+=== Bluzka jedwabna z krótkim rękawem
+--- Short-sleeved silk blouse
+=== Bluzki
+--- Blouses
+=== Delikatna bluzka z jedwabiu z zaszewkami piersiowymi, krótkim rękawem i wiązaniem przy dekolcie.
+--- A delicate silk blouse with bust darts, short sleeves and a tie at the neckline.
+=== # Bluzka jedwabna
+
+Lekka bluzka z **jedwabiu lub wiskozy**, z zaszewkami piersiowymi, krótkim rękawem i wstążką wiązaną przy dekolcie.
+Z tyłu rozcięcie zapinane na jeden guzik z pętelką – bez niego głowa nie przejdzie przez dekolt.
+
+## Materiały
+- jedwab lub wiskoza 70–90 g/m²,
+- guzik 10 mm, 5 cm cienkiego sznureczka na pętelkę.
+
+## Wskazówki
+Jedwab tnij między dwiema warstwami papieru i używaj cienkiej igły 60/8. Szwy wykończ szwem francuskim.
+--- # Silk blouse
+
+A light blouse in **silk or viscose**, with bust darts, short sleeves and a ribbon tie at the neckline.
+A slit at the back fastens with one button and a loop – without it your head will not go through the neckline.
+
+## Materials
+- silk or viscose, 70–90 g/m²,
+- a 10 mm button, 5 cm of fine cord for the loop.
+
+## Tips
+Cut silk between two layers of paper and use a fine 60/8 needle. Finish the seams as French seams.
+=== zaszewka piersiowa
+--- bust dart
+=== rozcięcie
+--- slit
+=== Odszycie rozcięcia
+--- Slit facing
+=== Obrzuć trzy boki – góra wchodzi w szew dekoltu.
+--- Neaten three sides – the top goes into the neck seam.
+=== Wiązanie
+--- Neck tie
+=== Obwód dekoltu i 2 × 45 cm na kokardę. Skos 45° wygląda najlepiej.
+--- The neckline plus 2 × 45 cm for the bow. A 45° bias looks best.
+=== Jedwab pudrowy róż
+--- Powder pink silk
+=== Kokarda
+--- Bow
+=== Guzik z pętelką
+--- Button and loop
+=== Krojenie jedwabiu
+--- Cutting silk
+=== 1. Jedwab jest śliski: rozłóż go na **bibule lub papierze** i przypnij razem z papierem do stołu, tnij przez papier.
+2. Wiązanie tnij ze skosu (45°) – ładnie się układa i nie strzępi się tak mocno.
+3. Używaj cienkich szpilek do jedwabiu i wbijaj je tylko w naddatki.
+4. Nacięcia zaznacz cienką nitką fastrygującą, nie nacinaj – jedwab łatwo rozedrzeć.
+--- 1. Silk is slippery: lay it on **tissue paper**, pin it to the paper on the table and cut through the paper.
+2. Cut the tie on the bias (45°) – it drapes well and frays less.
+3. Use fine silk pins and put them only in the seam allowances.
+4. Mark notches with fine tacking thread, do not snip – silk tears easily.
+=== Układ na jedwabiu – wiązanie ze skosu
+--- Layout on silk – tie cut on the bias
+=== z płytką prostego ściegu
+--- with a straight stitch plate
+=== 60/8 microtex
+--- 60/8 microtex
+=== Nić jedwabna lub cienka poliestrowa; zaczynaj na skrawku
+--- Silk or fine polyester thread; start on a scrap
+=== Zaszewki piersiowe
+--- Bust darts
+=== 1. Złóż zaszewkę, dopasuj linie, przypnij.
+2. Szyj od boku do czubka, ostatnie 1,5 cm po samym złożeniu. Zawiąż nitki zamiast cofać.
+3. Zaprasuj zaszewkę w dół na poduszce krawieckiej, żelazko na „jedwab”, przez organzę.
+--- 1. Fold the dart, match the lines and pin.
+2. Stitch from the side to the point, the last 1.5 cm right on the fold. Knot the threads instead of backstitching.
+3. Press the dart downwards on a tailor's cushion, iron on the silk setting, through organza.
+=== Przód z zaszewkami (lewa strona)
+--- Front with darts (wrong side)
+=== Rozcięcie z pętelką
+--- Slit with a loop
+=== 1. Odszycie połóż na środku tyłu prawą stroną do prawej strony, górne brzegi razem.
+2. Przeszyj wąskie „U” wokół linii rozcięcia: 4 mm od niej z obu stron, na dole dwa poprzeczne ściegi.
+   W szew po jednej stronie, 1 cm pod dekoltem, wsuń **pętelkę** skierowaną do środka odszycia.
+3. Rozetnij po linii aż do dolnych ściegów, nie przecinając nitki.
+4. Przełóż odszycie na lewą stronę, wyroluj szew i zaprasuj. Dolne rogi odszycia złap ręcznie do tyłu.
+--- 1. Lay the facing on the centre back, right sides together, top edges level.
+2. Stitch a narrow “U” round the slit line: 4 mm from it on both sides, with two stitches across the bottom.
+   Into the stitching on one side, 1 cm below the neckline, slip the **loop**, pointing into the facing.
+3. Cut along the line down to the bottom stitches without cutting the thread.
+4. Turn the facing to the wrong side, roll the seam and press. Catch the lower corners of the facing to the back by hand.
+=== Tył z linią rozcięcia i odszycie
+--- Back with slit line, and facing
+=== Brzeg rozcięcia z odszyciem
+--- Edge of the slit with its facing
+=== Ramiona szwem francuskim
+--- Shoulders with French seams
+=== 1. Złóż przód z tyłem **lewymi stronami**, zszyj ramiona 5 mm od brzegu.
+2. Przytnij do 3 mm, wywróć, zaprasuj na szwie.
+3. Zszyj drugi raz 6 mm – surowe brzegi zamknięte w środku.
+--- 1. Put the front and back **wrong sides together** and sew the shoulders 5 mm from the edge.
+2. Trim to 3 mm, turn and press on the seam.
+3. Stitch again at 6 mm – the raw edges are enclosed.
+=== Ramiona – najpierw lewymi stronami
+--- Shoulders – first wrong sides together
+=== Wiązanie przy dekolcie
+--- Neck tie
+=== 1. Zszyj wiązanie z kawałków ze skosu w jeden pas, złóż wzdłuż prawymi stronami.
+2. Zszyj **tylko końce** (od końca do znaku dekoltu), przytnij, wywróć, zaprasuj.
+3. Środkową część wiązania przyszyj do dekoltu jak lamówkę: jedną warstwę do prawej strony dekoltu,
+   drugą podwiń i przyszyj ręcznie od lewej strony ściegiem krytym.
+4. Naprzeciw pętelki przyszyj guzik.
+--- 1. Join the bias pieces of the tie into one strip and fold it lengthways, right sides together.
+2. Stitch **the ends only** (from the end to the neckline mark), trim, turn and press.
+3. Sew the middle part of the tie to the neckline as a binding: one layer to the right side of the neckline,
+   turn under the other and slip stitch it by hand on the wrong side.
+4. Sew on the button opposite the loop.
+=== Wiązanie jako lamówka dekoltu
+--- Tie used as neck binding
+=== Rękawy
+--- Sleeves
+=== 1. Między nacięciami główki przeszyj dwa rzędy ściegu marszczącego (4 mm), 5 i 8 mm od brzegu.
+2. Przypnij rękaw do podkroju, ściągnij nitki dolnej nici, rozkładając luz równomiernie.
+   Na jedwabiu nie może powstać ani jedna zakładka.
+3. Zszyj od strony rękawa, usuń nitki marszczenia, obrzuć naddatki razem i zaprasuj w stronę rękawa.
+--- 1. Between the cap notches run two rows of gathering stitch (4 mm), 5 and 8 mm from the edge.
+2. Pin the sleeve to the armhole and draw up the bobbin threads, spreading the ease evenly.
+   Not a single tuck may form in silk.
+3. Stitch with the sleeve uppermost, remove the gathering threads, neaten the allowances together and press towards the sleeve.
+=== Rękaw do podkroju – główka lekko zmarszczona
+--- Sleeve to armhole – cap slightly eased
+=== Boki i wąskie podwinięcia
+--- Sides and narrow hems
+=== 1. Zszyj boki i rękawy jednym **szwem francuskim**.
+2. Dół i rękawy: przeszyj 6 mm od brzegu, zaprasuj na tym szwie do lewej strony, przytnij blisko szwu,
+   podwiń drugi raz i przestebnuj – podwinięcie 2 × 4 mm (*baby hem*).
+3. Zaprasuj gotową bluzkę przez organzę.
+--- 1. Sew sides and underarms in one **French seam**.
+2. Hem and sleeves: stitch 6 mm from the edge, press to the wrong side on that stitching, trim close to it,
+   turn again and stitch – a 2 × 4 mm hem (*baby hem*).
+3. Press the finished blouse through organza.
+=== Boki – szew francuski
+--- Sides – French seam
+=== Wąskie podwinięcie 2 × 4 mm
+--- Narrow 2 × 4 mm hem
+=== Sukienka prosta (shift)
+--- Shift dress
+=== Sukienki
+--- Dresses
+=== Prosta sukienka bez rękawów z lnu, z zamkiem na plecach i podkrojem wykończonym odszyciem.
+--- A simple sleeveless linen shift dress with a back zip and a faced neckline and armholes.
+=== # Sukienka prosta
+
+Ponadczasowa sukienka **shift** z lnu – bez wcięcia w talii, z delikatnym poszerzeniem dołu.
+Zapięcie na kryty zamek na środku tyłu, dekolt i pachy wykończone jednym, wspólnym odszyciem. Zaszewki piersiowe z boku
+i zaszewki talii z tyłu nadają jej kształt.
+
+## Materiały
+- len 200 g/m², kryty zamek 55 cm, flizelina do odszyć.
+--- # Shift dress
+
+A timeless linen **shift** dress – no waist seam, with a slightly flared hem.
+It fastens with a concealed zip at the centre back; neckline and armholes are finished with one combined facing. Side bust darts
+and back waist darts give it its shape.
+
+## Materials
+- linen, 200 g/m², a 55 cm concealed zip, interfacing for the facings.
+=== Ćwiartka obwodu w biuście z luzem
+--- Quarter bust width including ease
+=== Ćwiartka obwodu w biodrach z luzem
+--- Quarter hip width including ease
+=== zaszewka talii
+--- waist dart
+=== dolny brzeg
+--- lower edge
+=== Odszycie tyłu
+--- Back facing
+=== Len musztardowy
+--- Mustard linen
+=== Kwiat
+--- Flower
+=== Łodyga
+--- Stem
+=== 1. Len wypierz przed krojeniem – kurczy się do 5%.
+2. Przód na złożeniu, tył z dwóch części (szew środkowy z zamkiem), odszycia z tego samego lnu.
+3. Na odszycia naprasuj lekką flizelinę.
+4. Obrzuć wszystkie brzegi oprócz dekoltu i pach.
+--- 1. Wash the linen before cutting – it shrinks by up to 5%.
+2. Front on the fold, back in two pieces (centre seam with the zip), facings from the same linen.
+3. Fuse light interfacing to the facings.
+4. Neaten all edges except the neckline and armholes.
+=== Układ na lnie
+--- Layout on linen
+=== 1. Zszyj zaszewki piersiowe na przodzie, od boku do czubka.
+2. Zaszewki talii na tyle mają dwa czubki: zacznij **na środku**, w najszerszym miejscu, i szyj do jednego
+   czubka, a potem od środka do drugiego. Nitki zawiąż, a zaszewkę natnij w połowie długości.
+3. Zaprasuj zaszewki piersiowe w dół, a talii w stronę środka.
+--- 1. Sew the bust darts on the front, from the side to the point.
+2. The back waist darts have two points: start **in the middle**, at the widest part, and stitch to one
+   point, then from the middle to the other. Knot the threads and clip the dart halfway along.
+3. Press the bust darts down and the waist darts towards the centre.
+=== Kryty zamek w tyle
+--- Concealed zip at the back
+=== 1. Rozprasuj ząbki zamka krytego letnim żelazkiem.
+2. Przyszyj taśmy zamka do obu części tyłu stopką do zamków krytych, od góry do znaku.
+3. Zszyj resztę szwu środkowego tyłu poniżej zamka zwykłą stopką do zamków. Rozprasuj.
+--- 1. Uncurl the teeth of the concealed zip with a warm iron.
+2. Sew the zip tapes to both back pieces with a concealed zip foot, from the top to the mark.
+3. Sew the rest of the centre back seam below the zip with an ordinary zip foot. Press open.
+=== Tył – linia zamka w szwie środkowym
+--- Back – zip line in the centre seam
+=== Ramiona i odszycia
+--- Shoulders and facings
+=== 1. Zszyj ramiona sukienki prawymi stronami, rozprasuj.
+2. Zszyj ramiona odszyć, obrzuć zewnętrzny brzeg odszyć.
+3. Przyłóż odszycie do dekoltu i podkrojów pach prawymi stronami i przyszyj.
+4. Natnij łuki co 1 cm, przytnij naddatki do 5 mm.
+5. **Podkrój** odszycie: naddatki do odszycia, przestebnuj odszycie 2 mm od szwu. Dzięki temu odszycie nie wychodzi na wierzch.
+6. Wywróć sukienkę: przez tunel między sukienką a odszyciem na ramieniu przeciągnij **każdy tył osobno**
+   w stronę przodu. Działa to tylko dlatego, że tył jest rozcięty na środku. Zaprasuj.
+7. Krawędzie odszycia przy zamku podwiń i przyszyj ręcznie do jego taśmy.
+--- 1. Sew the dress shoulders right sides together and press open.
+2. Sew the facing shoulders and neaten the outer edge of the facings.
+3. Lay the facing on the neckline and armholes, right sides together, and stitch.
+4. Clip the curves every 1 cm and trim the allowances to 5 mm.
+5. **Understitch** the facing: allowances towards the facing, stitch on the facing 2 mm from the seam. This keeps the facing from showing.
+6. Turn the dress through: pull **each back separately** towards the front through the tunnel between dress and facing
+   at the shoulder. This only works because the back is open down the middle. Press.
+7. Turn under the facing edges at the zip and slip stitch them to its tape.
+=== Odszycia przodu i tyłu
+--- Front and back facings
+=== Odszycie podkrojone
+--- Understitched facing
+=== Szew ramienia rozprasowany
+--- Shoulder seam pressed open
+=== 1. Rozłóż odszycia pod pachami i zszyj boki sukienki **razem z odszyciami** jednym ciągłym szwem.
+2. Rozprasuj, przyszyj odszycie ręcznie kilkoma ściegami do szwu bocznego.
+3. Podłóż dół 1 + 3 cm i przyszyj ręcznie ściegiem krytym.
+--- 1. Lift the facings at the underarms and sew the dress sides **together with the facings** in one continuous seam.
+2. Press open and tack the facing to the side seam with a few hand stitches.
+3. Turn up the hem 1 + 3 cm and blind hem by hand.
+=== Boki razem z odszyciami
+--- Sides together with facings

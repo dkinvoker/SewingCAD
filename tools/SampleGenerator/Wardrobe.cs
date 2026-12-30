@@ -183,13 +183,13 @@ public static partial class Samples
             """
             # Legginsy
 
-            Codzienne legginsy z **dzianiny z elastanem**: przód, tył i szeroki pasek, który trzyma się talii bez sznurka. Wykrój jest
+            Codzienne legginsy z **dzianiny z elastanem**: przód, tył i szeroki pasek z gumą, bez sznurka. Wykrój jest
             węższy niż ciało, bo dzianina ma się na nim rozciągnąć.
 
             ## Materiały
             - bawełna z elastanem albo dzianina sportowa 220–280 g/m², rozciągliwa **w obu kierunkach**: 10 cm musi się rozciągnąć
               przynajmniej do 15 cm i wrócić,
-            - guma 3 cm, długość: obwód talii minus 8 cm (przy mocnej dzianinie niepotrzebna),
+            - guma 3 cm, długość: obwód talii minus 8 cm. **Jest potrzebna**: pas przechodzi przez biodra, a w talii trzyma go guma,
             - igła stretch 75, nici poliestrowe.
 
             > **Test przysiadu.** Naciągnij próbkę o połowę i przyłóż do dłoni. Jeśli widać skórę, dzianina jest za cienka.
@@ -207,7 +207,7 @@ public static partial class Samples
             ("krokY", "rise - 5", "Krok: górny brzeg nogawki leży 5 cm pod talią, resztę zakrywa pas"),
             ("dłNogawki", "inseam - 7", "Długość wewnętrzna od kroku do kostki"),
             ("góraQ", "max(waist*0.7 + hip*0.3; hip*0.845)*rozciąg/4", "Ćwiartka górnego brzegu nogawek"),
-            ("dłPasa", "max(waist*0.92; hip*0.76)", "Długość pasa: trzyma się talii, a po naciągnięciu przechodzi przez biodra"));
+            ("dłPasa", "max(waist*0.92; hip*0.76)", "Długość pasa: po naciągnięciu przechodzi przez biodra, w talii trzyma go guma"));
         PieceBuilder Leg(string id, string name, bool back)
         {
             var (more, w0) = back ? ("+", "2.4") : ("-", "0.6");
@@ -244,6 +244,8 @@ public static partial class Samples
         band.Pt("F1", "0", "C.y/2", true).Pt("F2", "B.x", "C.y/2", true).Line("F1", "F2", "linia złamania")
             .Pt("N1", "B.x/4", "C.y", true).Pt("N2", "B.x/2", "C.y", true).Pt("N3", "B.x*0.75", "C.y", true).Notch("N1", "N2", "N3");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Label, back.Id, "W0.x + 1", "1.5", size: 2.5, color: "#C9CEDC", finish: "fabric", name: "Metka", text: "SC");
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Ribbon, band.Id, "0", "4.25", "waist - 8", "4.25", size: 3, color: "#2B3350", finish: "fabric",
+            name: "Guma do pasa (obwód talii minus 8 cm)");
         var s1 = SewMany(p, "Boki", [(front, "WS"), (front, "H"), (front, "KO")], [(back, "WS"), (back, "H"), (back, "KO")]);
         var s2 = SewMany(p, "Szew wewnętrzny", [(front, "HI"), (front, "KI")], [(back, "HI"), (back, "KI")]);
         var s3 = Sew(p, front, "CX", front, "CX", "Krok przodu");
@@ -286,7 +288,7 @@ public static partial class Samples
             .Seams(p, "Krok", s3, s3b);
         Step(p, "Wysoki pas", """
             1. Zszyj krótkie końce pasa prawymi stronami do siebie. Szew trafi na środek tyłu.
-            2. Jeśli dajesz gumę: zszyj ją w obwód na zakładkę 1,5 cm i przyszyj zygzakiem po lewej stronie pasa, tuż nad linią złamania,
+            2. Gumę zszyj w obwód na zakładkę 1,5 cm i przyszyj zygzakiem po lewej stronie pasa, tuż nad linią złamania,
                równo ją naciągając.
             3. Złóż pas wzdłuż lewymi stronami do środka. Guma jest teraz w górnym brzegu.
             4. Nałóż pas na prawą stronę legginsów, surowe brzegi razem, **złożeniem w dół**. Nacięcia dzielą pas na ćwiartki:
@@ -324,8 +326,8 @@ public static partial class Samples
 
             ## Parametry
             - `skirtLen` – długość spódnicy od talii.
-            - `kątKlosza` – kąt połowy przodu spódnicy w stopniach. 28 daje klosz ok. 190 cm w obwodzie, 45 to pełne półkole, 20 to
-              łagodna litera A. Talia zawsze pasuje do góry.
+            - `kątKlosza` – kąt połowy przodu spódnicy w stopniach. Wzór sam dobiera go tak, żeby w każdym rozmiarze biodra miały
+              podobny luz. Możesz wpisać liczbę: 20 to łagodna litera A, 28 miękki klosz, 45 pełne półkole. Talia zawsze pasuje do góry.
             - `luz` – luz na ćwiartkę obwodu. Do grubszego punto wpisz `0.5`.
             """);
         Mat(p, "jersey", "Jersey morski", FabricTypes.Jersey, "#1F6670", 220, folded: true, notes: "Rozciągliwość w poprzek min. 35%");
@@ -345,7 +347,7 @@ public static partial class Samples
             ("sleeveLen", "armLength + 1", "Długość rękawa"),
             ("hemW", "wrist + 3", "Szerokość dołu rękawa"),
             ("skirtLen", "height*0.36", "Długość spódnicy od talii"),
-            ("kątKlosza", "28", "Kąt połowy przodu spódnicy (stopnie)"),
+            ("kątKlosza", "(hip - waist + 15)/(rise*3.2)*180/pi", "Kąt połowy przodu spódnicy (stopnie)"),
             ("łukKlosza", "4/3*tan(kątKlosza/4)", "Długość uchwytów łuku jako część promienia"),
             ("promPrzodu", "front.HS.len*180/(pi*kątKlosza)", "Promień talii z przodu: łuk tak długi jak dół góry"),
             ("promTyłu", "back.HS.len*180/(pi*kątKlosza)", "Promień talii z tyłu"));
@@ -480,7 +482,7 @@ public static partial class Samples
             ("ease", "4", "Luz na ćwiartkę obwodu"),
             ("q", "chest/4 + ease", "Ćwiartka obwodu z luzem"),
             ("length", "height*0.33", "Długość bez ściągacza"),
-            ("neckW", "neck/6 + 2.7", "Połowa szerokości dekoltu (głowa dziecka jest duża)"),
+            ("neckW", "neck/6 + 3.5", "Połowa szerokości dekoltu (głowa dziecka jest duża)"),
             ("armDepth", "chest/8 + 10.5", "Głębokość pachy"),
             ("sw", "upperArm + 8", "Szerokość rękawa"),
             ("capX", Blocks.CapTop("sw", "front.SH.len", "back.SH.len"), "Szczyt główki od tylnej pachy"),
