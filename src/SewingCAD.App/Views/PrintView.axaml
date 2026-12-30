@@ -1,0 +1,83 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SewingCAD.App.ViewModels"
+             xmlns:c="using:SewingCAD.App.Controls"
+             xmlns:l="using:SewingCAD.App.Localization"
+             x:Class="SewingCAD.App.Views.PrintView"
+             x:DataType="vm:PrintViewModel">
+  <Border Background="#99000000" Padding="24">
+    <Border Classes="card" Name="PrintCard" MaxWidth="1000" MaxHeight="760" Padding="20" KeyboardNavigation.TabNavigation="Cycle">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Classes="h2" Text="{l:T PrintTitle}" Margin="0,0,0,12" />
+
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Button Classes="secondary" Name="PrintCloseButton" Content="{l:T Cancel}" Command="{Binding CloseCommand}" />
+            <Button Classes="secondary" Name="PrintSaveButton" Content="{l:T PrintSavePdf}" Command="{Binding SavePdfCommand}" IsEnabled="{Binding CanPrint}" />
+            <Button Classes="primary" Name="PrintNowButton" Content="{l:T Print}" ToolTip.Tip="{l:T PrintNowTip}" Command="{Binding PrintCommand}" IsEnabled="{Binding CanPrint}" />
+          </StackPanel>
+          <TextBlock Name="PrintScaleNote" VerticalAlignment="Center" Margin="0,0,16,0" TextWrapping="Wrap" Text="{l:T PrintScaleNote}" />
+        </DockPanel>
+
+        <Grid ColumnDefinitions="330,*" ColumnSpacing="16">
+          <ScrollViewer>
+            <StackPanel Spacing="6" Margin="0,0,14,0">
+              <TextBlock Classes="h3" Margin="0" Text="{l:T PrintPaper}" />
+              <ComboBox Name="PaperCombo" HorizontalAlignment="Stretch" ItemsSource="{Binding PaperNames}" SelectedIndex="{Binding PaperIndex}" AutomationProperties.Name="{l:T PrintPaper}" />
+              <WrapPanel ItemSpacing="14" IsVisible="{Binding IsTiled}" ToolTip.Tip="{l:T PrintTurnTip}">
+                <RadioButton GroupName="PaperTurn" Name="PortraitRadio" Content="{Binding PortraitText}" IsChecked="{Binding IsPortrait}" />
+                <RadioButton GroupName="PaperTurn" Name="LandscapeRadio" Content="{Binding LandscapeText}" IsChecked="{Binding IsLandscape}" />
+              </WrapPanel>
+
+              <StackPanel Spacing="6" IsVisible="{Binding HasSizes}">
+                <TextBlock Classes="h3" Text="{l:T PrintSizes}" />
+                <ItemsControl Name="PrintSizeChips" ItemsSource="{Binding Sizes}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="4" /></ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:PrintChoice">
+                      <ToggleButton Classes="chip" Content="{Binding Name}" IsChecked="{Binding IsChosen}" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T PrintSizesHelp}" />
+              </StackPanel>
+
+              <DockPanel Margin="0,8,0,0">
+                <Button DockPanel.Dock="Right" Classes="link" Name="NoPiecesButton" Content="{l:T PrintNone}" Command="{Binding NoPiecesCommand}" />
+                <Button DockPanel.Dock="Right" Classes="link" Name="AllPiecesButton" Content="{l:T PrintAll}" Command="{Binding AllPiecesCommand}" />
+                <TextBlock Classes="h3" Margin="0" VerticalAlignment="Center" Text="{l:T Pieces}" />
+              </DockPanel>
+              <ItemsControl Name="PrintPieces" ItemsSource="{Binding Pieces}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:PrintChoice">
+                    <CheckBox IsChecked="{Binding IsChosen}" AutomationProperties.Name="{Binding Name}" MinHeight="30">
+                      <StackPanel>
+                        <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                        <TextBlock Classes="muted" Text="{Binding Note}" TextWrapping="Wrap" IsVisible="{Binding HasNote}" />
+                      </StackPanel>
+                    </CheckBox>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <CheckBox Name="CoverCheck" Margin="0,8,0,0" IsVisible="{Binding IsTiled}" IsChecked="{Binding WithCover}">
+                <TextBlock Text="{l:T PrintCover}" TextWrapping="Wrap" />
+              </CheckBox>
+            </StackPanel>
+          </ScrollViewer>
+
+          <Border Grid.Column="1" Background="{DynamicResource PageBackdropBrush}" CornerRadius="8" Padding="12">
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Top" Name="PrintSummary" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8" Text="{Binding Summary}" IsVisible="{Binding !HasProblem}" />
+              <TextBlock DockPanel.Dock="Top" Name="PrintProblem" Classes="error" TextWrapping="Wrap" Text="{Binding Problem}" IsVisible="{Binding HasProblem}" />
+              <TextBlock DockPanel.Dock="Bottom" Classes="muted" TextWrapping="Wrap" Margin="0,8,0,0" Text="{l:T PrintMapHelp}" IsVisible="{Binding HasMap}" />
+              <c:SheetMap Name="PrintMap" Layout="{Binding Layout}" IsVisible="{Binding HasMap}" AutomationProperties.Name="{Binding Summary}"
+                          Sheet="{DynamicResource SurfaceBrush}" SheetBorder="{DynamicResource SwatchBorderBrush}" Outline="{DynamicResource TextStrongBrush}" Label="{DynamicResource AccentTextBrush}" />
+            </DockPanel>
+          </Border>
+        </Grid>
+      </DockPanel>
+    </Border>
+  </Border>
+</UserControl>

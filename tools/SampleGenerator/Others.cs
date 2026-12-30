@@ -26,7 +26,7 @@ public static partial class Samples
             ## Parametry
             `flare` określa poszerzenie dołu w każdym boku, `skirtLen` długość od talii.
             """);
-        Mat(p, "wool", "Wełna butelkowa zieleń", FabricTypes.Wool, "#2F5D50", 260, folded: true);
+        Mat(p, "wool", "Wełna butelkowa zieleń", FabricTypes.Wool, "#2F5D50", 260);
         p.ThreadColor = "#2F5D50";
         Sizes(p, "36", "38", "40", "42");
         Vars(p,
@@ -50,18 +50,19 @@ public static partial class Samples
         // from the zip: centre front, side, centre back, then the overlap
         BandNotches(wb, "C", null, "front.W0.len - dart", "M1.x*2", "M2.x + back.W0.len - dart", "M3.x + back.W0.len - dart");
         wb.Place("waistband", top: 39);
-        ProjectEditor.AddAccessory(p, AccessoryTypes.Zipper, front.Id, "H.x - 0.3", "1", "H.x - 0.3", "19", size: 0.5, color: "#2F5D50", finish: "plastic", name: "Kryty zamek");
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Zipper, front.Id, "H.x - 0.3", "0.5", "H.x - 0.3", "20.5", size: 0.5, color: "#2F5D50", finish: "plastic", name: "Kryty zamek");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Button, wb.Id, "waist + 2", "1.75", size: 1.5, color: "#1C2B26", finish: "horn", name: "Guzik");
         var s1 = SewMany(p, "Boki", [(front, "WS"), (front, "H")], [(back, "WS"), (back, "H")]);
         var s2 = SewMany(p, "Pasek", [(wb, "C")], [(front, "W0"), (back, "W0")], "4");
         Step(p, "Krojenie i dekatyzacja", """
             1. Wełnę **zdekatyzuj parą**: rozłóż na desce, przyłóż mokrą zaparzaczkę i paruj centymetr po centymetrze,
                nie dociskając żelazka. Zostaw do wyschnięcia na płasko.
-            2. Złóż wzdłuż prawą stroną do środka, przód i tył przyłóż do złożenia.
+            2. Rozłóż wełnę **w jednej warstwie**, prawą stroną do góry. Przód i tył odrysuj w całości: najpierw jedną połowę,
+               potem odwróć wykrój wzdłuż linii środka i dorysuj drugą. Obie części mieszczą się obok siebie.
             3. Zaznacz zaszewki fastrygą odznaczającą (*tailor's tacks*) – kreda na wełnie łatwo się ściera.
             4. Obrzuć boki i dół owerlokiem.
             """, [front, back, wb])
-            .Cutting("wool", "Układ na wełnie złożonej wzdłuż")
+            .Cutting("wool", "Układ na wełnie w jednej warstwie")
             .Machine("straight", 2.5, 0, "80/12 universal", "standardowa", "Do zamka krytego – stopka do zamków krytych");
         Step(p, "Zaszewki", """
             1. Złóż zaszewkę prawymi stronami, dopasowując linie zaszewki; przypnij szpilkami w poprzek.
@@ -457,7 +458,7 @@ public static partial class Samples
             ## Materiały
             - jersey, ściągacz, mulina w 4 kolorach, flizelina zrywalna.
             """);
-        Mat(p, "jersey", "Jersey żółty", FabricTypes.Jersey, "#F2C94C", 170, folded: true);
+        Mat(p, "jersey", "Jersey żółty", FabricTypes.Jersey, "#F2C94C", 170, foldedToMiddle: true);
         Mat(p, "rib", "Ściągacz granatowy", FabricTypes.Knit, "#1F3A68", 220);
         Sizes(p, "104", "116", "128", "140");
         p.ThreadColor = "#1F3A68";
@@ -494,11 +495,12 @@ public static partial class Samples
         var s3b = Sew(p, sleeve, "L", back, "SH", "Rękawy – tył");
         var s4 = Sew(p, front, "AP", back, "AP", "Boki");
         Step(p, "Krojenie", """
-            1. Złóż jersey wzdłuż, przód i tył do złożenia, rękawy w parze.
+            1. Złóż oba brzegi jerseyu do środka, prawą stroną do wewnątrz, tak żeby się spotkały – powstaną **dwa złożenia**.
+               Do jednego przyłóż przód, do drugiego tył. Rękawy wytnij w parze.
             2. Ściągacz tnij z rozciągliwością wzdłuż paska.
             3. Zaznacz położenie haftu na przodzie (rakieta) i na plecach (imię).
             """, [front, back, sleeve, band])
-            .Cutting("jersey", "Układ na jerseyu")
+            .Cutting("jersey", "Układ na jerseyu z dwoma złożeniami")
             .Machine("overlock", 2.5, 4, "75/11 stretch", "standardowa", "Transport różnicowy 1,3");
         Step(p, "Haft", """
             1. Podklej pod przód flizelinę zrywalną, na wierzch rozpuszczalną folię.

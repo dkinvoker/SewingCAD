@@ -79,7 +79,8 @@ public sealed partial class GarmentDrape
         var front = Math.Max(0, outward.Z);
         var stand = !rolls ? float.MaxValue : onStand ? 0.2f : 2.9f - 1.7f * front;
         var rise = Math.Min(h, stand);
-        var p = KeepOff(start + up * rise, 0.6f, h);
+        // its lower edge is caught in the seam: no gap where its straight pieces meet the curve of the neckline
+        var p = KeepOff(start + up * (rise - 0.15f * Math.Max(0, 1 - h)), 0.6f, h);
         if (h <= stand) return p;
 
         var radius = onStand ? 0.25f : 0.4f; // pressed sharper where it folds over a stand
@@ -147,7 +148,10 @@ public sealed partial class GarmentDrape
                 if (dist >= best) continue;
                 best = dist;
                 var above = Vector3.Dot(q - near, n);
-                lift[v] = above < gap ? n * (gap - above) : Vector3.Zero;
+                // the free edge rests on the cloth, also where it would hover over the slope of a shoulder
+                var rests = Math.Clamp((c.At[v].H - (c.OnStand ? 2f : falling)) / 1.8f, 0, 1);
+                var clear = gap - 0.12f * rests;
+                lift[v] = above < clear ? n * (clear - above) : n * (-Math.Min(3, above - clear) * rests);
             }
         });
         // neighbours share the lift so that the collar stays smooth
@@ -250,6 +254,145 @@ public sealed partial class GarmentDrape
             if (_w[i] > 0 && _man.Sample(_x[i], out var n) is var d && d < _thickness[i]) _x[i] += n * (_thickness[i] - d);
         // pushing the two sides out of the body may have parted them again: no skin shows through a seam
         for (var it = 0; it < 40; it++) SolveSeams(0);
+    }
+
+    // ================================================================== darts
+
+    /// <summary>The legs of every dart are sewn to each other (the wedge between them is not in the mesh).</summary>
+    private void SewDarts()
+    {
+        foreach (var p in _pieces.Where(p => p.Simulated && p.Mesh.Darts.Length > 0))
+        {
+            foreach (var (a, b) in p.Mesh.Darts.SelectMany(d => d).Where(d => d.A != d.B)) AddAttach(p.Offset + a, p.Offset + b, p.Offset + b, 0);
+            _log.Add($"darts: {p.Mesh.Darts.Length} in {Name(p)}");
+        }
+    }
+
+    // ================================================================== necklines and hoods
+
+    /// <summary>Moves places of the cloth and lets everything near them follow, less and less with the distance.</summary>
+    private void Follow(IReadOnlyList<int> ids, IReadOnlyList<Vector3> moves, float reach)
+    {
+        const float near = 1.2f;
+        var from = ids.Select(i => _x[i]).ToArray();
+        var to = new Vector3[_x.Length];
+        Parallel.For(0, _x.Length, i =>
+        {
+            if (_w[i] == 0) return;
+            var closest = float.MaxValue;
+            foreach (var q in from) closest = Math.Min(closest, Vector3.DistanceSquared(_x[i], q));
+            if (closest >= reach * reach) return;
+            var (sum, weight) = (Vector3.Zero, 0f);
+            for (var k = 0; k < from.Length; k++)
+            {
+                var w = MathF.Exp((closest - Vector3.DistanceSquared(_x[i], from[k])) / (2 * near * near));
+                sum += moves[k] * w;
+                weight += w;
+            }
+            var t = 1 - MathF.Sqrt(closest) / reach;
+            to[i] = sum / weight * (t * t * (3 - 2 * t));
+        });
+        for (var k = 0; k < from.Length; k++) to[ids[k]] = moves[k];
+        for (var i = 0; i < _x.Length; i++)
+        {
+            if (to[i] == Vector3.Zero || _w[i] == 0) continue;
+            _x[i] += to[i];
+            if (_man.Sample(_x[i], out var n) is var d && d < _thickness[i]) _x[i] += n * (_thickness[i] - d);
+        }
+    }
+
+    /// <summary>
+    /// A neckline is staystitched, faced or bound: it keeps the curve it was drawn with instead of being pulled into a point.
+    /// Each neckline is laid out flat with both halves of the piece, laid on the finished one as well as it fits, and the
+    /// cloth follows it.
+    /// </summary>
+    private void KeepNecklines()
+    {
+        foreach (var record in _records.Where(r => r.A.Count == 1 && r.B.Count == 1).ToList())
+        {
+            var (a, b) = (record.A[0], record.B[0]);
+            if (a.P == b.P || a.E != b.E || a.P.Instance.Piece != b.P.Instance.Piece || a.P.Instance.Region is not ("front" or "back")) continue;
+            var mesh = a.P.Mesh;
+            var centre = mesh.EdgeVertices[a.E];
+            // the upper end of the centre line and the neckline that starts there
+            var atStart = mesh.Rest[centre[0]].Y < mesh.Rest[centre[^1]].Y;
+            var n = mesh.EdgeVertices.Length;
+            var neck = mesh.EdgeVertices[(a.E + (atStart ? n - 1 : 1)) % n];
+            if (atStart) neck = [.. neck.Reverse()];
+            if (neck.Length < 4) continue;
+            var top = mesh.Rest[neck[0]];
+            var axis = Vector2.Normalize(mesh.Rest[centre[atStart ? Math.Min(3, centre.Length - 1) : Math.Max(0, centre.Length - 4)]] - top);
+            var across = new Vector2(-axis.Y, axis.X);
+            if (Vector2.Dot(mesh.Rest[neck[^1]] - top, across) < 0) across = -across;
+            var flat = neck.Select(v => new Vector2(Vector2.Dot(mesh.Rest[v] - top, across), Vector2.Dot(mesh.Rest[v] - top, axis))).ToArray();
+            // straight across like a boat neck or a cowl: nothing to keep
+            if (flat[^1].X < 3 || flat.Max(q => MathF.Abs(q.Y)) < 1) continue;
+
+            var ids = neck.Select(v => a.P.Offset + v).Concat(neck.Select(v => b.P.Offset + v)).ToArray();
+            if (ids.Any(i => _w[i] == 0)) continue;
+            var drawn = flat.Concat(flat.Select(q => new Vector2(-q.X, q.Y))).ToArray();
+            var mean = ids.Aggregate(Vector3.Zero, (s, i) => s + _x[i]) / ids.Length;
+            var level = drawn.Average(q => q.Y);
+            // the plane of the finished neckline: its directions across and down
+            Vector3 u = Vector3.Zero, v2 = Vector3.Zero;
+            for (var k = 0; k < ids.Length; k++) u += (_x[ids[k]] - mean) * drawn[k].X;
+            u = Vector3.Normalize(u);
+            for (var k = 0; k < ids.Length; k++) v2 += (_x[ids[k]] - mean) * (drawn[k].Y - level);
+            v2 = Vector3.Normalize(v2 - u * Vector3.Dot(u, v2));
+            float Fit(Vector3 dir, Func<Vector2, float> of)
+            {
+                float real = 0, plan = 0;
+                for (var k = 0; k < ids.Length; k++)
+                {
+                    real += Vector3.Dot(_x[ids[k]] - mean, dir) * of(drawn[k]);
+                    plan += of(drawn[k]) * of(drawn[k]);
+                }
+                return real / Math.Max(1e-3f, plan);
+            }
+            var (wide, deep) = (Fit(u, q => q.X), Fit(v2, q => q.Y - level));
+            if (wide is not (> 0.6f and < 1.4f) || deep is not (> 0.5f and < 1.5f)) continue;
+            var moves = new Vector3[ids.Length];
+            for (var k = 0; k < ids.Length; k++)
+            {
+                var off = u * (drawn[k].X * wide) + v2 * ((drawn[k].Y - level) * deep) + mean - _x[ids[k]];
+                off = u * Vector3.Dot(off, u) + v2 * Vector3.Dot(off, v2);
+                // at the shoulders it goes on into the neckline of the next piece
+                var t = Math.Clamp((1 - k % neck.Length / (neck.Length - 1f)) / 0.4f, 0, 1);
+                moves[k] = off * (t * t * (3 - 2 * t));
+            }
+            if (moves.Max(m => m.Length()) > 5) continue;
+            Follow(ids, moves, 8);
+        }
+    }
+
+    /// <summary>The face opening of a hood has a facing or a tunnel: it runs in an even line, over the top seam as well.</summary>
+    private void EvenHoodEdges()
+    {
+        var hood = _pieces.Where(p => p.Simulated && p.Instance.Region == "hood").ToList();
+        var free = hood.SelectMany(p => Enumerable.Range(0, p.Mesh.EdgeVertices.Length).Select(e => new EdgeRef(p, e))).Where(e => !e.IsFold && !_sewn.Contains(e)).ToList();
+        if (free.Count == 0) return;
+        var (ids, arc, closed) = Chain(free);
+        if (closed || ids.Count < 5) return;
+        var length = arc[^1];
+        for (var pass = 0; pass < 4; pass++)
+        {
+            var line = new Vector3[ids.Count];
+            for (var k = 0; k < ids.Count; k++)
+            {
+                // the ends stay sewn to the neckline
+                var reach = Math.Min(12, Math.Min(arc[k], length - arc[k]));
+                var (sum, weight) = (Vector3.Zero, 0f);
+                for (var j = -6; j <= 6; j++)
+                {
+                    var w = 1 - MathF.Abs(j) / 7f;
+                    sum += PointOn(ids, arc, arc[k] + j / 6f * reach) * w;
+                    weight += w;
+                }
+                line[k] = sum / weight - _x[ids[k]];
+            }
+            Follow(ids, line, 9);
+        }
+        for (var it = 0; it < 12; it++) SolveSeams(0);
     }
 
     // ================================================================== plackets
@@ -469,6 +612,13 @@ public sealed partial class GarmentDrape
             if (n.LengthSquared() < 1e-8f) continue;
             pa.Normals[a - pa.Offset] = pb.Normals[b - pb.Offset] = Vector3.Normalize(n);
         }
+        foreach (var p in _pieces)
+            foreach (var (a, b) in p.Mesh.Darts.SelectMany(d => d).Where(d => d.A != d.B))
+            {
+                // a pressed dart: the cloth runs on across it
+                var n = p.Normals[a] + p.Normals[b];
+                if (n.LengthSquared() > 1e-8f) p.Normals[a] = p.Normals[b] = Vector3.Normalize(n);
+            }
         UpdatePockets(pockets);
         foreach (var p in pockets.Select(b => b.Pocket).Distinct()) p.Normals = ComputeNormals(p);
     }

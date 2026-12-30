@@ -42,7 +42,7 @@ public static class BlockLibrary
         ("q", "chest/4 + ease", "Quarter chest with ease", "Ćwiartka obwodu z luzem"),
         ("length", "height*0.42", "Length from the neck point", "Długość od podstawy szyi"),
         ("neckW", "neck/6 + 1", "Half neck width", "Połowa szerokości dekoltu"),
-        ("armDepth", "chest/8 + 13", "Armhole depth", "Głębokość pachy"),
+        ("armDepth", "chest/8 + 13*min(1; height/160)", "Armhole depth", "Głębokość pachy"),
         ("sw", "upperArm + 6", "Sleeve width", "Szerokość rękawa"),
         ("capX", "sw/2", "Top of the sleeve cap from the back underarm", "Szczyt główki od tylnej pachy"),
         ("capH", "sw*0.3", "Sleeve cap height", "Wysokość główki rękawa"),
@@ -51,9 +51,11 @@ public static class BlockLibrary
         ("pantLen", "inseam + rise", "Trouser length", "Długość spodni"),
         ("kneeHalf", "thigh*0.2", "Half knee width", "Połowa szerokości kolana"),
         ("hemHalf", "thigh*0.175", "Half hem width", "Połowa szerokości dołu"),
-        ("skirtLen", "58", "Skirt length from waist", "Długość spódnicy od talii"),
+        ("skirtLen", "min(58; height*0.35)", "Skirt length from waist", "Długość spódnicy od talii"),
         ("flare", "6", "Hem flare per side", "Poszerzenie dołu na bok"),
-        ("dart", "2", "Dart width", "Szerokość zaszewki"),
+        ("dart", "clamp((hip - waist)/10; 0.5; 2)", "Dart width", "Szerokość zaszewki"),
+        ("backDart", "clamp((hip - waist)/6; 0.5; 2.5)", "Width of the back dart", "Szerokość zaszewki tyłu"),
+        ("hipDepth", "20*min(1; height/160)", "Distance from the waist to the hips", "Odległość od talii do bioder"),
         ("hipEase", "4", "Ease round the hips", "Luz w obwodzie bioder"),
     ];
 
@@ -157,23 +159,23 @@ public static class BlockLibrary
             case "sleeve":
                 return Blocks.Sleeve(p, "piece", name, material).Allowance("1").Cut(2, pair: true);
             case "trouser-front":
-                return Blocks.Trouser(p, "piece", name, material, back: false).Allowance("1").Cut(2, pair: true);
+                return TrouserBlock(p, name, material, back: false);
             case "trouser-back":
-                return Blocks.Trouser(p, "piece", name, material, back: true).Allowance("1").Cut(2, pair: true);
+                return TrouserBlock(p, name, material, back: true);
             case "skirt":
             case "skirt-back":
             {
                 var back = id == "skirt-back";
                 var skirt = Blocks.Piece(p, "piece", name, material)
-                    .Pt("W0", "0", back ? "0.7" : "0").Pt("WS", "waist/4 + dart + 0.5", "-0.8").Pt("H", "hip/4 + hipEase/4", "20")
+                    .Pt("W0", "0", back ? "0.7" : "0").Pt("WS", "waist/4 + dart + 0.5", "-0.8").Pt("H", "hip/4 + hipEase/4", "hipDepth")
                     .SkirtHem("skirtLen", "flare")
                     // the side runs through the hip point without a bend, and the waist meets the fold and the side squarely
-                    .Pt("h1", "H.x - (HM.x - H.x)*11/(HM.y - H.y)", "9", true)
+                    .Pt("h1", "H.x - (HM.x - H.x)*H.y*0.55/(HM.y - H.y)", "H.y*0.45", true)
                     .Pt("w1", "WS.x*0.4", "W0.y", true).Pt("w2", "WS.x*0.7", "WS.y + (h1.x - WS.x)/(h1.y - WS.y)*WS.x*0.3", true)
                     .Outline("W0", "WS", "H", "HM", "C0").C("W0", "w1", "w2").Q("WS", "h1").Hem("HM", "H", "C0").Fold("C0")
                     .Label("W0", CoreText.T("waist")).Label("WS", CoreText.T("side")).Label("H", CoreText.T("side")).Label("HM", CoreText.T("hem")).Sa("HM", "3")
                     .Grain("hip/8", "10", "skirtLen - 8").Place(back ? "back" : "front").Allowance("1.5");
-                ProjectEditor.AddDart(p, "piece", new OutlineSpot(0, 0.45), "dart", back ? "13" : "10");
+                ProjectEditor.AddDart(p, "piece", new OutlineSpot(0, 0.45), "dart", back ? "hipDepth*0.65" : "hipDepth/2");
                 return skirt;
             }
             case var _ when CircleParts.ContainsKey(id):
@@ -213,6 +215,20 @@ public static class BlockLibrary
             default:
                 throw new EditException(CoreText.F("Unknown block '{0}'", id));
         }
+    }
+
+    /// <summary>
+    /// The trouser leg with the hips as high as they are on a child and a waist 1.5 cm wider than the body: the back is taken in by a dart.
+    /// </summary>
+    private static PieceBuilder TrouserBlock(Project p, string name, string material, bool back)
+    {
+        var leg = Blocks.Trouser(p, "piece", name, material, back, crotchDrop: "hip*0.015 - 0.6")
+            .Pt("WS", back ? "waist/4 + 2.4 + backDart" : "waist/4 + 0.25", "0")
+            .Pt("H", back ? "hip/4 + 2.5" : "hip/4 + 1", "hipDepth")
+            .Pt("hs", back ? "hip/4 + 2.8" : "hip/4 + 1.2", "hipDepth*0.45", true)
+            .Allowance("1").Cut(2, pair: true);
+        if (back) ProjectEditor.AddDart(p, "piece", new OutlineSpot(0, 0.45), "backDart", "hipDepth*0.6");
+        return leg;
     }
 
     /// <summary>True when the project names its standard measurements in Polish.</summary>

@@ -50,13 +50,20 @@
                   <RadioButton GroupName="PersonBody" Name="BodyFemale" Content="{l:T BodyFemale}" IsChecked="{Binding IsFemale}" />
                   <RadioButton GroupName="PersonBody" Name="BodyMale" Content="{l:T BodyMale}" IsChecked="{Binding IsMale}" />
                 </WrapPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6" Name="NeededLegend" IsVisible="{Binding MarksNeeded}">
+                  <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentTextBrush}" VerticalAlignment="Center" />
+                  <TextBlock Classes="muted" Text="{l:T NeededForPattern}" />
+                </StackPanel>
               </StackPanel>
               <ScrollViewer>
                 <ItemsControl Name="PersonFields" ItemsSource="{Binding Fields}" Margin="14,0,14,12">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:PersonFieldRow">
                       <Grid ColumnDefinitions="*,110,30" RowDefinitions="Auto,Auto" Margin="0,2">
-                        <TextBlock VerticalAlignment="Center" Text="{Binding Label}" TextWrapping="Wrap" />
+                        <DockPanel>
+                          <Ellipse Width="7" Height="7" Margin="0,0,7,0" Name="NeededDot" Fill="{DynamicResource AccentTextBrush}" VerticalAlignment="Center" IsVisible="{Binding IsNeeded}" ToolTip.Tip="{l:T NeededForPattern}" />
+                          <TextBlock VerticalAlignment="Center" Text="{Binding Label}" TextWrapping="Wrap" />
+                        </DockPanel>
                         <TextBox Grid.Column="1" Classes="formula" Name="ValueBox" AutomationProperties.Name="{Binding Label}" AutomationProperties.HelpText="{Binding How}"
                                  PlaceholderText="{Binding Typical}" Classes.invalid="{Binding HasProblem}" Text="{Binding Text}" HorizontalContentAlignment="Right" />
                         <TextBlock Grid.Column="2" Classes="muted" VerticalAlignment="Center" Margin="6,0,0,0" Text="cm" />

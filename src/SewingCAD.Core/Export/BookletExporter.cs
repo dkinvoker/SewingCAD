@@ -104,7 +104,7 @@ public static partial class BookletExporter
         if (!string.IsNullOrWhiteSpace(project.Description))
         {
             w.Section(0.3);
-            w.Markdown(ForPaper(project));
+            w.DrawLines(FabricTable.ForProfile(MarkdownLines(ForPaper(project)), project, layouts, options.ProfileName, pl), M, W - 2 * M);
         }
 
         // ---------------------------------------------------------------- steps
@@ -270,7 +270,7 @@ public static partial class BookletExporter
         else if (!Says(type, word[..Math.Min(4, word.Length)]) && !(NameStems.TryGetValue(type, out var stems) && Says(stems))) parts.Add(word);
         var textile = type is AccessoryTypes.Ribbon or AccessoryTypes.Fringe or AccessoryTypes.Lace or AccessoryTypes.Drawstring or AccessoryTypes.Label;
         if (!(textile && finish == "fabric") && !Says(finish) && !(NameStems.TryGetValue(finish, out var made) && Says(made))) parts.Add(Word(finish, pl));
-        parts.Add($"{Number(size, pl)} cm");
+        parts.Add(type == AccessoryTypes.Zipper && size >= BillOfMaterials.ShopZipLength(0) ? pl ? $"długość {Number(size, pl)} cm" : $"{Number(size, pl)} cm long" : $"{Number(size, pl)} cm");
         // a plural does not go with "7 ×" in Polish
         var plural = pl && quantity > 1 && PolishPlurals.Contains(name.Split(' ')[0]);
         return (plural ? $"{name} ({quantity} szt.), " : $"{quantity} × {name}, ") + string.Join(", ", parts);
@@ -350,6 +350,17 @@ public static partial class BookletExporter
         /// <summary>Cells of a table row and the start of each column (points from the indent); null for normal text.</summary>
         public string[]? Cells { get; init; }
         public double[]? Columns { get; init; }
+        /// <summary>Column of a table row that is marked (the size of this booklet); <see cref="FabricTable.WholeRow"/> marks the row.</summary>
+        public int? Marked { get; init; }
+    }
+
+    /// <summary>The rows of a table; the first one is its heading.</summary>
+    internal static List<Line> TableLines(IReadOnlyList<string[]> rows)
+    {
+        var columns = new double[rows.Max(r => r.Length) + 1]; // the last one is the end of the table
+        for (var c = 1; c < columns.Length; c++)
+            columns[c] = columns[c - 1] + 18 + rows.Max(r => c <= r.Length ? PdfText.MeasureWidth(r[c - 1], Body) : 0);
+        return rows.Select((r, i) => new Line("", Body, i == 0 ? "#6B7280" : "#1F2937", 6, i == 0 ? 4 : 2) { Cells = r, Columns = columns }).ToList();
     }
 
     [GeneratedRegex(@"\*\*|__|`|(?<!\w)_(?!\w)|(?<!\*)\*(?!\*)")]
@@ -383,11 +394,7 @@ public static partial class BookletExporter
         void FlushTable()
         {
             if (rows.Count == 0) return;
-            var columns = new double[rows.Max(r => r.Length)];
-            for (var c = 1; c < columns.Length; c++)
-                columns[c] = columns[c - 1] + 18 + rows.Max(r => c <= r.Length ? PdfText.MeasureWidth(r[c - 1], Body) : 0);
-            for (var i = 0; i < rows.Count; i++)
-                result.Add(new Line("", Body, i == 0 ? "#6B7280" : "#1F2937", 6, i == 0 ? 4 : 2) { Cells = rows[i], Columns = columns });
+            result.AddRange(TableLines(rows));
             rows.Clear();
         }
         // the last line was a list item or a quote: an indented line continues it
@@ -620,8 +627,14 @@ public static partial class BookletExporter
             Page.Text(M, Y, 11.5, $"{layout.Material.Name} — {Number(layout.BuyLength / 100, pl, "0.0#")} m × {layout.FabricWidth:0} cm", "#1F2430");
             Y -= 8;
             if (folded)
-                Paragraph(pl ? "Tkanina złożona wzdłuż: po lewej złożenie (linia kreska–kropka), ×2 to dwie sztuki wycięte naraz. Elementy poniżej części złożonej wytnij z rozłożonej, pojedynczej warstwy."
+                Paragraph(layout.SelvedgesMeetAt != null
+                    ? pl ? "Oba brzegi tkaniny złożone do środka: złożenia są po lewej i po prawej (linie kreska–kropka), brzegi spotykają się na linii kropkowanej. ×2 to dwie sztuki wycięte naraz. Elementy poniżej części złożonej wytnij z rozłożonej, pojedynczej warstwy."
+                        : "Both selvedges folded to the middle: the folds are on the left and on the right (dash-dot lines), the selvedges meet at the dotted line. ×2 means two pieces cut at once. Cut the pieces below the folded part from the opened, single layer."
+                    : pl ? "Tkanina złożona wzdłuż: po lewej złożenie (linia kreska–kropka), ×2 to dwie sztuki wycięte naraz. Elementy poniżej części złożonej wytnij z rozłożonej, pojedynczej warstwy."
                     : "Fabric folded lengthwise: the fold is on the left (dash-dot line), ×2 means two pieces cut at once. Cut the pieces below the folded part from the opened, single layer.", 8.5, "#4B5563");
+            if (layout.FlatBuyLength is { } flat)
+                Paragraph(pl ? $"Z rozłożonej, pojedynczej warstwy wystarczy {Number(flat / 100, pl, "0.0#")} m – każdą część trzeba wtedy odrysować osobno: drugą z pary w lustrzanym odbiciu, a elementy na złożeniu w całości."
+                    : $"Opened flat, {Number(flat / 100, pl, "0.0#")} m is enough, but every piece is traced one by one: the second of a pair mirrored, pieces on the fold opened up.", 8.5, "#4B5563");
             var (labels, legend) = PlanLabels.Place(layout.Pieces.Select(p =>
                 (MaterialLayout.Name(p, pl), p.LabelPoint, p.Box)).ToList(), 7 / scale);
             // split very long layouts over pages
@@ -663,7 +676,14 @@ public static partial class BookletExporter
                     Page.StrokeColor("#6B7280").LineWidth(0.8).Dash(null).Rect(M, top - (z.From + z.Height) * scale, z.Width * scale, z.Height * scale).Stroke();
                 if (cut > 0)
                 {
-                    Page.StrokeColor("#111827").LineWidth(1.4).Dash([8, 2, 1, 2]).MoveTo(M, top).LineTo(M, top - cut * scale).Stroke().Dash(null);
+                    Page.StrokeColor("#111827").LineWidth(1.4).Dash([8, 2, 1, 2]).MoveTo(M, top).LineTo(M, top - cut * scale).Stroke();
+                    if (layout.SelvedgesMeetAt is { } meet)
+                    {
+                        var right = M + layout.FabricWidth / 2 * scale;
+                        Page.MoveTo(right, top).LineTo(right, top - cut * scale).Stroke();
+                        Page.StrokeColor("#6B7280").LineWidth(0.8).Dash([1.5, 1.5]).MoveTo(M + meet * scale, top).LineTo(M + meet * scale, top - cut * scale).Stroke();
+                    }
+                    Page.Dash(null);
                     if (cut < spanCm - 0.01)
                         Page.Text(M + layout.FabricWidth * scale, top - cut * scale + 4, 8, pl ? "rozłóż tkaninę: jedna warstwa" : "open the fabric: one layer", "#111827", TextAnchor.End);
                 }
@@ -672,11 +692,6 @@ public static partial class BookletExporter
                 if (startCm < layout.Length - 0.01) NewPage();
             }
             if (legend.Count > 0) Paragraph(string.Join(";  ", legend), 8, "#374151");
-        }
-
-        public void Markdown(string markdown)
-        {
-            DrawLines(MarkdownLines(markdown), M, W - 2 * M);
         }
 
         public static double MeasureLines(List<Line> lines, double width) =>
@@ -692,6 +707,14 @@ public static partial class BookletExporter
                 {
                     if (Y - l.Size * 1.4 < M) NewPage();
                     Y -= l.Size * 1.4;
+                    if (l is { Marked: { } mark, Cells: { } row })
+                    {
+                        var (from, to) = mark < 0 ? (0, row.Length - 1) : (mark, mark);
+                        var left = x + l.Indent + l.Columns![from] - 5;
+                        // as wide as the column, so that the marks of all rows make one stripe
+                        var right = x + l.Indent + l.Columns[to + 1] - 11;
+                        Page.FillColor("#E0E7FF").Rect(left, Y - 4, right - left, l.Size * 1.4 + l.SpaceBefore).Fill();
+                    }
                     for (var c = 0; l.Cells != null && c < l.Cells.Length; c++)
                         Page.Text(x + l.Indent + l.Columns![c], Y, l.Size, l.Cells[c], l.Color);
                     if (first && l.Bullet != null) Page.Text(x + l.Indent - 11, Y, l.Size, l.Bullet, "#4F46E5");

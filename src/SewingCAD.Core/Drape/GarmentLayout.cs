@@ -698,6 +698,8 @@ public sealed class GarmentLayout
                     return (p + n * lift, n);
                 };
             }
+            case "hood" when HoodShape(piece, side) is { } worn:
+                return worn;
             case "hood":
             {
                 return (x, y) =>
@@ -715,6 +717,52 @@ public sealed class GarmentLayout
             default:
                 return null;
         }
+    }
+
+    /// <summary>
+    /// Half a hood is drawn as it is seen from the side: the neck edge below, the face edge in front, the seam behind and
+    /// over the top. It starts as that profile, rounded over the head from the seam to the side, so that the cloth has its
+    /// real size from the beginning and does not crumple.
+    /// </summary>
+    private Func<double, double, (Vec3 P, Vec3 N)?>? HoodShape(EvaluatedPiece piece, int side)
+    {
+        if (!IsHalf(piece.Source) || piece.Edges.Count < 3) return null;
+        double High(EvaluatedSegment e) => e.Points.Average(q => q.Y);
+        double Far(EvaluatedSegment e) => e.Points.Average(q => q.X);
+        var neck = piece.Edges.MaxBy(High)!;
+        var face = piece.Edges.Where(e => e != neck).MinBy(Far)!;
+        var seam = piece.Edges.Where(e => e != neck && e != face).SelectMany(e => e.Points.Zip(e.Points.Skip(1))).ToList();
+        // the lower end of the seam: the centre back of the neckline
+        var nape = neck.Points[0].X > neck.Points[^1].X ? neck.Points[0] : neck.Points[^1];
+        if (seam.Count == 0 || seam.Min(q => Math.Min(Vec2.Distance(q.First, nape), Vec2.Distance(q.Second, nape))) > 0.5) return null;
+        var radius = _body.HeadRadius * 0.8 + 2;
+        var back = _body.TorsoSection(_body.NeckBaseY).Z - _body.NeckRadius - 2;
+        return (x, y) =>
+        {
+            var p = new Vec2(x, y);
+            var near = seam.Select(l =>
+            {
+                var d = l.Second - l.First;
+                var q = l.First + d * Math.Clamp(Vec2.Dot(p - l.First, d) / Math.Max(1e-9, Vec2.Dot(d, d)), 0, 1);
+                return (At: q, Dist: Vec2.Distance(p, q));
+            }).ToList();
+            var best = near.Min(q => q.Dist);
+            // half way between the back and the top seam both pull the cloth: a mean of the two, without a break
+            var (way, sum) = (new Vec2(0, 0), 0.0);
+            foreach (var (at, dist) in near)
+            {
+                var w = Math.Exp((best - dist) / 2);
+                if (dist > 1e-6) way += (p - at) * (w / dist);
+                sum += w;
+            }
+            way *= 1 / sum;
+            var turn = Math.Min(best / radius, Math.PI / 2);
+            var along = radius * (1 - Math.Cos(turn)) + Math.Max(0, best - radius * Math.PI / 2);
+            var to = p + way * (along - best);
+            var place = new Vec3(side * (radius * Math.Sin(turn) + 0.05), _body.NeckBaseY + 1 + nape.Y - to.Y, back + nape.X - to.X);
+            var normal = new Vec3(side * Math.Sin(turn) + side * 1e-3, way.Y * Math.Cos(turn), way.X * Math.Cos(turn));
+            return (place, normal.Normalized);
+        };
     }
 
     public static Vec3 Rotate(Vec3 v, PieceTransform t)

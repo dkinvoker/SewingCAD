@@ -3,6 +3,33 @@
 All notable changes to SewingCAD. Versions are `major.minor.build`; the build number is assigned by CI on every push to `main`.
 The newest section is used as the GitHub release notes.
 
+## [0.27] – 2026-12-30
+
+### Added
+- **Print dialog.** Choose the paper, its direction, the sizes and the pieces, and see the number of sheets and their map before
+  printing. MCP: `export_pdf` takes `pieces`.
+- **Style.** Lengths, flare and ease of a project are at the top of the *Measurements* tab with readable names; change them and the
+  pattern follows.
+- **Add…** above the drawing makes a pocket, waistband, fly, facing or **zip** from the selected piece, puts it on a free place and
+  adds an **illustrated step** to the instructions. MCP: `add_zip`.
+- A project without instructions can draft them from its seams: cutting, darts, one illustrated step per seam, notions and
+  hems. MCP: `draft_instructions`.
+
+### Improved
+- **Cutting plans need less fabric.** They can fold both selvedges to the middle, use the fold that takes less and say how much
+  is enough opened flat; four samples are now cut in a single layer (the A-line skirt: 80 cm instead of 140).
+- **3D preview:** round necklines stay round, hoods sit smoothly with an even edge, darts are sewn shut, welt and slanted
+  pockets are drawn, scarves fall in soft folds, and the preview is computed about 13% faster. The
+  mannequin has a real head shape and hands.
+- Skirt and trouser blocks fit every size, children's included.
+- The booklet highlights your size in the fabric table and lists zips by the length to buy.
+- Selecting pieces and undo are quicker, helper points of curves are hidden, and only the measurements a pattern uses are asked for.
+
+### Fixed
+- The *Measurements* box showed *Default* while another size or person was active.
+- *Reset progress* of the sewing steps came back after reopening; new unsaved projects shared their ticks.
+- A waistband no longer opens where the garment does not, and a fly cannot be put into a side seam.
+
 ## [0.26] – 2026-12-30
 
 ### Added

@@ -10,23 +10,44 @@ public sealed record ZipFly(Piece Front, string End, Piece Facing, Piece Shield,
 
 public static partial class ProjectEditor
 {
+    /// <summary>16 cm; for children a part of the rise, so that the fly fits in every size.</summary>
+    public static string DefaultFlyLength(Project p) =>
+        p.Audience == "kids" && p.Measurements.FirstOrDefault(m => NameLocalizer.Translate(m.Name, "en") == "rise") is { } rise ? $"{rise.Name}*0.55" : "16";
+
+    /// <summary>
+    /// Why an edge cannot take a fly, null when it can: the edge must be the centre front of a pair (on a trouser leg above the crotch
+    /// point, never the side or the inseam) and must not have a zip yet.
+    /// </summary>
+    public static string? FlyProblem(Project p, EvaluatedPiece front, int edge)
+    {
+        if (edge < 0 || edge >= front.Edges.Count || !front.Source.MirroredPair || front.Edges[edge].Source.IsFold || front.Source.Placement.Region.EndsWith("back", StringComparison.Ordinal))
+            return CoreText.T("A fly needs a front cut as a pair, with an edge at the centre");
+        var line = front.Edges[edge].Points;
+        var upper = line[0].Y < line[^1].Y ? line[0] : line[^1];
+        var centre = LegOutline.Of(front) is { } leg ? leg.Centre.Contains(edge) : WaistEdge.IsNearCentre(front, upper);
+        if (!centre || upper.Y > front.SeamLine.Min(q => q.Y) + 5 || Math.Abs(line[^1].Y - line[0].Y) < Math.Abs(line[^1].X - line[0].X))
+            return CoreText.T("Choose the centre front edge that ends at the waist");
+        return p.Accessories.Any(a => a.PieceId == front.Source.Id && a.Type == AccessoryTypes.Zipper && ZipLine(p, a) is var (a0, a1)
+            && Math.Min(Geometry.Vec2.Distance(a0, upper), Geometry.Vec2.Distance(a1, upper)) < 6) ? CoreText.T("There is a zip here already") : null;
+    }
+
     /// <summary>
     /// Adds a zip fly to a front cut as a pair: divides the centre edge where the fly ends (the seam stays below), draws the
     /// topstitching, adds the zip and drafts the facing and the shield.
     /// </summary>
     /// <param name="edge">The centre front edge that ends at the waist.</param>
-    /// <param name="length">Length of the opening along that edge (formula, cm).</param>
+    /// <param name="length">Length of the opening along that edge (formula, cm). Null = <see cref="DefaultFlyLength"/>.</param>
     /// <param name="width">Finished width of the facing (formula, cm); the topstitching runs 0.5 cm inside it.</param>
-    public static ZipFly AddZipFly(Project p, string pieceIdOrName, int edge, string length = "16", string width = "4")
+    public static ZipFly AddZipFly(Project p, string pieceIdOrName, int edge, string? length = null, string width = "4", bool step = true)
     {
         var front = GetPiece(p, pieceIdOrName);
         RequireEdge(front, edge);
+        length = string.IsNullOrWhiteSpace(length) ? DefaultFlyLength(p) : length;
         RequireFormula(length, "edge length");
         RequireFormula(width, "width");
         var ev = RequireEvaluated(p, front);
-        if (!front.MirroredPair) throw new EditException(CoreText.T("A fly needs a front cut as a pair, with an edge at the centre"));
+        if (FlyProblem(p, ev, edge) is { } problem) throw new EditException(problem);
         var centre = front.Outline[edge];
-        if (centre.IsFold) throw new EditException(CoreText.T("A fly needs a front cut as a pair, with an edge at the centre"));
         var line = ev.Edges[edge].Points;
         var n = front.Outline.Count;
         // the waist is at the upper end
@@ -92,39 +113,27 @@ public static partial class ProjectEditor
         (shield.LayoutX, shield.LayoutY) = (facing.LayoutX + 15, front.LayoutY);
 
         // ---- the front: the centre edge ends at the fly
-        var divided = CutEdge(front, centre, front, length, atEnd);
-        var (upper, lower) = (divided.Near, divided.Rest);
-        var old = centre.Handles().ToList();
-        var from = centre.From;
-        RewriteEdgeLength(p, front, from, prefix => $"({prefix}{from}.len + {prefix}{divided.Point}.len)");
-        EditOutline(p, front, () =>
-        {
-            // the seam of the two fronts stays on the lower part
-            var i = front.Outline.IndexOf(centre);
-            (centre.From, centre.To, centre.Control1, centre.Control2) = (lower.From, lower.To, lower.Control1, lower.Control2);
-            front.Outline.Insert(atEnd ? i + 1 : i, upper);
-            return null;
-        });
+        var end = DivideFrom(p, front, centre, length, atEnd, out var upper);
         upper.Label = CoreText.T("fly");
-        foreach (var name in old) HideUnusedPoint(p, front, name);
-        front.Notches.Add(divided.Point);
 
         var place = CutEdge(front, waist, front, $"{width} - 0.5", !atEnd, "w");
         foreach (var h in place.Near.Handles().Concat(place.Rest.Handles())) HideUnusedPoint(p, front, h);
         var stitch = place.Point;
         front.FindPoint(stitch)!.IsConstruction = true;
-        var (g, inner) = Directions(front, top, divided.Point, stitch);
+        var (g, inner) = Directions(front, top, end, stitch);
         var (j1, j2) = (NextPointName(front, "h"), "");
         Set(front, j1, $"{stitch}.x + {g}.x*{length}*0.95", $"{stitch}.y + {g}.y*{length}*0.95", true);
         j2 = NextPointName(front, "h");
-        Set(front, j2, $"{divided.Point}.x + {inner}.x*{width}*0.75", $"{divided.Point}.y + {inner}.y*{width}*0.75", true);
-        AddSegment(p, front.Id, stitch, divided.Point, SegmentKind.Cubic, j1, j2, isInternal: true, label: CoreText.T("fly topstitching"));
+        Set(front, j2, $"{end}.x + {inner}.x*{width}*0.75", $"{end}.y + {inner}.y*{width}*0.75", true);
+        AddSegment(p, front.Id, stitch, end, SegmentKind.Cubic, j1, j2, isInternal: true, label: CoreText.T("fly topstitching"));
         // the teeth lie beside the centre, under the front that laps over
         string On(string axis, string distance) => $"{top}.{axis} + {inner}.{axis}*0.8 + {g}.{axis}*{distance}";
         var zip = AddAccessory(p, AccessoryTypes.Zipper, front.Id, On("x", "1"), On("y", "1"), On("x", $"({length} - 0.5)"), On("y", $"({length} - 0.5)"),
             size: 0.6, color: "#8C8C8C", finish: "metal", name: CoreText.T("Fly zip"));
         foreach (var piece in new[] { front, facing, shield }) RequireSound(p, piece);
-        return new ZipFly(front, divided.Point, facing, shield, zip);
+        var fly = new ZipFly(front, end, facing, shield, zip);
+        if (step) AddFlyStep(p, fly, front.Outline.IndexOf(centre));
+        return fly;
 
         string FreeId(string id)
         {

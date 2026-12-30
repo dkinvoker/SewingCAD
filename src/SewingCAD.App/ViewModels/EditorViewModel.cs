@@ -55,7 +55,7 @@ public sealed partial class EditorViewModel : ViewModelBase
     [RelayCommand]
     private void SelectTab(string index)
     {
-        if (int.TryParse(index, out var i)) SelectedTabIndex = i;
+        if (PrintPage == null && int.TryParse(index, out var i)) SelectedTabIndex = i;
     }
     [ObservableProperty] private int _sideTabIndex;
     /// <summary>The piece properties on the right can be folded away to give the drawing room.</summary>
@@ -83,7 +83,7 @@ public sealed partial class EditorViewModel : ViewModelBase
     public string DisplayName => (FilePath != null ? Path.GetFileNameWithoutExtension(FilePath) : Project.Name) + (IsDirty ? " •" : "");
 
     /// <summary>Name of this editor's crash-recovery copy.</summary>
-    public string RecoveryId { get; } = Guid.NewGuid().ToString("N");
+    public string RecoveryId { get; init; } = Guid.NewGuid().ToString("N");
 
     partial void OnIsDirtyChanged(bool value)
     {
@@ -302,7 +302,22 @@ public sealed partial class EditorViewModel : ViewModelBase
     public Piece? CurrentPiece => SelectedPiece?.Model;
     public EvaluatedPiece? CurrentEvaluated => CurrentPiece == null ? null : Evaluated.Piece(CurrentPiece.Id);
 
+    // the boxes of the piece go on with another one: what is typed in them belongs to this one
+    partial void OnSelectedPieceChanging(PieceRow? value)
+    {
+        if (!_isRebuilding && value != SelectedPiece) CommitPendingEdits();
+    }
+
     partial void OnSelectedPieceChanged(PieceRow? value)
+    {
+        ForgetPicked();
+        RebuildPieceDetails();
+        OnPropertyChanged(nameof(CurrentPiece));
+        OnPropertyChanged(nameof(CurrentEvaluated));
+        RequestRedraw();
+    }
+
+    private void ForgetPicked()
     {
         IsPieceSelected = false;
         SelectedNotion = null;
@@ -310,10 +325,6 @@ public sealed partial class EditorViewModel : ViewModelBase
         SelectedPointName = null;
         SelectedEdgeIndex = -1;
         ClearConstruction();
-        RebuildPieceDetails();
-        OnPropertyChanged(nameof(CurrentPiece));
-        OnPropertyChanged(nameof(CurrentEvaluated));
-        RequestRedraw();
     }
 
     partial void OnSelectedPointNameChanged(string? value)
@@ -444,7 +455,12 @@ public sealed partial class EditorViewModel : ViewModelBase
         }
     }
 
-    public IEnumerable<string> ProfileChoices => new[] { L["DefaultMeasurements"] }.Concat(ProfileNames);
+    private IReadOnlyList<string> _profileChoices = [];
+    /// <summary>The same list as long as the names are the same: a box given a new list forgets what is selected.</summary>
+    public IReadOnlyList<string> ProfileChoices => Keep(ref _profileChoices, [L["DefaultMeasurements"], .. ProfileNames]);
+
+    /// <summary>The old list when the new one says the same.</summary>
+    private static IReadOnlyList<string> Keep(ref IReadOnlyList<string> kept, List<string> now) => kept.SequenceEqual(now) ? kept : kept = now;
 
     // ------------------------------------------------------------------ editing core
 
@@ -455,6 +471,7 @@ public sealed partial class EditorViewModel : ViewModelBase
     {
         if (_isRebuilding) return false;
         var snapshot = ProjectSerializer.Serialize(Project);
+        var ticks = Ticks();
         try
         {
             edit(Project);
@@ -468,6 +485,7 @@ public sealed partial class EditorViewModel : ViewModelBase
                 Project = ProjectSerializer.Deserialize(snapshot);
                 RefreshAfterEdit();
                 if (Pieces.FirstOrDefault(p => p.Model.Id == piece) is { } row) SelectedPiece = row;
+                OnPropertyChanged(nameof(SelectedPiece));
                 (SelectedPointName, SelectedEdgeIndex) = (point, edge);
                 if (step >= 0 && step < Steps.Count) SelectedStep = Steps[step];
             }
@@ -492,6 +510,7 @@ public sealed partial class EditorViewModel : ViewModelBase
         IsDirty = true;
         Status = "";
         if (changedProperty != null) OnPropertyChanged(changedProperty);
+        CarryTicks(ticks);
         RefreshAfterEdit();
         return true;
     }
@@ -512,10 +531,12 @@ public sealed partial class EditorViewModel : ViewModelBase
     [RelayCommand]
     public void Undo()
     {
+        // the print dialog shows the pattern as it was when it opened
+        if (PrintPage != null) return;
         if (CancelDrag?.Invoke() == true) return;
         if (_undo.Count == 0) return;
         _redo.Push(ProjectSerializer.Serialize(Project));
-        Project = ProjectSerializer.Deserialize(_undo.Pop());
+        SwapProject(ProjectSerializer.Deserialize(_undo.Pop()));
         _lastCoalesceKey = null;
         IsDirty = true;
         RefreshAll();
@@ -524,10 +545,12 @@ public sealed partial class EditorViewModel : ViewModelBase
     [RelayCommand]
     public void Redo()
     {
+        // the print dialog shows the pattern as it was when it opened
+        if (PrintPage != null) return;
         if (CancelDrag?.Invoke() == true) return;
         if (_redo.Count == 0) return;
         _undo.Push(ProjectSerializer.Serialize(Project));
-        Project = ProjectSerializer.Deserialize(_redo.Pop());
+        SwapProject(ProjectSerializer.Deserialize(_redo.Pop()));
         _lastCoalesceKey = null;
         IsDirty = true;
         RefreshAll();
@@ -540,18 +563,37 @@ public sealed partial class EditorViewModel : ViewModelBase
         // what was undone belongs to the replaced project; the next edit starts its own undo step
         _redo.Clear();
         _lastCoalesceKey = null;
-        Project = project;
+        SwapProject(project);
         IsDirty = markDirty;
         RefreshAll();
     }
 
+    /// <summary>Another state of the same project; the ticked steps stay ticked.</summary>
+    private void SwapProject(Project project)
+    {
+        var ticks = Ticks();
+        Project = project;
+        CarryTicks(ticks);
+    }
+
     private void RefreshAll()
     {
-        var selectedPiece = SelectedPiece?.Model.Id;
+        var (selectedPiece, model) = (SelectedPiece?.Model.Id, SelectedPiece?.Model);
         var stepIndex = SelectedStep == null ? -1 : Steps.IndexOf(SelectedStep);
         Evaluated = ProjectEvaluator.Evaluate(Project);
+        // what is selected may not exist in the new state; the rows are built only once then
+        _selectedPoints.Clear();
+        SelectedPointName = null;
+        SelectedEdgeIndex = -1;
         RebuildAll();
-        SelectedPiece = Pieces.FirstOrDefault(p => p.Model.Id == selectedPiece) ?? Pieces.FirstOrDefault();
+        var row = Pieces.FirstOrDefault(p => p.Model.Id == selectedPiece) ?? Pieces.FirstOrDefault();
+        if (row != SelectedPiece) SelectedPiece = row;
+        else if (row != null && row.Model != model)
+        {
+            // the row stayed, the piece behind it is a new object
+            ForgetPicked();
+            OnPropertyChanged(nameof(SelectedPiece));
+        }
         SelectedStep = stepIndex >= 0 && stepIndex < Steps.Count ? Steps[stepIndex] : Steps.FirstOrDefault();
         OnPropertyChanged(string.Empty);
         Revision++;
@@ -580,6 +622,7 @@ public sealed partial class EditorViewModel : ViewModelBase
         _isRebuilding = true;
         try
         {
+            FindUsedMeasurements();
             Sync(Measurements, Project.Measurements, m => new MeasurementRow(this, m), r => r.Model);
             Sync(Variables, Project.Variables, v => new VariableRow(this, v), r => r.Model);
             SyncStrings(ProfileNames, Project.Profiles.Select(p => p.Name).ToList());
@@ -587,13 +630,19 @@ public sealed partial class EditorViewModel : ViewModelBase
             OnPropertyChanged(nameof(ProjectKind));
             OnPropertyChanged(nameof(IsObjectProject));
             OnPropertyChanged(nameof(HasHood));
-            Sync(Pieces, Project.Pieces, p => new PieceRow(this, p), r => r.Model);
+            Sync(Pieces, Project.Pieces, p => new PieceRow(this, p), r => r.Model, bind: (r, p) =>
+            {
+                if (r.Model.Id != p.Id) return false;
+                r.Bind(p);
+                return true;
+            });
             Sync(Materials, Project.Materials, m => new MaterialRow(this, m), r => r.Model);
             Sync(Accessories, Project.Accessories, a => new AccessoryRow(this, a), r => r.Model);
             Sync(Seams, Project.Seams, s => new SeamRow(this, s), r => r.Model);
             Sync(Steps, Project.Instructions, s => new StepRow(this, s), r => r.Model);
             if (SelectedPiece != null && !Pieces.Contains(SelectedPiece)) SelectedPiece = Pieces.FirstOrDefault();
             RebuildPieceDetails();
+            RebuildStyle();
             ListErrors();
             ScheduleCheck();
             OnPropertyChanged(nameof(ProfileChoices));
@@ -610,6 +659,7 @@ public sealed partial class EditorViewModel : ViewModelBase
             foreach (var r in Accessories) r.Refresh();
             foreach (var r in Seams) r.Refresh();
             foreach (var r in Steps) r.Refresh();
+            NotifyMeasurements();
             RaiseStepViews();
         }
         finally
@@ -629,13 +679,16 @@ public sealed partial class EditorViewModel : ViewModelBase
             if (piece == null)
             {
                 Points.Clear();
+                ShownPoints.Clear();
                 Edges.Clear();
                 InternalLines.Clear();
                 return;
             }
-            Sync(Points, piece.Points, p => new PointRow(this, piece, p), r => r.Model, r => r.Piece == piece);
-            Sync(Edges, piece.Outline, s => new SegmentRow(this, piece, s, false), r => r.Model, r => r.Piece == piece);
-            Sync(InternalLines, piece.InternalLines, s => new SegmentRow(this, piece, s, true), r => r.Model, r => r.Piece == piece);
+            Keep(ref _pointNames, [.. piece.Points.Select(p => p.Name)]);
+            Sync(Points, piece.Points, p => new PointRow(this, piece, p), r => r.Model, r => r.Piece == piece, (r, p) => { r.Bind(piece, p); return true; });
+            Sync(Edges, piece.Outline, s => new SegmentRow(this, piece, s, false), r => r.Model, r => r.Piece == piece, (r, s) => { r.Bind(piece, s); return true; });
+            Sync(InternalLines, piece.InternalLines, s => new SegmentRow(this, piece, s, true), r => r.Model, r => r.Piece == piece, (r, s) => { r.Bind(piece, s); return true; });
+            ListShownPoints();
             for (var i = 0; i < Edges.Count; i++) Edges[i].Index = i;
             for (var i = 0; i < InternalLines.Count; i++) InternalLines[i].Index = i;
             foreach (var p in Points)
@@ -653,9 +706,30 @@ public sealed partial class EditorViewModel : ViewModelBase
         }
     }
 
-    /// <summary>Keeps row view models stable (so focused text boxes survive refreshes).</summary>
+    private IReadOnlyList<string> _pointNames = [];
+    /// <summary>The points an edge of the shown piece can run between.</summary>
+    internal IReadOnlyList<string> CurrentPointNames => _pointNames;
+
+    /// <summary>The points in the list: helper points of the tools only on request, or when one of them is wrong.</summary>
+    public ObservableCollection<PointRow> ShownPoints { get; } = [];
+    [ObservableProperty] private bool _showHiddenPoints;
+    partial void OnShowHiddenPointsChanged(bool value) => ListShownPoints();
+    public bool HasHiddenPoints => CurrentPiece?.Points.Any(p => p.IsHidden) == true;
+    public string HiddenPointsText => Loc.Instance.Format("HiddenPoints", CurrentPiece?.Points.Count(p => p.IsHidden) ?? 0);
+
+    private void ListShownPoints()
+    {
+        Sync(ShownPoints, Points.Where(r => ShowHiddenPoints || !r.Model.IsHidden || r.HasXError || r.HasYError).ToList(), r => r, r => r);
+        OnPropertyChanged(nameof(HasHiddenPoints));
+        OnPropertyChanged(nameof(HiddenPointsText));
+    }
+
+    /// <summary>
+    /// Keeps row view models stable (so focused text boxes survive refreshes). With <paramref name="bind"/> a row whose model is
+    /// gone may show another one: the controls of a row take much longer to build than to fill.
+    /// </summary>
     private static void Sync<TRow, TModel>(ObservableCollection<TRow> rows, IList<TModel> models, Func<TModel, TRow> create,
-        Func<TRow, TModel> modelOf, Func<TRow, bool>? stillValid = null) where TModel : class
+        Func<TRow, TModel> modelOf, Func<TRow, bool>? stillValid = null, Func<TRow, TModel, bool>? bind = null) where TModel : class
     {
         for (var i = 0; i < models.Count; i++)
         {
@@ -665,6 +739,7 @@ public sealed partial class EditorViewModel : ViewModelBase
             for (var j = i + 1; j < rows.Count; j++)
                 if (ReferenceEquals(modelOf(rows[j]), m) && (stillValid?.Invoke(rows[j]) ?? true)) { existing = j; break; }
             if (existing >= 0) rows.Move(existing, i);
+            else if (bind != null && i < rows.Count && !((stillValid?.Invoke(rows[i]) ?? true) && models.Contains(modelOf(rows[i]))) && bind(rows[i], m)) continue;
             else rows.Insert(i, create(m));
         }
         while (rows.Count > models.Count) rows.RemoveAt(rows.Count - 1);
@@ -769,6 +844,29 @@ public sealed partial class EditorViewModel : ViewModelBase
         return true;
     }
 
+    // ---- the print dialog
+
+    /// <summary>What to print, on which paper and in which sizes; null while the dialog is closed.</summary>
+    [ObservableProperty] private PrintViewModel? _printPage;
+
+    /// <summary>Opens the print dialog.</summary>
+    [RelayCommand]
+    public void ShowPrint()
+    {
+        CommitPendingEdits();
+        PrintPage ??= new PrintViewModel(this);
+    }
+
+    /// <summary>Asks for a file and writes the PDF chosen in the print dialog.</summary>
+    internal async Task<bool> SavePrint(EvaluatedProject pattern, PrintOptions options)
+    {
+        var path = await AskExportPath("ExportPdf", "", ".pdf", "PDF");
+        return path != null && TryExport(path, file => PrintExporter.Save(pattern, file, options));
+    }
+
+    /// <summary>Opens the pattern chosen in the print dialog in the PDF program.</summary>
+    internal bool OpenPrint(EvaluatedProject pattern, PrintOptions options) => PrintThrough(path => TryExport(path, file => PrintExporter.Save(pattern, file, options)));
+
     private string _paperHint = "";
 
     /// <summary>Says so when turning the paper would save sheets.</summary>
@@ -840,11 +938,17 @@ public sealed partial class EditorViewModel : ViewModelBase
 
     public bool ExportPracticeSheetTo(string path) => TryExport(path, file => HelpSheets.PracticeSheet(Loc.Instance.Language).Save(file));
 
-    /// <summary>Generates a temporary PDF and opens it in the system viewer for printing.</summary>
+    /// <summary>Generates a temporary PDF with the last settings and opens it in the system viewer for printing.</summary>
     [RelayCommand]
     private void Print()
     {
         CommitPendingEdits();
+        PrintThrough(ExportPdfTo);
+    }
+
+    private bool PrintThrough(Func<string, bool> export)
+    {
+        _paperHint = "";
         string path;
         try
         {
@@ -853,15 +957,16 @@ public sealed partial class EditorViewModel : ViewModelBase
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             ShowError(FileProblem(Path.GetTempPath(), ex));
-            return;
+            return false;
         }
-        if (!ExportPdfTo(path)) return;
+        if (!export(path)) return false;
         if (Main.Dialogs.OpenExternally(path)) ShowExported(L["PrintOpened"] + _paperHint, path);
         else
         {
             ShowExported(Loc.Instance.Format("NoPdfViewer", path), path);
             StatusIsError = true;
         }
+        return true;
     }
 
     public string FabricUsage
@@ -889,8 +994,12 @@ public sealed partial class EditorViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void AddStandardMeasurements() =>
+    private void AddStandardMeasurements()
+    {
         Apply(p => ProjectTemplates.AddStandardMeasurements(p, Loc.Instance.IsPolish, p.Audience == "women"));
+        // no formula uses the new ones yet
+        ShowAllMeasurements = true;
+    }
 
     /// <summary>True when the project uses standard names from the other language (e.g. "waist" in the Polish UI).</summary>
     public bool CanLocalizeNames
@@ -1169,6 +1278,22 @@ public sealed partial class EditorViewModel : ViewModelBase
     public void RemoveSeamRow(SeamRow row) => Apply(p => ProjectEditor.RemoveSeam(p, row.Model));
 
     // ------------------------------------------------------------------ instructions
+
+    /// <summary>Writes the steps from the pieces and seams, for a project that has none.</summary>
+    [RelayCommand]
+    private void DraftSteps()
+    {
+        CommitPendingEdits();
+        if (Project.Pieces.Count == 0)
+        {
+            ShowError(L["DraftNeedsPiece"]);
+            return;
+        }
+        if (!Apply(p => InstructionDraft.Apply(p, Loc.Instance.IsPolish))) return;
+        SelectedStep = Steps.FirstOrDefault();
+        EditInstructions = true;
+        Status = Loc.Instance.Format("DraftMade", Steps.Count);
+    }
 
     [RelayCommand]
     private void AddStep()

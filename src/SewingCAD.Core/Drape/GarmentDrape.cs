@@ -225,7 +225,7 @@ public sealed partial class GarmentDrape
             {
                 try
                 {
-                    meshes[key] = mesh = PieceMesher.Build(inst.Piece, _o.Spacing * coarser, inst.Piece.Source.Placement.Folded, coarser, _o.Cancel);
+                    meshes[key] = mesh = PieceMesher.Build(inst.Piece, (IsScarf(inst) ? Math.Min(0.9, _o.Spacing) : _o.Spacing) * coarser, inst.Piece.Source.Placement.Folded, coarser, _o.Cancel);
                 }
                 catch (OperationCanceledException)
                 {
@@ -236,8 +236,10 @@ public sealed partial class GarmentDrape
             var pos = new Vector3[mesh.VertexCount];
             var nrm = new Vector3[mesh.VertexCount];
             var ok = new bool[mesh.VertexCount];
+            if (IsScarf(inst)) WrapScarf(inst.Piece, mesh, pos, nrm, ok);
             for (var i = 0; i < pos.Length; i++)
             {
+                if (ok[i]) continue;
                 if (inst.Map(mesh.Uv[i].X, mesh.Uv[i].Y) is not { } m) continue;
                 pos[i] = new Vector3((float)m.P.X, (float)m.P.Y, (float)m.P.Z);
                 nrm[i] = new Vector3((float)m.N.X, (float)m.N.Y, (float)m.N.Z);
@@ -261,7 +263,7 @@ public sealed partial class GarmentDrape
                 "collar" or "cuff-left" or "cuff-right" or "waistband" or "hood" => 1,
                 _ => 0,
             };
-            _pieces.Add(new DrapedPiece { Instance = inst, Mesh = mesh, Indices = idx, Positions = pos, Layer = layer, Simulated = _object || inst.Region != "pocket" });
+            _pieces.Add(new DrapedPiece { Instance = inst, Mesh = mesh, Indices = idx, Positions = pos, Layer = layer, Simulated = _object || inst.Region != "pocket" && !IsScarf(inst) });
         }
 
         var result = new DrapeResult { Mannequin = _man, Pieces = _pieces, IsObject = _object };
@@ -276,6 +278,7 @@ public sealed partial class GarmentDrape
         _phase.Add(("particles", sw.Elapsed.TotalMilliseconds));
         HoldOverlaps();
         BuildSeams();
+        SewDarts();
         BendAcrossFolds();
         if (!_object) StiffenHems();
         _phase.Add(("seams", sw.Elapsed.TotalMilliseconds));
@@ -303,7 +306,13 @@ public sealed partial class GarmentDrape
             // close the remaining gaps along seams
             for (var it = 0; it < 12; it++) SolveSeams(0);
             if (!_object) PressFoldedSeams();
-            if (!_object) SmoothSeamLines();
+            if (!_object)
+            {
+                SmoothSeamLines();
+                EvenHoodEdges();
+                KeepNecklines();
+                for (var it = 0; it < 30; it++) SolveSeams(0);
+            }
             if (_object) SetOnFloor();
             LayPlackets();
             ShapeCollars(final: true);
@@ -401,6 +410,8 @@ public sealed partial class GarmentDrape
             var o = piece.Offset;
             var mesh = piece.Mesh;
             var (bendC, density) = FabricParameters(piece.Instance.Material);
+            // hoods are lined or cut from thick cloth, with a facing or a tunnel along the face
+            if (IsWornHood(piece)) bendC /= 5;
             var stretchC = StretchCompliance(piece.Instance);
             Vector2? bandAxis = null;
             if (stretchC >= 4e-4f)
@@ -518,10 +529,12 @@ public sealed partial class GarmentDrape
         foreach (var e in free)
         {
             var v = e.P.Mesh.EdgeVertices[e.E];
-            foreach (var step in new[] { 2, 4 })
+            var hood = IsWornHood(e.P);
+            foreach (var step in hood ? new[] { 2, 4, 8 } : [2, 4])
                 for (var k = 0; k + step < v.Length; k++)
-                    bend.Add((e.P.Offset + v[k], e.P.Offset + v[k + step], Curved(Vector2.Distance(e.P.Mesh.Rest[v[k]], e.P.Mesh.Rest[v[k + step]])), compliance));
+                    bend.Add((e.P.Offset + v[k], e.P.Offset + v[k + step], Curved(Vector2.Distance(e.P.Mesh.Rest[v[k]], e.P.Mesh.Rest[v[k + step]])), hood ? compliance / 4 : compliance));
         }
+        foreach (var p in _pieces.Where(p => p.Simulated && IsWornHood(p))) BodyOf(p, bend);
         // where a seam or a fold ends at the edge, the line goes on over the next piece
         for (var i = 0; i < free.Count; i++)
             for (var j = i + 1; j < free.Count; j++)
@@ -544,6 +557,27 @@ public sealed partial class GarmentDrape
                         }
                     }
         _bend = [.. _bend, .. bend];
+    }
+
+    /// <summary>A hood on the head. Lying on the back it must stay soft, or it would stand off like a shelf.</summary>
+    private bool IsWornHood(DrapedPiece p) => p.Instance.Region == "hood" && !_project.Preview.HoodDown;
+
+    /// <summary>A hood has body: it lies in a few large folds, not in creases smaller than a hand is wide.</summary>
+    private static void BodyOf(DrapedPiece p, List<(int, int, float, float)> bend)
+    {
+        const float span = 5.5f;
+        const float compliance = 2.5e-3f;
+        var rest = p.Mesh.Rest;
+        for (var i = 0; i < rest.Length; i++)
+            for (var k = 0; k < 6; k++)
+            {
+                var (sin, cos) = MathF.SinCos(k * MathF.PI / 6);
+                var at = rest[i] + new Vector2(cos, sin) * span;
+                var (best, near) = (-1, 0.6f);
+                for (var j = 0; j < rest.Length; j++)
+                    if (Vector2.DistanceSquared(rest[j], at) is var d && d < near) (best, near) = (j, d);
+                if (best >= 0) bend.Add((p.Offset + i, p.Offset + best, Vector2.Distance(rest[i], rest[best]) * 0.93f, compliance));
+            }
     }
 
     private int PieceOf(int particle) => _pieces.FindLastIndex(p => p.Offset <= particle);
@@ -1582,6 +1616,8 @@ public sealed partial class GarmentDrape
         var closeFrames = Math.Max(1, (int)(_o.Frames * 0.35));
         var lastProgress = Stopwatch.StartNew();
         var n = _x.Length;
+        if (Array.TrueForAll(_w, w => w == 0)) return;
+        SplitByPiece();
         for (var frame = 0; frame < _o.Frames; frame++)
         {
             if (_o.Cancel.IsCancellationRequested) return;
@@ -1604,10 +1640,28 @@ public sealed partial class GarmentDrape
                     _x[i] += _v[i] * dt;
                 }
                 var ta = Stopwatch.GetTimestamp();
-                SolveStretch(dt);
-                SolveBend(dt);
-                if (_object) Inflate(Math.Clamp((frame - closeFrames * 0.5f) / closeFrames, 0, 1));
-                SolveStretch(dt);
+                if (_object)
+                {
+                    // small and few pieces: sharing them out would cost more than it saves
+                    foreach (var p in _parts)
+                    {
+                        SolveStretch(dt, p.Stretch);
+                        SolveBend(dt, p.Bend);
+                    }
+                    SolveBend(dt, _acrossPieces);
+                    Inflate(Math.Clamp((frame - closeFrames * 0.5f) / closeFrames, 0, 1));
+                    foreach (var p in _parts) SolveStretch(dt, p.Stretch);
+                }
+                else
+                {
+                    Parallel.ForEach(_parts, p =>
+                    {
+                        SolveStretch(dt, p.Stretch);
+                        SolveBend(dt, p.Bend);
+                        SolveStretch(dt, p.Stretch);
+                    });
+                    SolveBend(dt, _acrossPieces);
+                }
                 var tb = Stopwatch.GetTimestamp();
                 SolveSeams(seamFactor);
                 SolveContacts();
@@ -1738,11 +1792,34 @@ public sealed partial class GarmentDrape
             if (_w[i] != 0 && _inflateN[i] != Vector3.Zero) _x[i] += _inflateN[i] - mean;
     }
 
-    private void SolveStretch(float dt)
+    /// <summary>
+    /// The constraints inside one piece touch no other piece, so the pieces are solved side by side; the few that cross a
+    /// fold or a seam follow one after the other. The result does not depend on the number of threads.
+    /// </summary>
+    private (Range Stretch, Range Bend)[] _parts = [];
+    private Range _acrossPieces;
+
+    private void SplitByPiece()
+    {
+        int Owner((int I, int J, float L, float Compliance) c) => _particlePiece[c.I] == _particlePiece[c.J] ? _particlePiece[c.I] : _pieces.Count;
+        // (a stable sort: within a piece the order stays)
+        _stretch = [.. _stretch.OrderBy(Owner)];
+        _bend = [.. _bend.OrderBy(Owner)];
+        Range Of((int, int, float, float)[] list, int piece)
+        {
+            var from = Array.FindIndex(list, c => Owner(c) == piece);
+            return from < 0 ? 0..0 : from..(Array.FindLastIndex(list, c => Owner(c) == piece) + 1);
+        }
+        _parts = [.. Enumerable.Range(0, _pieces.Count).Where(k => _pieces[k].Simulated).Select(k => (Of(_stretch, k), Of(_bend, k)))
+            .OrderByDescending(p => p.Item1.End.Value - p.Item1.Start.Value)];
+        _acrossPieces = Of(_bend, _pieces.Count);
+    }
+
+    private void SolveStretch(float dt, Range part)
     {
         var idt2 = 1 / (dt * dt);
         var compressAlpha = 2e-4f * idt2;
-        for (var k = 0; k < _stretch.Length; k++)
+        for (var k = part.Start.Value; k < part.End.Value; k++)
         {
             var (i, j, rest, stretchC) = _stretch[k];
             var wi = _w[i];
@@ -1762,10 +1839,10 @@ public sealed partial class GarmentDrape
         }
     }
 
-    private void SolveBend(float dt)
+    private void SolveBend(float dt, Range part)
     {
         var idt2 = 1 / (dt * dt);
-        for (var k = 0; k < _bend.Length; k++)
+        for (var k = part.Start.Value; k < part.End.Value; k++)
         {
             var (i, j, rest, compliance) = _bend[k];
             var wi = _w[i];

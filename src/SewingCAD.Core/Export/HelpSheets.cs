@@ -31,7 +31,7 @@ public static class HelpSheets
         ];
 
     /// <summary>Allowance widths of all sewn or hemmed edges, narrowest first.</summary>
-    public static IReadOnlyList<double> Allowances(EvaluatedProject ev) => ev.Pieces
+    public static IReadOnlyList<double> Allowances(EvaluatedProject ev, ICollection<string>? pieceIds = null) => ev.Pieces.Where(p => pieceIds == null || pieceIds.Contains(p.Source.Id))
         .SelectMany(p => p.Edges.Where(e => !e.Source.IsFold)).Select(e => Math.Round(e.SeamAllowance, 2))
         .Where(a => a > 0).Distinct().Order().ToList();
 

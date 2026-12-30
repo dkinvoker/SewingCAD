@@ -612,13 +612,17 @@ public sealed partial class SewingTools(McpSession session)
     public string AddMaterial(string name, string fabric, [Description("#RRGGBB")] string color, double? gsm = null, string? id = null,
         string? pattern = null, string? patternColor = null, double? width = null,
         [Description("The fabric is cut folded lengthwise (two layers); the cutting plan shows it so")] bool? cutFolded = null,
-        [Description("% the fabric shrinks in the wash (0-20); the length to buy grows by it")] double? shrinkage = null) =>
+        [Description("% the fabric shrinks in the wash (0-20); the length to buy grows by it")] double? shrinkage = null,
+        [Description("How folded fabric is laid: half (one fold) or middle (both selvedges to the middle, two folds); auto = what needs less fabric")] string? foldLayout = null) =>
         Mutate(p =>
         {
             var m = ProjectEditor.AddMaterial(p, name, fabric, color, gsm, id);
             MaterialLook(m, pattern, patternColor, gsm, width, shrinkage);
             m.CutFolded = cutFolded ?? false;
+            if (foldLayout != null) m.FoldLayout = ParseFoldLayout(foldLayout);
         }, p => new { id = p.Materials[^1].Id });
+
+    private static string? ParseFoldLayout(string value) => OneOf(value, "foldLayout", [.. FoldLayouts.All, "auto"]) is var way && way == "auto" ? null : way;
 
     private static void MaterialLook(Material m, string? pattern, string? patternColor, double? gsm, double? width, double? shrinkage)
     {
@@ -633,7 +637,7 @@ public sealed partial class SewingTools(McpSession session)
     [Description("Changes material properties; only given values change.")]
     public string UpdateMaterial(string id, string? name = null, string? fabric = null, string? color = null, double? gsm = null,
         string? pattern = null, string? patternColor = null, double? width = null,
-        [Description("% the fabric shrinks in the wash (0-20)")] double? shrinkage = null, bool? cutFolded = null) =>
+        [Description("% the fabric shrinks in the wash (0-20)")] double? shrinkage = null, bool? cutFolded = null, [Description("half, middle or auto")] string? foldLayout = null) =>
         Mutate(p =>
         {
             var m = p.FindMaterial(id) ?? throw new EditException($"No material '{id}'");
@@ -641,6 +645,7 @@ public sealed partial class SewingTools(McpSession session)
             if (fabric != null) m.Fabric = OneOf(fabric, "fabric", FabricTypes.All);
             if (color != null) m.Color = Colour(color, "color");
             if (cutFolded != null) m.CutFolded = cutFolded.Value;
+            if (foldLayout != null) m.FoldLayout = ParseFoldLayout(foldLayout);
             MaterialLook(m, pattern, patternColor, gsm, width, shrinkage);
         });
 
@@ -802,6 +807,14 @@ public sealed partial class SewingTools(McpSession session)
             ProjectEditor.AddInstruction(p, title, body, pieces, seams == null ? null : SeamIds(p, seams), index);
         });
 
+    [McpServerTool(Name = "draft_instructions")]
+    [Description("Writes a first draft of the sewing instructions from the project: cutting, interfacing, darts, one illustrated step per seam in the order of the seams, notions, hems. Edit the steps afterwards (order, wording). Refused when there are steps already, unless replace=true.")]
+    public string DraftInstructions(bool replace = false, [Description("pl or en (default: the project's)")] string? language = null)
+    {
+        var pl = ExportLanguage(language) == "pl";
+        return Mutate(p => InstructionDraft.Apply(p, pl, replace));
+    }
+
     [McpServerTool(Name = "update_instruction_step")]
     [Description("Edits instruction step `index` (0-based). Only given values change.")]
     public string UpdateInstructionStep(int index, string? title = null, string? body = null, List<string>? pieces = null, List<string>? seams = null) =>
@@ -951,7 +964,8 @@ public sealed partial class SewingTools(McpSession session)
     [Description("Exports the pattern as a printable 1:1 PDF (tiled on A4/A3/Letter sheets with an assembly map and a 5 cm test square, or one large Plotter page). Uses the active profile unless `profile` is given; with `nested` every measurement profile (size) is drawn on one nested pattern, each in its own colour and line style.")]
     public string ExportPdf(string path, [Description("A4, A3, Letter or Plotter")] string paper = "A4", [Description("Default: whichever way needs fewer sheets")] bool? landscape = null,
         string? profile = null, [Description("pl or en (default: the project's)")] string? language = null,
-        [Description("Print all sizes (measurement profiles) nested on one pattern")] bool nested = false)
+        [Description("Print all sizes (measurement profiles) nested on one pattern")] bool nested = false,
+        [Description("Ids or names of the pieces to print, e.g. only a changed one; default: all")] List<string>? pieces = null)
     {
         var p = session.Require();
         var clone = ProjectSerializer.Clone(p);
@@ -962,6 +976,7 @@ public sealed partial class SewingTools(McpSession session)
             Paper = Enum.Parse<PaperSize>(OneOf(paper, "paper", Enum.GetNames<PaperSize>())),
             Landscape = landscape ?? false, Language = ExportLanguage(language),
             ProfileName = nested ? string.Join(", ", clone.Profiles.Select(x => x.Name)) : string.IsNullOrEmpty(clone.ActiveProfile) ? null : clone.ActiveProfile,
+            Render = new RenderOptions { PieceIds = pieces is { Count: > 0 } ? pieces.Select(x => ProjectEditor.GetPiece(clone, x).Id).ToHashSet() : null },
             NestedSizes = nested ? (clone.Profiles.Count >= 2 ? NestedSizes.Evaluate(clone) : throw new EditException("Nested printing needs at least two measurement profiles.")) : null,
         };
         var sheets = PrintExporter.SheetCounts(ev, options);
@@ -1028,16 +1043,18 @@ public sealed partial class SewingTools(McpSession session)
     }
 
     [McpServerTool(Name = "get_shopping_list", ReadOnly = true)]
-    [Description("Bill of materials: fabric needed per material (length to buy from a cutting layout on the fabric width, area), notions with quantities and thread colours.")]
+    [Description("Bill of materials: fabric needed per material (length to buy from a cutting layout on the fabric width, how the fabric is laid and what it takes opened flat when that is less, area), notions (sizeCm of a zip = the length to buy) with quantities and thread colours.")]
     public string GetShoppingList(string? profile = null)
     {
         var p = session.Require();
         var clone = ProjectSerializer.Clone(p);
         if (profile != null) ProjectEditor.SetActiveProfile(clone, profile);
-        var bom = BillOfMaterials.Compute(ProjectEvaluator.Evaluate(clone));
+        var ev = ProjectEvaluator.Evaluate(clone);
+        var bom = BillOfMaterials.Compute(ev);
+        var layouts = CuttingLayout.Compute(ev).ToDictionary(l => l.Material);
         return Ok(new
         {
-            fabrics = bom.Fabrics.Select(f => new { material = f.Material.Name, id = f.Material.Id, fabric = f.Material.Fabric, color = f.Material.Color,
+            fabrics = bom.Fabrics.Select(f => new { laid = layouts[f.Material] is { Folded: true } l ? l.SelvedgesMeetAt == null ? "folded once" : "both selvedges to the middle" : "one layer", flatLengthCm = layouts[f.Material].FlatBuyLength, material = f.Material.Name, id = f.Material.Id, fabric = f.Material.Fabric, color = f.Material.Color,
                 widthCm = f.Material.Width, shrinkagePercent = f.Material.Shrinkage, lengthToBuyCm = f.LengthCm, areaM2 = Math.Round(f.AreaM2, 2) }),
             notions = bom.Notions.Select(n => new { n.Type, n.Name, n.Color, n.Finish, sizeCm = n.Size, n.Quantity }),
             threads = bom.ThreadColors,

@@ -46,7 +46,7 @@ public static partial class Samples
 
             > Bezpieczeństwo: szerokie rękawy trzymaj z dala od świec i kuchenki.
             """);
-        Mat(p, "wool", "Gabardyna czarna", FabricTypes.Wool, "#24222B", 230, folded: true);
+        Mat(p, "wool", "Gabardyna czarna", FabricTypes.Wool, "#24222B", 230);
         Mat(p, "satin", "Satyna szkarłatna", FabricTypes.Satin, "#8E1524", 110);
         p.ThreadColor = "#24222B";
         const string gold = "#D9A62E";
@@ -123,14 +123,15 @@ public static partial class Samples
         var sSleeve = Sew(p, sleeve, "R", sleeve, "WL", "Szew rękawa");
 
         Step(p, "Krojenie", """
-            1. Uprasuj tkaniny. Gabardynę złóż wzdłuż prawą stroną do środka, tył przyłóż **do złożenia**.
-            2. Przody, rękawy i kaptur wytnij w parach. Toga jest długa – jeśli stół jest za krótki, krój na podłodze.
+            1. Uprasuj tkaniny. Gabardynę rozłóż **w jednej warstwie**, prawą stroną do góry. Tył odrysuj w całości: najpierw jedną
+               połowę, potem odwróć wykrój wzdłuż linii środka i dorysuj drugą.
+            2. Przody, rękawy i kaptur odrysuj po dwa razy, drugi raz w lustrzanym odbiciu (odwróć wykrój na drugą stronę). Toga jest długa – jeśli stół jest za krótki, krój na podłodze.
             3. Z satyny wytnij 4 listwy, podszewkę kaptura i kieszeń na różdżkę. Satyna się ślizga: przypnij ją do papieru
                i tnij razem z nim.
             4. Na dwie listwy (wierzchnie) naprasuj flizelinę. Dzięki niej przód wisi prosto i się nie faluje.
             5. Obrzuć brzegi gabardyny zygzakiem lub owerlokiem.
             """, [front, back, sleeve, hood, band, hoodLining, wand])
-            .Cutting("wool", "Układ na czarnej tkaninie")
+            .Cutting("wool", "Układ na czarnej tkaninie w jednej warstwie")
             .Cutting("satin", "Satyna: listwy, podszewka kaptura i kieszeń")
             .Machine("straight", 2.8, 0, "80/12 universal", "standardowa", "Do satyny igła 70/10 microtex");
         Step(p, "Haft herbu", """
@@ -229,7 +230,7 @@ public static partial class Samples
             - `slit` – wysokość rozporków po bokach.
             - `opening` – długość rozcięcia pod szyją. Sprawdź, czy przechodzi głowa.
             """);
-        Mat(p, "linen", "Len naturalny", FabricTypes.Linen, "#E4DCC8", 170, folded: true);
+        Mat(p, "linen", "Len naturalny", FabricTypes.Linen, "#E4DCC8", 170);
         p.ThreadColor = "#CFC4A8";
         const string navy = "#27406B";
         Sizes(p, "S", "M", "L", "XL");
@@ -277,7 +278,8 @@ public static partial class Samples
         var s5 = Sew(p, sleeve, "R", sleeve, "WL", "Szew rękawa");
         Step(p, "Dekatyzacja i krojenie", """
             1. Wypierz len w 40°C i wyprasuj go **jeszcze wilgotny**. Kurczy się nawet o 5%, a po praniu mięknie.
-            2. Złóż tkaninę wzdłuż prawą stroną do środka. Przód i tył przyłóż do złożenia, rękawy wytnij w parze.
+            2. Rozłóż len **w jednej warstwie**, prawą stroną do góry. Przód i tył odrysuj w całości: najpierw jedną połowę, potem
+               odwróć wykrój wzdłuż linii środka i dorysuj drugą. Rękawy odrysuj dwa razy, drugi w lustrzanym odbiciu.
             3. Nacięciami zaznacz środek główki, środki dekoltu i **początek rozporków** na bokach.
             4. Fastrygą zaznacz linię rozcięcia na środku przodu. Na razie jej nie tnij.
             5. Naprasuj flizelinę na wierzchnią stójkę, obie listwy i pasek 4 cm pod linią rozcięcia.
@@ -358,7 +360,7 @@ public static partial class Samples
 
             ## Materiały
             - bawełna, wiskoza lub cienka wełna 120–200 g/m². Sztywniejsza tkanina odstaje, lejąca opada miękko,
-            - kryty zamek 22 cm, haftka lub guzik, flizelina do paska.
+            - kryty zamek 20 cm, haftka lub guzik, flizelina do paska.
 
             ## Parametry
             - `skirtLen` – długość od talii do dołu, bez paska.

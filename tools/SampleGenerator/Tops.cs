@@ -33,7 +33,7 @@ public static partial class Samples
 
             > Wskazówka: przy cienkiej dzianinie zwiększ luz (`ease`) do 3 cm.
             """);
-        Mat(p, "jersey", "Jersey bawełniany", FabricTypes.Jersey, "#2F4858", 170, folded: true);
+        Mat(p, "jersey", "Jersey bawełniany", FabricTypes.Jersey, "#2F4858", 170, foldedToMiddle: true);
         Mat(p, "rib", "Ściągacz", FabricTypes.Knit, "#2F4858", 220, notes: "Rozciągliwość min. 50%");
         p.ThreadColor = "#2F4858";
         Sizes(p, "S", "M", "L", "XL");
@@ -70,16 +70,17 @@ public static partial class Samples
 
         Step(p, "Przygotowanie i krojenie", """
             1. **Zdekatyzuj dzianinę**: wypierz ją i wysusz tak, jak będziesz prać gotową koszulkę – bawełna kurczy się nawet o 5%.
-            2. Złóż dzianinę wzdłuż, **prawą stroną do środka**, tak żeby brzegi fabryczne leżały równo jeden na drugim.
-               Kolumienki (oczka) muszą biec prosto, równolegle do złożenia.
-            3. Przód i tył przyłóż **krawędzią środka do złożenia**, rękawy ułóż obok – nitka prosta wzdłuż kolumienek.
+            2. Złóż oba brzegi fabryczne do środka, **prawą stroną do wewnątrz**, tak żeby się spotkały – powstaną **dwa złożenia**.
+               Kolumienki (oczka) muszą biec prosto, równolegle do złożeń.
+            3. Do jednego złożenia przyłóż **krawędź środka przodu**, do drugiego tyłu. Potem rozłóż resztę dzianiny i odrysuj
+               na niej rękawy, jeden w lustrzanym odbiciu – nitka prosta wzdłuż kolumienek.
             4. Ściągacz wytnij tak, żeby **największa rozciągliwość szła wzdłuż** paska.
             5. Zaznacz nacięcia (3 mm w naddatku): środek główki rękawa, środek przodu i tyłu na dekolcie oraz znaki na
                podkrojach pach i główce – **jedno nacięcie to przód, dwa to tył**.
 
             > Tnij nożem krążkowym na macie – nożyczki ciągną dzianinę i krawędzie wychodzą faliste.
             """, [front, back, sleeve, band])
-            .Cutting("jersey", "Układ na dzianinie złożonej wzdłuż");
+            .Cutting("jersey", "Układ na dzianinie z dwoma złożeniami");
         Step(p, "Ustawienie maszyny", """
             Do dzianiny potrzebujesz ściegu, który się rozciąga razem z materiałem:
 
@@ -434,7 +435,7 @@ public static partial class Samples
             - gotowy kołnierz dziany lub ściągacz 10 × 50 cm,
             - 3 guziki 11 mm, flizelina do listwy.
             """);
-        Mat(p, "pique", "Pique granatowe", FabricTypes.Knit, "#1F2F4F", 200, folded: true);
+        Mat(p, "pique", "Pique granatowe", FabricTypes.Knit, "#1F2F4F", 200, foldedToMiddle: true);
         Mat(p, "rib", "Ściągacz biały", FabricTypes.Knit, "#F4F4F4", 240, "stripes", "#1F2F4F");
         p.ThreadColor = "#1F2F4F";
         Sizes(p, "S", "M", "L", "XL");
@@ -470,11 +471,13 @@ public static partial class Samples
 
         Step(p, "Krojenie i flizelina", """
             1. Pique ma wyraźny prążek – ułóż wszystkie elementy tak, żeby **nitka prosta biegła wzdłuż prążka**.
-            2. Przód i tył tnij na złożeniu, rękawy w parze. Kołnierz dziany jest gotowym elementem – przytnij go na długość.
+            2. Złóż oba brzegi dzianiny do środka, prawą stroną do wewnątrz, tak żeby się spotkały – powstaną **dwa złożenia**.
+               Do jednego przyłóż przód, do drugiego tył. Rękawy odrysuj na rozłożonej reszcie, jeden w lustrzanym odbiciu.
+               Kołnierz dziany jest gotowym elementem – przytnij go na długość.
             3. Na listwy naprasuj flizelinę do dzianin (elastyczną), także na linię rozcięcia przodu (pasek 4 cm).
             4. Zaznacz kredą linię rozcięcia listwy na przodzie – **jeszcze nie tnij**.
             """, [front, back, sleeve, placket, collar])
-            .Cutting("pique", "Układ na pique złożonym wzdłuż")
+            .Cutting("pique", "Układ na pique z dwoma złożeniami")
             .Flat("Listwy z flizeliną", (placket, "wrong"));
         Step(p, "Listwa polo", """
             1. Obie listwy złóż wzdłuż na pół, lewą stroną do środka, i zaprasuj. Jeden długi brzeg podwiń na 1 cm.
@@ -542,7 +545,7 @@ public static partial class Samples
             ## Wskazówki
             Dresówka ma ograniczoną rozciągliwość, dlatego luz jest większy niż w T-shircie (`ease = 6`).
             """);
-        Mat(p, "fleece", "Dresówka szara melanż", FabricTypes.Fleece, "#8C9096", 300, folded: true);
+        Mat(p, "fleece", "Dresówka szara melanż", FabricTypes.Fleece, "#8C9096", 300);
         Mat(p, "rib", "Ściągacz", FabricTypes.Knit, "#7E8288", 260);
         p.ThreadColor = "#55595F";
         Sizes(p, "S", "M", "L", "XL");
@@ -601,13 +604,15 @@ public static partial class Samples
         // place the hem band at the bottom of the body: after the bodice length
         band.Place("waistband", top: 66);
         Step(p, "Krojenie", """
-            1. Dresówka pętelkowa ma prawą stronę gładką, lewą – pętelki lub meszek. Kroimy zawsze **lewą stroną do góry**.
-            2. Przód i tył tnij na złożeniu, rękawy i kaptur w parze, kieszeń z pojedynczej warstwy.
+            1. Dresówka pętelkowa ma prawą stronę gładką, lewą – pętelki lub meszek. Do krojenia rozłóż ją **prawą stroną do góry**.
+            2. Krój **w jednej warstwie**: dresówka jest gruba, a tak potrzeba jej najmniej. Przód i tył odrysuj w całości – najpierw
+               jedną połowę, potem odwróć wykrój wzdłuż linii środka i dorysuj drugą. Rękawy i kaptur odrysuj po dwa razy, drugi raz
+               w lustrzanym odbiciu.
             3. Ściągacz (rib) tnij tak, by **rozciągliwość biegła wzdłuż** mankietów i pasa.
             4. Zaznacz nacięcia: szczyt główki, znaki na pachach i główce (jedno to przód, dwa to tył), środek przodu i tyłu,
                położenie kieszeni (kredą od prawej strony).
             """, [front, back, sleeve, hood, pocket, cuff, band])
-            .Cutting("fleece", "Układ na dresówce złożonej wzdłuż")
+            .Cutting("fleece", "Układ na dresówce w jednej warstwie")
             .Cutting("rib", "Ściągacz – mankiety i pas");
         Step(p, "Ustawienie maszyny", """
             Dresówka jest gruba – zwiększ długość ściegu i użyj mocniejszej igły. Szwy konstrukcyjne owerlokiem,
@@ -680,7 +685,7 @@ public static partial class Samples
             ## Materiały
             - satyna / nylon i podszewka,
             - ściągacz w paski,
-            - zamek rozdzielczy metalowy 60 cm, naszywka termo.
+            - zamek rozdzielczy metalowy 65 cm (skróć go u góry do długości przodu), zamek 12 cm do kieszonki, naszywka termo.
             """);
         Mat(p, "satin", "Satyna oliwkowa", FabricTypes.Satin, "#4B5A2A", 120);
         Mat(p, "rib", "Ściągacz w paski", FabricTypes.Knit, "#1E1E1E", 280, "stripes", "#E07A1F");
@@ -720,7 +725,7 @@ public static partial class Samples
         ArmholeNotches(p, lining, liningBack, liningSleeve);
         ProjectEditor.AddAccessory(p, AccessoryTypes.Zipper, front.Id, "0", "CN.y", "0", "length + 12", size: 0.8, color: "#B08D57", finish: "metal", name: "Zamek rozdzielczy");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Patch, sleeve.Id, "sw/2", "capH + 8", size: 7, color: "#C0392B", finish: "fabric", name: "Naszywka", text: "PL");
-        ProjectEditor.AddAccessory(p, AccessoryTypes.Zipper, sleeve.Id, "sw/2 - 3", "capH + 4", "sw/2 + 3", "capH + 4", size: 0.6, color: "#B08D57", finish: "metal", name: "Kieszonka na rękawie");
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Zipper, sleeve.Id, "sw/2 - 6", "capH + 4", "sw/2 + 6", "capH + 4", size: 0.6, color: "#B08D57", finish: "metal", name: "Kieszonka na rękawie");
 
         var s1 = Sew(p, front, "NS", back, "NS", "Ramiona");
         var s2 = Sew(p, sleeve, "CT", front, "SH", "Rękawy – przód", 1);
@@ -1019,7 +1024,7 @@ public static partial class Samples
             - jersey lub dzianina wiskozowa,
             - lamówka z tej samej dzianiny (pas 4 cm wycięty w poprzek).
             """);
-        Mat(p, "jersey", "Jersey melanż", FabricTypes.Jersey, "#D9D4CB", 150, folded: true);
+        Mat(p, "jersey", "Jersey melanż", FabricTypes.Jersey, "#D9D4CB", 150, foldedToMiddle: true);
         p.ThreadColor = "#BDB6AA";
         Sizes(p, "S", "M", "L", "XL");
         Vars(p,
@@ -1036,11 +1041,12 @@ public static partial class Samples
         var s1 = Sew(p, front, "NS", back, "NS", "Ramiona");
         var s2 = Sew(p, front, "AP", back, "AP", "Boki");
         Step(p, "Krojenie", """
-            1. Złóż jersey wzdłuż prawą stroną do środka, przód i tył przyłóż do złożenia.
-            2. Lamówki tnij w poprzek kolumienek (największa rozciągliwość wzdłuż lamówki), szerokość 4 cm.
+            1. Złóż oba brzegi jerseyu do środka, prawą stroną do wewnątrz, tak żeby się spotkały – powstaną **dwa złożenia**.
+               Do jednego przyłóż przód, do drugiego tył.
+            2. Lamówki tnij z rozłożonej reszty, w poprzek kolumienek (największa rozciągliwość wzdłuż lamówki), szerokość 4 cm.
             3. Zaznacz środek przodu i tyłu na dekolcie.
             """, [front, back, bind, armBind])
-            .Cutting("jersey", "Układ na jerseyu złożonym wzdłuż");
+            .Cutting("jersey", "Układ na jerseyu z dwoma złożeniami");
         Step(p, "Ramiona", """
             1. Złóż przód z tyłem prawymi stronami, ramiona do ramion.
             2. Zszyj owerlokiem, wszywając cienką tasiemkę stabilizującą – wąskie ramiączka łatwo się wyciągają.

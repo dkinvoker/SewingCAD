@@ -86,7 +86,9 @@ public sealed partial class MainViewModel : ViewModelBase
     /// <summary>The user closed the project on purpose: its recovery copy is no longer needed.</summary>
     public void DiscardRecovery()
     {
-        if (Editor is { } e) Recovery.Delete(e.RecoveryId);
+        if (Editor is not { } e) return;
+        e.ForgetUnsavedProgress();
+        Recovery.Delete(e.RecoveryId);
     }
 
     /// <summary>Asks to save unsaved changes before the open project is replaced; false = stay.</summary>
@@ -123,7 +125,7 @@ public sealed partial class MainViewModel : ViewModelBase
         ShowShortcuts = false;
         Editor?.CommitPendingEdits();
         var editor = Editor;
-        PeoplePage = new PeopleViewModel(this, editor is { CanFitPeople: true } ? editor.ApplyPerson : null);
+        PeoplePage = new PeopleViewModel(this, editor is { CanFitPeople: true } ? editor.ApplyPerson : null, editor?.Project);
     }
 
     /// <summary>"Sew for me" on a sample: straight away with one person, otherwise through the form.</summary>
@@ -132,7 +134,7 @@ public sealed partial class MainViewModel : ViewModelBase
         People.Refresh();
         if (person == null && People.People is [{ Values.Count: > 0 } only]) person = only;
         if (person is { Values.Count: > 0 }) OpenSampleFor(id, person);
-        else PeoplePage = new PeopleViewModel(this, p => OpenSampleFor(id, p));
+        else PeoplePage = new PeopleViewModel(this, p => OpenSampleFor(id, p), SampleLibrary.Load(id));
     }
 
     private void OpenSampleFor(string id, Person person)
@@ -159,6 +161,7 @@ public sealed partial class MainViewModel : ViewModelBase
         {
             old.StopSewing();
             old.StopWatching();
+            old.ForgetUnsavedProgress();
             Recovery.Delete(old.RecoveryId);
         }
         // e.g. a file dropped on the window while "My measurements" is shown
@@ -312,7 +315,11 @@ public sealed partial class MainViewModel : ViewModelBase
         try
         {
             var project = ProjectSerializer.Load(item.File);
-            Content = new EditorViewModel(this, project, item.OriginalPath != null && File.Exists(item.OriginalPath) ? item.OriginalPath : null) { IsDirty = true };
+            Content = new EditorViewModel(this, project, item.OriginalPath != null && File.Exists(item.OriginalPath) ? item.OriginalPath : null)
+            {
+                // the same id: ticks made before the crash belong to it
+                IsDirty = true, RecoveryId = Path.GetFileNameWithoutExtension(item.File),
+            };
             Recovery.Delete(item);
             WriteRecovery();
         }
@@ -324,6 +331,7 @@ public sealed partial class MainViewModel : ViewModelBase
 
     public void DiscardRecovered(RecoveredProject item)
     {
+        EditorViewModel.ForgetUnsavedProgress(EditorViewModel.ProgressFile(this), Path.GetFileNameWithoutExtension(item.File));
         Recovery.Delete(item);
         Start.Refresh();
     }

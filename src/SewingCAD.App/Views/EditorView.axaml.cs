@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -22,6 +23,12 @@ public partial class EditorView : UserControl
         {
             // the binding has written the text; when the model refused it the box must show the old value again
             if (e.Source is TextBox box) TextBinding(box)?.UpdateTarget();
+        });
+        // a box whose list was filled anew forgets its choice, and its binding does not notice: read it again
+        AddHandler(SelectingItemsControl.SelectionChangedEvent, (_, e) =>
+        {
+            if (e.Source is ComboBox { SelectedItem: null } box && BindingOperations.GetBindingExpressionBase(box, SelectingItemsControl.SelectedItemProperty) is { } binding)
+                Dispatcher.UIThread.Post(binding.UpdateTarget);
         });
         PatternGrid.SizeChanged += (_, e) => FitColumns(e.NewSize.Width);
     }
@@ -65,11 +72,12 @@ public partial class EditorView : UserControl
     {
         if (e.PropertyName == nameof(EditorViewModel.ShowPieceProperties)) ShowPropertiesColumn();
         if (e.PropertyName == nameof(EditorViewModel.IsSewing)) ShowSewing();
+        if (e.PropertyName == nameof(EditorViewModel.PrintPage) && _editor is { PrintPage: null }) Dispatcher.UIThread.Post(() => Canvas.Focus());
         // the panel follows what is selected on the canvas
         RevealPicked(e.PropertyName);
         if (e.PropertyName == nameof(EditorViewModel.SelectedEdgeIndex) && _editor is { HasSelectedEdge: true } edges) Reveal(EdgesList, edges.SelectedEdgeIndex);
         if (e.PropertyName == nameof(EditorViewModel.SelectedPointName) && _editor is { SelectedPointName: { } name } points && Canvas.IsFocused)
-            Reveal(PointsList, points.Points.Select(p => p.Name).ToList().IndexOf(name));
+            Reveal(PointsList, points.ShownPoints.Select(p => p.Name).ToList().IndexOf(name));
     }
 
     private void RevealPicked(string? property)
@@ -122,7 +130,7 @@ public partial class EditorView : UserControl
 
     private void OnShortcut(object? sender, KeyEventArgs e)
     {
-        if (e.Handled || _editor is not { SelectedTabIndex: 0 } || !IsEffectivelyVisible || e.Source is not Visual source) return;
+        if (e.Handled || _editor is not { SelectedTabIndex: 0, PrintPage: null } || !IsEffectivelyVisible || e.Source is not Visual source) return;
         // the canvas has already had its say
         if (source == Canvas) return;
         if (source.FindAncestorOfType<TextBox>(true) != null || source.FindAncestorOfType<NumericUpDown>(true) != null
@@ -148,10 +156,25 @@ public partial class EditorView : UserControl
     private void OnZoomIn(object? sender, RoutedEventArgs e) => Canvas.ZoomBy(1.25);
     private void OnZoomOut(object? sender, RoutedEventArgs e) => Canvas.ZoomBy(0.8);
 
-    private void OnWaistbandMade(object? sender, RoutedEventArgs e) => WaistbandButton.Flyout?.Hide();
-    private void OnPocketMade(object? sender, RoutedEventArgs e) => PocketButton.Flyout?.Hide();
-    private void OnFlyMade(object? sender, RoutedEventArgs e) => FlyButton.Flyout?.Hide();
-    private void OnFacingMade(object? sender, RoutedEventArgs e) => FacingButton.Flyout?.Hide();
+    // ---- "Add…": the form of the chosen part opens under the button
+
+    private FlyoutBase? _partForm;
+
+    private void OnAddPartReady(object? sender, AddPart part) =>
+        // once the menu is closed
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (!this.TryFindResource($"Add{part.Id}Form", out var form) || form is not FlyoutBase flyout) return;
+            _partForm = flyout;
+            flyout.ShowAt(AddPartButton);
+        });
+
+    /// <summary>The click comes before the command: look at the result afterwards, and leave the form open when it was refused.</summary>
+    private void OnPartMade(object? sender, RoutedEventArgs e) =>
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (_editor is { StatusIsError: false }) _partForm?.Hide();
+        });
 
     private void OnIssueClick(object? sender, RoutedEventArgs e) => IssuesButton.Flyout?.Hide();
 
@@ -161,6 +184,7 @@ public partial class EditorView : UserControl
         if (_editor != null)
         {
             _editor.SeamShown -= OnSeamShown;
+            _editor.AddPartReady -= OnAddPartReady;
             _editor.ShapeReady -= OnShapeReady;
             _editor.CommitRequested -= OnCommitRequested;
             _editor.PropertyChanged -= OnEditorPropertyChanged;
@@ -168,6 +192,7 @@ public partial class EditorView : UserControl
         _editor = DataContext as EditorViewModel;
         if (_editor == null) return;
         _editor.SeamShown += OnSeamShown;
+        _editor.AddPartReady += OnAddPartReady;
         _editor.ShapeReady += OnShapeReady;
         _editor.CommitRequested += OnCommitRequested;
         _editor.PropertyChanged += OnEditorPropertyChanged;

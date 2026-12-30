@@ -80,6 +80,17 @@ public sealed partial class MeasurementRow(EditorViewModel editor, Measurement m
     public string? Problem => _refused ?? MeasurementRange.Problem(Editor.Project, Model.Name, Current);
     public bool HasProblem => Problem != null;
 
+    /// <summary>The formulas of the pattern use it. With the unused ones shown as well, those are faint.</summary>
+    public bool IsUsed => Editor.IsMeasurementUsed(Model.Name);
+    public bool IsShown => IsUsed || Editor.ShowAllMeasurements || !HasLabel;
+    public double Opacity => IsUsed || !Editor.ShowAllMeasurements ? 1 : 0.6;
+    public string Tip => IsUsed ? Description : (Description.Length > 0 ? Description + "\n" : "") + Loc.T("MeasurementUnused");
+    internal void ShownChanged()
+    {
+        OnPropertyChanged(nameof(IsShown));
+        OnPropertyChanged(nameof(Opacity));
+    }
+
     private void Refuse(string? reason)
     {
         _refused = reason;
@@ -145,7 +156,9 @@ public sealed partial class VariableRow(EditorViewModel editor, Variable model) 
 
 public sealed partial class PieceRow(EditorViewModel editor, Piece model) : RowBase(editor)
 {
-    public Piece Model { get; } = model;
+    public Piece Model { get; private set; } = model;
+    /// <summary>Undo reads the project anew: the row goes on with the new object of the same piece.</summary>
+    internal void Bind(Piece piece) => Model = piece;
 
     public string Name
     {
@@ -264,8 +277,10 @@ public sealed partial class PieceRow(EditorViewModel editor, Piece model) : RowB
 
 public sealed partial class PointRow(EditorViewModel editor, Piece piece, PatternPoint model) : RowBase(editor)
 {
-    public Piece Piece { get; } = piece;
-    public PatternPoint Model { get; } = model;
+    public Piece Piece { get; private set; } = piece;
+    public PatternPoint Model { get; private set; } = model;
+    /// <summary>Shows another point in the same row: its boxes need not be built again.</summary>
+    internal void Bind(Piece piece, PatternPoint point) => (Piece, Model) = (piece, point);
 
     [ObservableProperty] private bool _isSelected;
     /// <summary>The formulas of the selected point use this one.</summary>
@@ -344,14 +359,16 @@ public sealed partial class PointRow(EditorViewModel editor, Piece piece, Patter
 
 public sealed partial class SegmentRow(EditorViewModel editor, Piece piece, Segment model, bool isInternal) : RowBase(editor)
 {
-    public Piece Piece { get; } = piece;
-    public Segment Model { get; } = model;
+    public Piece Piece { get; private set; } = piece;
+    public Segment Model { get; private set; } = model;
+    /// <summary>Shows another edge in the same card.</summary>
+    internal void Bind(Piece piece, Segment segment) => (Piece, Model) = (piece, segment);
     public bool IsInternal { get; } = isInternal;
     public int Index { get; set; }
     public string Number => (Index + 1).ToString(CultureInfo.InvariantCulture);
     public string AccessibleName => Loc.Instance.Format("EdgeNumber", Number);
 
-    public IEnumerable<string> PointNames => Piece.Points.Select(p => p.Name);
+    public IReadOnlyList<string> PointNames => Editor.CurrentPointNames;
     public static IReadOnlyList<SegmentKind> Kinds { get; } = Enum.GetValues<SegmentKind>();
 
     public SegmentKind Kind
@@ -455,7 +472,22 @@ public sealed partial class SegmentRow(EditorViewModel editor, Piece piece, Segm
     }
 
     public bool IsSelected => IsInternal ? Editor.SelectedLine == Model : Editor.IsEdgeSelected(Model);
-    public void SelectionChanged() => OnPropertyChanged(nameof(IsSelected));
+
+    /// <summary>The boxes of an edge are built only for the card that is open: the one clicked last.</summary>
+    public bool IsOpen => IsInternal ? IsSelected : Editor.SelectedEdgeIndex == Index && Editor.CurrentPiece == Piece;
+    /// <summary>What the open part of the card shows; null keeps it empty.</summary>
+    public SegmentRow? Opened => IsOpen ? this : null;
+
+    /// <summary>The closed card: "A → B", a bent arrow for a curve, and the label.</summary>
+    public string Title => $"{Model.From} {(IsCurve ? "⤳" : "→")} {Model.To}" + (string.IsNullOrWhiteSpace(Model.Label) ? "" : $"  ·  {Model.Label}");
+    public string TitleTip => $"{Loc.T("Kind_" + Model.Kind)}: {Title}";
+
+    public void SelectionChanged()
+    {
+        OnPropertyChanged(nameof(IsSelected));
+        OnPropertyChanged(nameof(IsOpen));
+        OnPropertyChanged(nameof(Opened));
+    }
 
     [RelayCommand]
     private void Remove() => Editor.RemoveSegmentRow(this);
@@ -469,7 +501,8 @@ public sealed partial class SegmentRow(EditorViewModel editor, Piece piece, Segm
     [RelayCommand]
     private void Select()
     {
-        if (!IsInternal) Editor.SelectedEdgeIndex = Index;
+        if (IsInternal) Editor.SelectedLine = IsOpen ? null : Model;
+        else Editor.SelectedEdgeIndex = IsOpen ? -1 : Index;
     }
 }
 

@@ -19,7 +19,7 @@ public class LayoutScreenshots
         GarmentView.Synchronous = true;
         try
         {
-            foreach (var (w, h) in new[] { (1000, 640), (1280, 720), (1920, 1080) })
+            foreach (var (w, h) in new[] { (1000, 640), (1280, 720), (1440, 900), (1920, 1080) })
             {
                 var vm = new MainViewModel(new FakeDialogs(), Screenshots.TempSettings()) { Language = Environment.GetEnvironmentVariable("SEWINGCAD_LAYOUT_LANG") ?? "pl" };
                 // SEWINGCAD_LAYOUT_THEME=Dark captures the dark theme
@@ -64,6 +64,19 @@ public class LayoutScreenshots
                 ed.SelectedPiece = ed.Pieces.First();
                 for (var i = 0; i < 5; i++) { ed.SideTabIndex = i; Shot($"side{i}"); }
                 ed.SideTabIndex = 0;
+                ed.SelectedPiece = ed.Pieces.Single(p => p.Model.Id == "front");
+                ed.SelectedEdgeIndex = 1;
+                Shot("edge");
+                var add = UiTests.Find<Avalonia.Controls.Button>(window, "AddPartButton").Flyout!;
+                add.ShowAt(UiTests.Find<Avalonia.Controls.Button>(window, "AddPartButton"));
+                Shot("add-menu");
+                add.Hide();
+                ed.SelectedEdgeIndex = -1;
+                ed.ShowPrint();
+                ed.PrintPage!.Pieces[1].IsChosen = false;
+                while (!ed.PrintPage!.Counting.IsCompleted) Pump();
+                Shot("print");
+                ed.PrintPage!.Close();
                 ed.HasDiskConflict = true;
                 Shot("conflict");
                 ed.HasDiskConflict = false;
@@ -89,6 +102,12 @@ public class LayoutScreenshots
                 ed.SelectedTabIndex = 3;
                 Shot("description");
                 ed.IsDirty = false;
+                vm.OpenSample("womens-wide-trousers");
+                vm.Editor!.SideTabIndex = 1;
+                vm.Editor!.SelectedPiece = vm.Editor.Pieces.Single(p => p.Model.Id == "front");
+                Shot("trousers");
+                vm.Editor!.StartAddPartCommand.Execute(vm.Editor.AddParts.Single(p => p.Id == "Waistband"));
+                Shot("add-waistband");
                 vm.OpenSample("tote-bag");
                 vm.Editor!.SelectedTabIndex = 1;
                 Shot("object-preview");
