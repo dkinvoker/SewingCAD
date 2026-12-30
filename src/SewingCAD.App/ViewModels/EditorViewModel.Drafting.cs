@@ -44,10 +44,14 @@ public partial class EditorViewModel
         ClearConstruction();
         PrepareShapeTool();
         OnPropertyChanged(nameof(ToolHint));
+        OnPropertyChanged(nameof(ShowFirstSteps));
     }
 
-    /// <summary>True when the project has no pieces yet: the canvas shows a "first steps" card.</summary>
+    /// <summary>True when the project has no pieces yet.</summary>
     public bool IsEmptyProject => Project.Pieces.Count == 0;
+
+    /// <summary>The canvas of an empty project shows a "first steps" card until a tool to draw with is picked.</summary>
+    public bool ShowFirstSteps => IsEmptyProject && Tool == EditorTool.Select;
 
     [RelayCommand]
     private void AddBlock(string blockId)
@@ -60,6 +64,7 @@ public partial class EditorViewModel
             RequestFit();
         }
         OnPropertyChanged(nameof(IsEmptyProject));
+        OnPropertyChanged(nameof(ShowFirstSteps));
     }
 
     /// <summary>Creates an empty piece and switches to the pen so the outline can be drawn by clicking.</summary>
@@ -77,6 +82,7 @@ public partial class EditorViewModel
         SelectedPiece = Pieces.FirstOrDefault(r => r.Model.Id == id);
         Tool = EditorTool.Pen;
         OnPropertyChanged(nameof(IsEmptyProject));
+        OnPropertyChanged(nameof(ShowFirstSteps));
     }
 
     [RelayCommand]

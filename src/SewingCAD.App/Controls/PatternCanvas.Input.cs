@@ -249,8 +249,8 @@ public sealed partial class PatternCanvas
                 break;
             case DragMode.Shape:
             {
-                var end = new Snapper([], 0, GridStep).Snap(ToWorld(_lastPointer), free: _ctrlDown).At;
-                var (dx, dy) = (end.X - _shapeStart.X, end.Y - _shapeStart.Y);
+                // the size is rounded, not the corner: 14 cm of movement make 14 cm wherever the drag began
+                var (dx, dy) = new Snapper([], 0, GridStep).Snap(new Vec2(moved.X, moved.Y), free: _ctrlDown).At;
                 if (_shiftDown) (dx, dy) = (Math.CopySign(Math.Max(Math.Abs(dx), Math.Abs(dy)), dx), Math.CopySign(Math.Max(Math.Abs(dx), Math.Abs(dy)), dy));
                 ed.DraftShape(new Vec2(Math.Min(_shapeStart.X, _shapeStart.X + dx), Math.Min(_shapeStart.Y, _shapeStart.Y + dy)), Math.Abs(dx), Math.Abs(dy));
                 break;

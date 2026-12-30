@@ -97,7 +97,7 @@ public static partial class ProjectEditor
         Pieces = p.Pieces.Select(x => x.Id == pieceId ? Serialization.CloneObject(x) : x).ToList(),
     };
 
-    /// <summary>Points whose coordinates the formulas of a point use.</summary>
+    /// <summary>Other points whose coordinates the formulas of a point use.</summary>
     public static IReadOnlyList<(string PieceId, string Point)> ReferencedPoints(Project p, Piece piece, string name)
     {
         var result = new List<(string, string)>();
@@ -118,6 +118,6 @@ public static partial class ProjectEditor
                 if (parts[^1] == "len" && owner.Outline.FirstOrDefault(s => s.From == parts[^2]) is { } edge) result.Add((owner.Id, edge.To));
             }
         }
-        return result.Distinct().ToList();
+        return result.Distinct().Where(r => r != (piece.Id, name)).ToList();
     }
 }

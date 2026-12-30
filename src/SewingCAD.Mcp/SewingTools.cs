@@ -553,10 +553,15 @@ public sealed partial class SewingTools(McpSession session)
         });
 
     [McpServerTool(Name = "remove_segment")]
-    [Description("Removes outline edge (or internal line when internal=true) number `index` (0-based).")]
-    public string RemoveSegment(string piece, int index, bool @internal = false) =>
+    [Description("Removes outline edge (or internal line when internal=true) number `index` (0-based). joinNeighbours takes the edge out and lets the edges beside it meet in one point, so the outline stays closed.")]
+    public string RemoveSegment(string piece, int index, bool @internal = false, bool joinNeighbours = false) =>
         Mutate(p =>
         {
+            if (joinNeighbours && !@internal)
+            {
+                ProjectEditor.RemoveEdge(p, piece, index);
+                return;
+            }
             var pc = ProjectEditor.GetPiece(p, piece);
             var list = @internal ? pc.InternalLines : pc.Outline;
             if (index < 0 || index >= list.Count) throw new EditException("Index out of range");

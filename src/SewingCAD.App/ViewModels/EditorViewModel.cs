@@ -551,6 +551,7 @@ public sealed partial class EditorViewModel : ViewModelBase
         RebuildAll();
         OnPropertyChanged(nameof(CurrentEvaluated));
         OnPropertyChanged(nameof(IsEmptyProject));
+        OnPropertyChanged(nameof(ShowFirstSteps));
         EdgeSelectionChanged();
         OnPropertyChanged(nameof(CurrentPiece));
         OnPropertyChanged(nameof(CanUndo));

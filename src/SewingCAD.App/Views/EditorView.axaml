@@ -581,7 +581,7 @@
                   </Border>
                 </DockPanel>
                 <Border Classes="card" Name="FirstSteps" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="20" MaxWidth="440"
-                        IsVisible="{Binding IsEmptyProject}" BoxShadow="0 4 18 0 #22000000">
+                        IsVisible="{Binding ShowFirstSteps}" BoxShadow="0 4 18 0 #22000000">
                   <StackPanel Spacing="10">
                     <TextBlock Classes="h2" Text="{l:T FirstStepsTitle}" />
                     <TextBlock Text="{l:T FirstStepsText}" TextWrapping="Wrap" />
