@@ -55,7 +55,7 @@ public sealed partial class PatternCanvas
         var found = new List<(string Name, double Away, bool Handle)>();
         foreach (var pp in piece.Source.Points)
         {
-            var handle = handles.Contains(pp.Name);
+            var handle = handles.Contains(pp.Name) || piece.Source.Grainline.Contains(pp.Name);
             if (pp.IsHidden || (handle ? !withHandles : pp.IsConstruction && !Editor.ShowConstruction)) continue;
             if (!piece.Points.TryGetValue(pp.Name, out var v)) continue;
             var s = ToScreen(v + off);
@@ -114,6 +114,11 @@ public sealed partial class PatternCanvas
         var w = ToWorld(screen) - Layout(piece.Source);
         return piece.InternalLines.Where(l => Away(w, l.Points) <= 6 / _scale).OrderBy(l => Away(w, l.Points)).FirstOrDefault()?.Source;
     }
+
+    /// <summary>The arrow of the grain line of the selected piece is under the pointer.</summary>
+    private bool HitGrain(Point screen) =>
+        Editor?.CurrentEvaluated is { Source.Grainline: [var one, var two] } piece && piece.Points.TryGetValue(one, out var a) && piece.Points.TryGetValue(two, out var b)
+        && Away(ToWorld(screen) - Layout(piece.Source), [a, b]) <= 5 / _scale;
 
     private static double Away(Vec2 p, IReadOnlyList<Vec2> line)
     {

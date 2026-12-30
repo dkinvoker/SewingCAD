@@ -93,6 +93,7 @@ public partial class EditorViewModel
     partial void OnIsPieceSelectedChanged(bool value)
     {
         if (value) ClearSelection(except: nameof(IsPieceSelected));
+        NotifyPieceTools();
     }
 
     /// <summary>Nothing on the canvas is selected any more; the piece whose properties are shown stays.</summary>

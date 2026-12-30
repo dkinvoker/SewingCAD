@@ -34,7 +34,8 @@ public sealed partial class PatternCanvas
         PenEdge = null;
         _edgeTexts.Clear();
         _edgeLabels.Clear();
-        foreach (var piece in ev.Pieces)
+        // while a seam is walked only its two pieces matter
+        foreach (var piece in ev.Pieces.Where(p => ed.Walk == null || p.Source.Id == ed.Walk.A.Source.Id))
             DrawPiece(ctx, ed, piece, piece.Source.Id == ed.CurrentPiece?.Id);
         if (ev != ed.Evaluated) DrawGhost(ctx, ed);
 
@@ -72,6 +73,7 @@ public sealed partial class PatternCanvas
         if (ed.Tool == EditorTool.Measure) DrawMeasure(ctx, ed);
         if (ed.Tool is EditorTool.Dart or EditorTool.Slash) DrawConstructionTool(ctx, ed);
         if (ed.Tool == EditorTool.Shape) DrawShape(ctx, ed);
+        if (ed.Walk is { } walk) DrawWalk(ctx, walk, ed.WalkAt);
         if (_drag == DragMode.Marquee)
             ctx.DrawRectangle(P.MarqueeFill, P.MarqueePen, new Rect(_dragStart, _lastPointer));
 
@@ -217,7 +219,7 @@ public sealed partial class PatternCanvas
         foreach (var pp in piece.Source.Points)
         {
             if (!piece.Points.TryGetValue(pp.Name, out var v)) continue;
-            if (pp.IsHidden || pp.IsConstruction && !ed.ShowConstruction && !handles.Contains(pp.Name)) continue;
+            if (pp.IsHidden || pp.IsConstruction && !ed.ShowConstruction && !handles.Contains(pp.Name) && !piece.Source.Grainline.Contains(pp.Name)) continue;
             var sp = ToScreen(v + off);
             var isSel = ed.IsPointSelected(pp.Name);
             var r = isSel ? 5.5 : 4;

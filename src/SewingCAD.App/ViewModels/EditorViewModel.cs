@@ -12,7 +12,7 @@ using SewingCAD.Core.Model;
 
 namespace SewingCAD.App.ViewModels;
 
-public enum EditorTool { Select, Pen, Point, Line, Curve, Embroidery, Seam, Measure, Dart, Slash, Shape }
+public enum EditorTool { Select, Pen, Point, Line, Curve, Embroidery, Seam, Measure, Dart, Slash, Shape, Walk }
 
 public enum EditorTab { Pattern, Preview3D, Instructions, Description }
 
@@ -314,6 +314,7 @@ public sealed partial class EditorViewModel : ViewModelBase
         RebuildPieceDetails();
         OnPropertyChanged(nameof(CurrentPiece));
         OnPropertyChanged(nameof(CurrentEvaluated));
+        NotifyPieceTools();
         RequestRedraw();
     }
 
@@ -586,6 +587,7 @@ public sealed partial class EditorViewModel : ViewModelBase
         SelectedPointName = null;
         SelectedEdgeIndex = -1;
         RebuildAll();
+        RefreshWalk();
         var row = Pieces.FirstOrDefault(p => p.Model.Id == selectedPiece) ?? Pieces.FirstOrDefault();
         if (row != SelectedPiece) SelectedPiece = row;
         else if (row != null && row.Model != model)
@@ -604,7 +606,9 @@ public sealed partial class EditorViewModel : ViewModelBase
     {
         Evaluated = ProjectEvaluator.Evaluate(Project);
         RebuildAll();
+        RefreshWalk();
         OnPropertyChanged(nameof(CurrentEvaluated));
+        NotifyPieceTools();
         OnPropertyChanged(nameof(IsEmptyProject));
         OnPropertyChanged(nameof(ShowFirstSteps));
         EdgeSelectionChanged();
@@ -1094,10 +1098,15 @@ public sealed partial class EditorViewModel : ViewModelBase
     private void DuplicatePiece()
     {
         if (CurrentPiece is not { } piece) return;
-        string? id = null;
-        Apply(p => id = ProjectEditor.PastePiece(p, ProjectEditor.CopyPiece(p, piece.Id)).Id);
+        string? id = null, back = null;
+        if (!Apply(p =>
+            {
+                var copy = ProjectEditor.PastePiece(p, ProjectEditor.CopyPiece(p, piece.Id));
+                (id, back) = (copy.Id, BackInstead(p, copy));
+            })) return;
         SelectedPiece = Pieces.FirstOrDefault(r => r.Model.Id == id);
         IsPieceSelected = true;
+        if (back != null) Status = Loc.Instance.Format("CopyIsBack", L["Reg_" + back]);
     }
 
     [RelayCommand]

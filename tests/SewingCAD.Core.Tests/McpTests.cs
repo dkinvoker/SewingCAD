@@ -646,6 +646,33 @@ public sealed class McpTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task ADrawnFrontBecomesAGradedTopWithMatchingNotches()
+    {
+        await New();
+        await Ok("add_piece", new { name = "Front", id = "front" });
+        await Ok("set_points", new { piece = "front", points = new[] { "A;0;8", "B;7;0", "C;19;4", "D;25;23", "E;26;60", "F;0;60" }.Select(x => x.Split(';')).Select(x => new { name = x[0], x = x[1], y = x[2] }) });
+        await Ok("set_outline", new { piece = "front", points = new[] { "A", "B", "C", "D", "E", "F" } });
+        var placed = (await Ok("place_piece", new { piece = "front" }))["result"]!;
+        Assert.Equal("front", placed["region"]!.GetValue<string>());
+        Assert.True(placed["cutOnFold"]!.GetValue<bool>());
+        await Ok("set_grain", new { piece = "front", alongEdge = 4 });
+        Assert.Equal(5, (await Ok("suggest_links", new { piece = "front" }))["links"]!.AsArray().Count);
+        var links = (await Ok("link_piece_to_measurements", new { piece = "front", formulas = new { width = "chest/5", length = "backLength" } }))["result"]!["links"]!.AsArray();
+        Assert.Equal(["chest/5 + 5", "backLength + 15"], links.Select(l => l!["formula"]!.GetValue<string>()));
+        Assert.Contains("no body measurement", await Fails("link_edge_to_measurement", new { piece = "front", edge = 1, formula = "12" }));
+        await Ok("link_edge_to_measurement", new { piece = "front", edge = 1 });
+        var back = (await Ok("make_back_from_front", new { piece = "front" }))["result"]!;
+        Assert.Equal("Back", back["back"]!["name"]!.GetValue<string>());
+        var side = back["seams"]!.AsArray().Single(x => x!["name"]!.GetValue<string>() == "Side seams")!["id"]!.GetValue<string>();
+        var walk = (await Ok("add_seam_notches", new { seam = side, at = new[] { 10, 25 } }))["result"]!;
+        Assert.Equal(2, walk["notchesA"]!.AsArray().Count);
+        walk = await Ok("walk_seam", new { seam = side, fromOtherEnd = true });
+        Assert.Equal(0, walk["drift"]!.GetValue<double>());
+        Assert.All(walk["notchesB"]!.AsArray(), n => Assert.True(n!["ok"]!.GetValue<bool>()));
+        await Fails("add_seam_notches", new { seam = side, at = new[] { 500 } });
+    }
+
+    [Fact]
     public async Task DocumentationMatchesTheTools()
     {
         var tools = (await _client.ListToolsAsync(cancellationToken: TestContext.Current.CancellationToken)).Select(t => t.Name).ToHashSet();

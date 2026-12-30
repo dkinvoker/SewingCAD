@@ -54,6 +54,12 @@ i ostatnich projektów łączą się, a niezapisana praca działającego okna ni
   widać długość i kąt krawędzi. **Wpisz liczbę** i naciśnij Enter, aby krawędź miała dokładnie taką długość w kierunku kursora.
   Krawędź za gładkim punktem wychodzi z niego gładko, nawet gdy tylko klikniesz; z **Altem** podczas wyciągania uchwytu powstaje
   załamanie. **Backspace** (lub Delete) cofa ostatni punkt. Niedokończony obrys możesz dorysować później: pióro zacznie od jego końca.
+- **Własny element od zera**: po zamknięciu konturu program sam rozpoznaje, co to jest (przód, tył, rękaw…), kładzie połowę
+  na złożeniu i rysuje nitkę prostą. Jeśli się pomyli, popraw to nad rysunkiem w polu *To jest*, widocznym po kliknięciu elementu. Dalej:
+  - *Powiąż z wymiarami…* zamienia narysowane liczby na formuły (np. `klatka/4 + 2`). W bieżącym rozmiarze kształt się nie
+    zmienia, a w innych rośnie razem z ciałem. Pojedynczą prostą krawędź powiążesz przyciskiem *Z wymiaru…*.
+  - *Zrób tył* tworzy z przodu tył z wyższym dekoltem, zszyty na ramionach i bokach. Tył zmienia się razem z przodem.
+  - **Nitkę prostą** kliknij i przeciągnij (za koniec – obrócisz); menu krawędzi kładzie ją wzdłuż krawędzi.
 - **Przyciąganie**: rysowany lub przeciągany punkt ustawia się w linii z innymi punktami (pokazuje to różowa linia) albo co
   0,5 cm. Z **Shiftem** linia biegnie poziomo, pionowo lub pod kątem 45°, z **Ctrl** przyciąganie nie działa, a **Esc** przerywa
   przeciąganie.
@@ -145,6 +151,9 @@ potrzebne i kliknij *Dodaj rozmiary*; bez zaznaczenia dodasz całą tabelę. Roz
   i tyłu), dołóż je klikając z Shiftem. Dwa kliknięcia w tę samą krawędź zszywają ją z lustrzanym odbiciem. Na liście
   ustawisz kolor nici i liczbę rzędów przeszycia, a *Wskaż na wykroju* pozwala wybrać krawędzie od nowa. *Zamierzona różnica* to luz albo
   naciągnięcie: `3` (cm), formuła lub `-15%` dla ściągacza.
+- **Przyłóż krawędzie…** (na karcie szwu i w menu zszytej krawędzi) kładzie drugi element przy pierwszym, jak papierowy wykrój.
+  Przeciągaj wzdłuż krawędzi: widać różnicę na końcu i to, czy nacięcia się spotykają. Enter robi pasujące nacięcia na obu
+  elementach – spotkają się w każdym rozmiarze.
 
 ### Kontrola wykroju
 Na dole okna widać, czy wykrój pasuje **we wszystkich rozmiarach**. Program porównuje długości zszywanych krawędzi
@@ -286,6 +295,7 @@ kursor – poza polami, w których się pisze.
 | Prawy przycisk myszy | menu punktu, krawędzi, dodatku lub elementu |
 | Spacja + przeciąganie | przesuń widok |
 | Enter / Esc (pióro) | zakończ rysowaną linię |
+| strzałki / Enter / Esc (przykładanie krawędzi) | przesuń o 1 mm (z Shiftem 1 cm) / zrób nacięcia / zakończ |
 | Delete / strzałki (kanwa) | usuń / przesuń to, co zaznaczone (strzałki z Shiftem: dziesięć razy dalej) |
 | Esc | anuluj rysowanie, wróć do zaznaczania |
 | strzałki, +/− (podgląd 3D) | obrót, pochylenie, zoom |

@@ -75,7 +75,9 @@ public sealed partial class PatternCanvas
                     _pickNext = found.Count > 1 && _pickedAt is { } at && Vector.Distance(at, pos) <= DragThreshold && ed.SelectedPointName is { } picked && found.Contains(picked);
                     var hp = (Piece: ed.CurrentPiece!, Point: _pickNext ? ed.SelectedPointName! : found[0]);
                     // a point of a selected group drags the whole group
-                    if (ed.IsPointSelected(hp.Point)) ed.SetPrimaryPoint(hp.Point);
+                    var turnsGrain = hp.Piece.Grainline.Contains(hp.Point) && ed.SelectedPoints.All(hp.Piece.Grainline.Contains);
+                    if (turnsGrain) ed.SelectPoints([hp.Point]);
+                    else if (ed.IsPointSelected(hp.Point)) ed.SetPrimaryPoint(hp.Point);
                     else ed.SelectedPointName = hp.Point;
                     _drag = DragMode.Point;
                     _dragPiece = hp.Piece;
@@ -111,6 +113,14 @@ public sealed partial class PatternCanvas
                     }
                     _drag = DragMode.Edge;
                     _dragPiece = ed.CurrentPiece;
+                }
+                else if (HitGrain(pos) && ed.SelectedPoints.Count > 0 && ed.SelectedPoints.All(ed.CurrentPiece!.Grainline.Contains))
+                {
+                    // the selected arrow moves as a whole, its ends turn it; before that a drag moves the piece
+                    ed.SelectPoints(ed.CurrentPiece!.Grainline);
+                    _drag = DragMode.Point;
+                    _dragPiece = ed.CurrentPiece;
+                    _dragPoints = [.. ed.CurrentPiece.Grainline];
                 }
                 else if (HitPiece(pos) is { } piece)
                 {
@@ -201,6 +211,10 @@ public sealed partial class PatternCanvas
             case EditorTool.Seam:
                 if (HitAnyEdge(pos) is { } seamEdge) ed.SeamClick(seamEdge.Piece, seamEdge.Edge, _shiftDown);
                 break;
+            case EditorTool.Walk:
+                _drag = DragMode.Walk;
+                SlideWalk(ed, pos);
+                break;
             case EditorTool.Measure:
                 _hover = pos;
                 if (_measureStart is { } from && _measureEnd == null) _measureEnd = Snap(pos, from);
@@ -244,6 +258,9 @@ public sealed partial class PatternCanvas
         {
             case DragMode.Pan:
                 _offset += pos - _lastPointer;
+                break;
+            case DragMode.Walk when Editor is { } walking:
+                SlideWalk(walking, pos);
                 break;
             case DragMode.Embroidery when Editor?.CurrentPiece is { } piece:
             {
@@ -392,6 +409,9 @@ public sealed partial class PatternCanvas
                     .Select(pt => pt.Name).ToList(), add: true);
                 break;
             }
+            case DragMode.Piece when !started && dragPiece == ed.CurrentPiece && HitGrain(_dragStart):
+                ed.SelectPoints(ed.CurrentPiece!.Grainline);
+                break;
             case DragMode.Piece when dragPiece != null && delta != default:
                 ed.MovePiece(dragPiece, delta.X, delta.Y);
                 break;
@@ -418,9 +438,9 @@ public sealed partial class PatternCanvas
 
     private void PlacePenPoint(EditorViewModel ed, Piece piece, Vec2? incoming, Vec2? outgoing)
     {
-        var name = ed.PenClick(piece, _pen.Previous, _pen.Hit, _penWorld.X, _penWorld.Y, _pen.Outgoing, incoming);
+        var name = ed.PenClick(piece, _pen.Previous, _pen.Hit, _penWorld.X, _penWorld.Y, _pen.Outgoing, incoming, closes: _pen.Closes);
         if (name == null) return;
-        if (_pen.Placed(name, outgoing)) ed.Status = Loc.Instance["PenClosed"];
+        _pen.Placed(name, outgoing);
         ed.DrawnPieceId = _pen.Previous != null ? piece.Id : null;
     }
 
@@ -512,6 +532,12 @@ public sealed partial class PatternCanvas
                 return true;
             case Key.Enter when ed.Tool == EditorTool.Shape && ed.ShapePreview != null:
                 ed.CreateShapeCommand.Execute(null);
+                return true;
+            case Key.Enter when ed.Tool == EditorTool.Walk:
+                ed.WalkNotchesCommand.Execute(null);
+                return true;
+            case Key.Left or Key.Up or Key.Right or Key.Down when ed.Tool == EditorTool.Walk:
+                ed.StepWalk((key is Key.Left or Key.Up ? -1 : 1) * (modifiers.HasFlag(KeyModifiers.Shift) ? 1 : 0.1));
                 return true;
             case Key.Escape when ed.Tool == EditorTool.Shape && ed.ClearShape():
                 return true;

@@ -24,7 +24,7 @@ public sealed partial class PatternCanvas : Control
     private Vector _offset = new(40, 40);
     private bool _fitted;
 
-    private enum DragMode { None, Pan, Point, Edge, Piece, Embroidery, PenHandle, Marquee, Shape, Notion }
+    private enum DragMode { None, Pan, Point, Edge, Piece, Embroidery, PenHandle, Marquee, Shape, Notion, Walk }
 
     /// <summary>The pointer has to move this far (px) before a press becomes a drag: a click must not change the pattern.</summary>
     private const double DragThreshold = 4;
@@ -149,6 +149,7 @@ public sealed partial class PatternCanvas : Control
         if (e.PropertyName is not (nameof(EditorViewModel.Tool) or nameof(EditorViewModel.SelectedPiece))) return;
         var drawn = Editor?.DrawnPieceId;
         ResetTool();
+        if (e.PropertyName == nameof(EditorViewModel.Tool) && Editor?.Tool == EditorTool.Walk) Focus(); // arrows and Enter are meant for the drawing
         // undo gives the piece back as a new object: the line goes on from where it ended before
         if (drawn != null && Editor is { Tool: EditorTool.Pen, CurrentEvaluated: { } piece } ed && piece.Source.Id == drawn && _pen.Resume(piece)) ed.DrawnPieceId = drawn;
     }
@@ -197,6 +198,7 @@ public sealed partial class PatternCanvas : Control
             var r = new Core.Geometry.Rect(b.X + p.Source.LayoutX, b.Y + p.Source.LayoutY, b.Width, b.Height);
             all = all == null ? r : all.Value.Union(r);
         }
+        if (Editor!.Walk is not null) all = WalkBounds();
         if (all is not { } a || a.Width <= 0 || a.Height <= 0)
         {
             _scale = 6;

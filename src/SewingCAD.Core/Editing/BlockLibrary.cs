@@ -134,7 +134,7 @@ public static class BlockLibrary
     }
 
     /// <summary>Distance from the neck base to the waist, where skirts and trousers hang (cm).</summary>
-    private static double WaistOf(Project p)
+    internal static double WaistOf(Project p)
     {
         var name = p.Measurements.FirstOrDefault(m => NameLocalizer.Translate(m.Name, "en") == "backLength")?.Name;
         if (name != null && ProjectEvaluator.Evaluate(p).Values.GetValueOrDefault(name) is > 0 and var length) return length;
