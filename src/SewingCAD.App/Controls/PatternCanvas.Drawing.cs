@@ -29,6 +29,8 @@ public sealed partial class PatternCanvas
         if (!_fitted) Fit(invalidate: false);
 
         DrawGrid(ctx, bounds);
+        DrawPhoto(ctx, ed);
+        DrawSizes(ctx, ed);
         var ev = _shown = LivePattern ?? ed.Evaluated;
         MeasureText = null;
         PenEdge = null;
@@ -72,6 +74,7 @@ public sealed partial class PatternCanvas
         if (ed.Tool == EditorTool.Measure) DrawMeasure(ctx, ed);
         if (ed.Tool is EditorTool.Dart or EditorTool.Slash) DrawConstructionTool(ctx, ed);
         if (ed.Tool == EditorTool.Shape) DrawShape(ctx, ed);
+        if (ed.Tool == EditorTool.Underlay) DrawPhotoTool(ctx, ed);
         if (_drag == DragMode.Marquee)
             ctx.DrawRectangle(P.MarqueeFill, P.MarqueePen, new Rect(_dragStart, _lastPointer));
 
@@ -80,6 +83,7 @@ public sealed partial class PatternCanvas
             ctx.DrawLine(P.PenPreview, ToScreen(ls + Layout(cur.Source)), h);
 
         DrawScaleBar(ctx, bounds);
+        DrawSizeLegend(ctx, ed);
     }
 
     private void DrawGrid(DrawingContext ctx, Rect bounds)
@@ -137,7 +141,7 @@ public sealed partial class PatternCanvas
         var off = Place(piece.Source);
         var material = ed.Project.FindMaterial(piece.Source.MaterialId);
         var color = Color.Parse(material?.Color ?? "#DDDDDD");
-        var fill = new SolidColorBrush(color, selected ? 0.55 : 0.4);
+        var fill = new SolidColorBrush(color, (selected ? 0.55 : 0.4) * FillStrength);
 
         if (piece.IsOpen)
         {

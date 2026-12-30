@@ -16,7 +16,7 @@ public sealed partial class SewingTools
     private static readonly Dictionary<string, MethodInfo> Editing = typeof(SewingTools).GetMethods()
         .Select(m => (Method: m, Tool: m.GetCustomAttribute<McpServerToolAttribute>()))
         .Where(x => x.Tool is { ReadOnly: false, Name: { } name } && !name.StartsWith("export_") && !name.StartsWith("open_")
-                    && name is not ("new_project" or "save_project" or "set_autosave" or "replace_project_json" or "render_preview" or "undo" or "batch"))
+                    && name is not ("new_project" or "save_project" or "set_autosave" or "replace_project_json" or "restore_version" or "render_preview" or "undo" or "batch"))
         .ToDictionary(x => x.Tool!.Name!, x => x.Method);
 
     [McpServerTool(Name = "batch")]

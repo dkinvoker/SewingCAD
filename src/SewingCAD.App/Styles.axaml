@@ -7,6 +7,7 @@
       <StreamGeometry x:Key="IconOpen">M2,16 V4 H7 L9,6 H16 V8 M2,16 L5,8 H19 L16,16 Z</StreamGeometry>
       <StreamGeometry x:Key="IconSave">M3,3 H14 L17,6 V17 H3 Z M6,3 V8 H13 V3 M6,17 V11 H14 V17</StreamGeometry>
       <StreamGeometry x:Key="IconSaveAs">M8,17 H3 V3 H13 L16,6 V8 M6,3 V7 H12 V3 M10,18 L10.8,14.8 L16,9.6 L18.4,12 L13.2,17.2 Z</StreamGeometry>
+      <StreamGeometry x:Key="IconHistory">M10,2 A8,8 0 1 1 9.99,2 Z M10,5.5 V10 L13.5,12</StreamGeometry>
       <StreamGeometry x:Key="IconUndo">M7,4 L3,8 L7,12 M3,8 H12 C18,8 18,16 12,16 H8</StreamGeometry>
       <StreamGeometry x:Key="IconRedo">M13,4 L17,8 L13,12 M17,8 H8 C2,8 2,16 8,16 H12</StreamGeometry>
       <StreamGeometry x:Key="IconSelect">M5,2 V16 L8.5,12.5 L11,18 L13.5,17 L11,11.5 H16 Z</StreamGeometry>

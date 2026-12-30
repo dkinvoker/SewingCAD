@@ -16,6 +16,9 @@ dla agentów AI. Chcesz po prostu uszyć któryś wzór? Wybierz go i rozmiar (l
 100% i kliknij **Szyję to** – na karcie przykładu albo u góry edytora. Jeśli program zamknął się przed zapisaniem projektu (awaria, brak prądu), na górze strony pojawi się
 *Odnaleziona niezapisana praca* – kopia robiona co minutę – z przyciskami *Przywróć* i *Odrzuć*.
 
+**Historia** (zegar na pasku edytora) pokazuje 20 ostatnich zapisów projektu z miniaturą i godziną. *Przywróć* wczytuje
+wybraną wersję, a Ctrl+Z wraca do tej sprzed przywrócenia. Wersje leżą na tym komputerze, nie w pliku projektu.
+
 ### Moje wymiary
 
 Przycisk **Moje wymiary** otwiera listę osób, dla których szyjesz. Dodaj osobę, wybierz sylwetkę i wpisz to, co masz
@@ -38,7 +41,7 @@ i ostatnich projektów łączą się, a niezapisana praca działającego okna ni
   przycisk dopasowania (F): cały wykrój. Na dole kanwy jednowierszowa podpowiedź mówi, co robi wybrane narzędzie;
   przycisk **?** obok ją chowa i pokazuje (program to zapamiętuje), a po najechaniu na niego widać całą treść.
   Narzędzia i przyciski mają ikony – nazwa i skrót pojawiają się po najechaniu. W menu **Widok** włączysz nazwy
-  punktów, naddatki, linie pomocnicze i dodatki, a przycisk obok chowa prawy panel, żeby zrobić więcej miejsca.
+  punktów, naddatki, linie pomocnicze, dodatki i **wszystkie rozmiary** naraz (cienkie, kolorowe kontury), a przycisk obok chowa prawy panel, żeby zrobić więcej miejsca.
   Narzędzia: **Zaznacz** (V – przeciąganie punktów, uchwytów krzywych i elementów; dwuklik na krawędzi dodaje punkt),
   **Pióro** (P – rysowanie konturu), **Punkt**, **Linia**, **Krzywa**, **Haft** (rysowanie ściegu myszą).
 - **Prawy panel** – właściwości wybranego elementu: materiał, liczba sztuk (*Sztuk ×*), na złożeniu / para lustrzana, naddatek
@@ -101,6 +104,14 @@ i ostatnich projektów łączą się, a niezapisana praca działającego okna ni
   element przesuniesz strzałkami i usuniesz klawiszem Delete. **Prawy przycisk myszy** na punkcie, krawędzi, dodatku lub elemencie
   otwiera menu z tym, co można z nim zrobić. W menu elementu są też *Odbij* i *Obróć o 90°*, które zachowują formuły. Podgląd 3D
   zakłada, że dół ubrania jest na dole rysunku, więc część ubrania obrócona lub odbita w pionie wygląda w nim źle.
+
+### Odrysowanie gotowego wykroju ze zdjęcia
+
+*Widok → Zdjęcie do odrysowania…* podkłada pod rysunek zdjęcie lub skan papierowego wykroju (zdjęcie rób z góry, na
+wprost, z linijką w kadrze). Kliknij na zdjęciu oba końce znanej odległości – linijki albo kwadratu kontrolnego 5 cm – wpisz
+ją na pasku i naciśnij Enter: od tej chwili zdjęcie jest w skali. *Wyprostuj* ustawia zaznaczoną linię, np. nitkę prostą,
+w pionie lub poziomie. Zdjęcie przesuwasz myszą, a za narożnik obracasz. Gdy leży dobrze, *Zablokuj* je i odrysuj kontur
+piórem (P). Zdjęcie zapisuje się w projekcie, ale się nie drukuje; ukryjesz je w menu *Widok*.
 
 ### Formuły
 Każda współrzędna punktu to formuła, np. `waist/4 + 2`, `NS.x + shoulder`, `max(chest, hip)/4`, `back.A.y`
@@ -259,7 +270,7 @@ i edytować projekty, renderować podgląd i eksportować PDF. Jeśli ten sam pl
 agenta pojawiają się w edytorze automatycznie, a agent przed każdym krokiem wczytuje to, co zapiszesz w edytorze. Swoje
 zmiany potrafi cofnąć i nie zastąpi istniejącego pliku bez wyraźnego polecenia. Jeśli plik zmieni się na dysku,
 gdy masz w programie niezapisane zmiany, nic nie zostanie nadpisane po cichu: na górze pojawi się pasek
-*Wczytaj z dysku* / *Zachowaj moje* / *Zapisz jako…*.
+*Wczytaj z dysku* / *Zachowaj moje* / *Zapisz jako…*. Stan pliku sprzed zmian agenta znajdziesz w *Historii*.
 
 ## Skróty
 

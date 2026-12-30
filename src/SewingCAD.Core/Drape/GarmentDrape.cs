@@ -150,6 +150,8 @@ public sealed partial class GarmentDrape
         clone.Instructions = [];
         clone.Accessories = [];
         clone.Embroideries = [];
+        clone.Images = [];
+        clone.Underlay = null;
         clone.Description = clone.Summary = clone.Name = "";
         foreach (var m in clone.Materials)
         {

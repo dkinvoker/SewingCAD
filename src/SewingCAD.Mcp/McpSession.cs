@@ -13,11 +13,7 @@ namespace SewingCAD.Mcp;
 /// </summary>
 public sealed class McpSession
 {
-    private const int MaxUndoSteps = 30;
-    /// <summary>Photos are part of the snapshots: older ones are dropped above this many characters.</summary>
-    private const long MaxUndoSize = 100_000_000;
-
-    private readonly List<string> _undo = [];
+    private readonly SnapshotStack _undo = new(maxSteps: 30);
     /// <summary>Hash of the file as this session last read or wrote it.</summary>
     private string? _knownHash;
     private bool _unsaved;
@@ -28,6 +24,10 @@ public sealed class McpSession
     private string? _startNote;
     /// <summary>The user's saved people (read only here).</summary>
     public string PeopleFile { get; set; } = PeopleLibrary.DefaultPath;
+    /// <summary>Where earlier saved states are kept; null: nowhere.</summary>
+    public VersionHistory? History { get; set; }
+    /// <summary>The file as it was opened: put into the history before this session writes over it.</summary>
+    private ProjectSnapshot? _opened;
     /// <summary>The file was changed by someone else while this session had unsaved edits: nothing is written until the agent decides.</summary>
     public bool Conflict { get; private set; }
 
@@ -102,6 +102,7 @@ public sealed class McpSession
         var hash = HashFile(path);
         SetProject(Load(path), path);
         _knownHash = hash;
+        if (History != null) _opened = ProjectSnapshot.Take(Project!);
     }
 
     /// <summary>Makes a project from elsewhere current; with a path it is written there at once.</summary>
@@ -122,6 +123,7 @@ public sealed class McpSession
         Project = project;
         Path = path;
         _undo.Clear();
+        _opened = null;
         _unsaved = false;
         Conflict = false;
     }
@@ -143,6 +145,10 @@ public sealed class McpSession
 
     private void Write()
     {
+        // only the file it was opened from: "save as" leaves that one alone
+        if (_opened is { } opened && _knownHash != null && File.Exists(Path) && HashFile(Path!) == _knownHash)
+            History?.Add(Path!, opened.Restore(), File.GetLastWriteTimeUtc(Path!));
+        _opened = null;
         ProjectSerializer.Save(Require(), Path!);
         _knownHash = HashFile(Path!);
         _unsaved = false;
@@ -155,7 +161,14 @@ public sealed class McpSession
     /// </summary>
     public (EvaluatedProject Evaluated, bool Saved) Commit(Action edit)
     {
-        var before = ProjectSerializer.Serialize(Require());
+        var before = ProjectSnapshot.Take(Require());
+        var result = Run(edit, before);
+        _undo.Push(before);
+        return result;
+    }
+
+    private (EvaluatedProject Evaluated, bool Saved) Run(Action edit, ProjectSnapshot before)
+    {
         EvaluatedProject evaluated;
         bool saved;
         var unsaved = _unsaved;
@@ -169,12 +182,10 @@ public sealed class McpSession
         }
         catch
         {
-            Project = ProjectSerializer.Deserialize(before);
+            Project = before.Restore();
             _unsaved = unsaved;
             throw;
         }
-        _undo.Add(before);
-        while (_undo.Count > MaxUndoSteps || _undo.Count > 1 && _undo.Sum(s => (long)s.Length) > MaxUndoSize) _undo.RemoveAt(0);
         return (evaluated, saved);
     }
 
@@ -187,11 +198,9 @@ public sealed class McpSession
         Require();
         if (steps < 1 || steps > _undo.Count)
             throw new EditException(_undo.Count == 0 ? "Nothing to undo in this session." : $"steps must be 1 to {_undo.Count}");
-        var kept = _undo[..^steps];
-        Replace(ProjectSerializer.Deserialize(_undo[^steps]));
-        _undo.Clear();
-        _undo.AddRange(kept);
-        return kept.Count;
+        Run(() => Project = _undo.Peek(steps).Restore(), ProjectSnapshot.Take(Project!));
+        _undo.Drop(steps);
+        return _undo.Count;
     }
 
     /// <summary>

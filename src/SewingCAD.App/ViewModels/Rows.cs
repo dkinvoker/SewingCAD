@@ -15,7 +15,7 @@ public abstract class RowBase(EditorViewModel editor) : ObservableObject
     protected EditorViewModel Editor { get; } = editor;
     public virtual void Refresh() => OnPropertyChanged(string.Empty);
 
-    protected static bool TryNumber(string? s, out double v) =>
+    internal static bool TryNumber(string? s, out double v) =>
         double.TryParse((s ?? "").Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out v) && double.IsFinite(v);
 
     /// <summary>Applies a typed number; anything else is refused with a message (the box then shows the old value again).</summary>

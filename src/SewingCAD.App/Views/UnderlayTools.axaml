@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SewingCAD.App.ViewModels"
+             xmlns:l="using:SewingCAD.App.Localization"
+             x:Class="SewingCAD.App.Views.UnderlayTools"
+             x:DataType="vm:EditorViewModel">
+  <Panel>
+    <Button VerticalAlignment="Center" Classes="small accent" Name="ChoosePhotoButton" Content="{l:T UnderlayChoose}" ToolTip.Tip="{l:T UnderlayTip}" Command="{Binding ChooseUnderlayCommand}" IsVisible="{Binding NoUnderlay}" />
+    <WrapPanel ItemSpacing="4" LineSpacing="4" IsVisible="{Binding HasUnderlay}">
+      <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T UnderlayDistance}" Background="Transparent" ToolTip.Tip="{l:T UnderlayDistanceTip}" />
+      <TextBox VerticalAlignment="Center" Classes="small" Name="PhotoDistanceBox" Width="60" Text="{Binding UnderlayDistance}" IsEnabled="{Binding HasUnderlayMarks}" KeyDown="OnDistanceKey"
+               AutomationProperties.Name="{l:T UnderlayDistance}" ToolTip.Tip="{l:T UnderlayDistanceTip}" ToolTip.ShowOnDisabled="True" />
+      <TextBlock Classes="muted" VerticalAlignment="Center" Text="cm" />
+      <Button VerticalAlignment="Center" Classes="small accent" Name="PhotoScaleButton" Content="{l:T UnderlayScale}" Command="{Binding ScaleUnderlayCommand}" IsEnabled="{Binding HasUnderlayMarks}" ToolTip.Tip="{l:T UnderlayDistanceTip}" ToolTip.ShowOnDisabled="True" />
+      <Button VerticalAlignment="Center" Classes="small" Name="PhotoStraightenButton" Content="{l:T UnderlayStraighten}" Command="{Binding StraightenUnderlayCommand}" IsEnabled="{Binding HasUnderlayMarks}" ToolTip.Tip="{l:T UnderlayStraightenTip}" ToolTip.ShowOnDisabled="True" />
+      <TextBlock Classes="muted" VerticalAlignment="Center" Margin="8,0,0,0" Text="{l:T UnderlayRotation}" />
+      <TextBox VerticalAlignment="Center" Classes="small" Name="PhotoAngleBox" Width="54" Text="{Binding UnderlayRotation, UpdateSourceTrigger=LostFocus}" IsEnabled="{Binding CanEditUnderlay}" AutomationProperties.Name="{l:T UnderlayRotation}" />
+      <Button VerticalAlignment="Center" Classes="small" Name="PhotoTurnButton" Content="90°" Command="{Binding QuarterTurnUnderlayCommand}" IsEnabled="{Binding CanEditUnderlay}" ToolTip.Tip="{l:T UnderlayQuarterTurn}" AutomationProperties.Name="{l:T UnderlayQuarterTurn}" />
+      <TextBlock Classes="muted" VerticalAlignment="Center" Margin="8,0,0,0" Text="{l:T UnderlayOpacity}" />
+      <Slider VerticalAlignment="Center" Name="PhotoOpacitySlider" Minimum="0.1" Maximum="1" Width="90" Value="{Binding UnderlayOpacity}" AutomationProperties.Name="{l:T UnderlayOpacity}" />
+      <CheckBox VerticalAlignment="Center" Name="PhotoLockCheck" Margin="4,0" Content="{l:T UnderlayLock}" IsChecked="{Binding UnderlayLocked}" ToolTip.Tip="{l:T UnderlayLockTip}" />
+      <Button VerticalAlignment="Center" Classes="small" Content="{l:T UnderlayReplace}" Command="{Binding ChooseUnderlayCommand}" />
+      <Button VerticalAlignment="Center" Classes="small" Name="RemovePhotoButton" Content="{l:T UnderlayRemove}" Command="{Binding RemoveUnderlayCommand}" />
+    </WrapPanel>
+  </Panel>
+</UserControl>

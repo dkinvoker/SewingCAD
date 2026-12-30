@@ -14,6 +14,9 @@ Narrow the samples down by category, difficulty or the search box (Polish letter
 If SewingCAD was closed before a project was saved (crash, power cut), *Unsaved work found* appears at the top – a
 copy is kept every minute – with *Restore* and *Discard*.
 
+**History** (the clock on the editor's tool bar) lists the last 20 saves of the project with a small picture and the time.
+*Restore* loads that version, Ctrl+Z goes back to the one before. The versions stay on this computer, not in the project file.
+
 ### My measurements
 
 **My measurements** on the start page lists the people you sew for. Add a person, choose the figure and type what you
@@ -37,6 +40,15 @@ merged, and unsaved work of a running copy is not offered as lost.
 - **Right panel** – properties of the selected piece: material, cut count (*Cut ×*), cut on fold / mirrored pair, seam allowance,
   **points** and **edges**, 3D placement. An edge card opens when you click it, and points made by the tools (pocket,
   waistband, fly) are folded away under *Helper points* – only formulas use them.
+
+### Tracing an existing pattern from a photo
+
+*View → Photo to trace…* puts a photo or scan of a paper pattern under the drawing (take the photo straight from above, with
+a ruler in it). Click both ends of a distance you know – the ruler or the 5 cm test square – type it in the bar and press
+Enter: the photo now has the right scale. *Straighten* makes the marked line, e.g. the grain line, upright or level. Drag the
+photo to move it, a corner to turn it. When it lies right, *Lock* it and trace the outline with the pen (P). The photo is saved
+in the project but never printed; the *View* menu hides it. *View → All sizes* draws the outlines of the other sizes as thin
+coloured lines.
 
 ### Formulas
 Every point coordinate is a formula, e.g. `waist/4 + 2`, `NS.x + shoulder`, `max(chest, hip)/4` or `back.A.y`
@@ -243,7 +255,7 @@ Copy the configuration from the start page (⚙ *Settings*) into your agent's MC
 edit projects, render previews and export PDFs. If the same file is open in SewingCAD, the editor picks up the agent's
 changes automatically, and the agent reads what you save in the editor before its next step. It can undo its own edits
 and does not replace an existing file unless told to. If the file changes on disk while you have unsaved edits, nothing
-is overwritten silently: a bar at the top offers *Load from disk*, *Keep mine* and *Save as…*.
+is overwritten silently: a bar at the top offers *Load from disk*, *Keep mine* and *Save as…*. The file as it was before the agent changed it is in *History*.
 
 ## Shortcuts
 
