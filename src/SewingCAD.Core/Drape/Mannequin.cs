@@ -194,9 +194,14 @@ public sealed class Mannequin
         d = SmoothMin(d, neck, 3.5f);
         var hc = V(b.HeadCenter);
         var hr = (float)b.HeadRadius;
-        var head = Ellipsoid(p, hc, new Vector3(hr * 0.8f, hr * 1.08f, hr * 0.95f));
-        var jaw = Ellipsoid(p, hc + new Vector3(0, -hr * 0.45f, hr * 0.22f), new Vector3(hr * 0.6f, hr * 0.6f, hr * 0.68f));
-        head = SmoothMin(head, jaw, 3);
+        // a skull, a narrower face and a chin; the bridge of the nose is only hinted at, a display head has no features
+        var skull = Ellipsoid(p, hc + new Vector3(0, hr * 0.13f, -hr * 0.06f), new Vector3(hr * 0.79f, hr * 0.95f, hr * 0.92f));
+        var face = Ellipsoid(p, hc + new Vector3(0, -hr * 0.36f, hr * 0.2f), new Vector3(hr * 0.6f, hr * 0.74f, hr * 0.68f));
+        var head = SmoothMin(skull, face, hr * 0.4f);
+        var chin = Ellipsoid(p, hc + new Vector3(0, -hr * 0.86f, hr * 0.46f), new Vector3(hr * 0.32f, hr * 0.24f, hr * 0.32f));
+        head = SmoothMin(head, chin, hr * 0.35f);
+        var bridge = RoundCone(p, hc + new Vector3(0, hr * 0.02f, hr * 0.78f), hc + new Vector3(0, -hr * 0.25f, hr * 0.83f), hr * 0.06f, hr * 0.09f);
+        head = SmoothMin(head, bridge, hr * 0.4f);
         d = SmoothMin(d, head, 2.5f);
 
         for (var i = 0; i < 2; i++)
@@ -204,11 +209,8 @@ public sealed class Mannequin
             // arms
             var arm = RoundCone(p, _shoulder[i], _elbow[i], _rUpper, _rElbow);
             arm = SmoothMin(arm, RoundCone(p, _elbow[i], _wrist[i], _rElbow, _rWrist), 3f);
-            var dir = Vector3.Normalize(_wrist[i] - _elbow[i]);
             var side = i == 0 ? -1f : 1f;
-            var hand = Ellipsoid(p, _hand[i] - new Vector3(side * 0.3f, 0, 0), new Vector3(1.6f, 8.5f, 4.3f));
-            _ = dir;
-            arm = SmoothMin(arm, hand, 2.2f);
+            if (Vector3.DistanceSquared(p, _hand[i]) < 24 * 24) arm = SmoothMin(arm, Hand(p, i, side), 1.6f);
             var deltoid = Ellipsoid(p, _shoulder[i] + new Vector3(side * 0.6f, 0.3f, 0), new Vector3(_rUpper * 1.12f, _rUpper * 1.08f, _rUpper * 1.12f));
             arm = SmoothMin(arm, deltoid, 3f);
             arm = SmoothMax(arm, split + arch - side * p.X, 2.5f);
@@ -225,6 +227,28 @@ public sealed class Mannequin
             d = SmoothMin(d, leg, 4);
         }
         return d;
+    }
+
+    /// <summary>A relaxed hand: a flat palm, four fingers held together and slightly bent, the thumb in front.</summary>
+    private float Hand(Vector3 p, int i, float side)
+    {
+        var k = Math.Clamp((float)Body.ArmLength / 62, 0.6f, 1.1f);
+        var down = Vector3.Normalize(_wrist[i] - _elbow[i]);
+        var thigh = Vector3.Normalize(new Vector3(-side, 0, 0) - down * (-side * down.X));
+        // the hand in its own directions: across the palm, towards the finger tips, to the front
+        var q = p - _wrist[i];
+        q = new Vector3(Vector3.Dot(q, thigh), Vector3.Dot(q, down), q.Z) / k;
+        var hand = Ellipsoid(q, new Vector3(0.1f, 4.4f, 0), new Vector3(1.8f, 5.6f, 4.1f));
+        // (the visible surface lies 0.4 cm further in, see Mesh)
+        ReadOnlySpan<(float Z, float Length, float Radius)> fingers = [(2.75f, 7f, 1.15f), (0.95f, 7.8f, 1.2f), (-0.9f, 7.2f, 1.15f), (-2.65f, 5.6f, 1.05f)];
+        foreach (var (z, length, radius) in fingers)
+        {
+            var (knuckle, joint) = (new Vector3(0.1f, 7.6f, z), new Vector3(0.45f, 7.6f + length * 0.5f, z * 0.97f));
+            var finger = Math.Min(RoundCone(q, knuckle, joint, radius * 1.1f, radius), RoundCone(q, joint, new Vector3(1.5f, 7.6f + length, z * 0.9f), radius, radius * 0.85f));
+            hand = SmoothMin(hand, finger, 0.5f);
+        }
+        var thumb = SmoothMin(RoundCone(q, new Vector3(0.5f, 1.8f, 2f), new Vector3(1.4f, 5.4f, 4.9f), 1.6f, 1.35f), RoundCone(q, new Vector3(1.4f, 5.4f, 4.9f), new Vector3(1.8f, 8.6f, 5.6f), 1.35f, 1.1f), 0.5f);
+        return SmoothMin(hand, thumb, 1.2f) * k;
     }
 
     // ------------------------------------------------------------------ grid queries
