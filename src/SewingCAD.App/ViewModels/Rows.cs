@@ -254,12 +254,12 @@ public sealed partial class PieceRow(EditorViewModel editor, Piece model) : RowB
         get
         {
             var ev = Editor.Evaluated.Piece(Model.Id);
-            if (ev == null || !ev.IsValid) return "⚠";
+            if (ev == null || Editor.IsBroken(ev)) return "⚠";
             return Loc.Numbers($"{ev.Bounds.Width:0.#} × {ev.Bounds.Height:0.#} cm • {Model.CutCount}×");
         }
     }
 
-    public bool HasError => Editor.Evaluated.Piece(Model.Id) is { IsValid: false };
+    public bool HasError => Editor.Evaluated.Piece(Model.Id) is { } ev && Editor.IsBroken(ev);
 }
 
 public sealed partial class PointRow(EditorViewModel editor, Piece piece, PatternPoint model) : RowBase(editor)
@@ -454,7 +454,7 @@ public sealed partial class SegmentRow(EditorViewModel editor, Piece piece, Segm
         }
     }
 
-    public bool IsSelected => !IsInternal && Editor.SelectedEdgeIndex == Index;
+    public bool IsSelected => IsInternal ? Editor.SelectedLine == Model : Editor.IsEdgeSelected(Model);
     public void SelectionChanged() => OnPropertyChanged(nameof(IsSelected));
 
     [RelayCommand]
@@ -583,6 +583,9 @@ public sealed partial class AccessoryRow(EditorViewModel editor, Accessory model
     }
 
     public Accessory Model { get; } = model;
+    /// <summary>Picked on the canvas.</summary>
+    public bool IsSelected => Editor.SelectedNotion == Model;
+    public void SelectionChanged() => OnPropertyChanged(nameof(IsSelected));
 
     public string Type
     {

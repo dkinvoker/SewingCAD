@@ -314,10 +314,10 @@
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                    <ItemsControl ItemsSource="{Binding Accessories}">
+                    <ItemsControl ItemsSource="{Binding Accessories}" Name="NotionList">
                       <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:AccessoryRow">
-                          <Border Classes="card" Padding="8" Margin="0,0,0,6">
+                          <Border Classes="card" Classes.highlight="{Binding IsSelected}" Padding="8" Margin="0,0,0,6">
                             <StackPanel Spacing="4">
                               <Grid ColumnDefinitions="Auto,*,Auto">
                                 <ColorPicker Color="{Binding AvaloniaColor}" Width="44" />
@@ -531,11 +531,12 @@
                 <ToggleButton Classes="panelToggle" Name="PropertiesToggle" IsChecked="{Binding ShowPieceProperties}" ToolTip.Tip="{l:T TogglePiecePanel}" AutomationProperties.Name="{l:T TogglePiecePanel}"><c:Icon Data="{StaticResource IconPanel}" /></ToggleButton>
                 <StackPanel IsVisible="{Binding HasSelectedEdge}" Name="EdgeTools">
                   <WrapPanel ItemSpacing="4" LineSpacing="4">
-                                    <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T EdgeTools}" />
+                                    <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T EdgeTools}" IsVisible="{Binding HasSingleEdge}" />
                   <TextBox Classes="small" Name="EdgeLengthBox" Width="64" HorizontalContentAlignment="Right" IsVisible="{Binding SelectedEdgeIsLine}" Text="{Binding SelectedEdgeLength, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{l:T EdgeLength}" ToolTip.Tip="{l:T EdgeLengthTip}" />
                   <TextBlock Name="CurveLength" VerticalAlignment="Center" Background="Transparent" IsVisible="{Binding SelectedEdgeIsCurve}" Text="{Binding SelectedEdgeLength}" ToolTip.Tip="{l:T EdgeLengthCurve}" />
-                  <TextBlock Classes="muted" VerticalAlignment="Center" Text="cm" Margin="0,0,6,0" />
-                  <Button Classes="small" Name="SplitEdgeButton" Content="{l:T SplitEdge}" ToolTip.Tip="{l:T SplitEdgeTip}" Command="{Binding SplitSelectedEdgeCommand}" />
+                  <TextBlock Classes="muted" VerticalAlignment="Center" Text="cm" Margin="0,0,6,0" IsVisible="{Binding HasSingleEdge}" />
+                  <TextBlock Name="EdgeGroupLabel" VerticalAlignment="Center" Text="{Binding EdgeGroupText}" Margin="0,0,6,0" IsVisible="{Binding HasEdgeGroup}" />
+                  <Button Classes="small" Name="SplitEdgeButton" IsVisible="{Binding HasSingleEdge}" Content="{l:T SplitEdge}" ToolTip.Tip="{l:T SplitEdgeTip}" Command="{Binding SplitSelectedEdgeCommand}" />
                   <Button Classes="small" Name="CurveEdgeButton" Content="{l:T CurveEdge}" ToolTip.Tip="{l:T CurveEdgeTip}" Command="{Binding CurveSelectedEdgeCommand}" IsVisible="{Binding SelectedEdgeIsLine}" />
                   <Button Classes="small" Name="StraightenEdgeButton" Content="{l:T StraightenEdge}" Command="{Binding StraightenSelectedEdgeCommand}" IsVisible="{Binding SelectedEdgeIsCurve}" />
                   <Button Classes="small" Content="{l:T ToggleFold}" ToolTip.Tip="{l:T ToggleFoldTip}" Command="{Binding ToggleFoldSelectedEdgeCommand}" />
@@ -773,10 +774,11 @@
                   <Button DockPanel.Dock="Right" Classes="small" Content="{l:T Add}" Command="{Binding AddInternalLineCommand}" />
                   <TextBlock Classes="h3" Text="{l:T InternalLines}" TextWrapping="Wrap" />
                 </DockPanel>
-                <ItemsControl ItemsSource="{Binding InternalLines}">
+                <ItemsControl ItemsSource="{Binding InternalLines}" Name="LinesList">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:SegmentRow">
-                      <Grid ColumnDefinitions="*,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="4" RowSpacing="3" Margin="0,3">
+                      <Border Classes="card" Classes.highlight="{Binding IsSelected}" Padding="6" Margin="0,0,0,4">
+                      <Grid ColumnDefinitions="*,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="4" RowSpacing="3">
                         <ComboBox Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding PointNames}" SelectedItem="{Binding From}" />
                         <ComboBox Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{Binding PointNames}" SelectedItem="{Binding To}" />
                         <ComboBox Grid.Row="1" Classes="small" HorizontalAlignment="Stretch" ItemsSource="{x:Static vm:SegmentRow.Kinds}" SelectedItem="{Binding Kind}" >
@@ -785,6 +787,7 @@
                         <ComboBox Grid.Row="1" Grid.Column="1" Classes="small" HorizontalAlignment="Stretch" IsVisible="{Binding IsCurve}" ItemsSource="{Binding PointNames}" SelectedItem="{Binding Control1}" />
                         <Button Grid.Column="2" Classes="toolbar remove" Content="✕" ToolTip.Tip="{l:T Remove}" AutomationProperties.Name="{l:T Remove}" Command="{Binding RemoveCommand}" />
                       </Grid>
+                      </Border>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>

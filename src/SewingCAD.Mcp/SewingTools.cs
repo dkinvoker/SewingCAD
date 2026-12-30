@@ -362,9 +362,21 @@ public sealed partial class SewingTools(McpSession session)
     public string RemovePiece(string piece) => Mutate(p => ProjectEditor.RemovePiece(p, piece));
 
     [McpServerTool(Name = "duplicate_piece")]
-    [Description("Duplicates a piece under a new name.")]
+    [Description("Copies a piece with its notions and embroidery under a new name and puts it beside the original. Seams are not copied.")]
     public string DuplicatePiece(string piece, string newName) =>
         Mutate(p => ProjectEditor.DuplicatePiece(p, piece, newName), p => new { id = p.Pieces[^1].Id });
+
+    [McpServerTool(Name = "turn_piece")]
+    [Description("Turns a piece over or by 90 degrees, in place on the canvas. Its formulas (points, notions, embroidery) and those of other pieces that use its points are rewritten, so it still follows every size. The 3D view expects garment pieces with x = 0 as the centre line and the hem down: only flip-horizontal keeps it right.")]
+    public string TurnPiece(string piece, [Description("flip-horizontal, flip-vertical, rotate-right or rotate-left")] string turn) =>
+        Mutate(p => ProjectEditor.TurnPiece(p, piece, turn switch
+        {
+            "flip-horizontal" => PieceTurn.FlipHorizontal,
+            "flip-vertical" => PieceTurn.FlipVertical,
+            "rotate-right" => PieceTurn.RotateRight,
+            "rotate-left" => PieceTurn.RotateLeft,
+            _ => throw new EditException($"Unknown turn '{turn}': use flip-horizontal, flip-vertical, rotate-right or rotate-left."),
+        }));
 
     [McpServerTool(Name = "set_piece_properties")]
     [Description("Sets piece properties; only given values change. region (3D): front, back, sleeve-left, sleeve-right, collar, cuff-left, cuff-right, waistband, hood, leg-front, leg-back, pocket, neck (scarf around the neck), flat (not shown in 3D); for objects (kind=object) regions are ignored except flat and strap (a handle loop sewn to the top edge, offset = cm left/right of the middle; cut 2 = one handle per side). Objects: list every seam, a piece cut twice gives a front and a back copy; a seam between the same edge joins front to back, between two edges of one piece it closes that copy (boxed corners). Drafting conventions: torso/leg pieces have the centre line at x = 0; top = cm below the neck base of the piece's top edge (waist ≈ backLength); pocket offset = arc from centre front.")]

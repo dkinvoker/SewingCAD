@@ -92,7 +92,7 @@ public static partial class Renaming
     }
 
     /// <summary>Replaces the piece in references like "front.A.x" and "front.A.len".</summary>
-    private static string ReplacePiece(string formula, string oldName, string newName)
+    internal static string ReplacePiece(string formula, string oldName, string newName)
     {
         foreach (var id in Expressions.Expression.TryParse(formula, out var e, out _) ? e!.Identifiers : new HashSet<string>())
             if (id.Split('.') is [var owner, var point, var part] && owner == oldName)

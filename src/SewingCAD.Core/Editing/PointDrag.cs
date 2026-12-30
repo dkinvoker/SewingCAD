@@ -15,6 +15,7 @@ public sealed class PointDrag
     private readonly IReadOnlyCollection<string> _names;
     private readonly List<Vec2> _targets;
     private readonly Vec2 _gridOrigin;
+    private readonly Vec2? _slide;
     private (Vec2 Delta, bool Break, EvaluatedProject? Result)? _last;
 
     /// <param name="primary">The point held by the pointer.</param>
@@ -27,6 +28,7 @@ public sealed class PointDrag
         var piece = project.FindPiece(pieceId)!;
         var points = ProjectEvaluator.EvaluatePoints(project, piece);
         Start = points.GetValueOrDefault(primary);
+        _slide = ProjectEditor.FoldSlide(piece, points, names);
 
         // points that come along are nothing to line up with
         var moved = Preview(new Vec2(1.37, 1.73))?.Piece(pieceId)?.Points ?? points;
@@ -44,17 +46,23 @@ public sealed class PointDrag
 
     public string PieceId { get; }
     public string Primary { get; }
+    public bool Holds(string point) => _names.Contains(point);
     /// <summary>Where the held point was.</summary>
     public Vec2 Start { get; }
     /// <summary>Where the held point is now.</summary>
     public SnapPlace Place { get; private set; }
     public Vec2 Delta { get; private set; }
+    /// <summary>The points are kept on the line of the fold.</summary>
+    public bool KeptOnFold { get; private set; }
 
     /// <param name="offset">How far the pointer has moved (cm).</param>
     /// <param name="reach">See <see cref="Snapper"/>.</param>
-    public void MoveTo(Vec2 offset, double reach, double grid, bool straight, bool free)
+    /// <param name="offFold">Let an end of the fold leave its line.</param>
+    public void MoveTo(Vec2 offset, double reach, double grid, bool straight, bool free, bool offFold = false)
     {
-        Place = new Snapper(_targets, reach, grid, _gridOrigin).Snap(Start + offset, Start, straight, free);
+        var snapper = new Snapper(_targets, reach, grid, _gridOrigin);
+        KeptOnFold = _slide != null && !offFold;
+        Place = KeptOnFold ? snapper.SnapAlong(Start + offset, Start, _slide!.Value, free) : snapper.Snap(Start + offset, Start, straight, free);
         Delta = new Vec2(Math.Round(Place.At.X - Start.X, 2), Math.Round(Place.At.Y - Start.Y, 2));
     }
 

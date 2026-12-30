@@ -107,16 +107,17 @@ public sealed partial class PatternCanvas
     private void DrawSpot(DrawingContext ctx, MeasureSpot spot) =>
         ctx.DrawEllipse(spot.Piece != null ? P.LabelBack : null, P.MeasurePen, ToScreen(spot.At), 4.5, 4.5);
 
-    /// <summary>A small text box next to a place, kept inside the canvas.</summary>
+    /// <summary>A small text box next to a place, kept inside the canvas and off the lengths of edges.</summary>
     private void DrawLabel(DrawingContext ctx, IReadOnlyList<string> lines, Point at)
     {
         MeasureText = string.Join("\n", lines);
         var ft = new FormattedText(MeasureText, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, UiFont, 12, P.Ink);
         var size = new Size(ft.Width + 14, ft.Height + 8);
-        var x = Math.Clamp(at.X + 14, 4, Math.Max(4, Bounds.Width - size.Width - 4));
-        var y = Math.Clamp(at.Y + 14, 4, Math.Max(4, Bounds.Height - size.Height - 4));
-        ctx.DrawRectangle(P.LabelBack, P.MeasurePen, new Rect(new Point(x, y), size), 4, 4);
-        ctx.DrawText(ft, new Point(x + 7, y + 4));
+        var (right, below, left, above) = (at.X + 14, at.Y + 14, at.X - 14 - size.Width, at.Y - 14 - size.Height);
+        var places = new[] { (right, below), (right, above), (left, below), (left, above) }.Select(p => InView(new Rect(new Point(p.Item1, p.Item2), size))).ToList();
+        var box = places.FindIndex(p => !_edgeLabels.Any(l => l.Intersects(p))) is >= 0 and var i ? places[i] : places[0];
+        ctx.DrawRectangle(P.LabelBack, P.MeasurePen, box, 4, 4);
+        ctx.DrawText(ft, new Point(box.X + 7, box.Y + 4));
     }
 
     /// <summary>Nearest pattern point or edge of any piece; with <paramref name="levelWith"/> and Shift the tape stays level or upright.</summary>
@@ -172,38 +173,47 @@ public sealed partial class PatternCanvas
         Vec2? from = _pen.Previous != null && piece.Points.TryGetValue(_pen.Previous, out var pv) ? pv : null;
         if (_drag == DragMode.PenHandle)
         {
-            var target = ToScreen(_penWorld + off);
-            var bending = Vector.Distance(pointer, target) > DragThreshold;
-            var handle = PenDraft.Handle(_penWorld, ToWorld(pointer) - off, _shiftDown);
-            if (from is { } a && !bending) ctx.DrawLine(P.PenPreview, ToScreen(a + off), target);
-            else if (from is { } b)
+            if (from is { } a) DrawPenEdge(ctx, a, _penWorld, _penIn, off);
+            foreach (var handle in new[] { _penIn, _penOut })
             {
-                var g = new StreamGeometry();
-                using (var gc = g.Open())
-                {
-                    gc.BeginFigure(ToScreen(b + off), false);
-                    gc.CubicBezierTo(ToScreen(b + (_penWorld - b) / 3 + off), ToScreen(_penWorld - handle + off), target);
-                    gc.EndFigure(false);
-                }
-                ctx.DrawGeometry(null, P.PenPreview, g);
+                if (handle is not { } h) continue;
+                ctx.DrawLine(P.ControlPen, ToScreen(_penWorld + off), ToScreen(_penWorld + h + off));
+                ctx.DrawEllipse(P.Halo, P.ControlPen, ToScreen(_penWorld + h + off), 4, 4);
             }
-            if (!bending) return;
-            ctx.DrawLine(P.ControlPen, ToScreen(_penWorld - handle + off), ToScreen(_penWorld + handle + off));
-            ctx.DrawEllipse(P.Halo, P.ControlPen, ToScreen(_penWorld + handle + off), 4, 4);
             return;
         }
 
         // an existing outline: the pen adds points to its edges
         if (from == null && (_hoverEdge >= 0 || piece.Source.Outline.Count > 0)) return;
-        var hit = _pen.Length == null ? HitPoint(pointer)?.Point : null;
+        var hit = _pen.Length == null ? HitPoint(pointer, handles: false)?.Point : null;
         var place = hit != null ? new SnapPlace(piece.Points[hit]) : PlaceFor(pointer, fromPrevious: true);
         if (hit == null) DrawPlace(ctx, place, off);
         if (hit != null && hit == _pen.First && _pen.Previous != null) ctx.DrawEllipse(null, P.CloseHintPen, ToScreen(place.At + off), 9, 9);
         if (from is not { } start) return;
-        ctx.DrawLine(P.PenPreview, ToScreen(start + off), ToScreen(place.At + off));
+        var closes = hit != null && hit == _pen.First && hit != _pen.Previous;
+        if (_pen.Outgoing is { } leaving)
+        {
+            ctx.DrawLine(P.ControlPen, ToScreen(start + off), ToScreen(start + leaving + off));
+            ctx.DrawEllipse(P.Halo, P.ControlPen, ToScreen(start + leaving + off), 4, 4);
+        }
+        DrawPenEdge(ctx, start, place.At, closes ? _pen.FirstOutgoing * -1 : null, off);
+        if (PenEdge is { Count: > 2 } curve && _pen.Typed == "")
+        {
+            // a curve has a length but no slope
+            DrawLabel(ctx, [Loc.Numbers($"{Core.Geometry.Polygon.Length(curve, false):0.0} cm")], pointer);
+            return;
+        }
         var slope = Loc.Numbers($"{Snapper.Slope(start, place.At):0}°");
         DrawLabel(ctx, [_pen.Typed != "" ? $"{_pen.Typed.Replace(".", Loc.Instance.Culture.NumberFormat.NumberDecimalSeparator)} cm · {slope}  ↵"
             : Loc.Numbers($"{Vec2.Distance(start, place.At):0.0} cm · {slope}")], pointer);
+    }
+
+    /// <summary>The edge that letting go of the button would make.</summary>
+    private void DrawPenEdge(DrawingContext ctx, Vec2 a, Vec2 b, Vec2? incoming, Vec2 off)
+    {
+        PenEdge = PenDraft.Curve(a, _pen.Outgoing, b, incoming) is var (c1, c2)
+            ? Enumerable.Range(0, 33).Select(i => Core.Geometry.Bezier.Cubic(a, c1, c2, b, i / 32.0)).ToList() : [a, b];
+        ctx.DrawGeometry(null, P.PenPreview, Polyline(PenEdge.Select(p => p + off), false));
     }
 
     // ---------------------------------------------------------------- shapes

@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SewingCAD.App.Localization;
 using SewingCAD.Core.Editing;
+using SewingCAD.Core.Evaluation;
 using SewingCAD.Core.Expressions;
 using SewingCAD.Core.Geometry;
 using SewingCAD.Core.Model;
@@ -15,8 +16,8 @@ public sealed record BlockItem(string Id, string Name, string Description);
 public partial class EditorViewModel
 {
     public bool HasSelectedEdge => CurrentPiece is { } p && SelectedEdgeIndex >= 0 && SelectedEdgeIndex < p.Outline.Count;
-    public bool SelectedEdgeIsCurve => HasSelectedEdge && CurrentPiece!.Outline[SelectedEdgeIndex].Kind != SegmentKind.Line;
-    public bool SelectedEdgeIsLine => HasSelectedEdge && CurrentPiece!.Outline[SelectedEdgeIndex].Kind == SegmentKind.Line;
+    public bool SelectedEdgeIsCurve => HasSelectedEdge && !HasEdgeGroup && CurrentPiece!.Outline[SelectedEdgeIndex].Kind != SegmentKind.Line;
+    public bool SelectedEdgeIsLine => HasSelectedEdge && !HasEdgeGroup && CurrentPiece!.Outline[SelectedEdgeIndex].Kind == SegmentKind.Line;
 
     public IReadOnlyList<BlockItem> Blocks =>
         BlockLibrary.All.Select(b => new BlockItem(b.Id, b.Name(Loc.Instance.Language), b.Description(Loc.Instance.Language))).ToList();
@@ -111,9 +112,9 @@ public partial class EditorViewModel
     private void MakeFacing()
     {
         if (!HasSelectedEdge) return;
-        var (piece, edge) = (CurrentPiece!.Id, SelectedEdgeIndex);
+        var (piece, edges) = (CurrentPiece!.Id, SelectedEdgeIndexes);
         Piece? facing = null;
-        if (!Apply(p => facing = ProjectEditor.FacingFromEdges(p, piece, [edge], FacingWidth))) return;
+        if (!Apply(p => facing = ProjectEditor.FacingFromEdges(p, piece, edges, FacingWidth))) return;
         SelectedPiece = Pieces.FirstOrDefault(r => r.Model.Id == facing!.Id);
         RequestFit();
         Status = Loc.Instance.Format("FacingMade", facing!.Name);
@@ -160,7 +161,8 @@ public partial class EditorViewModel
         var seg = piece.Outline[SelectedEdgeIndex];
         Apply(_ =>
         {
-            seg.IsFold = !seg.IsFold;
+            var fold = !seg.IsFold;
+            foreach (var i in SelectedEdgeIndexes) piece.Outline[i].IsFold = fold;
             piece.CutOnFold = piece.Outline.Any(s => s.IsFold);
         });
     }
@@ -169,10 +171,11 @@ public partial class EditorViewModel
 
     /// <summary>
     /// Pen click at (x, y) in piece space, or on an existing point. Adds a point (unless one was hit) and an outline
-    /// edge from <paramref name="previous"/>. When <paramref name="handle"/> is given (the pointer was dragged), the
-    /// new edge becomes a smooth cubic curve whose end tangent follows the drag. Returns the point name.
+    /// edge from <paramref name="previous"/>. With <paramref name="outgoing"/> (the handle pulled out of the previous point) or
+    /// <paramref name="incoming"/> (the one on the near side of the new point) the edge is a curve, see
+    /// <see cref="PenDraft.Curve"/>. Returns the point name.
     /// </summary>
-    public string? PenClick(Piece piece, string? previous, string? hitPoint, double x, double y, Vec2? handle)
+    public string? PenClick(Piece piece, string? previous, string? hitPoint, double x, double y, Vec2? outgoing, Vec2? incoming)
     {
         string? result = null;
         Apply(p =>
@@ -186,32 +189,46 @@ public partial class EditorViewModel
             }
             if (previous != null && previous != name)
             {
-                var seg = ProjectEditor.AddSegment(p, piece.Id, previous, name);
-                if (handle is { } h && Evaluated.Piece(piece.Id)?.Points.TryGetValue(previous, out var a) == true)
-                {
-                    var b = new Vec2(x, y);
-                    if (hitPoint != null && Evaluated.Piece(piece.Id)!.Points.TryGetValue(hitPoint, out var hb)) b = hb;
-                    // first handle: continue the previous edge's direction if it was a curve, otherwise ⅓ towards b
-                    var c1 = a + (b - a) / 3;
-                    var prevSeg = piece.Outline.Count >= 2 ? piece.Outline[^2] : null;
-                    if (prevSeg is { Kind: SegmentKind.Cubic, Control2: { } pc } && prevSeg.To == previous &&
-                        Evaluated.Piece(piece.Id)!.Points.TryGetValue(pc, out var pcv))
-                        c1 = a + (a - pcv).Normalized * (Vec2.Distance(a, b) / 3);
-                    var c2 = b - h;
-                    var n1 = ProjectEditor.NextPointName(piece, "h");
-                    ProjectEditor.SetPoint(p, piece.Id, n1, Fmt(c1.X), Fmt(c1.Y), construction: true);
-                    var n2 = ProjectEditor.NextPointName(piece, "h");
-                    ProjectEditor.SetPoint(p, piece.Id, n2, Fmt(c2.X), Fmt(c2.Y), construction: true);
-                    seg.Kind = SegmentKind.Cubic;
-                    seg.Control1 = n1;
-                    seg.Control2 = n2;
-                }
+                var at = ProjectEvaluator.EvaluatePoints(p, piece);
+                ProjectEditor.AddPenEdge(p, piece.Id, previous, name, PenDraft.Curve(at[previous], outgoing, at[name], incoming));
             }
             result = name;
         });
         if (result != null) SelectedPointName = result;
         return result;
     }
+
+    /// <summary>Backspace with the pen: takes back the last edge or point drawn. Returns the point the line ends at now.</summary>
+    public string? PenStepBack(Piece piece, string last, bool removePoint)
+    {
+        string? now = null;
+        Apply(p => now = ProjectEditor.StepBack(p, piece.Id, last, removePoint));
+        SelectedPointName = now;
+        return now;
+    }
+
+    /// <summary>The piece whose outline is being drawn and so may still be open; set by the canvas.</summary>
+    public string? DrawnPieceId
+    {
+        get => _drawnPieceId;
+        set
+        {
+            if (_drawnPieceId == value) return;
+            _drawnPieceId = value;
+            ListErrors();
+            ScheduleCheck();
+            foreach (var row in Pieces) row.Refresh();
+        }
+    }
+
+    /// <summary>The piece has an error; an outline that is still being drawn may be open.</summary>
+    internal bool IsBroken(EvaluatedPiece? piece) =>
+        piece is not { IsValid: true } && !(piece != null && piece.Source.Id == DrawnPieceId && piece.Errors.All(e => e.IsOpenOutline));
+
+    private string? _drawnPieceId;
+
+    private void ListErrors() =>
+        SyncStrings(Errors, Evaluated.Errors.Concat(Evaluated.Pieces.SelectMany(p => p.Errors.Where(e => !e.IsOpenOutline || p.Source.Id != DrawnPieceId))).Select(e => e.ToString()).ToList());
 
     /// <summary>The first point of an empty piece becomes its origin: the piece is moved to the click and the point is 0; 0.</summary>
     private static (double X, double Y) StartHere(Piece piece, double x, double y)

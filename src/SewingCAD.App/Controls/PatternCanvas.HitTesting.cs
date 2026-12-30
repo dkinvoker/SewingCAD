@@ -43,19 +43,88 @@ public sealed partial class PatternCanvas
         return best;
     }
 
-    private (Piece Piece, string Point)? HitPoint(Point screen)
+    private (Piece Piece, string Point)? HitPoint(Point screen, bool handles = true) =>
+        HitPoints(screen, handles) is [var nearest, ..] ? (Editor!.CurrentPiece!, nearest) : null;
+
+    /// <summary>Points of the selected piece under the pointer, the nearest first; of those in the same place a curve handle is last.</summary>
+    private List<string> HitPoints(Point screen, bool withHandles = true)
     {
-        if (Editor is not { CurrentEvaluated: { } piece }) return null;
+        if (Editor is not { CurrentEvaluated: { } piece }) return [];
         var off = Layout(piece.Source);
         var handles = ProjectEditor.CurveHandles(piece.Source);
-        foreach (var pp in piece.Source.Points.AsEnumerable().Reverse())
+        var found = new List<(string Name, double Away, bool Handle)>();
+        foreach (var pp in piece.Source.Points)
         {
-            if (pp.IsHidden || pp.IsConstruction && !Editor.ShowConstruction && !handles.Contains(pp.Name)) continue;
+            var handle = handles.Contains(pp.Name);
+            if (pp.IsHidden || (handle ? !withHandles : pp.IsConstruction && !Editor.ShowConstruction)) continue;
             if (!piece.Points.TryGetValue(pp.Name, out var v)) continue;
             var s = ToScreen(v + off);
-            if (Math.Abs(s.X - screen.X) <= 8 && Math.Abs(s.Y - screen.Y) <= 8) return (piece.Source, pp.Name);
+            if (Math.Abs(s.X - screen.X) <= 8 && Math.Abs(s.Y - screen.Y) <= 8) found.Add((pp.Name, Vector.Distance(s, screen), handle));
+        }
+        // closer than 3 px to each other they cannot be told apart by aiming
+        return found.OrderBy(f => f.Away + (f.Handle ? 3 : 0)).Select(f => f.Name).ToList();
+    }
+
+    /// <summary>The notch of the selected piece whose mark is under the pointer (its point may lie further inside).</summary>
+    private string? HitNotch(Point screen)
+    {
+        if (Editor is not { CurrentEvaluated: { } piece } ed) return null;
+        var w = ToWorld(screen) - Layout(piece.Source);
+        return piece.Source.Notches.Select(n => (Name: n, Mark: Notch(piece, n, ed.ShowSeamAllowance)))
+            .Where(n => n.Mark is var (from, to) && Away(w, [from, to]) <= 5 / _scale)
+            .OrderBy(n => Away(w, [n.Mark!.Value.From, n.Mark.Value.To])).FirstOrDefault().Name;
+    }
+
+    /// <summary>
+    /// A button, zip or other notion under the pointer; those of the selected piece win. With <paramref name="onlySpots"/> only small ones
+    /// and the ends of long ones: the rest of a zip lies on an edge that has to stay within reach.
+    /// </summary>
+    private (Accessory Notion, NotionPart Part, Vec2 At)? HitNotion(Point screen, bool onlySpots)
+    {
+        if (Editor is not { ShowAccessories: true } ed) return null;
+        var world = ToWorld(screen);
+        foreach (var acc in ed.Project.Accessories.AsEnumerable().Reverse().OrderByDescending(a => a.PieceId == ed.CurrentPiece?.Id))
+        {
+            if (ed.Project.FindPiece(acc.PieceId) is not { } piece) continue;
+            var w = world - Layout(piece);
+            if (IsLong(acc) && AccessoryGeometry.Line(ed.Project, acc) is var (a, b))
+            {
+                if (onlySpots && acc == ed.SelectedNotion)
+                    foreach (var (end, part) in new[] { (a, NotionPart.Start), (b, NotionPart.End) })
+                        if (Vec2.Distance(w, end) <= 8 / _scale) return (acc, part, end);
+                if (!onlySpots && Away(w, [a, b]) <= Math.Max(5 / _scale, (acc.Type == AccessoryTypes.Zipper ? 0.8 : acc.Size) / 2)) return (acc, NotionPart.Whole, a);
+                continue;
+            }
+            var flat = acc.Type is AccessoryTypes.Patch or AccessoryTypes.Label;
+            if (flat == onlySpots) continue;
+            var (halfWidth, halfHeight) = (acc.Size / 2, acc.Size / 2 * (acc.Type == AccessoryTypes.Label ? 0.4 : flat ? 0.7 : 1));
+            var least = 7 / _scale;
+            foreach (var at in AccessoryGeometry.Positions(ed.Project, acc))
+                if (Math.Abs(w.X - at.X) <= Math.Max(least, halfWidth) && Math.Abs(w.Y - at.Y) <= Math.Max(least, halfHeight)) return (acc, NotionPart.Whole, at);
         }
         return null;
+    }
+
+    private static bool IsLong(Accessory acc) => acc.Type is AccessoryTypes.Zipper or AccessoryTypes.Ribbon or AccessoryTypes.Fringe or AccessoryTypes.Lace or AccessoryTypes.Drawstring;
+
+    /// <summary>The line inside the selected piece under the pointer.</summary>
+    private Segment? HitLine(Point screen)
+    {
+        if (Editor?.CurrentEvaluated is not { } piece) return null;
+        var w = ToWorld(screen) - Layout(piece.Source);
+        return piece.InternalLines.Where(l => Away(w, l.Points) <= 6 / _scale).OrderBy(l => Away(w, l.Points)).FirstOrDefault()?.Source;
+    }
+
+    private static double Away(Vec2 p, IReadOnlyList<Vec2> line)
+    {
+        var best = double.MaxValue;
+        for (var i = 0; i + 1 < line.Count; i++)
+        {
+            var ab = line[i + 1] - line[i];
+            var l2 = Vec2.Dot(ab, ab);
+            best = Math.Min(best, Vec2.Distance(p, line[i] + ab * (l2 < 1e-12 ? 0 : Math.Clamp(Vec2.Dot(p - line[i], ab) / l2, 0, 1))));
+        }
+        return best;
     }
 
     private EvaluatedPiece? HitPiece(Point screen)

@@ -17,6 +17,13 @@ public sealed record SeamLengths(double A, double B, double Ease, bool Whole, st
     public double Tolerance => Math.Max(0.5, 0.01 * Math.Max(A, B));
 }
 
+/// <summary>An edge against what it is sewn to (cm). <see cref="Own"/> may be more than the edge: its seam can have several edges a side
+/// and be measured around the whole garment.</summary>
+public sealed record PartnerLength(string Partner, double Own, double Other, bool Fits)
+{
+    public double Difference => Own - Other;
+}
+
 /// <summary>Compares the sides of seams, counting fold halves, mirrored pairs and darts.</summary>
 public static class SeamCheck
 {
@@ -71,6 +78,20 @@ public static class SeamCheck
             }
         }
         return new SeamLengths(lenA, lenB, ease, whole);
+    }
+
+    /// <summary>What the other side of the seam of an edge measures; null when it is not sewn, or only to its mirror image.</summary>
+    public static PartnerLength? Partner(EvaluatedProject ev, string pieceId, int edge)
+    {
+        if (ev.Source.Seams.FirstOrDefault(s => !s.IsSelfSeam() && s.AllEdges().Contains((pieceId, edge))) is not { } seam) return null;
+        var m = Measure(ev, seam);
+        if (m.Error != null) return null;
+        var isA = seam.SideA().Contains((pieceId, edge));
+        var others = (isA ? seam.SideB() : seam.SideA()).Select(e => ev.Piece(e.Piece)?.Source).OfType<Piece>().Distinct().ToList();
+        // two edges of one piece: its name would say nothing
+        var name = others is [var only] && only.Id == pieceId && (isA ? seam.EdgeB : seam.EdgeA) is var i && i < only.Outline.Count
+            ? $"{only.Outline[i].From}–{only.Outline[i].To}" : string.Join(" + ", others.Select(o => o.Name));
+        return isA ? new PartnerLength(name, m.A, m.B, m.Ok) : new PartnerLength(name, m.B, m.A, m.Ok);
     }
 
     private enum Copies { One, Pair, Many }

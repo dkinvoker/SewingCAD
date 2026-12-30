@@ -17,6 +17,17 @@ public static partial class ProjectEditor
             .SelectMany(s => new[] { s.Control1, s.Control2 }).OfType<string>().ToHashSet();
 
     /// <summary>
+    /// The direction the points have to keep to: one end of the fold is among them and the other is not. Moved sideways it would
+    /// tilt the fold, and the opened piece would get a point or a gap in the middle. Null when they may go anywhere.
+    /// </summary>
+    public static Vec2? FoldSlide(Piece piece, IReadOnlyDictionary<string, Vec2> points, IReadOnlyCollection<string> names)
+    {
+        foreach (var fold in piece.Outline.Where(s => s.IsFold && s.Kind == SegmentKind.Line && names.Contains(s.From) != names.Contains(s.To)))
+            if (points.TryGetValue(fold.From, out var a) && points.TryGetValue(fold.To, out var b) && Vec2.Distance(a, b) > 1e-6) return (b - a).Normalized;
+        return null;
+    }
+
+    /// <summary>
     /// Moves points the way they are dragged on the canvas: the curve handles of a moved point go with it, and at a smooth
     /// joint the handle on the other side turns with the one that is moved unless <paramref name="breakHandles"/>.
     /// </summary>

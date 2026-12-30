@@ -43,23 +43,55 @@ public partial class EditorViewModel
         }
     }
 
+    /// <summary>The ends of the selected edges, first those of the one clicked last.</summary>
+    public IReadOnlyList<string> EdgePoints =>
+        SelectedEdge is not { } first ? [] : [.. new[] { first }.Concat(SelectedEdgeIndexes.Select(i => CurrentPiece!.Outline[i])).SelectMany(s => new[] { s.From, s.To }).Distinct()];
+
+    /// <summary>Arrow keys: like a drag, an end of the fold stays on its line.</summary>
+    private void Nudge(IReadOnlyCollection<string> names, double dx, double dy)
+    {
+        var piece = CurrentPiece!;
+        if (ProjectEditor.FoldSlide(piece, CurrentEvaluated!.Points, names) is { } along)
+        {
+            var way = dx * along.X + dy * along.Y;
+            (dx, dy) = (way * along.X, way * along.Y);
+            if (Math.Abs(way) < 1e-9)
+            {
+                Status = L["StaysOnFold"];
+                return;
+            }
+        }
+        DragPoints(piece, names, dx, dy);
+    }
+
     public void MoveSelectedEdge(double dx, double dy)
     {
-        if (SelectedEdge is { } edge) DragPoints(CurrentPiece!, [edge.From, edge.To], dx, dy);
+        if (SelectedEdge != null) Nudge(EdgePoints, dx, dy);
     }
 
     /// <summary>Takes the selected edge out; its neighbours meet in one point.</summary>
     public void RemoveSelectedEdge()
     {
         if (!HasSelectedEdge) return;
-        var (piece, edge) = (CurrentPiece!, SelectedEdgeIndex);
-        if (!Apply(p => ProjectEditor.RemoveEdge(p, piece.Id, edge))) return;
+        var (piece, edges) = (CurrentPiece!, SelectedEdgeIndexes.Select(i => CurrentPiece!.Outline[i]).ToList());
+        if (!Apply(p =>
+            {
+                foreach (var edge in edges)
+                    if (piece.Outline.IndexOf(edge) is >= 0 and var i) ProjectEditor.RemoveEdge(p, piece.Id, i);
+            })) return;
         SelectedEdgeIndex = -1;
         Status = L["EdgeRemoved"];
     }
 
     private void EdgeSelectionChanged()
     {
+        if (HasSelectedEdge) (SelectedNotion, SelectedLine, IsPieceSelected) = (null, null, false);
+        SyncEdgeGroup();
+        if (SelectedNotion is { } notion && !Project.Accessories.Contains(notion)) SelectedNotion = null;
+        if (SelectedLine is { } line && CurrentPiece?.InternalLines.Contains(line) != true) SelectedLine = null;
+        OnPropertyChanged(nameof(HasEdgeGroup));
+        OnPropertyChanged(nameof(HasSingleEdge));
+        OnPropertyChanged(nameof(EdgeGroupText));
         OnPropertyChanged(nameof(HasSelectedEdge));
         OnPropertyChanged(nameof(SelectedEdgeIsCurve));
         OnPropertyChanged(nameof(SelectedEdgeIsLine));

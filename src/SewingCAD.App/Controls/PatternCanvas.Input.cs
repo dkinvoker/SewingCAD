@@ -38,7 +38,10 @@ public sealed partial class PatternCanvas
         TakeModifiers(e.KeyModifiers);
 
         // Alt pans, except on a curve handle, where it moves the handle on its own
-        var pans = _altDown && !(ed is { Tool: EditorTool.Select, CurrentPiece: { } own } && HitPoint(pos) is { } handle && ProjectEditor.CurveHandles(own).Contains(handle.Point));
+        // or on an end of the fold, which then leaves its line
+        var pans = _altDown && !(ed is { Tool: EditorTool.Select, CurrentPiece: { } own } && HitPoint(pos) is { } handle
+            && (ProjectEditor.CurveHandles(own).Contains(handle.Point) || own.Outline.Any(s => s.IsFold && (s.From == handle.Point || s.To == handle.Point))));
+        _rightDown = props.IsRightButtonPressed;
         if (props.IsMiddleButtonPressed || props.IsRightButtonPressed || pans || _spaceDown)
         {
             _drag = DragMode.Pan;
@@ -51,19 +54,26 @@ public sealed partial class PatternCanvas
         {
             case EditorTool.Select:
             {
-                if (e.ClickCount == 2 && HitPoint(pos) == null && HitEdgeT(pos) is { Edge: >= 0 } split && ed.CurrentPiece is { } sp)
+                var several = _shiftDown || _ctrlDown;
+                if (e.ClickCount == 2 && !several && HitPoint(pos) == null && HitEdgeT(pos) is { Edge: >= 0 } split && ed.CurrentPiece is { } sp)
                 {
                     ed.SplitEdgeAt(sp, split.Edge, split.T);
                     break;
                 }
-                var several = _shiftDown || _ctrlDown;
                 if (several)
                 {
                     if (HitPoint(pos) is { } added) ed.TogglePoint(added.Point);
-                    else if (ed.CurrentPiece != null) _drag = DragMode.Marquee;
+                    else if (ed.CurrentPiece != null)
+                    {
+                        _drag = DragMode.Marquee;
+                        _shiftEdge = HitEdgeT(pos).Edge is var i and >= 0 ? ed.CurrentPiece.Outline.IndexOf(ed.CurrentEvaluated!.Edges[i].Source) : -1;
+                    }
                 }
-                else if (HitPoint(pos) is { } hp)
+                else if (HitPoints(pos) is { Count: > 0 } found)
                 {
+                    // the same place again: the point picked last can be dragged, a click goes on to the next one
+                    _pickNext = found.Count > 1 && _pickedAt is { } at && Vector.Distance(at, pos) <= DragThreshold && ed.SelectedPointName is { } picked && found.Contains(picked);
+                    var hp = (Piece: ed.CurrentPiece!, Point: _pickNext ? ed.SelectedPointName! : found[0]);
                     // a point of a selected group drags the whole group
                     if (ed.IsPointSelected(hp.Point)) ed.SetPrimaryPoint(hp.Point);
                     else ed.SelectedPointName = hp.Point;
@@ -71,19 +81,41 @@ public sealed partial class PatternCanvas
                     _dragPiece = hp.Piece;
                     _dragPoints = [hp.Point, .. ed.SelectedPoints.Where(n => n != hp.Point)];
                 }
+                else if (HitNotch(pos) is { } notch)
+                {
+                    ed.SelectedPointName = notch;
+                    _drag = DragMode.Point;
+                    _dragPiece = ed.CurrentPiece;
+                    _dragPoints = [notch];
+                }
+                else if (HitNotion(pos, onlySpots: true) is { } spot) PressNotion(ed, spot);
                 else if (HitEdgeT(pos).Edge is var edge and >= 0 && ed.CurrentEvaluated!.Edges[edge].Source is { } pressed)
                 {
                     ed.SelectedPointName = null;
-                    ed.SelectedEdgeIndex = ed.CurrentPiece!.Outline.IndexOf(pressed);
+                    // an edge of a selected group drags the whole group
+                    if (ed.IsEdgeSelected(pressed)) ed.SetPrimaryEdge(ed.CurrentPiece!.Outline.IndexOf(pressed));
+                    else ed.SelectOnlyEdge(ed.CurrentPiece!.Outline.IndexOf(pressed));
                     _drag = DragMode.Edge;
                     _dragPiece = ed.CurrentPiece;
-                    _dragPoints = [pressed.From, pressed.To];
+                    _dragPoints = [.. ed.EdgePoints];
+                }
+                else if (HitNotion(pos, onlySpots: false) is { } notion) PressNotion(ed, notion);
+                else if (HitLine(pos) is { } line)
+                {
+                    ed.SelectedLine = line;
+                    _dragPoints = [.. EditorViewModel.FreeEnds(ed.CurrentPiece!, line)];
+                    if (_dragPoints.Count == 0)
+                    {
+                        ed.Status = Loc.Instance["LineOnOutline"];
+                        break;
+                    }
+                    _drag = DragMode.Edge;
+                    _dragPiece = ed.CurrentPiece;
                 }
                 else if (HitPiece(pos) is { } piece)
                 {
                     if (piece.Source != ed.CurrentPiece) ed.SelectPiece(piece.Source);
-                    ed.SelectedPointName = null;
-                    ed.SelectedEdgeIndex = -1;
+                    ed.IsPieceSelected = true;
                     _drag = DragMode.Piece;
                     _dragPiece = piece.Source;
                 }
@@ -94,31 +126,26 @@ public sealed partial class PatternCanvas
             {
                 if (ed.CurrentPiece == null) ed.DrawNewPieceCommand.Execute(null);
                 if (ed.CurrentPiece is not { } piece) return;
-                var hit = HitPoint(pos);
-                var outline = piece.Outline;
-                var closed = outline.Count >= 2 && outline[^1].To == outline[0].From;
-                if (_pen.Previous == null && outline.Count > 0)
+                var hit = HitPoint(pos, handles: false);
+                if (_pen.Previous == null && ed.CurrentEvaluated is { IsOpen: true } unfinished) _pen.Resume(unfinished);
+                else if (_pen.Previous == null && piece.Outline.Count > 0)
                 {
-                    // an existing outline: clicking an edge inserts a point there
+                    // a finished outline: clicking an edge inserts a point there
+                    hit = HitPoint(pos);
                     var eh = hit == null ? HitEdgeT(pos) : (-1, 0.0);
                     if (eh.Item1 >= 0)
                     {
                         ed.SplitEdgeAt(piece, eh.Item1, eh.Item2);
                         break;
                     }
-                    if (closed)
-                    {
-                        if (hit is { } h0) ed.SelectedPointName = h0.Point;
-                        else ed.Status = Loc.Instance["HintPenClosed"];
-                        break;
-                    }
-                    // open outline: continue drawing from its end
-                    _pen.Previous = outline[^1].To;
-                    _pen.First = outline[0].From;
+                    if (hit is { } h0) ed.SelectedPointName = h0.Point;
+                    else ed.Status = Loc.Instance["HintPenClosed"];
+                    break;
                 }
                 _pen.Hit = _pen.Length == null ? hit?.Point : null;
                 _penWorld = _pen.Hit != null && ed.CurrentEvaluated!.Points.TryGetValue(_pen.Hit, out var hv) ? hv : PlaceFor(pos, fromPrevious: true).At;
                 _drag = DragMode.PenHandle;
+                UpdateDrag();
                 break;
             }
             case EditorTool.Point:
@@ -236,7 +263,12 @@ public sealed partial class PatternCanvas
     /// <summary>Works out where the things being dragged are now; also called when Shift or Ctrl goes down or up meanwhile.</summary>
     private void UpdateDrag()
     {
-        if (Editor is not { } ed || _drag is not (DragMode.Point or DragMode.Edge or DragMode.Piece or DragMode.Shape)) return;
+        if (Editor is not { } ed || _drag is not (DragMode.Point or DragMode.Edge or DragMode.Piece or DragMode.Shape or DragMode.Notion or DragMode.PenHandle)) return;
+        if (_drag == DragMode.PenHandle)
+        {
+            PullHandle();
+            return;
+        }
         if (!_dragStarted && Vector.Distance(_lastPointer, _dragStart) <= DragThreshold) return;
         _dragStarted = true;
         var moved = (_lastPointer - _dragStart) / _scale;
@@ -255,20 +287,24 @@ public sealed partial class PatternCanvas
                 ed.DraftShape(new Vec2(Math.Min(_shapeStart.X, _shapeStart.X + dx), Math.Min(_shapeStart.Y, _shapeStart.Y + dy)), Math.Abs(dx), Math.Abs(dy));
                 break;
             }
+            case DragMode.Notion when _notionDrag is { } notion:
+                notion.MoveTo(new Vec2(moved.X, moved.Y), SnapReach / _scale, GridStep, _shiftDown, _ctrlDown);
+                break;
             default:
                 if (_dragPiece == null || _dragPoints.Count == 0) break;
                 _pointDrag ??= new PointDrag(ed.Project, _dragPiece.Id, _dragPoints, _dragPoints[0]);
-                _pointDrag.MoveTo(new Vec2(moved.X, moved.Y), SnapReach / _scale, GridStep, _shiftDown, _ctrlDown);
+                _pointDrag.MoveTo(new Vec2(moved.X, moved.Y), SnapReach / _scale, GridStep, _shiftDown, _ctrlDown, offFold: _altDown);
                 if (_drag == DragMode.Point && _pointDrag.Place.At is var held)
                     ed.CursorPosition = string.Format(Loc.Instance.Culture, "{0}:  x {1:0.0#}   y {2:0.0#} cm", _pointDrag.Primary, held.X, held.Y);
                 break;
         }
     }
 
-    /// <summary>Esc during a drag: everything stays where it was. False when nothing is being dragged.</summary>
+    /// <summary>Esc or undo during a drag: everything stays where it was. False when nothing is being dragged.</summary>
     private bool CancelDrag()
     {
-        if (_drag is not (DragMode.Point or DragMode.Edge or DragMode.Piece or DragMode.PenHandle)) return false;
+        if (_drag is DragMode.None or DragMode.Pan) return false;
+        if (_drag == DragMode.Shape) Editor?.ClearShape();
         EndDrag();
         InvalidateVisual();
         return true;
@@ -282,6 +318,9 @@ public sealed partial class PatternCanvas
         _dragPiece = null;
         _dragPoints = [];
         _pointDrag = null;
+        _notionDrag = null;
+        _shiftEdge = -1;
+        _penIn = _penOut = null;
         _stroke.Clear();
     }
 
@@ -298,12 +337,14 @@ public sealed partial class PatternCanvas
     {
         base.OnPointerReleased(e);
         var ed = Editor;
-        if (_drag != DragMode.None && e.GetPosition(this) is var last && last != _lastPointer)
+        if (_drag != DragMode.None && e.GetPosition(this) is var last && (last != _lastPointer || _drag == DragMode.PenHandle))
         {
             _lastPointer = last;
             TakeModifiers(e.KeyModifiers);
             UpdateDrag();
         }
+        var (notionDrag, shiftEdge, penIn, penOut, menu) = (_notionDrag, _shiftEdge, _penIn, _penOut, _rightDown);
+        _rightDown = false;
         var (mode, started, pointDrag, dragPiece, dragPoints, delta) = (_drag, _dragStarted, _pointDrag, _dragPiece, _dragPoints, _dragDelta);
         var stroke = _stroke.ToList();
         EndDrag();
@@ -314,9 +355,27 @@ public sealed partial class PatternCanvas
             case DragMode.Point or DragMode.Edge when started && pointDrag != null && dragPiece != null:
                 if (pointDrag.Delta != default) ed.DragPoints(dragPiece, dragPoints, pointDrag.Delta.X, pointDrag.Delta.Y, _altDown);
                 break;
-            case DragMode.Point when dragPoints.Count > 1:
+            case DragMode.Pan when menu && ed.Tool == EditorTool.Select && Vector.Distance(e.GetPosition(this), _dragStart) <= DragThreshold:
+                ShowMenu(ed, _dragStart);
+                break;
+            case DragMode.Notion when notionDrag != null:
+                if (started && notionDrag.Delta != default) ed.MoveNotion(notionDrag.Notion, notionDrag.Delta.X, notionDrag.Delta.Y, notionDrag.Part);
+                ed.ShowNotionCard();
+                break;
+            case DragMode.Point when !started:
+            {
+                var picked = dragPoints[0];
+                if (_pickNext && HitPoints(_dragStart) is { Count: > 1 } here) picked = here[(here.IndexOf(picked) + 1) % here.Count];
+                _pickedAt = _dragStart;
                 ed.SelectedPointName = null; // a plain click on one point of the group selects only that point
-                ed.SelectedPointName = dragPoints[0];
+                ed.SelectedPointName = picked;
+                break;
+            }
+            case DragMode.Edge when !started && ed.HasEdgeGroup:
+                ed.SelectOnlyEdge(ed.SelectedEdgeIndex);
+                break;
+            case DragMode.Marquee when shiftEdge >= 0 && Vector.Distance(e.GetPosition(this), _dragStart) <= DragThreshold:
+                ed.ToggleEdge(shiftEdge);
                 break;
             case DragMode.Shape:
                 if (!started) ed.DraftShape(_shapeStart);
@@ -337,12 +396,8 @@ public sealed partial class PatternCanvas
                 ed.MovePiece(dragPiece, delta.X, delta.Y);
                 break;
             case DragMode.PenHandle when ed.CurrentPiece is { } piece:
-            {
-                var pos = e.GetPosition(this);
-                var dragged = Vector.Distance(pos, _dragStart) > DragThreshold;
-                PlacePenPoint(ed, piece, dragged ? PenDraft.Handle(_penWorld, ToWorld(pos) - Layout(piece), _shiftDown) : null);
+                PlacePenPoint(ed, piece, penIn, penOut);
                 break;
-            }
             case DragMode.Embroidery when ed.CurrentPiece is { } piece && stroke.Count > 1:
                 ed.AddEmbroideryStroke(piece, stroke.SelectMany(p => new[] { Math.Round(p.X, 2), Math.Round(p.Y, 2) }).ToList());
                 break;
@@ -350,10 +405,44 @@ public sealed partial class PatternCanvas
         InvalidateVisual();
     }
 
-    private void PlacePenPoint(EditorViewModel ed, Piece piece, Vec2? handle)
+    /// <summary>
+    /// The handles pulled out of the point under the pen: one each way, in a line. With Alt only the one for the next edge follows
+    /// the pointer, so the line gets a corner. The point that closes the outline arrives on the handle it was given at the start.
+    /// </summary>
+    private void PullHandle()
     {
-        var name = ed.PenClick(piece, _pen.Previous, _pen.Hit, _penWorld.X, _penWorld.Y, handle);
-        if (name != null && _pen.Placed(name)) ed.Status = Loc.Instance["PenClosed"];
+        if (Editor?.CurrentPiece is not { } piece) return;
+        _penOut = Vector.Distance(_lastPointer, _dragStart) > DragThreshold ? PenDraft.Handle(_penWorld, ToWorld(_lastPointer) - Layout(piece), _shiftDown) : null;
+        if (!_altDown) _penIn = (_penOut ?? (_pen.Closes ? _pen.FirstOutgoing : null)) * -1;
+    }
+
+    private void PlacePenPoint(EditorViewModel ed, Piece piece, Vec2? incoming, Vec2? outgoing)
+    {
+        var name = ed.PenClick(piece, _pen.Previous, _pen.Hit, _penWorld.X, _penWorld.Y, _pen.Outgoing, incoming);
+        if (name == null) return;
+        if (_pen.Placed(name, outgoing)) ed.Status = Loc.Instance["PenClosed"];
+        ed.DrawnPieceId = _pen.Previous != null ? piece.Id : null;
+    }
+
+    /// <summary>Backspace or Delete with the pen: the last point goes away with the edge that leads to it.</summary>
+    private bool PenStepBack(EditorViewModel ed)
+    {
+        if (ed is not { Tool: EditorTool.Pen, CurrentPiece: { } piece } || _pen.Previous is not { } last) return false;
+        _steppingBack = true; // the point the pen stands on is about to disappear
+        var line = ed.PenStepBack(piece, last, _pen.LastIsNew);
+        _steppingBack = false;
+        if (!_pen.SteppedBack(line) && line != null && ed.CurrentEvaluated is { } now) _pen.Resume(now);
+        ed.DrawnPieceId = _pen.Previous != null ? piece.Id : null;
+        InvalidateVisual();
+        return true;
+    }
+
+    private void PressNotion(EditorViewModel ed, (Accessory Notion, NotionPart Part, Vec2 At) hit)
+    {
+        if (hit.Notion.PieceId != ed.CurrentPiece?.Id && ed.Project.FindPiece(hit.Notion.PieceId) is { } owner) ed.SelectPiece(owner);
+        ed.SelectedNotion = hit.Notion;
+        _drag = DragMode.Notion;
+        _notionDrag = new NotionDrag(ed.Project, hit.Notion, hit.Part, hit.At);
     }
 
     /// <summary>Enter after typing a length: the edge gets it in the direction of the pointer.</summary>
@@ -362,7 +451,7 @@ public sealed partial class PatternCanvas
         if (_pen.Length == null || ed.CurrentPiece is not { } piece || ed.CurrentEvaluated?.Points.TryGetValue(_pen.Previous ?? "", out var from) != true) return false;
         _pen.Hit = null;
         _penWorld = PlaceFor(_hover ?? ToScreen(from + Layout(piece)) + new Point(100, 0), fromPrevious: true).At;
-        PlacePenPoint(ed, piece, null);
+        PlacePenPoint(ed, piece, null, null);
         InvalidateVisual();
         return true;
     }
@@ -451,6 +540,19 @@ public sealed partial class PatternCanvas
             case Key.R when modifiers == KeyModifiers.None:
                 ed.Tool = EditorTool.Shape;
                 return true;
+            case Key.C when modifiers == KeyModifiers.Control && ed.CurrentPiece != null:
+                ed.CopyPieceCommand.Execute(null);
+                return true;
+            case Key.V when modifiers == KeyModifiers.Control && ed.CanPastePiece:
+                ed.Tool = EditorTool.Select;
+                ed.PastePieceCommand.Execute(null);
+                return true;
+            case Key.D when modifiers == KeyModifiers.Control && ed.CurrentPiece != null:
+                ed.Tool = EditorTool.Select;
+                ed.DuplicatePieceCommand.Execute(null);
+                return true;
+            case Key.Delete or Key.Back when ed.Tool == EditorTool.Pen && _pen.Typed == "" && (key == Key.Back || ed.SelectedPointName == _pen.Previous) && PenStepBack(ed):
+                return true;
             case Key.Delete when ed.PickedDart != null:
                 ed.RemovePickedDart();
                 return true;
@@ -467,8 +569,7 @@ public sealed partial class PatternCanvas
                 InvalidateVisual();
                 return true;
             case Key.Escape when ed.Tool == EditorTool.Select:
-                ed.SelectedPointName = null;
-                ed.SelectedEdgeIndex = -1;
+                ed.ClearSelection();
                 return true;
             case Key.Escape when ed.Tool == EditorTool.Pen && _pen.Previous != null:
                 ResetTool();
@@ -479,19 +580,13 @@ public sealed partial class PatternCanvas
                 ed.Tool = EditorTool.Select;
                 InvalidateVisual();
                 return true;
-            case Key.Delete when ed.SelectedPointName != null && ed.CurrentPiece != null:
-                ed.RemoveSelectedPoints();
-                return true;
-            case Key.Delete when ed.Tool == EditorTool.Select && ed.HasSelectedEdge:
-                ed.RemoveSelectedEdge();
-                return true;
-            case Key.Left or Key.Right or Key.Up or Key.Down when (ed.SelectedPointName != null || ed.HasSelectedEdge) && ed.CurrentPiece != null:
+            case Key.Delete when ed.SelectedPointName != null || ed.Tool == EditorTool.Select:
+                return ed.RemoveSelection();
+            case Key.Left or Key.Right or Key.Up or Key.Down:
             {
                 var step = modifiers.HasFlag(KeyModifiers.Shift) ? 1 : 0.1;
                 var (dx, dy) = key switch { Key.Left => (-step, 0.0), Key.Right => (step, 0.0), Key.Up => (0.0, -step), _ => (0.0, step) };
-                if (ed.SelectedPointName != null) ed.MoveSelectedPoints(dx, dy);
-                else ed.MoveSelectedEdge(dx, dy);
-                return true;
+                return ed.MoveSelection(dx, dy);
             }
             case Key.F:
                 ZoomToFit();
@@ -523,6 +618,7 @@ public sealed partial class PatternCanvas
     {
         _lineStart = null;
         _pen.Reset();
+        if (Editor != null) Editor.DrawnPieceId = null;
         if (Editor?.Tool != EditorTool.Measure) _measureStart = _measureEnd = null;
         _hoverSeamEdge = null;
     }

@@ -11,6 +11,8 @@ public sealed record EvaluationError(string Location, string Message)
     public string? Key { get; init; }
     /// <summary>The name that is not a measurement, variable or point, when that is the reason.</summary>
     public string? UnknownName { get; init; }
+    /// <summary>The outline is not closed yet: nothing to complain about while it is being drawn.</summary>
+    public bool IsOpenOutline { get; init; }
 
     public override string ToString() => $"{Location}: {Message}";
 }
@@ -48,6 +50,8 @@ public sealed class EvaluatedPiece
     public bool AllowancesOverlap { get; set; }
     /// <summary>A slit narrower than its two allowances: the cutting line runs along its middle, there is no allowance to turn.</summary>
     public bool SlitWithoutAllowance { get; set; }
+    /// <summary>The edges do not form a closed loop (yet); <see cref="SeamLine"/> joins the ends with a line that is not there.</summary>
+    public bool IsOpen { get; set; }
     /// <summary>What is wrong in this piece itself.</summary>
     public List<EvaluationError> Errors { get; } = [];
     /// <summary>Formulas that fail only because they use a value listed as an error elsewhere.</summary>
@@ -215,8 +219,9 @@ public static class ProjectEvaluator
             var b = piece.Outline[(i + 1) % piece.Outline.Count];
             if (a.To != b.From)
             {
+                ev.IsOpen = true;
                 ev.Errors.Add(new EvaluationError(CoreText.F("{0} outline", piece.Name),
-                    CoreText.F("Edge {0} ends at '{1}' but the next edge starts at '{2}' (outline must be a closed loop)", i + 1, a.To, b.From)));
+                    CoreText.F("Edge {0} ends at '{1}' but the next edge starts at '{2}' (outline must be a closed loop)", i + 1, a.To, b.From)) { IsOpenOutline = true });
                 break;
             }
         }

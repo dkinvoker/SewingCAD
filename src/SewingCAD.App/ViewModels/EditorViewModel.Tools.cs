@@ -71,7 +71,7 @@ public partial class EditorViewModel
         if (CurrentPiece is not { } piece || _selectedPoints.Count == 0) return;
         var names = _selectedPoints.ToList();
         if (SelectedPointName is { } primary && names.Remove(primary)) names.Insert(0, primary);
-        DragPoints(piece, names, dx, dy);
+        Nudge(names, dx, dy);
     }
 
     public void RemoveSelectedPoints()
