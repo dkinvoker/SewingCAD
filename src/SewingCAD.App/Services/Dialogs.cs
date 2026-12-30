@@ -37,7 +37,7 @@ public sealed class AvaloniaDialogs : IDialogs
             AllowMultiple = false,
             FileTypeFilter = [new FilePickerFileType("SewingCAD") { Patterns = ["*.swcad"] }],
         });
-        return files.Count > 0 ? files[0].TryGetLocalPath() : null;
+        return await LocalPath(files.FirstOrDefault());
     }
 
     public async Task<string?> SaveFileAsync(string title, string suggestedName, string extension, string filterName)
@@ -50,7 +50,16 @@ public sealed class AvaloniaDialogs : IDialogs
             DefaultExtension = extension.TrimStart('.'),
             FileTypeChoices = [new FilePickerFileType(filterName) { Patterns = ["*" + extension] }],
         });
-        return file?.TryGetLocalPath();
+        return await LocalPath(file);
+    }
+
+    /// <summary>A phone or a cloud without a folder on this computer gives files that have no path: said, not taken for "cancel".</summary>
+    private async Task<string?> LocalPath(IStorageItem? file)
+    {
+        if (file == null) return null;
+        var path = file.TryGetLocalPath();
+        if (path == null) await ShowErrorAsync(Localization.Loc.T("NoLocalPath"), file.Path.ToString());
+        return path;
     }
 
     public async Task<bool?> AskSaveChangesAsync(string documentName)
@@ -91,7 +100,7 @@ public sealed class AvaloniaDialogs : IDialogs
             AllowMultiple = false,
             FileTypeFilter = [FilePickerFileTypes.ImageAll],
         });
-        return files.Count > 0 ? files[0].TryGetLocalPath() : null;
+        return await LocalPath(files.FirstOrDefault());
     }
 }
 

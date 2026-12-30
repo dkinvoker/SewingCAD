@@ -34,14 +34,36 @@ public static class ProjectSerializer
         var project = JsonSerializer.Deserialize(json, SewingJsonContext.Default.Project)
                       ?? throw new InvalidDataException(Localization.CoreText.T("Empty project file"));
         if (project.FormatVersion > Project.CurrentFormatVersion)
-            throw new InvalidDataException(
-                $"This project was created by a newer SewingCAD (format {project.FormatVersion}). Please update the application.");
+            throw new InvalidDataException(Localization.CoreText.F("This project was created by a newer SewingCAD (format {0}). Please update the application.", project.FormatVersion));
         project.FormatVersion = Project.CurrentFormatVersion;
         ProjectNormalizer.Normalize(project);
         return project;
     }
 
-    public static Project Load(string path) => Deserialize(File.ReadAllText(path));
+    public static Project Load(string path)
+    {
+        var text = File.ReadAllText(path);
+        // any other JSON file would open as an empty project, and saving would destroy it
+        if (text.TrimStart().StartsWith('{') && !text.Contains("\"formatVersion\"", StringComparison.OrdinalIgnoreCase) && !text.Contains("\"pieces\"", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException(Localization.CoreText.T("This is not a SewingCAD project"));
+        return Deserialize(text);
+    }
+
+    /// <summary>The id of the project in a file; null when it has none or cannot be read.</summary>
+    public static string? ReadId(string path)
+    {
+        try
+        {
+            if (!File.Exists(path)) return null;
+            using var json = JsonDocument.Parse(File.ReadAllText(path), new JsonDocumentOptions { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true });
+            return json.RootElement.ValueKind == JsonValueKind.Object && json.RootElement.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.String
+                && id.GetString() is { Length: > 0 } text ? text : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+        {
+            return null;
+        }
+    }
 
     /// <summary>Saves atomically (write to temp file then replace).</summary>
     public static void Save(Project project, string path)

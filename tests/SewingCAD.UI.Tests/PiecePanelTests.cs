@@ -75,7 +75,7 @@ public class PiecePanelTests
     }
 
     [AvaloniaFact]
-    public void TheCanvasStaysWhereItIsWhenSomethingIsSelected()
+    public async Task TheCanvasStaysWhereItIsWhenSomethingIsSelected()
     {
         var (window, ed) = OpenPiece("mens-shirt", "front");
         var canvas = Find<PatternCanvas>(window, "Canvas");
@@ -85,6 +85,12 @@ public class PiecePanelTests
         Assert.Equal(idle, Place());
         ed.SelectedEdgeIndex = -1;
         ed.SelectedPointName = "SH";
+        Assert.Equal(idle, Place());
+        // nor when the check in the background is done, at whatever moment, and puts its buttons in the status line
+        ed.HasFitReport = false; // it may have come already
+        idle = Place();
+        await ed.CheckPatternAsync();
+        Assert.True(ed.HasFitReport);
         Assert.Equal(idle, Place());
         Close(window, ed);
     }

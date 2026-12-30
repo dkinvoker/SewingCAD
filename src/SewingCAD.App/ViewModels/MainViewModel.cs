@@ -27,6 +27,7 @@ public sealed partial class MainViewModel : ViewModelBase
         Start = new StartViewModel(this);
         Start.Refresh();
         if (People.DamagedCopy is { } copy) Start.Error = Loc.Instance.Format("PeopleDamaged", copy);
+        else if (People.Unreadable is { } problem) Start.Error = Loc.Instance.Format("PeopleUnreadable", FileProblems.Reading(problem));
         _content = Start;
         Updates = new UpdateService();
         _recoveryTimer = new Avalonia.Threading.DispatcherTimer(TimeSpan.FromSeconds(60), Avalonia.Threading.DispatcherPriority.Background,
@@ -43,10 +44,18 @@ public sealed partial class MainViewModel : ViewModelBase
     public VersionHistory History { get; }
 
     /// <summary>Writes a recovery copy of the open project when it has unsaved changes.</summary>
-    public void WriteRecovery()
+    /// <returns>False when there is nothing to keep or it could not be written.</returns>
+    public bool WriteRecovery()
     {
-        if (Editor is { IsDirty: true } e) Recovery.Write(e.RecoveryId, e.Project, e.FilePath);
+        if (Editor is not { IsDirty: true } e) return false;
+        var written = Recovery.Write(e.RecoveryId, e.Project, e.FilePath);
+        // said once, not every minute
+        if (!written && !_recoveryFailed) e.ShowError(Loc.T("RecoveryNotWritten"));
+        _recoveryFailed = !written;
+        return written;
     }
+
+    private bool _recoveryFailed;
 
     private bool _showingError;
 
@@ -78,8 +87,7 @@ public sealed partial class MainViewModel : ViewModelBase
     {
         try
         {
-            WriteRecovery();
-            return Editor is { IsDirty: true };
+            return WriteRecovery();
         }
         catch (Exception)
         {
@@ -305,10 +313,24 @@ public sealed partial class MainViewModel : ViewModelBase
         }
         catch (Exception ex) when (ex is not OutOfMemoryException) // whatever is wrong with the file, the app stays usable
         {
-            StatusMessage = Loc.Instance.Format("ErrorOpening", Path.GetFileName(path), ex.Message);
-            Start.Error = StatusMessage;
+            ReportProblem(FileProblems.Opening(path, ex));
             return false;
         }
+    }
+
+    /// <summary>Shows a problem where the user is looking: on the start page or in the status line of the editor.</summary>
+    public void ReportProblem(string message)
+    {
+        StatusMessage = message;
+        if (Editor is { } editor) editor.ShowError(message);
+        else Start.Error = message;
+    }
+
+    /// <summary>A file dropped on the window.</summary>
+    public async Task DropFile(string path)
+    {
+        if (!path.EndsWith(Project.FileExtension, StringComparison.OrdinalIgnoreCase)) ReportProblem(Loc.Instance.Format("DropNotProject", Path.GetFileName(path)));
+        else if (await ConfirmLeaveEditorAsync()) OpenFile(path);
     }
 
     /// <summary>A sample straight in the step-by-step view ("Szyję to" on its card).</summary>
@@ -348,9 +370,9 @@ public sealed partial class MainViewModel : ViewModelBase
             Recovery.Delete(item);
             WriteRecovery();
         }
-        catch (Exception ex) when (ex is IOException or InvalidDataException or System.Text.Json.JsonException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            Start.Error = Loc.Instance.Format("ErrorOpening", item.Name, ex.Message);
+            ReportProblem(Loc.Instance.Format("ErrorOpening", item.Name, FileProblems.Reading(ex)));
         }
     }
 

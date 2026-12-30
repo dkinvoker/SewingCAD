@@ -1035,7 +1035,8 @@
 
     <!-- ======================= status bar ======================= -->
     <Border Grid.Row="2" Classes="panel" BorderThickness="0,1,0,0" Padding="10,4">
-      <DockPanel>
+      <!-- as high as its buttons: they come when the check in the background is done, and must not move the drawing -->
+      <DockPanel Name="StatusRow" MinHeight="30">
         <Button DockPanel.Dock="Right" Classes="link" Name="IssuesButton" Content="{Binding IssueSummary}" Foreground="{DynamicResource ErrorBrush}" IsVisible="{Binding HasIssues}">
           <Button.Flyout>
             <Flyout Placement="TopEdgeAlignedRight">

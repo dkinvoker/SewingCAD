@@ -21,7 +21,8 @@ dla agentów AI. Chcesz po prostu uszyć któryś wzór? Wybierz go i rozmiar (l
 *Odnaleziona niezapisana praca* – kopia robiona co minutę – z przyciskami *Przywróć* i *Odrzuć*.
 
 **Historia** (zegar na pasku edytora) pokazuje 20 ostatnich zapisów projektu z miniaturą i godziną. *Przywróć* wczytuje
-wybraną wersję, a Ctrl+Z wraca do tej sprzed przywrócenia. Wersje leżą na tym komputerze, nie w pliku projektu.
+wybraną wersję, a Ctrl+Z wraca do tej sprzed przywrócenia. Wersje leżą na tym komputerze, nie w pliku projektu. Zostają przy
+projekcie także po zmianie nazwy lub przeniesieniu pliku, a kopia zrobiona przez *Zapisz jako…* dostaje też wersje oryginału.
 
 ### Moje wymiary
 

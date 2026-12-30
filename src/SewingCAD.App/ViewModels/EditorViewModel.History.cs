@@ -3,6 +3,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SewingCAD.App.Localization;
+using SewingCAD.App.Services;
 using SewingCAD.Core.Evaluation;
 using SewingCAD.Core.Geometry;
 using SewingCAD.Core.IO;
@@ -14,21 +15,25 @@ namespace SewingCAD.App.ViewModels;
 public partial class EditorViewModel
 {
     private string? _lastKeptText;
+    /// <summary>The id of the project in its file. Undo, and versions without it, do not change it.</summary>
+    private string? _projectId;
 
     public ObservableCollection<VersionRow> Versions { get; } = [];
     [ObservableProperty] private bool _hasNoVersions = true;
 
     /// <summary>What saving is about to replace goes into the history, unless it is there already (made by an agent, on another computer, by an older SewingCAD).</summary>
-    private void KeepReplacedVersion(string path)
+    /// <returns>False when it should have been kept and could not.</returns>
+    private bool KeepReplacedVersion(string path, string id)
     {
         try
         {
-            if (!File.Exists(path) || File.ReadAllText(path) is not { } text || text == _lastKeptText) return;
-            Main.History.Add(path, ProjectSerializer.Deserialize(text), File.GetLastWriteTimeUtc(path));
+            if (!File.Exists(path) || File.ReadAllText(path) is not { } text || text == _lastKeptText) return true;
+            return Main.History.Add(path, ProjectSerializer.Deserialize(text), File.GetLastWriteTimeUtc(path), id);
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
             // not a project, or not readable: nothing to keep
+            return true;
         }
     }
 
@@ -42,7 +47,7 @@ public partial class EditorViewModel
         CommitPendingEdits();
         Versions.Clear();
         if (FilePath != null)
-            foreach (var version in Main.History.List(FilePath)) Versions.Add(new VersionRow(this, version));
+            foreach (var version in Main.History.List(FilePath, _projectId)) Versions.Add(new VersionRow(this, version));
         HasNoVersions = Versions.Count == 0;
     }
 
@@ -55,7 +60,7 @@ public partial class EditorViewModel
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            ShowError(Loc.Instance.Format("VersionDamaged", row.Time, ex.Message));
+            ShowError(Loc.Instance.Format("VersionDamaged", row.Time, FileProblems.Reading(ex)));
             return;
         }
         ReplaceProject(project, markDirty: true);

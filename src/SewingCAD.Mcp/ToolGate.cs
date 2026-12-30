@@ -49,7 +49,8 @@ public static class ToolGate
             {
                 Lock.Release();
             }
-            if (note != null) result.Content = [.. result.Content, new TextContentBlock { Text = note }];
+            foreach (var text in new[] { note, session.TakeHistoryNote() })
+                if (text != null) result.Content = [.. result.Content, new TextContentBlock { Text = text }];
             return result;
         };
 

@@ -54,8 +54,8 @@ public sealed class Recovery(string directory)
     private string ProjectFile(string id) => Path.Combine(Directory, id + Project.FileExtension);
     private string InfoFile(string id) => Path.Combine(Directory, id + ".info");
 
-    /// <summary>Writes the recovery copy of a project (best effort).</summary>
-    public void Write(string id, Project project, string? originalPath)
+    /// <summary>Writes the recovery copy of a project; false when that is not possible.</summary>
+    public bool Write(string id, Project project, string? originalPath)
     {
         try
         {
@@ -63,10 +63,11 @@ public sealed class Recovery(string directory)
             Hold(id);
             ProjectSerializer.Save(project, ProjectFile(id));
             File.WriteAllLines(InfoFile(id), [originalPath ?? "", project.Name]);
+            return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // recovery is best effort
+            return false;
         }
     }
 
@@ -86,8 +87,7 @@ public sealed class Recovery(string directory)
     public List<RecoveredProject> List()
     {
         var result = new List<RecoveredProject>();
-        if (!System.IO.Directory.Exists(Directory)) return result;
-        foreach (var file in System.IO.Directory.GetFiles(Directory, "*" + Project.FileExtension))
+        foreach (var file in Files())
         {
             if (InUseElsewhere(Path.GetFileNameWithoutExtension(file))) continue;
             try
@@ -98,12 +98,24 @@ public sealed class Recovery(string directory)
                 var name = lines.Length > 1 ? lines[1] : Path.GetFileNameWithoutExtension(file);
                 result.Add(new RecoveredProject(file, name, original, File.GetLastWriteTime(file)));
             }
-            catch (IOException)
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 // skip unreadable entries
             }
         }
         return result.OrderByDescending(r => r.SavedAt).ToList();
+    }
+
+    private string[] Files()
+    {
+        try
+        {
+            return System.IO.Directory.Exists(Directory) ? System.IO.Directory.GetFiles(Directory, "*" + Project.FileExtension) : [];
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return []; // the app must start all the same
+        }
     }
 
     private static void TryDelete(string path)

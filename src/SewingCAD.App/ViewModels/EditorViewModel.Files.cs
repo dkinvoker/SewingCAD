@@ -54,12 +54,7 @@ public partial class EditorViewModel
     }
 
     /// <summary>Why a file could not be written, in words that say what to do.</summary>
-    private static string FileProblem(string path, Exception ex) => ex switch
-    {
-        SafeFile.LockedException => Loc.Instance.Format("FileLocked", Path.GetFileName(path)),
-        UnauthorizedAccessException => Loc.Instance.Format("FileNoAccess", path),
-        _ => Loc.Instance.Format("FileNotWritten", Path.GetFileName(path), ex.Message),
-    };
+    private static string FileProblem(string path, Exception ex) => FileProblems.Writing(path, ex);
 
     /// <summary>Writes an export through a temporary file; problems end up in the status line, never in a crash.</summary>
     private bool TryExport(string path, Action<string> write)

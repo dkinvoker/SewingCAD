@@ -1,3 +1,4 @@
+using SewingCAD.App.Localization;
 using SkiaSharp;
 
 namespace SewingCAD.App.Services;
@@ -9,7 +10,7 @@ public static class ImageImport
 
     public static byte[] Prepare(byte[] file, int maxSide = MaxSide)
     {
-        using var stored = SKBitmap.Decode(file) ?? throw new InvalidDataException("Unsupported image");
+        using var stored = Decode(file) ?? throw new InvalidDataException(Loc.T(file.Length == 0 ? "PictureEmpty" : "NotAPicture"));
         using var original = Upright(stored, file);
         var scale = Math.Min(1.0, (double)maxSide / Math.Max(original.Width, original.Height));
         var w = Math.Max(1, (int)Math.Round(original.Width * scale));
@@ -23,6 +24,13 @@ public static class ImageImport
         using var snapshot = surface.Snapshot();
         using var jpeg = snapshot.Encode(SKEncodedImageFormat.Jpeg, 88);
         return jpeg.ToArray();
+    }
+
+    /// <summary>Null when the file is no picture, is empty or of a kind that is not known (SKBitmap.Decode(byte[]) throws then).</summary>
+    private static SKBitmap? Decode(byte[] file)
+    {
+        using var codec = SKCodec.Create(new MemoryStream(file));
+        return codec == null ? null : SKBitmap.Decode(codec);
     }
 
     /// <summary>Phones store a photo as the sensor saw it, with a note which way is up.</summary>

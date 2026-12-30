@@ -238,7 +238,7 @@ public static class InstructionDraft
             bool Has(IEnumerable<InstructionStep> of, string role) => of.Any(s => s.Role == role && s.Pieces.Contains(x.PieceId));
             if (x.Type == AccessoryTypes.Zipper && (Has(written, StepRoles.Zip) || Has(written, StepRoles.Fly))) return true;
             if (x.Type == AccessoryTypes.Button && p.FindPiece(x.PieceId)!.Placement.Region == "waistband" && (Has(written, StepRoles.Waistband) || Has(steps, StepRoles.Waistband))) return true;
-            return x.Name.Length > 0 && Mentions(x.Name) || written.Any(s => s.Role == null) && Mentions(Stem(x.Type, pl));
+            return x.Name.Length > 0 && Mentions(x.Name) || written.Any(s => s.Role == null) && Mentions([Stem(x.Type, pl), .. NameStems(x.Name, pl)]);
         }
 
         // the step of the waistband assistant suits every folded band sewn round a waist
@@ -301,6 +301,24 @@ public static class InstructionDraft
     private static bool NamesInterfacing(string name) =>
         name.Contains("flizelin", StringComparison.OrdinalIgnoreCase) || name.Contains("interfacing", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// How a text may speak of a notion called this: without the number of the second one ("Waist tie 2"), and by its main word
+    /// in another form ("Pasek na szyję": "paski", "Neck strap": "straps").
+    /// </summary>
+    private static string[] NameStems(string name, bool pl)
+    {
+        var plain = name.TrimEnd(' ', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
+        if (plain.Length < 4) return [];
+        // Polish begins with the main word, English ends with it, before "for", "on" or a dash
+        var words = plain.Split(' ', StringSplitOptions.RemoveEmptyEntries).TakeWhile(w => w is not ("for" or "on" or "of" or "with" or "–" or "-")).Where(w => w.All(char.IsLetter)).ToList();
+        var main = pl ? words.FirstOrDefault() : words.LastOrDefault();
+        if (main == null) return [plain];
+        var stem = main.TrimEnd(pl ? ['a', 'e', 'i', 'o', 'u', 'y'] : ['s']);
+        // the "e" of "pasek" is not in "paski"
+        string[] forms = pl && stem.EndsWith("ek", StringComparison.Ordinal) ? [stem, stem[..^2] + "k"] : [stem];
+        return [plain, .. forms.Where(f => f.Length >= 4)];
+    }
+
     /// <summary>The part of the word that all its forms share.</summary>
     private static string Stem(string type, bool pl) => type switch
     {
@@ -313,6 +331,7 @@ public static class InstructionDraft
         AccessoryTypes.Drawstring => pl ? "sznur" : "string",
         AccessoryTypes.Lace => pl ? "koron" : "lace",
         AccessoryTypes.Label => pl ? "metk" : "label",
+        AccessoryTypes.Elastic => pl ? "gum" : "elastic",
         _ => Notion(type, pl),
     };
 

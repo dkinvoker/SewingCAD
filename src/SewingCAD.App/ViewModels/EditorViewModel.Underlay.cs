@@ -118,7 +118,7 @@ public partial class EditorViewModel
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
-            ShowError(Loc.Instance.Format("ImageImportFailed", ex.Message));
+            ShowError(Loc.Instance.Format("ImageImportFailed", FileProblems.Reading(ex)));
             return false;
         }
         var drawn = Evaluated.Pieces.Where(p => p.Points.Count > 0).SelectMany(p => p.Points.Values.Select(v => v + new Vec2(p.Source.LayoutX, p.Source.LayoutY))).ToList();
