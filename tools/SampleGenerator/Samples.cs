@@ -36,7 +36,7 @@ public static partial class Samples
         return p;
     }
 
-    [GeneratedRegex("^pc[0-9a-f]{6}$")]
+    [GeneratedRegex("^p[0-9a-f]{7}$")]
     private static partial Regex RandomId();
 
     /// <summary>All sample projects: 16 menswear, 7 womenswear, 3 kids, 3 accessories.</summary>
