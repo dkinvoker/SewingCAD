@@ -852,6 +852,47 @@ public class UiTests
         window.Close();
     }
 
+    [AvaloniaFact]
+    public void AZipOpensTheFoldAndTheWaistbandFollowsIt()
+    {
+        var (window, vm, _) = Open("pl");
+        vm.OpenSample("womens-half-circle-skirt");
+        var ed = vm.Editor!;
+        ProjectEditor.RemovePiece(ed.Project, "waistband");
+        ed.Project.Accessories.Clear();
+        void Select(string piece, string from)
+        {
+            ed.SelectedPiece = ed.Pieces.Single(p => p.Model.Id == piece);
+            ed.SelectedEdgeIndex = ed.CurrentPiece!.Outline.FindIndex(s => s.From == from);
+            Dispatcher.UIThread.RunJobs();
+        }
+        bool Shows(string name) => Find<Button>(window, name).IsEffectivelyVisible;
+        // the waist of a circle skirt falls as far as it runs across, and is the waist all the same
+        Select("back", "W0");
+        Assert.True(Shows("WaistbandButton"));
+        Assert.False(Shows("ZipButton"));
+        Select("back", "HM");
+        Assert.False(Shows("WaistbandButton") || Shows("ZipButton"));
+        Select("back", "C0");
+        Assert.True(Shows("ZipButton"));
+        Find<Button>(window, "ZipButton").Flyout!.ShowAt(Find<Button>(window, "ZipButton"));
+        ScreenshotTo(window, "zip");
+        Find<Button>(window, "ZipButton").Flyout!.Hide();
+        var steps = ed.Project.Instructions.Count;
+        ed.MakeZipCommand.Execute(null);
+        Assert.False(ed.StatusIsError, ed.Status);
+        Assert.False(ed.Project.FindPiece("back")!.CutOnFold);
+        Assert.Equal(steps + 1, ed.Project.Instructions.Count);
+        Select("back", "W0");
+        Assert.Equal((int)WaistbandOpening.Back, ed.WaistbandOpeningIndex);
+        ed.WaistbandOpeningIndex = (int)WaistbandOpening.Front;
+        ed.MakeWaistbandCommand.Execute(null);
+        Assert.False(ed.StatusIsError, ed.Status);
+        Assert.Contains("a zamek jest na środku tyłu", ed.Status);
+        ed.IsDirty = false;
+        window.Close();
+    }
+
     /// <summary>Saves the window when SEWINGCAD_ASSISTANT_SHOTS names a folder.</summary>
     private static void ScreenshotTo(Window window, string name)
     {

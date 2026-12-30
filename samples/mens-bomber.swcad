@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 4,
   "summary": "Bomberka z satyny z pr\u0105\u017Ckowanymi \u015Bci\u0105gaczami, zamkiem b\u0142yskawicznym i naszywk\u0105 na r\u0119kawie.",
-  "description": "# Kurtka bomberka\n\nKlasyczna kurtka lotnicza z **satyny poliestrowej** na podszewce, z kontrastowymi \u015Bci\u0105gaczami\nw paski, zamkiem rozdzielczym i naszywk\u0105 na lewym r\u0119kawie.\n\n## Materia\u0142y\n- satyna / nylon i podszewka,\n- \u015Bci\u0105gacz w paski,\n- zamek rozdzielczy metalowy 60 cm, naszywka termo.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Satyna oliwkowa (150 cm) | 1,3 m | 1,3 m | 1,3 m | 1,4 m |\n| \u015Aci\u0105gacz w paski (150 cm) | 0,4 m | 0,4 m | 0,4 m | 0,4 m |\n| Podszewka pomara\u0144czowa (150 cm) | 1,3 m | 1,3 m | 1,3 m | 1,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Kurtka bomberka\n\nKlasyczna kurtka lotnicza z **satyny poliestrowej** na podszewce, z kontrastowymi \u015Bci\u0105gaczami\nw paski, zamkiem rozdzielczym i naszywk\u0105 na lewym r\u0119kawie.\n\n## Materia\u0142y\n- satyna / nylon i podszewka,\n- \u015Bci\u0105gacz w paski,\n- zamek rozdzielczy metalowy 65 cm (skr\u00F3\u0107 go u g\u00F3ry do d\u0142ugo\u015Bci przodu), zamek 12 cm do kieszonki, naszywka termo.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Satyna oliwkowa (150 cm) | 1,3 m | 1,3 m | 1,3 m | 1,4 m |\n| \u015Aci\u0105gacz w paski (150 cm) | 0,4 m | 0,4 m | 0,4 m | 0,4 m |\n| Podszewka pomara\u0144czowa (150 cm) | 1,3 m | 1,3 m | 1,3 m | 1,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -1696,9 +1696,9 @@
       "type": "zipper",
       "name": "Kieszonka na r\u0119kawie",
       "pieceId": "sleeve",
-      "x": "szerR\u0119kawa/2 - 3",
+      "x": "szerR\u0119kawa/2 - 6",
       "y": "wysG\u0142\u00F3wki \u002B 4",
-      "x2": "szerR\u0119kawa/2 \u002B 3",
+      "x2": "szerR\u0119kawa/2 \u002B 6",
       "y2": "wysG\u0142\u00F3wki \u002B 4",
       "size": 0.6,
       "color": "#B08D57",

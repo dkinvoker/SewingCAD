@@ -13,8 +13,10 @@ public sealed record PlacedPiece(EvaluatedPiece Piece, int Copy, Vec2 Offset, bo
 {
     /// <summary>How many pieces this place cuts: 2 through both layers of folded fabric.</summary>
     public int Yields { get; init; } = 1;
-    /// <summary>Lies with its fold edge on the fold of the fabric (x = 0).</summary>
+    /// <summary>Lies with its fold edge on a fold of the fabric.</summary>
     public bool OnFabricFold { get; init; }
+    /// <summary>Lies in the right half of a fabric folded with both selvedges to the middle; its fold is at half the width.</summary>
+    public bool AtRightFold { get; init; }
 
     private WholePiece? _whole;
 
@@ -54,8 +56,17 @@ public sealed record MaterialLayout(Material Material, double FabricWidth, doubl
 
     public const double MaxShrinkage = 20;
 
-    /// <summary>The fabric starts folded lengthwise: x = 0 is the fold, the selvedges lie together at half the width.</summary>
+    /// <summary>The fabric starts folded lengthwise and lies at half its width: x = 0 is a fold.</summary>
     public bool Folded { get; init; }
+    /// <summary>
+    /// Both selvedges are folded in and meet at this place (cm from the left fold), so that there is a second fold at half the
+    /// width. Null: folded once, the selvedges lie together opposite the fold.
+    /// </summary>
+    public double? SelvedgesMeetAt { get; init; }
+    /// <summary>The same pieces cut from the fabric opened flat, when that takes less fabric to buy; null when it does not.</summary>
+    public double? FlatBuyLength => Flat?.Value is { } flat && flat < BuyLength - 0.1 ? flat : null;
+    /// <summary>Worked out only when somebody asks: it takes as long as the layout itself.</summary>
+    internal Lazy<double>? Flat { get; init; }
     /// <summary>Length of the folded part; past it the fabric is opened to one layer.</summary>
     public double FoldedLength { get; init; }
     /// <summary>Width of the fabric as it lies on the table at length <paramref name="y"/>.</summary>
@@ -63,11 +74,11 @@ public sealed record MaterialLayout(Material Material, double FabricWidth, doubl
 
     /// <summary>The name written on a piece of the plan: "×2" where two layers are cut at once.</summary>
     public static string Name(PlacedPiece p, bool pl) =>
-        p.Piece.Source.Name + (p.Yields > 1 ? " ×" + p.Yields : "") + (p.Mirrored && !p.OnFabricFold ? pl ? " (lustro)" : " (mirror)" : "");
+        p.Piece.Source.Name + (p.Yields > 1 ? " ×" + p.Yields : "") + (p.Mirrored && !p.OnFabricFold && p.Yields == 1 ? pl ? " (lustro)" : " (mirror)" : "");
 
     /// <summary>Share of the used fabric (width × length) covered by pieces, 0–1.</summary>
     public double Efficiency =>
-        Length <= 0 ? 0 : Pieces.Sum(p => p.Outlines().Sum(o => Math.Abs(Polygon.Area(o))) * p.Yields) / (FabricWidth * Length);
+        Length <= 0 ? 0 : Pieces.Sum(p => p.Outlines().Sum(o => Math.Abs(Polygon.Area(o))) * Math.Max(p.Yields, p.OnFabricFold ? 2 : 1)) / (FabricWidth * Length);
 }
 
 /// <summary>
@@ -97,28 +108,44 @@ public static class CuttingLayout
                 result.Add(Folded(material, width, pieces, allowRotation));
                 continue;
             }
-            var items = new List<(EvaluatedPiece Piece, int Copy, bool Mirror, bool Unfold, double Area)>();
-            foreach (var p in pieces)
-            {
-                var b = Rect.FromPoints(p.CutLine);
-                var copies = Math.Max(1, p.Source.CutCount);
-                for (var c = 0; c < copies; c++)
-                    items.Add((p, c, p.Source.MirroredPair && c % 2 == 1, p.Source.CutOnFold, b.Width * b.Height * (p.Source.CutOnFold ? 2 : 1)));
-            }
-            var columns = (int)Math.Floor((width - 2 * Selvedge + Gap) / Cell);
-            var (placed, length) = Best(items, columns, allowRotation, Selvedge - Gap / 2);
-            result.Add(new MaterialLayout(material, width, length, placed));
+            result.Add(Opened(material, width, pieces, allowRotation));
         }
         return result;
     }
 
-    /// <summary>
-    /// The folded part first (pieces on the fold and pairs, two layers at once), then what is left over is cut from the
-    /// fabric opened to one layer. A piece wider than the folded half is cut from the single layer too.
-    /// </summary>
+    private static MaterialLayout Opened(Material material, double width, List<EvaluatedPiece> pieces, bool allowRotation)
+    {
+        var items = new List<(EvaluatedPiece Piece, int Copy, bool Mirror, bool Unfold, double Area)>();
+        foreach (var p in pieces)
+        {
+            var b = Rect.FromPoints(p.CutLine);
+            var copies = Math.Max(1, p.Source.CutCount);
+            for (var c = 0; c < copies; c++)
+                items.Add((p, c, p.Source.MirroredPair && c % 2 == 1, p.Source.CutOnFold, b.Width * b.Height * (p.Source.CutOnFold ? 2 : 1)));
+        }
+        var (placed, length) = Best(items, [width], width, allowRotation, Selvedge - Gap / 2);
+        return new MaterialLayout(material, width, length, placed);
+    }
+
+    /// <summary>Folded once or with both selvedges to the middle: what needs less fabric, unless the material says which.</summary>
     private static MaterialLayout Folded(Material material, double width, List<EvaluatedPiece> pieces, bool allowRotation)
     {
-        var half = width / 2;
+        var ways = new List<double[]>();
+        if (material.FoldLayout != FoldLayouts.Middle) ways.Add([width / 2]);
+        if (material.FoldLayout != FoldLayouts.Half) ways.Add([width / 4, width / 4]);
+        // the simpler way when both take the same; a way in which nothing fits on a fold is no way to fold the fabric
+        var best = ways.Select(lanes => Folded(material, width, pieces, allowRotation, lanes)).OrderBy(l => l.FoldedLength == 0).ThenBy(l => l.BuyLength).First();
+        return best with { Flat = new Lazy<double>(() => Opened(material, width, pieces, allowRotation).BuyLength) };
+    }
+
+    /// <summary>
+    /// The folded part first (pieces on the fold and pairs, two layers at once), then what is left over is cut from the
+    /// fabric opened to one layer. A piece wider than the folded fabric is cut from the single layer too.
+    /// </summary>
+    /// <param name="lanes">Distance from each fold to the selvedge in front of it: one fold or two.</param>
+    private static MaterialLayout Folded(Material material, double width, List<EvaluatedPiece> pieces, bool allowRotation, double[] lanes)
+    {
+        var widest = lanes.Max();
         var folded = new List<(EvaluatedPiece Piece, int Copy, bool Mirror, bool Unfold, double Area)>();
         var foldRight = new List<bool?>(); // per folded item: on the fold (side of the fold edge) or a pair (null)
         var single = new List<(EvaluatedPiece Piece, int Copy, bool Mirror, bool Unfold, double Area)>();
@@ -126,7 +153,7 @@ public static class CuttingLayout
         {
             var b = Rect.FromPoints(p.CutLine);
             var copies = Math.Max(1, p.Source.CutCount);
-            var fits = b.Width <= half - Selvedge;
+            var fits = b.Width <= widest - Selvedge;
             var fold = p.Edges.FirstOrDefault(e => e.Source.IsFold && e.Points.Count > 1);
             var straight = fold != null && Math.Abs(fold.Points[0].X - fold.Points[^1].X) < 0.05;
             if (p.Source.CutOnFold && fits && straight)
@@ -152,22 +179,25 @@ public static class CuttingLayout
         double foldedLength = 0, length = 0;
         if (folded.Count > 0)
         {
-            var (inFold, l) = Best(folded, (int)Math.Floor((half - Selvedge + Gap) / Cell), allowRotation, -Gap / 2, foldRight);
+            var (inFold, l) = Best(folded, lanes, width, allowRotation, -Gap / 2, foldRight);
             placed.AddRange(inFold);
             foldedLength = length = l;
         }
         if (single.Count > 0)
         {
-            var (flat, l) = Best(single, (int)Math.Floor((width - 2 * Selvedge + Gap) / Cell), allowRotation, Selvedge - Gap / 2);
+            var (flat, l) = Best(single, [width], width, allowRotation, Selvedge - Gap / 2);
             placed.AddRange(flat.Select(p => p with { Offset = p.Offset + new Vec2(0, foldedLength), Box = new Rect(p.Box.X, p.Box.Y + foldedLength, p.Box.Width, p.Box.Height) }));
             length = foldedLength + l;
         }
-        return new MaterialLayout(material, width, length, placed) { Folded = true, FoldedLength = foldedLength };
+        return new MaterialLayout(material, width, length, placed)
+        {
+            Folded = true, FoldedLength = foldedLength, SelvedgesMeetAt = lanes.Length > 1 ? lanes[0] : null,
+        };
     }
 
     /// <summary>Several greedy orders (biggest, tallest, widest first); the shortest marker wins.</summary>
     private static (List<PlacedPiece> Placed, double Length) Best(List<(EvaluatedPiece Piece, int Copy, bool Mirror, bool Unfold, double Area)> items,
-        int columns, bool allowRotation, double left, List<bool?>? foldRight = null)
+        double[] lanes, double width, bool allowRotation, double left, List<bool?>? foldRight = null)
     {
             var masks = new Dictionary<(int, bool), (PlacedPiece Probe, Mask Mask)>();
             (PlacedPiece Probe, Mask Mask) MaskFor(int index, bool rotated)
@@ -199,38 +229,53 @@ public static class CuttingLayout
             {
                 // pieces on the fold have only the fold to lie on, so they go first
                 var fold = foldRight == null ? order : order.OrderBy(i => foldRight[i] == null).ToArray();
-                var (p, l) = Pack(fold, columns, allowRotation, MaskFor, left);
+                var (p, l) = Pack(fold, lanes, foldRight != null, width, allowRotation, MaskFor, left);
                 if (l < length - 1e-6) (placed, length) = (p, l);
             }
             return (placed!.OrderBy(p => p.Box.Y).ThenBy(p => p.Box.X).ToList(), length);
     }
 
-    private static (List<PlacedPiece> Placed, double Length) Pack(int[] order, int columns, bool allowRotation,
+    /// <summary>
+    /// Every lane is packed from its fold (or selvedge) at the left; the lane of a second fold is turned over at the end, which puts
+    /// its fold at the right.
+    /// </summary>
+    private static (List<PlacedPiece> Placed, double Length) Pack(int[] order, double[] lanes, bool folded, double width, bool allowRotation,
         Func<int, bool, (PlacedPiece Probe, Mask Mask)> maskFor, double left)
     {
-        var fabric = new FabricGrid(columns);
+        var fabric = lanes.Select(lane => new FabricGrid((int)Math.Floor((lane - (folded ? 1 : 2) * Selvedge + Gap) / Cell))).ToList();
         var placed = new List<PlacedPiece>();
         double length = 0;
         foreach (var index in order)
         {
-            (PlacedPiece Piece, int X, int Y, Mask Mask)? best = null;
-            foreach (var rotated in allowRotation ? new[] { false, true } : [false])
-            {
-                var (probe, mask) = maskFor(index, rotated);
-                var (x, y) = fabric.Find(mask, probe.OnFabricFold);
-                // lowest bottom edge wins, then the leftmost spot
-                if (best is { } b0 && (y + mask.Height > b0.Y + b0.Mask.Height || (y + mask.Height == b0.Y + b0.Mask.Height && x >= b0.X))) continue;
-                var offset = new Vec2(left + x * Cell - mask.OriginX, Gap / 2 + y * Cell - mask.OriginY);
-                var bounds = Rect.FromPoints(probe.Outlines().SelectMany(o => o));
-                best = (probe with { Offset = offset, Box = new Rect(offset.X + bounds.X, offset.Y + bounds.Y, bounds.Width, bounds.Height) }, x, y, mask);
-            }
-            var (pp, bx, by, bm) = best!.Value;
-            fabric.Add(bm, bx, by);
-            placed.Add(pp);
+            (PlacedPiece Piece, int Lane, int X, int Y, Mask Mask)? best = null;
+            for (var lane = 0; lane < lanes.Length; lane++)
+                foreach (var rotated in allowRotation ? new[] { false, true } : [false])
+                {
+                    var (probe, mask) = maskFor(index, rotated);
+                    var bounds = Rect.FromPoints(probe.Outlines().SelectMany(o => o));
+                    if (lanes.Length > 1 && bounds.Width > lanes[lane] - Selvedge) continue;
+                    var (x, y) = fabric[lane].Find(mask, probe.OnFabricFold);
+                    // lowest bottom edge wins, then the leftmost spot
+                    if (best is { } b0 && (y + mask.Height > b0.Y + b0.Mask.Height || (y + mask.Height == b0.Y + b0.Mask.Height && x >= b0.X))) continue;
+                    var offset = new Vec2(left + x * Cell - mask.OriginX, Gap / 2 + y * Cell - mask.OriginY);
+                    best = (probe with { Offset = offset, Box = new Rect(offset.X + bounds.X, offset.Y + bounds.Y, bounds.Width, bounds.Height) }, lane, x, y, mask);
+                }
+            var (pp, bl, bx, by, bm) = best!.Value;
+            fabric[bl].Add(bm, bx, by);
+            placed.Add(bl == 0 ? pp : TurnedOver(pp, width / 2));
             length = Math.Max(length, pp.Box.Bottom + Gap);
         }
         return (placed, length);
     }
+
+    /// <summary>The place seen in a mirror: what lay at the left fold lies at the fold at <paramref name="right"/>.</summary>
+    private static PlacedPiece TurnedOver(PlacedPiece p, double right) => p with
+    {
+        Mirrored = !p.Mirrored,
+        AtRightFold = true,
+        Offset = new Vec2(right - p.Offset.X - p.Whole.Bounds.Width, p.Offset.Y),
+        Box = new Rect(right - p.Box.Right, p.Box.Y, p.Box.Width, p.Box.Height),
+    };
 
     /// <summary>Raster of one outline: per grid row the occupied cells as a bit set.</summary>
     internal sealed class Mask
@@ -360,7 +405,10 @@ public static class CuttingLayout
     }
 }
 
-/// <summary>A shopping list: fabrics (from the cutting layout), notions, threads.</summary>
+/// <summary>
+/// A shopping list: fabrics (from the cutting layout), notions, threads. The size of a zip is its length as it is sold
+/// (<see cref="ShopZipLength"/>), not the width of its teeth.
+/// </summary>
 public sealed record BillOfMaterials(
     IReadOnlyList<(Material Material, double AreaM2, double LengthCm)> Fabrics,
     IReadOnlyList<(string Type, string Name, string Color, string Finish, double Size, int Quantity)> Notions,
@@ -373,7 +421,7 @@ public sealed record BillOfMaterials(
             .Select(l => (l.Material, areas.GetValueOrDefault(l.Material.Id) / 10000, l.BuyLength))
             .ToList();
         var notions = project.Source.Accessories
-            .GroupBy(a => (a.Type, a.Name, a.Color, a.Finish, a.Size))
+            .GroupBy(a => (a.Type, a.Name, a.Color, a.Finish, Size: a.Type == AccessoryTypes.Zipper && Length(project, a) is { } length ? ShopZipLength(length) : a.Size))
             .Select(g => (g.Key.Type, g.Key.Name, g.Key.Color, g.Key.Finish, g.Key.Size, g.Sum(a => Math.Max(1, a.Count) * Math.Max(1, a.Sets))))
             .ToList();
         var threads = new[] { project.Source.ThreadColor }
@@ -384,5 +432,30 @@ public sealed record BillOfMaterials(
             .Distinct()
             .ToList();
         return new BillOfMaterials(fabrics, notions, threads);
+    }
+
+    private static readonly double[] ZipLengths = [10, 12, 14, 15, 16, 18, 20, 22, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 100];
+
+    /// <summary>
+    /// The zip to buy for an opening: the next length in the shops, since a zip is easily shortened but never made longer. One that
+    /// is half a centimetre shorter than the opening still does.
+    /// </summary>
+    public static double ShopZipLength(double opening) =>
+        ZipLengths.FirstOrDefault(l => l >= opening - 0.5, Math.Ceiling(opening / 10) * 10);
+
+    /// <summary>Distance from the start to the end of a notion on its piece in the evaluated size; null without an end.</summary>
+    private static double? Length(EvaluatedProject project, Accessory a)
+    {
+        if (a.X2 == null || a.Y2 == null || project.Source.FindPiece(a.PieceId) is not { } piece) return null;
+        try
+        {
+            double At(string formula) => ProjectEvaluator.EvaluateFormula(project.Source, formula, piece, project.Overrides);
+            var length = Vec2.Distance(new Vec2(At(a.X), At(a.Y)), new Vec2(At(a.X2), At(a.Y2)));
+            return length > 1 && double.IsFinite(length) ? length : null;
+        }
+        catch (Expressions.ExpressionException)
+        {
+            return null; // the pattern check names the mistake
+        }
     }
 }

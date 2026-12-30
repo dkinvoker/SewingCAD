@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 3,
   "summary": "D\u0142uga, wk\u0142adana przez g\u0142ow\u0119 koszula z lnu: st\u00F3jka, kr\u00F3tka listwa z haftem i rozporki po bokach.",
-  "description": "# Lniana koszula ze st\u00F3jk\u0105\n\nPrzewiewna koszula na lato, wzorowana na indyjskiej **kurcie**. Wk\u0142ada si\u0119 j\u0105 przez g\u0142ow\u0119, wi\u0119c zamiast d\u0142ugiej\nlistwy ma kr\u00F3tkie rozci\u0119cie na trzy guziki. To dobry krok po\u015Bredni mi\u0119dzy T-shirtem a klasyczn\u0105 koszul\u0105:\nuczysz si\u0119 st\u00F3jki i listwy, a nie musisz szy\u0107 karczka ani mankiet\u00F3w.\n\n## Materia\u0142y\n- len 150\u2013190 g/m\u00B2,\n- flizelina klejowa do st\u00F3jki i listew, 3 drewniane guziki 12 mm, mulina granatowa.\n\n## Parametry\n- \u0060luz\u0060 \u2013 luz na \u0107wiartk\u0119 obwodu. Len si\u0119 nie rozci\u0105ga, nie schod\u017A poni\u017Cej 4 cm.\n- \u0060d\u0142ugo\u015B\u0107\u0060 \u2013 d\u0142ugo\u015B\u0107 od podstawy szyi, domy\u015Blnie do po\u0142owy uda.\n- \u0060rozporek\u0060 \u2013 wysoko\u015B\u0107 rozpork\u00F3w po bokach.\n- \u0060rozci\u0119cie\u0060 \u2013 d\u0142ugo\u015B\u0107 rozci\u0119cia pod szyj\u0105. Sprawd\u017A, czy przechodzi g\u0142owa.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Len naturalny (150 cm) | 1,8 m | 2,4 m | 2,6 m | 2,6 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Lniana koszula ze st\u00F3jk\u0105\n\nPrzewiewna koszula na lato, wzorowana na indyjskiej **kurcie**. Wk\u0142ada si\u0119 j\u0105 przez g\u0142ow\u0119, wi\u0119c zamiast d\u0142ugiej\nlistwy ma kr\u00F3tkie rozci\u0119cie na trzy guziki. To dobry krok po\u015Bredni mi\u0119dzy T-shirtem a klasyczn\u0105 koszul\u0105:\nuczysz si\u0119 st\u00F3jki i listwy, a nie musisz szy\u0107 karczka ani mankiet\u00F3w.\n\n## Materia\u0142y\n- len 150\u2013190 g/m\u00B2,\n- flizelina klejowa do st\u00F3jki i listew, 3 drewniane guziki 12 mm, mulina granatowa.\n\n## Parametry\n- \u0060luz\u0060 \u2013 luz na \u0107wiartk\u0119 obwodu. Len si\u0119 nie rozci\u0105ga, nie schod\u017A poni\u017Cej 4 cm.\n- \u0060d\u0142ugo\u015B\u0107\u0060 \u2013 d\u0142ugo\u015B\u0107 od podstawy szyi, domy\u015Blnie do po\u0142owy uda.\n- \u0060rozporek\u0060 \u2013 wysoko\u015B\u0107 rozpork\u00F3w po bokach.\n- \u0060rozci\u0119cie\u0060 \u2013 d\u0142ugo\u015B\u0107 rozci\u0119cia pod szyj\u0105. Sprawd\u017A, czy przechodzi g\u0142owa.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Len naturalny (150 cm) | 1,6 m | 1,6 m | 1,7 m | 2,3 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -1030,7 +1030,7 @@
       "pattern": "none",
       "gsm": 170,
       "width": 150,
-      "cutFolded": true,
+      "cutFolded": false,
       "notes": ""
     }
   ],
@@ -1290,7 +1290,7 @@
   "instructions": [
     {
       "title": "Dekatyzacja i krojenie",
-      "body": "1. Wypierz len w 40\u00B0C i wyprasuj go **jeszcze wilgotny**. Kurczy si\u0119 nawet o 5%, a po praniu mi\u0119knie.\n2. Z\u0142\u00F3\u017C tkanin\u0119 wzd\u0142u\u017C praw\u0105 stron\u0105 do \u015Brodka. Prz\u00F3d i ty\u0142 przy\u0142\u00F3\u017C do z\u0142o\u017Cenia, r\u0119kawy wytnij w parze.\n3. Naci\u0119ciami zaznacz \u015Brodek g\u0142\u00F3wki, \u015Brodki dekoltu i **pocz\u0105tek rozpork\u00F3w** na bokach.\n4. Fastryg\u0105 zaznacz lini\u0119 rozci\u0119cia na \u015Brodku przodu. Na razie jej nie tnij.\n5. Naprasuj flizelin\u0119 na wierzchni\u0105 st\u00F3jk\u0119, obie listwy i pasek 4 cm pod lini\u0105 rozci\u0119cia.",
+      "body": "1. Wypierz len w 40\u00B0C i wyprasuj go **jeszcze wilgotny**. Kurczy si\u0119 nawet o 5%, a po praniu mi\u0119knie.\n2. Roz\u0142\u00F3\u017C len **w jednej warstwie**, praw\u0105 stron\u0105 do g\u00F3ry. Prz\u00F3d i ty\u0142 odrysuj w ca\u0142o\u015Bci: najpierw jedn\u0105 po\u0142ow\u0119, potem\n   odwr\u00F3\u0107 wykr\u00F3j wzd\u0142u\u017C linii \u015Brodka i dorysuj drug\u0105. R\u0119kawy odrysuj dwa razy, drugi w lustrzanym odbiciu.\n3. Naci\u0119ciami zaznacz \u015Brodek g\u0142\u00F3wki, \u015Brodki dekoltu i **pocz\u0105tek rozpork\u00F3w** na bokach.\n4. Fastryg\u0105 zaznacz lini\u0119 rozci\u0119cia na \u015Brodku przodu. Na razie jej nie tnij.\n5. Naprasuj flizelin\u0119 na wierzchni\u0105 st\u00F3jk\u0119, obie listwy i pasek 4 cm pod lini\u0105 rozci\u0119cia.",
       "pieces": [
         "front",
         "back",

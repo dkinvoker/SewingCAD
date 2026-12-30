@@ -19,10 +19,24 @@ public sealed class Material
     public double Width { get; set; } = 150;
     /// <summary>The fabric is cut folded lengthwise, two layers at once; the cutting plan shows it folded.</summary>
     public bool CutFolded { get; set; }
+    /// <summary>How folded fabric is laid, see <see cref="FoldLayouts"/>; null = whichever needs less fabric in the size being cut.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? FoldLayout { get; set; }
     /// <summary>How much the fabric shrinks in the first wash, %; the length to buy grows by it.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public double Shrinkage { get; set; }
     public string Notes { get; set; } = "";
+}
+
+/// <summary>Ways of laying fabric that is cut folded (<see cref="Material.CutFolded"/>).</summary>
+public static class FoldLayouts
+{
+    /// <summary>Folded once, selvedge on selvedge.</summary>
+    public const string Half = "half";
+    /// <summary>Both selvedges folded in to the middle: two folds, so that front and back lie side by side on a fold.</summary>
+    public const string Middle = "middle";
+
+    public static readonly string[] All = [Half, Middle];
 }
 
 public static class FabricTypes

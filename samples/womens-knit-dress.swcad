@@ -1298,6 +1298,7 @@
       "gsm": 220,
       "width": 150,
       "cutFolded": true,
+      "foldLayout": "half",
       "notes": "Rozci\u0105gliwo\u015B\u0107 w poprzek min. 35%"
     }
   ],

@@ -612,13 +612,17 @@ public sealed partial class SewingTools(McpSession session)
     public string AddMaterial(string name, string fabric, [Description("#RRGGBB")] string color, double? gsm = null, string? id = null,
         string? pattern = null, string? patternColor = null, double? width = null,
         [Description("The fabric is cut folded lengthwise (two layers); the cutting plan shows it so")] bool? cutFolded = null,
-        [Description("% the fabric shrinks in the wash (0-20); the length to buy grows by it")] double? shrinkage = null) =>
+        [Description("% the fabric shrinks in the wash (0-20); the length to buy grows by it")] double? shrinkage = null,
+        [Description("How folded fabric is laid: half (one fold) or middle (both selvedges to the middle, two folds); auto = what needs less fabric")] string? foldLayout = null) =>
         Mutate(p =>
         {
             var m = ProjectEditor.AddMaterial(p, name, fabric, color, gsm, id);
             MaterialLook(m, pattern, patternColor, gsm, width, shrinkage);
             m.CutFolded = cutFolded ?? false;
+            if (foldLayout != null) m.FoldLayout = ParseFoldLayout(foldLayout);
         }, p => new { id = p.Materials[^1].Id });
+
+    private static string? ParseFoldLayout(string value) => OneOf(value, "foldLayout", [.. FoldLayouts.All, "auto"]) is var way && way == "auto" ? null : way;
 
     private static void MaterialLook(Material m, string? pattern, string? patternColor, double? gsm, double? width, double? shrinkage)
     {
@@ -633,7 +637,7 @@ public sealed partial class SewingTools(McpSession session)
     [Description("Changes material properties; only given values change.")]
     public string UpdateMaterial(string id, string? name = null, string? fabric = null, string? color = null, double? gsm = null,
         string? pattern = null, string? patternColor = null, double? width = null,
-        [Description("% the fabric shrinks in the wash (0-20)")] double? shrinkage = null, bool? cutFolded = null) =>
+        [Description("% the fabric shrinks in the wash (0-20)")] double? shrinkage = null, bool? cutFolded = null, [Description("half, middle or auto")] string? foldLayout = null) =>
         Mutate(p =>
         {
             var m = p.FindMaterial(id) ?? throw new EditException($"No material '{id}'");
@@ -641,6 +645,7 @@ public sealed partial class SewingTools(McpSession session)
             if (fabric != null) m.Fabric = OneOf(fabric, "fabric", FabricTypes.All);
             if (color != null) m.Color = Colour(color, "color");
             if (cutFolded != null) m.CutFolded = cutFolded.Value;
+            if (foldLayout != null) m.FoldLayout = ParseFoldLayout(foldLayout);
             MaterialLook(m, pattern, patternColor, gsm, width, shrinkage);
         });
 
@@ -1028,16 +1033,18 @@ public sealed partial class SewingTools(McpSession session)
     }
 
     [McpServerTool(Name = "get_shopping_list", ReadOnly = true)]
-    [Description("Bill of materials: fabric needed per material (length to buy from a cutting layout on the fabric width, area), notions with quantities and thread colours.")]
+    [Description("Bill of materials: fabric needed per material (length to buy from a cutting layout on the fabric width, how the fabric is laid and what it takes opened flat when that is less, area), notions (sizeCm of a zip = the length to buy) with quantities and thread colours.")]
     public string GetShoppingList(string? profile = null)
     {
         var p = session.Require();
         var clone = ProjectSerializer.Clone(p);
         if (profile != null) ProjectEditor.SetActiveProfile(clone, profile);
-        var bom = BillOfMaterials.Compute(ProjectEvaluator.Evaluate(clone));
+        var ev = ProjectEvaluator.Evaluate(clone);
+        var bom = BillOfMaterials.Compute(ev);
+        var layouts = CuttingLayout.Compute(ev).ToDictionary(l => l.Material);
         return Ok(new
         {
-            fabrics = bom.Fabrics.Select(f => new { material = f.Material.Name, id = f.Material.Id, fabric = f.Material.Fabric, color = f.Material.Color,
+            fabrics = bom.Fabrics.Select(f => new { laid = layouts[f.Material] is { Folded: true } l ? l.SelvedgesMeetAt == null ? "folded once" : "both selvedges to the middle" : "one layer", flatLengthCm = layouts[f.Material].FlatBuyLength, material = f.Material.Name, id = f.Material.Id, fabric = f.Material.Fabric, color = f.Material.Color,
                 widthCm = f.Material.Width, shrinkagePercent = f.Material.Shrinkage, lengthToBuyCm = f.LengthCm, areaM2 = Math.Round(f.AreaM2, 2) }),
             notions = bom.Notions.Select(n => new { n.Type, n.Name, n.Color, n.Finish, sizeCm = n.Size, n.Quantity }),
             threads = bom.ThreadColors,

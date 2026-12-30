@@ -34,14 +34,16 @@ public static class Kit
     }
 
     public static Material Mat(Project p, string id, string name, string fabric, string color, double? gsm,
-        string pattern = "none", string? patternColor = null, double width = 150, string notes = "", bool folded = false)
+        string pattern = "none", string? patternColor = null, double width = 150, string notes = "", bool folded = false, bool foldedToMiddle = false)
     {
         var m = ProjectEditor.AddMaterial(p, name, fabric, color, gsm, id);
         m.Pattern = pattern;
         m.PatternColor = patternColor;
         m.Width = width;
         m.Notes = notes;
-        m.CutFolded = folded;
+        m.CutFolded = folded || foldedToMiddle;
+        // one way in every size, because the text of the cutting step describes it
+        if (m.CutFolded) m.FoldLayout = foldedToMiddle ? FoldLayouts.Middle : FoldLayouts.Half;
         return m;
     }
 

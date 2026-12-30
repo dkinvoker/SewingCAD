@@ -604,6 +604,18 @@
                       </Flyout>
                     </Button.Flyout>
                   </Button>
+                  <Button Classes="small" Name="ZipButton" Content="{l:T ZipFromEdge}" ToolTip.Tip="{l:T ZipFromEdgeTip}" IsVisible="{Binding SelectedEdgeTakesZip}">
+                    <Button.Flyout>
+                      <Flyout>
+                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" Width="300">
+                          <TextBlock Grid.Row="0" VerticalAlignment="Center" Margin="0,3,10,3" Text="{l:T ZipLength}" />
+                          <TextBox Grid.Row="0" Grid.Column="1" Classes="small" Name="ZipLengthBox" Width="120" HorizontalAlignment="Left" Text="{Binding ZipLength}" PlaceholderText="{l:T ZipLengthAuto}" AutomationProperties.Name="{l:T ZipLength}" />
+                          <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Classes="muted" TextWrapping="Wrap" Margin="0,4" Text="{l:T ZipNote}" />
+                          <Button Grid.Row="2" Grid.ColumnSpan="2" Classes="small accent" Name="MakeZipButton" Margin="0,4,0,0" Content="{l:T FacingMake}" Command="{Binding MakeZipCommand}" Click="OnZipMade" />
+                        </Grid>
+                      </Flyout>
+                    </Button.Flyout>
+                  </Button>
                 </WrapPanel>
                 </StackPanel>
                 <StackPanel IsVisible="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Shape, Mode=OneWay}" Name="ShapeTools">

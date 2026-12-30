@@ -24,7 +24,7 @@ public static partial class Samples
             ## Materiały
             - gabardyna, krepa albo wełna garniturowa 220–280 g/m². Tkanina ma opadać, a nie stać. Z lnu wyjdzie wersja letnia,
             - cienka bawełna na worki kieszeni, flizelina do paska,
-            - kryty zamek 22 cm, płaski guzik 18 mm, 30 cm taśmy prostej z flizeliny do wejść kieszeni.
+            - kryty zamek 20 cm, płaski guzik 18 mm, 30 cm taśmy prostej z flizeliny do wejść kieszeni.
 
             ## Parametry
             - `pantLen` – długość od talii do dołu, bez paska. Przymierz w butach: dół ma kończyć się 1–2 cm nad podłogą.
@@ -66,14 +66,14 @@ public static partial class Samples
         var s2 = SewMany(p, "Szew wewnętrzny", [(front, "HI"), (front, "KI")], [(back, "HI"), (back, "KI")]);
         var s3 = Sew(p, front, "CX", front, "CX", "Krok przodu");
         var s3b = Sew(p, back, "CX", back, "CX", "Krok tyłu");
-        var slant = ProjectEditor.AddSlantPocket(p, front.Id, "WS", new SlantPocketSpec("3.5", "17", "15", "28") { BagMaterial = "pocketing" });
+        var slant = ProjectEditor.AddSlantPocket(p, front.Id, "WS", new SlantPocketSpec("3.5", "17", "15", "28") { BagMaterial = "pocketing", Step = false });
         var facing = new PieceBuilder(p, slant.Facing);
         var upper = new PieceBuilder(p, slant.UpperBag);
         var under = new PieceBuilder(p, slant.UnderBag);
         var sOpening = p.Seams[^2];
         var sBag = p.Seams[^1];
         var waist = new[] { (front.Id, front.EdgeFrom("W0")), (facing.Id, WaistEdge(p, facing.Piece)), (back.Id, back.EdgeFrom("W0")) };
-        var wb = new PieceBuilder(p, ProjectEditor.AddWaistband(p, waist, new WaistbandSpec("4", "3") { Opening = WaistbandOpening.Back }));
+        var wb = new PieceBuilder(p, ProjectEditor.AddWaistband(p, waist, new WaistbandSpec("4", "3") { Opening = WaistbandOpening.Back, Step = false }));
         var s4 = p.Seams[^1];
         p.Accessories[^1].Name = "Guzik paska";
         p.Accessories[^1].Color = "#5B1F2B";
@@ -106,16 +106,16 @@ public static partial class Samples
             Róg przodu jest już odcięty w wykroju. W gotowych spodniach uzupełnia go obłożenie widoczne w wejściu kieszeni.
 
             1. Skośny brzeg przodu biegnie po ukosie i łatwo się rozciąga: od lewej strony naprasuj na nim taśmę z flizeliny.
-            2. Worek wierzchni przyłóż do skośnego brzegu przodu prawymi stronami do siebie i zszyj na 1 cm.
+            2. Worek przedni przyłóż do skośnego brzegu przodu prawymi stronami do siebie i zszyj na 1 cm.
             3. Naddatki przytnij do 5 mm, zaprasuj na worek i przeszyj worek 2 mm od szwu. Dzięki temu nie wyjdzie na wierzch.
             4. Wywiń worek na lewą stronę, zaprasuj i przestebnuj wejście 6 mm od brzegu.
-            5. Obłożenie połóż na worku spodnim, lewą stroną do niego, równo z talią i bokiem. Naszyj dwa wewnętrzne brzegi zygzakiem.
-            6. Podłóż worek spodni pod przód i dopasuj nacięcia: obłożenie ma uzupełnić róg. Zszyj dół obu worków na 1 cm i obrzuć.
+            5. Obłożenie połóż na worku tylnym, lewą stroną do niego, równo z talią i bokiem. Naszyj dwa wewnętrzne brzegi zygzakiem.
+            6. Podłóż worek tylny pod przód i dopasuj nacięcia: obłożenie ma uzupełnić róg. Zszyj dół obu worków na 1 cm i obrzuć.
             7. Przyfastryguj kieszeń do talii i boku, 5 mm od brzegu. Od teraz przód szyje się jak jedną część.
             """, [front, facing, upper, under], [sOpening, sBag])
-            .Seam(p, sOpening, "Worek wierzchni do wejścia kieszeni")
+            .Seam(p, sOpening, "Worek przedni do wejścia kieszeni")
             .Section(SectionTypes.Facing, "Wejście kieszeni: naddatki przeszyte do worka")
-            .Flat("Obłożenie i worek spodni", (facing, "right"), (under, "right"))
+            .Flat("Obłożenie i worek tylny", (facing, "right"), (under, "right"))
             .Pose(upper, lift: 5).Pose(under, lift: -4);
         Step(p, "Boki i szwy wewnętrzne", """
             1. Połóż przód na tyle prawymi stronami do siebie. Zepnij talię, nacięcie biodra, nacięcie kolana i dół, dopiero potem resztę.

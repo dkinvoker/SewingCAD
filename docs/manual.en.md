@@ -71,13 +71,16 @@ border; point at it to see why.
   an inner line marks it in the list. Of a selected zip or ribbon you can drag one end; a row of buttons moves as a whole.
 - Selecting an edge shows the **Selected edge** bar: its length (type another for a straight edge, such as `18.5` or `waist/4 + 2`), *Add point*, *Make curve* / *Make straight*, *Fold*, and *Facing…*, which makes a facing of the given width (neckline, armhole, waist) as a new piece that follows every size. Dragging an edge moves both its ends; Delete removes it and joins its neighbours. Shift+click selects several edges: the bar shows their total length, and they are dragged, put on the fold or deleted together. While you drag an edge or its end, the label shows what it is sewn to: `25.9 cm · back 24.1 → +1.8`. Orange squares
   are **curve handles** – drag them. New points and handles are formulas of existing points, so shapes follow size changes.
-- For a piece that starts at the waist the bar has three more buttons:
+- For a piece that starts at the waist the bar has more buttons, which make a part and add an illustrated step to the instructions:
   - *Waistband…* (waist edge) drafts a waistband as long as the whole waist with its darts closed, with an overlap for the button and
     notches at the centres and sides, and sews it on. Sew the side seams first, so that it goes round the front and the back.
+    It opens where the zip is; a warning says when the garment does not open there.
   - *Pocket…* (waist or side of the front) cuts a slanted pocket opening and makes the facing and both bags. Its sizes are then
     among the variables.
   - *Fly…* (centre front of a pair) makes the facing and the shield, draws the topstitching and adds the zip. The centre seam
     starts where the fly ends.
+  - *Zip…* (side, or centre of a front or back) puts a concealed zip in and marks its end with a notch. A piece cut on the fold
+    becomes a pair with a centre seam. At the side the zip goes into the left seam only.
 - **Several points at once**: Shift+click, a frame drawn with Shift, or Ctrl+A. Drag the selected points together; *Same x*
   and *Same y* line them up with the one selected last.
 - **Dart** (D): click an edge to draw a dart of the given width and length. To **move** an existing one (a bust dart from
@@ -206,7 +209,8 @@ If turning the paper would save sheets, the status line says so (⚙ → *Landsc
 **Help at the machine.** The print cover and the booklet page *Before you start* explain the pattern lines, and a
 glossary explains the words used. *Export → Practice sheet A4* gives straight lines, curves and corners with a 1 cm
 allowance to try the machine on. For fabric that is cut folded, tick *Cut with the fabric folded* on the material and
-the cutting plan shows the fold. On a button or rivet, *parts that get these* multiplies the shopping list (2 cuffs).
+the cutting plan shows one fold or two (both selvedges to the middle), whichever needs less fabric, and says how much is enough
+with the fabric opened flat. On a button or rivet, *parts that get these* multiplies the shopping list (2 cuffs).
 
 **Cutting with a projector.** *Export → Projector file* saves a PDF without tiling. Hang the projector straight above the
 table, open page 1 and change the zoom until every square measures 10 × 10 cm and both diagonals are equal. Then, at the

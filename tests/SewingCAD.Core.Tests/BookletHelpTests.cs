@@ -21,7 +21,7 @@ public class BookletHelpTests
         foreach (var (id, p) in Samples())
         foreach (var step in p.Instructions.Where(s => s.Figures.Any(f => f.Kind == FigureKinds.Cutting)))
         {
-            var says = Regex.IsMatch(step.Body, @"złóż[^.]*?(wzdłuż|prawą stroną do środka)|do złożenia|na złożeniu", RegexOptions.IgnoreCase);
+            var says = Regex.IsMatch(step.Body, @"złóż[^.]*?(wzdłuż|prawą stroną do środka)|do złożenia|na złożeniu|dwa złożenia", RegexOptions.IgnoreCase);
             var materials = step.Figures.Where(f => f.Kind == FigureKinds.Cutting).Select(f => p.FindMaterial(f.MaterialId!)!).ToList();
             Assert.True(says == materials.Any(m => m.CutFolded), $"{id}: the step says folded={says}");
             foreach (var f in step.Figures.Where(f => f.Kind == FigureKinds.Cutting && f.Caption.Contains("złożon")))
@@ -49,7 +49,10 @@ public class BookletHelpTests
                     Assert.True(piece.Box.Right <= layout.WidthAt(piece.Box.Y) + 0.05 && piece.Box.X >= -0.05, $"{id}: {piece.Piece.Source.Name} {piece.Box}");
                     if (!piece.OnFabricFold) continue;
                     var fold = piece.Piece.Edges.First(e => e.Source.IsFold);
-                    Assert.All(fold.Points, q => Assert.True(Math.Abs(piece.Place(q).X) < 0.1, $"{id}: {piece.Piece.Source.Name} {piece.Place(q).X}"));
+                    // at the left fold, or at the second one when both selvedges are folded in
+                    var x = piece.AtRightFold ? layout.FabricWidth / 2 : 0;
+                    Assert.True(x == 0 || layout.SelvedgesMeetAt != null);
+                    Assert.All(fold.Points, q => Assert.True(Math.Abs(piece.Place(q).X - x) < 0.1, $"{id}: {piece.Piece.Source.Name} {piece.Place(q).X}"));
                 }
             }
             // the projector still cuts from one layer

@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 3,
   "summary": "Polo z dzianiny pique z dzianym ko\u0142nierzem, kryt\u0105 listw\u0105 na trzy guziki i wyhaftowanym logo.",
-  "description": "# Koszulka polo\n\nSportowa koszulka z dzianiny **pique**, z ko\u0142nierzem z gotowego \u015Bci\u0105gacza i kr\u00F3tk\u0105 listw\u0105 na trzy guziki.\nNa lewej piersi wyhaftowane jest ma\u0142e logo \u2013 mo\u017Cesz je zmieni\u0107 w zak\u0142adce *Wykr\u00F3j* narz\u0119dziem **Haft**.\n\n## Materia\u0142y\n- dzianina pique 200 g/m\u00B2,\n- gotowy ko\u0142nierz dziany lub \u015Bci\u0105gacz 10 \u00D7 50 cm,\n- 3 guziki 11 mm, flizelina do listwy.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Pique granatowe (150 cm) | 1,6 m | 1,6 m | 1,6 m | 1,7 m |\n| \u015Aci\u0105gacz bia\u0142y (150 cm) | 0,2 m | 0,2 m | 0,2 m | 0,2 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Koszulka polo\n\nSportowa koszulka z dzianiny **pique**, z ko\u0142nierzem z gotowego \u015Bci\u0105gacza i kr\u00F3tk\u0105 listw\u0105 na trzy guziki.\nNa lewej piersi wyhaftowane jest ma\u0142e logo \u2013 mo\u017Cesz je zmieni\u0107 w zak\u0142adce *Wykr\u00F3j* narz\u0119dziem **Haft**.\n\n## Materia\u0142y\n- dzianina pique 200 g/m\u00B2,\n- gotowy ko\u0142nierz dziany lub \u015Bci\u0105gacz 10 \u00D7 50 cm,\n- 3 guziki 11 mm, flizelina do listwy.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Pique granatowe (150 cm) | 1,1 m | 1,1 m | 1,2 m | 1,2 m |\n| \u015Aci\u0105gacz bia\u0142y (150 cm) | 0,2 m | 0,2 m | 0,2 m | 0,2 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -986,6 +986,7 @@
       "gsm": 200,
       "width": 150,
       "cutFolded": true,
+      "foldLayout": "middle",
       "notes": ""
     },
     {
@@ -1200,7 +1201,7 @@
   "instructions": [
     {
       "title": "Krojenie i flizelina",
-      "body": "1. Pique ma wyra\u017Any pr\u0105\u017Cek \u2013 u\u0142\u00F3\u017C wszystkie elementy tak, \u017Ceby **nitka prosta bieg\u0142a wzd\u0142u\u017C pr\u0105\u017Cka**.\n2. Prz\u00F3d i ty\u0142 tnij na z\u0142o\u017Ceniu, r\u0119kawy w parze. Ko\u0142nierz dziany jest gotowym elementem \u2013 przytnij go na d\u0142ugo\u015B\u0107.\n3. Na listwy naprasuj flizelin\u0119 do dzianin (elastyczn\u0105), tak\u017Ce na lini\u0119 rozci\u0119cia przodu (pasek 4 cm).\n4. Zaznacz kred\u0105 lini\u0119 rozci\u0119cia listwy na przodzie \u2013 **jeszcze nie tnij**.",
+      "body": "1. Pique ma wyra\u017Any pr\u0105\u017Cek \u2013 u\u0142\u00F3\u017C wszystkie elementy tak, \u017Ceby **nitka prosta bieg\u0142a wzd\u0142u\u017C pr\u0105\u017Cka**.\n2. Z\u0142\u00F3\u017C oba brzegi dzianiny do \u015Brodka, praw\u0105 stron\u0105 do wewn\u0105trz, tak \u017Ceby si\u0119 spotka\u0142y \u2013 powstan\u0105 **dwa z\u0142o\u017Cenia**.\n   Do jednego przy\u0142\u00F3\u017C prz\u00F3d, do drugiego ty\u0142. R\u0119kawy odrysuj na roz\u0142o\u017Conej reszcie, jeden w lustrzanym odbiciu.\n   Ko\u0142nierz dziany jest gotowym elementem \u2013 przytnij go na d\u0142ugo\u015B\u0107.\n3. Na listwy naprasuj flizelin\u0119 do dzianin (elastyczn\u0105), tak\u017Ce na lini\u0119 rozci\u0119cia przodu (pasek 4 cm).\n4. Zaznacz kred\u0105 lini\u0119 rozci\u0119cia listwy na przodzie \u2013 **jeszcze nie tnij**.",
       "pieces": [
         "front",
         "back",
@@ -1213,7 +1214,7 @@
       "figures": [
         {
           "kind": "cutting",
-          "caption": "Uk\u0142ad na pique z\u0142o\u017Conym wzd\u0142u\u017C",
+          "caption": "Uk\u0142ad na pique z dwoma z\u0142o\u017Ceniami",
           "pieces": [],
           "stitches": [],
           "marks": [],

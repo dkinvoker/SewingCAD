@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 2,
   "summary": "Klasyczny T-shirt z dzianiny jersey z kr\u00F3tkim r\u0119kawem i \u015Bci\u0105gaczem przy dekolcie.",
-  "description": "# Koszulka T-shirt m\u0119ska\n\nPodstawowy, lu\u017Any T-shirt z **dzianiny bawe\u0142nianej jersey**. Dobry pierwszy projekt na maszynie\nz owerlokiem albo \u015Bciegiem elastycznym.\n\n## Materia\u0142y\n- jersey bawe\u0142niany 160\u2013180 g/m\u00B2, szeroko\u015B\u0107 150 cm,\n- \u015Bci\u0105gacz (rib) 20 \u00D7 50 cm na wyko\u0144czenie dekoltu,\n- nici poliestrowe w kolorze dzianiny, ig\u0142a do dzianin (stretch) 80.\n\n## Parametry\nWykr\u00F3j jest sparametryzowany: szeroko\u015B\u0107 wynika z obwodu klatki (\u0060q = klatka/4 \u002B 2.5\u0060), d\u0142ugo\u015B\u0107 z wzrostu,\na d\u0142ugo\u015B\u0107 \u015Bci\u0105gacza to 87% zmierzonego obwodu dekoltu. G\u0142\u00F3wka r\u0119kawa sama dopasowuje si\u0119 do podkroju pachy. Zmie\u0144 wymiary w zak\u0142adce *Wymiary* lub wybierz rozmiar S\u2013XL.\n\n\u003E Wskaz\u00F3wka: przy cienkiej dzianinie zwi\u0119ksz luz (\u0060luz\u0060) do 3 cm.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Jersey bawe\u0142niany (150 cm) | 1,5 m | 1,6 m | 1,6 m | 1,6 m |\n| \u015Aci\u0105gacz (150 cm) | 0,1 m | 0,1 m | 0,1 m | 0,1 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Koszulka T-shirt m\u0119ska\n\nPodstawowy, lu\u017Any T-shirt z **dzianiny bawe\u0142nianej jersey**. Dobry pierwszy projekt na maszynie\nz owerlokiem albo \u015Bciegiem elastycznym.\n\n## Materia\u0142y\n- jersey bawe\u0142niany 160\u2013180 g/m\u00B2, szeroko\u015B\u0107 150 cm,\n- \u015Bci\u0105gacz (rib) 20 \u00D7 50 cm na wyko\u0144czenie dekoltu,\n- nici poliestrowe w kolorze dzianiny, ig\u0142a do dzianin (stretch) 80.\n\n## Parametry\nWykr\u00F3j jest sparametryzowany: szeroko\u015B\u0107 wynika z obwodu klatki (\u0060q = klatka/4 \u002B 2.5\u0060), d\u0142ugo\u015B\u0107 z wzrostu,\na d\u0142ugo\u015B\u0107 \u015Bci\u0105gacza to 87% zmierzonego obwodu dekoltu. G\u0142\u00F3wka r\u0119kawa sama dopasowuje si\u0119 do podkroju pachy. Zmie\u0144 wymiary w zak\u0142adce *Wymiary* lub wybierz rozmiar S\u2013XL.\n\n\u003E Wskaz\u00F3wka: przy cienkiej dzianinie zwi\u0119ksz luz (\u0060luz\u0060) do 3 cm.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Jersey bawe\u0142niany (150 cm) | 1,1 m | 1,1 m | 1,1 m | 1,2 m |\n| \u015Aci\u0105gacz (150 cm) | 0,1 m | 0,1 m | 0,1 m | 0,1 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -881,6 +881,7 @@
       "gsm": 170,
       "width": 150,
       "cutFolded": true,
+      "foldLayout": "middle",
       "notes": ""
     },
     {
@@ -1007,7 +1008,7 @@
   "instructions": [
     {
       "title": "Przygotowanie i krojenie",
-      "body": "1. **Zdekatyzuj dzianin\u0119**: wypierz j\u0105 i wysusz tak, jak b\u0119dziesz pra\u0107 gotow\u0105 koszulk\u0119 \u2013 bawe\u0142na kurczy si\u0119 nawet o 5%.\n2. Z\u0142\u00F3\u017C dzianin\u0119 wzd\u0142u\u017C, **praw\u0105 stron\u0105 do \u015Brodka**, tak \u017Ceby brzegi fabryczne le\u017Ca\u0142y r\u00F3wno jeden na drugim.\n   Kolumienki (oczka) musz\u0105 biec prosto, r\u00F3wnolegle do z\u0142o\u017Cenia.\n3. Prz\u00F3d i ty\u0142 przy\u0142\u00F3\u017C **kraw\u0119dzi\u0105 \u015Brodka do z\u0142o\u017Cenia**, r\u0119kawy u\u0142\u00F3\u017C obok \u2013 nitka prosta wzd\u0142u\u017C kolumienek.\n4. \u015Aci\u0105gacz wytnij tak, \u017Ceby **najwi\u0119ksza rozci\u0105gliwo\u015B\u0107 sz\u0142a wzd\u0142u\u017C** paska.\n5. Zaznacz naci\u0119cia (3 mm w naddatku): \u015Brodek g\u0142\u00F3wki r\u0119kawa, \u015Brodek przodu i ty\u0142u na dekolcie oraz znaki na\n   podkrojach pach i g\u0142\u00F3wce \u2013 **jedno naci\u0119cie to prz\u00F3d, dwa to ty\u0142**.\n\n\u003E Tnij no\u017Cem kr\u0105\u017Ckowym na macie \u2013 no\u017Cyczki ci\u0105gn\u0105 dzianin\u0119 i kraw\u0119dzie wychodz\u0105 faliste.",
+      "body": "1. **Zdekatyzuj dzianin\u0119**: wypierz j\u0105 i wysusz tak, jak b\u0119dziesz pra\u0107 gotow\u0105 koszulk\u0119 \u2013 bawe\u0142na kurczy si\u0119 nawet o 5%.\n2. Z\u0142\u00F3\u017C oba brzegi fabryczne do \u015Brodka, **praw\u0105 stron\u0105 do wewn\u0105trz**, tak \u017Ceby si\u0119 spotka\u0142y \u2013 powstan\u0105 **dwa z\u0142o\u017Cenia**.\n   Kolumienki (oczka) musz\u0105 biec prosto, r\u00F3wnolegle do z\u0142o\u017Ce\u0144.\n3. Do jednego z\u0142o\u017Cenia przy\u0142\u00F3\u017C **kraw\u0119d\u017A \u015Brodka przodu**, do drugiego ty\u0142u. Potem roz\u0142\u00F3\u017C reszt\u0119 dzianiny i odrysuj\n   na niej r\u0119kawy, jeden w lustrzanym odbiciu \u2013 nitka prosta wzd\u0142u\u017C kolumienek.\n4. \u015Aci\u0105gacz wytnij tak, \u017Ceby **najwi\u0119ksza rozci\u0105gliwo\u015B\u0107 sz\u0142a wzd\u0142u\u017C** paska.\n5. Zaznacz naci\u0119cia (3 mm w naddatku): \u015Brodek g\u0142\u00F3wki r\u0119kawa, \u015Brodek przodu i ty\u0142u na dekolcie oraz znaki na\n   podkrojach pach i g\u0142\u00F3wce \u2013 **jedno naci\u0119cie to prz\u00F3d, dwa to ty\u0142**.\n\n\u003E Tnij no\u017Cem kr\u0105\u017Ckowym na macie \u2013 no\u017Cyczki ci\u0105gn\u0105 dzianin\u0119 i kraw\u0119dzie wychodz\u0105 faliste.",
       "pieces": [
         "front",
         "back",
@@ -1019,7 +1020,7 @@
       "figures": [
         {
           "kind": "cutting",
-          "caption": "Uk\u0142ad na dzianinie z\u0142o\u017Conej wzd\u0142u\u017C",
+          "caption": "Uk\u0142ad na dzianinie z dwoma z\u0142o\u017Ceniami",
           "pieces": [],
           "stitches": [],
           "marks": [],

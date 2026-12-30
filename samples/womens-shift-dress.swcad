@@ -1001,6 +1001,7 @@
       "gsm": 200,
       "width": 150,
       "cutFolded": true,
+      "foldLayout": "half",
       "notes": ""
     }
   ],
