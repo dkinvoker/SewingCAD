@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 3,
   "summary": "Prosta sukienka bez r\u0119kaw\u00F3w z lnu, z zamkiem na plecach i podkrojem wyko\u0144czonym odszyciem.",
-  "description": "# Sukienka prosta\n\nPonadczasowa sukienka **shift** z lnu \u2013 bez wci\u0119cia w talii, z delikatnym poszerzeniem do\u0142u.\nZapi\u0119cie na kryty zamek na \u015Brodku ty\u0142u, dekolt i pachy wyko\u0144czone jednym, wsp\u00F3lnym odszyciem. Zaszewki piersiowe z boku\ni zaszewki talii z ty\u0142u nadaj\u0105 jej kszta\u0142t.\n\n## Materia\u0142y\n- len 200 g/m\u00B2, kryty zamek 55 cm, flizelina do odszy\u0107.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | 36 | 38 | 40 | 42 |\n|---|---|---|---|---|\n| Len musztardowy (150 cm) | 1,3 m | 1,3 m | 1,3 m | 1,3 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Sukienka prosta\n\nPonadczasowa sukienka **shift** z lnu \u2013 bez wci\u0119cia w talii, z delikatnym poszerzeniem do\u0142u.\nZapi\u0119cie na kryty zamek na \u015Brodku ty\u0142u, dekolt i pachy wyko\u0144czone jednym, wsp\u00F3lnym odszyciem. Zaszewki piersiowe z boku\ni zaszewki talii z ty\u0142u nadaj\u0105 jej kszta\u0142t.\n\n## Materia\u0142y\n- len 200 g/m\u00B2, kryty zamek 55 cm, flizelina do odszy\u0107.\n\n## Ile materia\u0142u kupi\u0107\n| Rozmiar | Len musztardowy (150 cm) | Flizelina (150 cm) |\n|---|---|---|\n| 34 | 1,3 m | 0,3 m |\n| 36 | 1,3 m | 0,3 m |\n| 38 | 1,3 m | 0,3 m |\n| 40 | 1,3 m | 0,3 m |\n| 42 | 1,3 m | 0,3 m |\n| 44 | 1,3 m | 0,3 m |\n| 46 | 1,3 m | 0,3 m |\n| 48 | 1,4 m | 0,4 m |\n| 50 | 1,4 m | 0,4 m |\n| 52 | 1,4 m | 0,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -114,6 +114,26 @@
   ],
   "profiles": [
     {
+      "name": "34",
+      "values": {
+        "wzrost": 162,
+        "klatka": 80,
+        "talia": 64,
+        "biodra": 88,
+        "szyja": 33,
+        "rami\u0119": 12.4,
+        "szeroko\u015B\u0107Plec\u00F3w": 33.3,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 40.1,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 56.5,
+        "obw\u00F3dRamienia": 25,
+        "nadgarstek": 15.1,
+        "d\u0142ugo\u015B\u0107Nogi": 75,
+        "udo": 50,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 24.8,
+        "g\u0142owa": 54.2
+      }
+    },
+    {
       "name": "36",
       "values": {
         "wzrost": 164,
@@ -191,6 +211,106 @@
         "udo": 58,
         "g\u0142\u0119boko\u015B\u0107Siedzenia": 26.4,
         "g\u0142owa": 55.3
+      }
+    },
+    {
+      "name": "44",
+      "values": {
+        "wzrost": 171,
+        "klatka": 100,
+        "talia": 84,
+        "biodra": 108,
+        "szyja": 38,
+        "rami\u0119": 13.4,
+        "szeroko\u015B\u0107Plec\u00F3w": 37,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 41.6,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 58.8,
+        "obw\u00F3dRamienia": 30.2,
+        "nadgarstek": 16.6,
+        "d\u0142ugo\u015B\u0107Nogi": 77.2,
+        "udo": 60,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 26.9,
+        "g\u0142owa": 55.6
+      }
+    },
+    {
+      "name": "46",
+      "values": {
+        "wzrost": 171.5,
+        "klatka": 104,
+        "talia": 88.5,
+        "biodra": 112,
+        "szyja": 39,
+        "rami\u0119": 13.6,
+        "szeroko\u015B\u0107Plec\u00F3w": 38,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 41.9,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 59,
+        "obw\u00F3dRamienia": 31.5,
+        "nadgarstek": 17,
+        "d\u0142ugo\u015B\u0107Nogi": 77.3,
+        "udo": 62,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 27.5,
+        "g\u0142owa": 55.9
+      }
+    },
+    {
+      "name": "48",
+      "values": {
+        "wzrost": 172,
+        "klatka": 110,
+        "talia": 94.5,
+        "biodra": 117,
+        "szyja": 40.3,
+        "rami\u0119": 13.8,
+        "szeroko\u015B\u0107Plec\u00F3w": 39.5,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 42.2,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 59.2,
+        "obw\u00F3dRamienia": 33.4,
+        "nadgarstek": 17.5,
+        "d\u0142ugo\u015B\u0107Nogi": 77.3,
+        "udo": 64.8,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 28.3,
+        "g\u0142owa": 56.2
+      }
+    },
+    {
+      "name": "50",
+      "values": {
+        "wzrost": 172,
+        "klatka": 116,
+        "talia": 101,
+        "biodra": 122,
+        "szyja": 41.6,
+        "rami\u0119": 14,
+        "szeroko\u015B\u0107Plec\u00F3w": 41,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 42.5,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 59.4,
+        "obw\u00F3dRamienia": 35.3,
+        "nadgarstek": 18,
+        "d\u0142ugo\u015B\u0107Nogi": 77.2,
+        "udo": 67.5,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 29.1,
+        "g\u0142owa": 56.5
+      }
+    },
+    {
+      "name": "52",
+      "values": {
+        "wzrost": 172,
+        "klatka": 122,
+        "talia": 107.5,
+        "biodra": 127,
+        "szyja": 43,
+        "rami\u0119": 14.2,
+        "szeroko\u015B\u0107Plec\u00F3w": 42.5,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 42.8,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 59.5,
+        "obw\u00F3dRamienia": 37.2,
+        "nadgarstek": 18.5,
+        "d\u0142ugo\u015B\u0107Nogi": 77,
+        "udo": 70,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 30,
+        "g\u0142owa": 56.8
       }
     }
   ],
@@ -989,6 +1109,330 @@
         "hidden": false,
         "folded": false
       }
+    },
+    {
+      "id": "facingFuse",
+      "name": "Flizelina odszycia przodu",
+      "materialId": "fuse",
+      "cutCount": 1,
+      "cutOnFold": true,
+      "mirroredPair": false,
+      "seamAllowance": "0",
+      "notes": "",
+      "layoutX": 151.1,
+      "layoutY": 0,
+      "points": [
+        {
+          "name": "CN",
+          "x": "front.CN.x",
+          "y": "front.CN.y",
+          "isConstruction": false
+        },
+        {
+          "name": "NS",
+          "x": "front.NS.x",
+          "y": "front.NS.y",
+          "isConstruction": false
+        },
+        {
+          "name": "SH",
+          "x": "front.SH.x",
+          "y": "front.SH.y",
+          "isConstruction": false
+        },
+        {
+          "name": "AP",
+          "x": "front.AP.x",
+          "y": "front.AP.y",
+          "isConstruction": false
+        },
+        {
+          "name": "SB",
+          "x": "front.AP.x - 0.2",
+          "y": "front.AP.y \u002B 3.5",
+          "isConstruction": false
+        },
+        {
+          "name": "CB",
+          "x": "0",
+          "y": "CN.y \u002B 7",
+          "isConstruction": false
+        },
+        {
+          "name": "nc",
+          "x": "front.nc.x",
+          "y": "front.nc.y",
+          "isConstruction": true
+        },
+        {
+          "name": "ns",
+          "x": "front.ns.x",
+          "y": "front.ns.y",
+          "isConstruction": true
+        },
+        {
+          "name": "a1",
+          "x": "front.a1.x",
+          "y": "front.a1.y",
+          "isConstruction": true
+        },
+        {
+          "name": "a2",
+          "x": "front.a2.x",
+          "y": "front.a2.y",
+          "isConstruction": true
+        },
+        {
+          "name": "k1",
+          "x": "SB.x*0.75",
+          "y": "SB.y",
+          "isConstruction": true
+        },
+        {
+          "name": "k2",
+          "x": "SB.x*0.45",
+          "y": "CB.y",
+          "isConstruction": true
+        },
+        {
+          "name": "G1",
+          "x": "NS.x \u002B 2",
+          "y": "NS.y \u002B 5",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "NS.x \u002B 2",
+          "y": "NS.y \u002B 14",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Cubic",
+          "from": "CN",
+          "to": "NS",
+          "control1": "nc",
+          "control2": "ns",
+          "isFold": false,
+          "label": "dekolt"
+        },
+        {
+          "kind": "Line",
+          "from": "NS",
+          "to": "SH",
+          "isFold": false,
+          "label": "rami\u0119"
+        },
+        {
+          "kind": "Cubic",
+          "from": "SH",
+          "to": "AP",
+          "control1": "a1",
+          "control2": "a2",
+          "isFold": false,
+          "label": "pacha"
+        },
+        {
+          "kind": "Line",
+          "from": "AP",
+          "to": "SB",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Cubic",
+          "from": "SB",
+          "to": "CB",
+          "control1": "k1",
+          "control2": "k2",
+          "isFold": false,
+          "label": "dolny brzeg"
+        },
+        {
+          "kind": "Line",
+          "from": "CB",
+          "to": "CN",
+          "isFold": true,
+          "label": "\u015Brodek przodu"
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "backFacingFuse",
+      "name": "Flizelina odszycia ty\u0142u",
+      "materialId": "fuse",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": true,
+      "seamAllowance": "0",
+      "notes": "",
+      "layoutX": 0,
+      "layoutY": 102.3,
+      "points": [
+        {
+          "name": "CN",
+          "x": "back.CN.x",
+          "y": "back.CN.y",
+          "isConstruction": false
+        },
+        {
+          "name": "NS",
+          "x": "back.NS.x",
+          "y": "back.NS.y",
+          "isConstruction": false
+        },
+        {
+          "name": "SH",
+          "x": "back.SH.x",
+          "y": "back.SH.y",
+          "isConstruction": false
+        },
+        {
+          "name": "AP",
+          "x": "back.AP.x",
+          "y": "back.AP.y",
+          "isConstruction": false
+        },
+        {
+          "name": "SB",
+          "x": "back.AP.x - 0.2",
+          "y": "back.AP.y \u002B 3.5",
+          "isConstruction": false
+        },
+        {
+          "name": "CB",
+          "x": "0",
+          "y": "CN.y \u002B 7",
+          "isConstruction": false
+        },
+        {
+          "name": "nc",
+          "x": "back.nc.x",
+          "y": "back.nc.y",
+          "isConstruction": true
+        },
+        {
+          "name": "ns",
+          "x": "back.ns.x",
+          "y": "back.ns.y",
+          "isConstruction": true
+        },
+        {
+          "name": "a1",
+          "x": "back.a1.x",
+          "y": "back.a1.y",
+          "isConstruction": true
+        },
+        {
+          "name": "a2",
+          "x": "back.a2.x",
+          "y": "back.a2.y",
+          "isConstruction": true
+        },
+        {
+          "name": "k1",
+          "x": "SB.x*0.75",
+          "y": "SB.y",
+          "isConstruction": true
+        },
+        {
+          "name": "k2",
+          "x": "SB.x*0.45",
+          "y": "CB.y",
+          "isConstruction": true
+        },
+        {
+          "name": "G1",
+          "x": "NS.x \u002B 2",
+          "y": "NS.y \u002B 5",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "NS.x \u002B 2",
+          "y": "NS.y \u002B 14",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Cubic",
+          "from": "CN",
+          "to": "NS",
+          "control1": "nc",
+          "control2": "ns",
+          "isFold": false,
+          "label": "dekolt"
+        },
+        {
+          "kind": "Line",
+          "from": "NS",
+          "to": "SH",
+          "isFold": false,
+          "label": "rami\u0119"
+        },
+        {
+          "kind": "Cubic",
+          "from": "SH",
+          "to": "AP",
+          "control1": "a1",
+          "control2": "a2",
+          "isFold": false,
+          "label": "pacha"
+        },
+        {
+          "kind": "Line",
+          "from": "AP",
+          "to": "SB",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Cubic",
+          "from": "SB",
+          "to": "CB",
+          "control1": "k1",
+          "control2": "k2",
+          "isFold": false,
+          "label": "dolny brzeg"
+        },
+        {
+          "kind": "Line",
+          "from": "CB",
+          "to": "CN",
+          "isFold": false,
+          "label": "\u015Brodek ty\u0142u"
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
     }
   ],
   "materials": [
@@ -1003,6 +1447,17 @@
       "cutFolded": true,
       "foldLayout": "half",
       "notes": ""
+    },
+    {
+      "id": "fuse",
+      "name": "Flizelina",
+      "fabric": "interfacing",
+      "color": "#FFFFFF",
+      "pattern": "none",
+      "gsm": 40,
+      "width": 150,
+      "cutFolded": false,
+      "notes": "Klejowa"
     }
   ],
   "accessories": [
@@ -1141,7 +1596,9 @@
         "front",
         "back",
         "facing",
-        "backFacing"
+        "backFacing",
+        "facingFuse",
+        "backFacingFuse"
       ],
       "seams": [],
       "poses": {},
@@ -1171,6 +1628,15 @@
             "thread": "",
             "notes": "Do zamka krytego \u2013 stopka do zamk\u00F3w krytych"
           }
+        },
+        {
+          "kind": "cutting",
+          "caption": "Flizelina \u2013 bez naddatk\u00F3w",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "materialId": "fuse"
         }
       ]
     },

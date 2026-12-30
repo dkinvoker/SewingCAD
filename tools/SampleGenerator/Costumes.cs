@@ -124,7 +124,7 @@ public static partial class Samples
 
         Step(p, "Krojenie", """
             1. Uprasuj tkaniny. Gabardynę rozłóż **w jednej warstwie**, prawą stroną do góry. Tył odrysuj w całości: najpierw jedną
-               połowę, potem odwróć wykrój wzdłuż linii środka i dorysuj drugą.
+               połowę, potem odbij wykrój lustrzanie względem linii środka i dorysuj drugą.
             2. Przody, rękawy i kaptur odrysuj po dwa razy, drugi raz w lustrzanym odbiciu (odwróć wykrój na drugą stronę). Toga jest długa – jeśli stół jest za krótki, krój na podłodze.
             3. Z satyny wytnij 4 listwy, podszewkę kaptura i kieszeń na różdżkę. Satyna się ślizga: przypnij ją do papieru
                i tnij razem z nim.
@@ -141,7 +141,7 @@ public static partial class Samples
             2. Wypełnij tarczę szkarłatem, potem wyhaftuj różdżkę i gwiazdy, a na końcu złotą obwódkę – zakryje brzegi.
             3. Zerwij flizelinę i zaprasuj haft od lewej strony na ręczniku.
 
-            > Nie haftujesz? Wytnij tarczę z filcu, naklej gwiazdki z folii termo i przyszyj ją zygzakiem.
+            > Nie haftujesz? Wytnij tarczę z filcu, naprasuj gwiazdki z folii termoprzylepnej i przyszyj ją zygzakiem.
             """, [front])
             .Flat("Położenie herbu na lewym przodzie", (front, "right"));
         Step(p, "Kieszeń na różdżkę", """
@@ -204,6 +204,9 @@ public static partial class Samples
             """, [front, back, sleeve, band])
             .Section(SectionTypes.DoubleFoldHem, "Podwinięcie dołu 1 + 3 cm")
             .Machine("blind-hem", 2.5, 2, "80/12 universal", "do ściegu krytego", "Możesz też podszyć ręcznie");
+        var bandFuse = FuseCopy(p, "bandFuse", band, "Flizelina listwy");
+        bandFuse.Cut(2, pair: true);
+        Interfacing(p, bandFuse);
         return p;
     }
 
@@ -279,7 +282,7 @@ public static partial class Samples
         Step(p, "Dekatyzacja i krojenie", """
             1. Wypierz len w 40°C i wyprasuj go **jeszcze wilgotny**. Kurczy się nawet o 5%, a po praniu mięknie.
             2. Rozłóż len **w jednej warstwie**, prawą stroną do góry. Przód i tył odrysuj w całości: najpierw jedną połowę, potem
-               odwróć wykrój wzdłuż linii środka i dorysuj drugą. Rękawy odrysuj dwa razy, drugi w lustrzanym odbiciu.
+               odbij wykrój lustrzanie względem linii środka i dorysuj drugą. Rękawy odrysuj dwa razy, drugi w lustrzanym odbiciu.
             3. Nacięciami zaznacz środek główki, środki dekoltu i **początek rozporków** na bokach.
             4. Fastrygą zaznacz linię rozcięcia na środku przodu. Na razie jej nie tnij.
             5. Naprasuj flizelinę na wierzchnią stójkę, obie listwy i pasek 4 cm pod linią rozcięcia.
@@ -343,6 +346,8 @@ public static partial class Samples
             """, [front, back, sleeve])
             .Section(SectionTypes.DoubleFoldHem, "Podwinięcie 1 + 2 cm")
             .Machine("buttonhole", 0.4, 4, "80/12 universal", "do dziurek", "Długość dziurki = średnica guzika + 2 mm");
+        Interfacing(p, FuseStrip(p, "collarFuse", "Flizelina stójki", $"{collar.Id}.B.x", "3.5"), FuseCopy(p, "placketFuse", placket, "Flizelina listwy"),
+            FuseStrip(p, "slitFuse", "Flizelina pod rozcięcie", "4", "opening + 2"));
         return p;
     }
 
@@ -370,7 +375,7 @@ public static partial class Samples
             """);
         Mat(p, "cotton", "Bawełna w groszki", FabricTypes.Cotton, "#24365E", 145, "dots", "#F5F0E6", folded: true);
         p.ThreadColor = "#24365E";
-        Sizes(p, "36", "38", "40", "42");
+        Sizes(p, "34", "36", "38", "40", "42", "44", "46", "48", "50", "52");
         Vars(p,
             ("skirtLen", "60", "Długość bez paska"),
             ("waistR", "waist/pi", "Promień łuku talii"),
@@ -431,6 +436,7 @@ public static partial class Samples
             """, [front, back])
             .Section(SectionTypes.DoubleFoldHem, "Wąskie podwinięcie 0,5 + 1 cm")
             .Stitched("Stebnowanie dołu", front, "right", StitchStyles.Topstitch, "HM");
+        Interfacing(p, FuseStrip(p, "bandFuse", "Flizelina paska", $"{wb.Id}.B.x", "8"));
         return p;
     }
 
@@ -549,6 +555,7 @@ public static partial class Samples
             """, [mask])
             .Flat("Maska – dwie warstwy z filcu", (mask, "right"))
             .Section(SectionTypes.TopstitchedSeam, "Dwie warstwy filcu przeszyte przy brzegu");
+        Elastic(p, mask, "Gumka 1 cm do maski", 1, "0", "0", "30", "0");
         return p;
     }
 

@@ -56,10 +56,12 @@ public static class FabricTypes
     public const string Flannel = "flannel";
     public const string Satin = "satin";
     public const string Knit = "knit";
+    /// <summary>Fusible interfacing: bought by the metre, ironed to the wrong side.</summary>
+    public const string Interfacing = "interfacing";
 
     public static readonly string[] All =
     [
-        Cotton, Denim, Linen, Wool, Tweed, Silk, Jersey, Fleece, Leather, Corduroy, Canvas, Oxford, Flannel, Satin, Knit,
+        Cotton, Denim, Linen, Wool, Tweed, Silk, Jersey, Fleece, Leather, Corduroy, Canvas, Oxford, Flannel, Satin, Knit, Interfacing,
     ];
 }
 
@@ -111,7 +113,7 @@ public sealed class Accessory
     /// <summary>Position on the piece (cm, piece coordinates) — formulas.</summary>
     public string X { get; set; } = "0";
     public string Y { get; set; } = "0";
-    /// <summary>For linear accessories (zipper, ribbon, fringe): end position.</summary>
+    /// <summary>For linear accessories (zipper, ribbon, fringe, elastic): end position.</summary>
     public string? X2 { get; set; }
     public string? Y2 { get; set; }
     /// <summary>Size in cm (button diameter, ribbon width, patch size).</summary>
@@ -144,8 +146,10 @@ public static class AccessoryTypes
     public const string Drawstring = "drawstring";
     public const string Lace = "lace";
     public const string Label = "label";
+    /// <summary>Elastic: placed from (X,Y) to (X2,Y2); that distance is the length to cut, <see cref="Accessory.Size"/> its width.</summary>
+    public const string Elastic = "elastic";
 
-    public static readonly string[] All = [Button, Zipper, Ribbon, Patch, Snap, Clip, Fringe, Rivet, Buckle, Drawstring, Lace, Label];
+    public static readonly string[] All = [Button, Zipper, Ribbon, Patch, Snap, Clip, Fringe, Rivet, Buckle, Drawstring, Lace, Label, Elastic];
 }
 
 /// <summary>Free-hand embroidery on a piece. Strokes are in piece coordinates (cm).</summary>

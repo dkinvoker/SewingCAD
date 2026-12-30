@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 4,
   "summary": "Ciep\u0142a koszula wierzchnia z flaneli w krat\u0119 z dwiema kieszeniami z patkami.",
-  "description": "# Koszula flanelowa (overshirt)\n\nLu\u017Aniejsza koszula wierzchnia z grubej **flaneli w krat\u0119**, noszona tak\u017Ce jako lekka kurtka.\nDwie kieszenie z patkami, guziki z rogu, karczek i r\u0119kaw z mankietem.\n\n## Dopasowanie kraty\nPrzy krojeniu dopasuj krat\u0119 na \u015Brodku przodu, na kieszeniach i na bokach. Kup o **20% materia\u0142u wi\u0119cej**.\nTabela poni\u017Cej podaje d\u0142ugo\u015B\u0107 bez tej rezerwy. Karczek i kieszenie mo\u017Cna wykroi\u0107 po skosie \u2013 efekt uko\u015Bnej kraty jest bardzo dekoracyjny.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | M | L | XL |\n|---|---|---|---|\n| Flanela w krat\u0119 (150 cm) | 1,8 m | 1,9 m | 2,1 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Koszula flanelowa (overshirt)\n\nLu\u017Aniejsza koszula wierzchnia z grubej **flaneli w krat\u0119**, noszona tak\u017Ce jako lekka kurtka.\nDwie kieszenie z patkami, guziki z rogu, karczek i r\u0119kaw z mankietem.\n\n## Dopasowanie kraty\nPrzy krojeniu dopasuj krat\u0119 na \u015Brodku przodu, na kieszeniach i na bokach. Kup o **20% materia\u0142u wi\u0119cej**.\nTabela poni\u017Cej podaje d\u0142ugo\u015B\u0107 bez tej rezerwy. Karczek i kieszenie mo\u017Cna wykroi\u0107 po skosie \u2013 efekt uko\u015Bnej kraty jest bardzo dekoracyjny.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | M | L | XL |\n|---|---|---|---|\n| Flanela w krat\u0119 (150 cm) | 1,8 m | 1,9 m | 2,1 m |\n| Flizelina (150 cm) | 0,8 m | 0,9 m | 0,9 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -1543,6 +1543,154 @@
         "hidden": false,
         "folded": false
       }
+    },
+    {
+      "id": "facingFuse",
+      "name": "Flizelina odszycia przodu",
+      "materialId": "fuse",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": true,
+      "seamAllowance": "0",
+      "notes": "",
+      "layoutX": 14,
+      "layoutY": 156,
+      "points": [
+        {
+          "name": "EN",
+          "x": "front.EN.x",
+          "y": "front.EN.y",
+          "isConstruction": false
+        },
+        {
+          "name": "CN",
+          "x": "0",
+          "y": "front.CN.y",
+          "isConstruction": false
+        },
+        {
+          "name": "NS",
+          "x": "front.NS.x",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "SF",
+          "x": "NS.x \u002B 4*cos(21)",
+          "y": "4*sin(21)",
+          "isConstruction": false
+        },
+        {
+          "name": "FB",
+          "x": "6",
+          "y": "front.CH.y",
+          "isConstruction": false
+        },
+        {
+          "name": "EH",
+          "x": "front.EH.x",
+          "y": "front.EH.y",
+          "isConstruction": false
+        },
+        {
+          "name": "nc",
+          "x": "front.nc.x",
+          "y": "front.nc.y",
+          "isConstruction": true
+        },
+        {
+          "name": "ns",
+          "x": "front.ns.x",
+          "y": "front.ns.y",
+          "isConstruction": true
+        },
+        {
+          "name": "f1",
+          "x": "NS.x \u002B 1",
+          "y": "CN.y \u002B 6",
+          "isConstruction": true
+        },
+        {
+          "name": "f2",
+          "x": "6",
+          "y": "CN.y \u002B 14",
+          "isConstruction": true
+        },
+        {
+          "name": "G1",
+          "x": "2",
+          "y": "CN.y \u002B 8",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "2",
+          "y": "FB.y - 8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "EN",
+          "to": "CN",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Cubic",
+          "from": "CN",
+          "to": "NS",
+          "control1": "nc",
+          "control2": "ns",
+          "isFold": false,
+          "label": "dekolt"
+        },
+        {
+          "kind": "Line",
+          "from": "NS",
+          "to": "SF",
+          "isFold": false,
+          "label": "rami\u0119"
+        },
+        {
+          "kind": "Cubic",
+          "from": "SF",
+          "to": "FB",
+          "control1": "f1",
+          "control2": "f2",
+          "isFold": false,
+          "label": "brzeg wewn\u0119trzny"
+        },
+        {
+          "kind": "Line",
+          "from": "FB",
+          "to": "EH",
+          "isFold": false,
+          "label": "d\u00F3\u0142"
+        },
+        {
+          "kind": "Line",
+          "from": "EH",
+          "to": "EN",
+          "isFold": false,
+          "label": "kraw\u0119d\u017A przodu"
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
     }
   ],
   "materials": [
@@ -1557,6 +1705,17 @@
       "width": 150,
       "cutFolded": false,
       "notes": ""
+    },
+    {
+      "id": "fuse",
+      "name": "Flizelina",
+      "fabric": "interfacing",
+      "color": "#FFFFFF",
+      "pattern": "none",
+      "gsm": 40,
+      "width": 150,
+      "cutFolded": false,
+      "notes": "Klejowa"
     }
   ],
   "accessories": [
@@ -1702,7 +1861,8 @@
         "collar",
         "pocket",
         "flap",
-        "sleeveBinding"
+        "sleeveBinding",
+        "facingFuse"
       ],
       "seams": [],
       "poses": {},
@@ -1715,6 +1875,15 @@
           "marks": [],
           "pins": false,
           "materialId": "flannel"
+        },
+        {
+          "kind": "cutting",
+          "caption": "Flizelina \u2013 bez naddatk\u00F3w",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "materialId": "fuse"
         }
       ]
     },

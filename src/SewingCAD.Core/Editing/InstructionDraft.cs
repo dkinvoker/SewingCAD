@@ -165,6 +165,7 @@ public static class InstructionDraft
         AccessoryTypes.Drawstring => pl ? "sznurek" : "drawstring",
         AccessoryTypes.Lace => pl ? "koronka" : "lace",
         AccessoryTypes.Label => pl ? "metka" : "label",
+        AccessoryTypes.Elastic => pl ? "guma" : "elastic",
         _ => type,
     };
 }

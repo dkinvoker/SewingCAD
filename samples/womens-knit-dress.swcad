@@ -1316,6 +1316,38 @@
       "count": 1,
       "sets": 1,
       "text": "SC"
+    },
+    {
+      "id": "acc2",
+      "type": "elastic",
+      "name": "Guma przezroczysta 6 mm \u2013 talia",
+      "pieceId": "skirtFront",
+      "x": "0",
+      "y": "promPrzodu",
+      "x2": "talia",
+      "y2": "promPrzodu",
+      "size": 0.6,
+      "color": "#F4F4F4",
+      "finish": "fabric",
+      "count": 1,
+      "sets": 1,
+      "text": ""
+    },
+    {
+      "id": "acc3",
+      "type": "elastic",
+      "name": "Guma przezroczysta 6 mm \u2013 ramiona",
+      "pieceId": "front",
+      "x": "front.NS.x",
+      "y": "front.NS.y",
+      "x2": "front.SH.x",
+      "y2": "front.SH.y",
+      "size": 0.6,
+      "color": "#F4F4F4",
+      "finish": "fabric",
+      "count": 1,
+      "sets": 2,
+      "text": ""
     }
   ],
   "embroideries": [],

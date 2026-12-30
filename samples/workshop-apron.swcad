@@ -89,7 +89,7 @@
     {
       "name": "szerNapier\u015Bnika",
       "formula": "26",
-      "description": "Szeroko\u015B\u0107 \u015Bliniaka"
+      "description": "Szeroko\u015B\u0107 napier\u015Bnika"
     },
     {
       "name": "szerSp\u00F3dnicy",
@@ -104,7 +104,7 @@
     {
       "name": "wysNapier\u015Bnika",
       "formula": "26",
-      "description": "Wysoko\u015B\u0107 \u015Bliniaka"
+      "description": "Wysoko\u015B\u0107 napier\u015Bnika"
     }
   ],
   "profiles": [
@@ -943,7 +943,7 @@
     },
     {
       "title": "Paski sk\u00F3rzane",
-      "body": "1. Ko\u0144ce pask\u00F3w na szyj\u0119 przy\u0142\u00F3\u017C od lewej strony \u015Bliniaka, 2 cm od rog\u00F3w.\n2. Przebij otwory dziurkaczem i zamocuj nity (2 na ka\u017Cdy pasek).\n3. Dwa paski do wi\u0105zania (po 80 cm) przynituj do bok\u00F3w fartucha tu\u017C pod \u0142ukiem, 1 cm od brzegu.\n   Zawi\u0105\u017C je z ty\u0142u na kokard\u0119. Ko\u0144ce pask\u00F3w zetnij uko\u015Bnie, a kraw\u0119dzie sk\u00F3ry mo\u017Cesz wyg\u0142adzi\u0107 woskiem.",
+      "body": "1. Ko\u0144ce pask\u00F3w na szyj\u0119 przy\u0142\u00F3\u017C od lewej strony napier\u015Bnika, 2 cm od rog\u00F3w.\n2. Przebij otwory dziurkaczem i zamocuj nity (2 na ka\u017Cdy pasek).\n3. Dwa paski do wi\u0105zania (po 80 cm) przynituj do bok\u00F3w fartucha tu\u017C pod \u0142ukiem, 1 cm od brzegu.\n   Zawi\u0105\u017C je z ty\u0142u na kokard\u0119. Ko\u0144ce pask\u00F3w zetnij uko\u015Bnie, a kraw\u0119dzie sk\u00F3ry mo\u017Cesz wyg\u0142adzi\u0107 woskiem.",
       "pieces": [
         "apron"
       ],

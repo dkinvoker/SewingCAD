@@ -142,6 +142,7 @@ public static partial class Samples
             .Machine("twin-needle", 3, 0, "podwójna stretch 4,0/75", "standardowa", "Napięcie górnej nici lekko zmniejszone")
             .Section(SectionTypes.SingleFoldHem, "Podwinięcie pojedyncze z dwuigłą")
             .Stitched("Linia stebnowania dołu", front, "right", StitchStyles.TwinNeedle, "HS");
+        Interfacing(p, FuseStrip(p, "shoulderTape", "Taśma z flizeliny na ramiona", Len(("front", "NS")), "1", 2));
         return p;
     }
 
@@ -236,7 +237,7 @@ public static partial class Samples
             Wymiary dobierzesz z listy rozmiarów S–XL albo wpiszesz własne.
             """);
         Mat(p, "oxford", "Oxford błękitny", FabricTypes.Oxford, "#A9C3E0", 130, folded: true);
-        Mat(p, "fuse", "Flizelina", FabricTypes.Cotton, "#FFFFFF", 40, notes: "Klejowa, do kołnierza i mankietów");
+        Mat(p, "fuse", "Flizelina", FabricTypes.Interfacing, "#FFFFFF", 40, notes: "Klejowa, do kołnierza i mankietów");
         p.ThreadColor = "#A9C3E0";
         Sizes(p, "S", "M", "L", "XL");
         ShirtVars(p, "4", "0.43");
@@ -522,6 +523,7 @@ public static partial class Samples
             """, [front, back, sleeve])
             .Section(SectionTypes.SingleFoldHem, "Podwinięcie z dwuigłą")
             .Machine("twin-needle", 3, 0, "podwójna stretch 4,0/75", "standardowa");
+        Interfacing(p, FuseCopy(p, "placketFuse", placket, "Flizelina listwy"), FuseStrip(p, "slitFuse", "Flizelina pod rozcięcie", "4", "16"));
         return p;
     }
 
@@ -606,7 +608,7 @@ public static partial class Samples
         Step(p, "Krojenie", """
             1. Dresówka pętelkowa ma prawą stronę gładką, lewą – pętelki lub meszek. Do krojenia rozłóż ją **prawą stroną do góry**.
             2. Krój **w jednej warstwie**: dresówka jest gruba, a tak potrzeba jej najmniej. Przód i tył odrysuj w całości – najpierw
-               jedną połowę, potem odwróć wykrój wzdłuż linii środka i dorysuj drugą. Rękawy i kaptur odrysuj po dwa razy, drugi raz
+               jedną połowę, potem odbij wykrój lustrzanie względem linii środka i dorysuj drugą. Rękawy i kaptur odrysuj po dwa razy, drugi raz
                w lustrzanym odbiciu.
             3. Ściągacz (rib) tnij tak, by **rozciągliwość biegła wzdłuż** mankietów i pasa.
             4. Zaznacz nacięcia: szczyt główki, znaki na pachach i główce (jedno to przód, dwa to tył), środek przodu i tyłu,
@@ -667,6 +669,7 @@ public static partial class Samples
             """, [cuff, band, sleeve, front, back], [cuffRing, bandRing, cf, bd])
             .Seam(p, bd, "Ściągacz dołu złożony na pół, do dołu bluzy")
             .Section(SectionTypes.FoldedBand, "Ściągacz – przekrój");
+        Interfacing(p, FuseStrip(p, "eyeletFuse", "Flizelina pod przelotki", "3", "3", 2));
         return p;
     }
 
@@ -787,6 +790,7 @@ public static partial class Samples
             .Flat("Przód kurtki i podszewka – prawymi stronami do siebie", (front, "right"), (lining, "wrong"))
             .Section(SectionTypes.Enclosed, "Krawędź z zamkiem – kurtka i podszewka")
             .Pose(front, rotY: -25, lift: 4);
+        Interfacing(p, FuseStrip(p, "weltFuse", "Flizelina pod kieszonkę", "17", "4"));
         return p;
     }
 
@@ -900,6 +904,7 @@ public static partial class Samples
             .Stitched("Kołnierz – stebnowanie 6 mm", collar, "right", StitchStyles.Topstitch, "D", "A", "B")
             .Section(SectionTypes.DoubleFoldHem, "Wąskie podwinięcie dołu")
             .Pose(collar, rotX: 20, lift: 5);
+        Interfacing(p, FuseCopy(p, "facingFuse", facing, "Flizelina odszycia przodu"));
         return p;
     }
 
@@ -1006,6 +1011,7 @@ public static partial class Samples
             .Seam(p, s1, "Ramiona przodu i tyłu")
             .Seam(p, s2, "Boki")
             .Machine("buttonhole", 0.4, 4.5, "90/14", "do dziurek", "Dziurka z oczkiem, nić gruba");
+        Interfacing(p, FuseCopy(p, "frontFuse", front, "Flizelina przodu"));
         return p;
     }
 

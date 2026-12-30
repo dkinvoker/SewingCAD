@@ -37,7 +37,7 @@ merged, and unsaved work of a running copy is not offered as lost.
 ![Pattern editor](images/en-pattern.png)
 
 - **Left panel** – tabs *Pieces, Measurements, Materials, Notions, Seams*.
-- **Centre** – the drafting canvas. Mouse wheel zooms, middle or right button (or Alt + drag) pans, *Fit* shows everything.
+- **Centre** – the drafting canvas. Mouse wheel zooms, middle or right button (or Alt + drag away from curve handles) pans, *Fit* shows everything.
   Tools: **Select** (drag points and pieces), **Pen** (draw an outline), **Point**, **Line**, **Curve**, **Embroidery** (draw stitches with the mouse).
 - **Right panel** – properties of the selected piece: material, cut count (*Cut ×*), cut on fold / mirrored pair, seam allowance,
   **points** and **edges**, 3D placement. An edge card opens when you click it, and points made by the tools (pocket,
@@ -144,10 +144,12 @@ you need and click *Add sizes*; with none ticked you get the whole table. Sizes 
 
 - **Materials**: fabric type (cotton, denim, linen, wool, tweed, silk, jersey…), colour, print (stripes, checks, dots,
   herringbone) and weight in g/m². The panel footer estimates fabric usage.
-- **Notions**: buttons, zippers, ribbons, patches, snaps, rivets, buckles, drawstrings, lace, fringe, labels – with colour
+- **Notions**: buttons, zippers, ribbons, patches, snaps, rivets, buckles, drawstrings, lace, fringe, labels, elastic – with colour
   and finish (plastic, metal, wood, horn, pearl…). Positions can be formulas; give a second point and a count to space
   buttons evenly. A ribbon drawn past the edge of its piece becomes a strap in the 3D preview: a pair pointing up joins
   behind the neck, a pair pointing sideways is tied at the back.
+  **Elastic** runs from one point to another: that distance is the length to cut (a formula such as `waist - 5`); put
+  its width in the name – both go to the shopping list.
 - **Seams**: choose the *Seam* tool (S) and click the two edges to sew together on the pattern. Before the second click
   the lengths are compared at the pointer. When a seam runs over several edges (a waistband sewn to the front and the
   back) add them with Shift+click; clicking one edge twice sews it to its mirror image. The list sets thread colour and

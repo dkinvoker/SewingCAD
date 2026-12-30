@@ -737,7 +737,7 @@ public sealed partial class SewingTools(McpSession session)
     }
 
     [McpServerTool(Name = "add_accessory")]
-    [Description("Adds a notion on a piece. type: button, zipper, ribbon, patch, snap, clip, fringe, rivet, buckle, drawstring, lace, label. x,y are formulas in piece coordinates; zipper, ribbon, fringe, lace and drawstring also need x2,y2; count>1 repeats evenly from (x,y) to (x2,y2). finish: plastic, metal, wood, horn, pearl, fabric, leather.")]
+    [Description("Adds a notion on a piece. type: button, zipper, ribbon, patch, snap, clip, fringe, rivet, buckle, drawstring, lace, label, elastic. x,y are formulas in piece coordinates; zipper, ribbon, fringe, lace, drawstring and elastic also need x2,y2 (for elastic the distance is the length to cut and size its width; put the width in the name); count>1 repeats evenly from (x,y) to (x2,y2). finish: plastic, metal, wood, horn, pearl, fabric, leather.")]
     public string AddAccessory(string type, string piece, string x, string y, string? x2 = null, string? y2 = null, int count = 1,
         [Description("Diameter / width in cm")] double size = 1.2, string color = "#F2F2F2", string finish = "plastic", string? name = null, string? text = null,
         [Description("How many finished parts get these (2 for one button on each of two cuffs); the shopping list counts count × sets")] int sets = 1) =>
@@ -1051,7 +1051,7 @@ public sealed partial class SewingTools(McpSession session)
     }
 
     [McpServerTool(Name = "get_shopping_list", ReadOnly = true)]
-    [Description("Bill of materials: fabric needed per material (length to buy from a cutting layout on the fabric width, how the fabric is laid and what it takes opened flat when that is less, area), notions (sizeCm of a zip = the length to buy) with quantities and thread colours.")]
+    [Description("Bill of materials: fabric needed per material (length to buy from a cutting layout on the fabric width, how the fabric is laid and what it takes opened flat when that is less, area), notions (sizeCm of a zip = the length to buy, of an elastic = the length to cut) with quantities and thread colours.")]
     public string GetShoppingList(string? profile = null)
     {
         var p = session.Require();

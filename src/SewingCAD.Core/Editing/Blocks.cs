@@ -301,18 +301,18 @@ public static class Blocks
     /// back armhole starts at <paramref name="backFrom"/> (below a yoke it is not the shoulder point). The curves of both pieces
     /// grade a little differently, so the notches fit best in the middle sizes and within 4 mm in the others.
     /// </summary>
-    public static void ArmholeNotches(Project p, PieceBuilder front, PieceBuilder back, PieceBuilder sleeve, string backFrom = "SH")
+    public static void ArmholeNotches(Project p, PieceBuilder front, PieceBuilder back, PieceBuilder sleeve, string backFrom = "SH", double fromUnderarm = 6)
     {
-        front.ArmholeNotches("SH", back: false);
-        back.ArmholeNotches(backFrom, back: true);
+        front.ArmholeNotches("SH", back: false, fromUnderarm);
+        back.ArmholeNotches(backFrom, back: true, fromUnderarm);
         MatchNotches(p, sleeve, front.Piece, back.Piece);
     }
 
     /// <summary>Notches of one armhole: N1 at the front, N2 and N3 (1 cm apart) at the back.</summary>
-    internal static PieceBuilder ArmholeNotches(this PieceBuilder b, string from, bool back)
+    internal static PieceBuilder ArmholeNotches(this PieceBuilder b, string from, bool back, double fromUnderarm = 6)
     {
         var e = b.Piece.Outline[b.EdgeFrom(from)];
-        foreach (var (name, distance) in back ? new[] { ("N2", 6.0), ("N3", 7.0) } : [("N1", 6.0)])
+        foreach (var (name, distance) in back ? new[] { ("N2", fromUnderarm), ("N3", fromUnderarm + 1) } : [("N1", fromUnderarm)])
             b.NotchAt(name, e, 1 - CurveAt(b.Project, b.Piece, e, distance, fromEnd: true));
         return b;
     }
@@ -325,12 +325,17 @@ public static class Blocks
             if (body?.FindPoint(name) == null || body.Outline.FirstOrDefault(s => s.To == "AP") is not { } armhole) continue;
             var cap = sleeve.Piece.Outline[sleeve.EdgeFrom(edge)];
             var fromEnd = edge == "CT"; // the cap runs from the back underarm over the top to the front one
-            var places = Sizes(p).Select(ev =>
-            {
-                var distance = DistanceFromEnd(ev.Piece(body.Id)!.Edges[body.Outline.IndexOf(armhole)].Points, ev.Piece(body.Id)!.Points[name]);
-                return CurveParameter(ev.Piece(sleeve.Id)!, cap, distance, fromEnd);
-            }).ToList();
+            var sizes = Sizes(p).Select(ev => (Cap: ev.Piece(sleeve.Id)!,
+                Distance: DistanceFromEnd(ev.Piece(body.Id)!.Edges[body.Outline.IndexOf(armhole)].Points, ev.Piece(body.Id)!.Points[name]))).ToList();
+            var places = sizes.Select(x => CurveParameter(x.Cap, cap, x.Distance, fromEnd)).ToList();
             var t = (places.Min() + places.Max()) / 2; // the worst size is off as little as possible
+            // over many sizes the caps differ too much in length for that to hold in cm: balance the longest and the shortest miss
+            for (var i = 0; i < 3; i++)
+            {
+                var misses = sizes.Select(x => CurveLength(x.Cap, cap, t, fromEnd) - x.Distance).ToList();
+                if (Math.Max(misses.Max(), -misses.Min()) <= 0.4) break;
+                t -= (misses.Max() + misses.Min()) / 2 / sizes.Average(x => CurveLength(x.Cap, cap, 1, fromEnd));
+            }
             sleeve.NotchAt(name, cap, fromEnd ? 1 - t : t);
         }
     }
@@ -373,6 +378,23 @@ public static class Blocks
             if (length >= distance) return (double)i / steps;
         }
         return 1;
+    }
+
+    /// <summary>Length of the curve from the chosen end up to the Bézier parameter <paramref name="t"/>.</summary>
+    private static double CurveLength(EvaluatedPiece piece, Segment e, double t, bool fromEnd)
+    {
+        var pts = new[] { e.From, e.Control1!, e.Control2!, e.To }.Select(n => piece.Points[n]).ToArray();
+        if (fromEnd) Array.Reverse(pts);
+        const int steps = 1000;
+        var (length, last) = (0.0, pts[0]);
+        for (var i = 1; i <= steps; i++)
+        {
+            var w = Bernstein(t * i / steps);
+            var q = pts[0] * w[0] + pts[1] * w[1] + pts[2] * w[2] + pts[3] * w[3];
+            length += Vec2.Distance(last, q);
+            last = q;
+        }
+        return length;
     }
 
     private static double[] Bernstein(double t) => [Math.Pow(1 - t, 3), 3 * t * Math.Pow(1 - t, 2), 3 * t * t * (1 - t), t * t * t];

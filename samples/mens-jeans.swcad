@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 5,
   "summary": "Jeansy z ci\u0119\u017Ckiego denimu z karczkiem, nitami, sk\u00F3rzan\u0105 naszywk\u0105 i pomara\u0144czowym stebnowaniem.",
-  "description": "# Jeansy pi\u0119ciokieszeniowe\n\nNajtrudniejszy projekt w kolekcji \u2013 klasyczne **jeansy 5 kieszeni** z denimu 13 oz.\nWszystkie szwy s\u0105 stebnowane podw\u00F3jnie pomara\u0144czow\u0105 nici\u0105, kieszenie wzmocnione nitami,\nna pasku sk\u00F3rzana naszywka.\n\n## Materia\u0142y\n- denim 13\u201314 oz (440 g/m\u00B2), bawe\u0142na na worki kieszeni,\n- nici jeansowe nr 30 pomara\u0144czowe, ig\u0142a jeans 100,\n- guzik jeansowy, 6 nit\u00F3w, zamek metalowy 18 cm, naszywka sk\u00F3rzana.\n\n## Kolejno\u015B\u0107 szycia\nJeansy szyje si\u0119 w kolejno\u015Bci *p\u0142askiej*: najpierw kieszenie i karczek, potem szew wewn\u0119trzny,\nkrok i dopiero na ko\u0144cu boki \u2013 to umo\u017Cliwia przestebnowanie szw\u00F3w na p\u0142asko.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Denim indygo (150 cm) | 1,8 m | 1,8 m | 2,0 m | 2,3 m |\n| Podszewka kieszeni (150 cm) | 0,4 m | 0,4 m | 0,4 m | 0,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Jeansy pi\u0119ciokieszeniowe\n\nNajtrudniejszy projekt w kolekcji \u2013 klasyczne **jeansy 5 kieszeni** z denimu 13 oz.\nWszystkie szwy s\u0105 stebnowane podw\u00F3jnie pomara\u0144czow\u0105 nici\u0105, kieszenie wzmocnione nitami,\nna pasku sk\u00F3rzana naszywka.\n\n## Materia\u0142y\n- denim 13\u201314 oz (440 g/m\u00B2), bawe\u0142na na worki kieszeni,\n- nici jeansowe nr 30 pomara\u0144czowe, ig\u0142a jeans 100,\n- guzik jeansowy, 6 nit\u00F3w, zamek metalowy 18 cm, naszywka sk\u00F3rzana.\n\n## Kolejno\u015B\u0107 szycia\nJeansy szyje si\u0119 w kolejno\u015Bci *p\u0142askiej*: najpierw kieszenie i karczek, potem szew wewn\u0119trzny,\nkrok i dopiero na ko\u0144cu boki \u2013 to umo\u017Cliwia przestebnowanie szw\u00F3w na p\u0142asko.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Denim indygo (150 cm) | 1,8 m | 1,8 m | 2,0 m | 2,3 m |\n| Podszewka kieszeni (150 cm) | 0,4 m | 0,4 m | 0,4 m | 0,4 m |\n| Flizelina (150 cm) | 0,3 m | 0,3 m | 0,3 m | 0,3 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -371,7 +371,7 @@
           "from": "HI",
           "to": "KI",
           "isFold": false,
-          "label": "szew wewn."
+          "label": "szew wewn\u0119trzny"
         },
         {
           "kind": "Cubic",
@@ -380,7 +380,7 @@
           "control1": "ki",
           "control2": "kc",
           "isFold": false,
-          "label": "szew wewn."
+          "label": "szew wewn\u0119trzny"
         },
         {
           "kind": "Quadratic",
@@ -1571,6 +1571,107 @@
         "hidden": false,
         "folded": false
       }
+    },
+    {
+      "id": "flyFuse",
+      "name": "Flizelina ob\u0142o\u017Cenia rozporka",
+      "materialId": "fuse",
+      "cutCount": 1,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "0",
+      "notes": "",
+      "layoutX": 11.5,
+      "layoutY": 157,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "4.5",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "4.5",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia - 13",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia - 7",
+          "isConstruction": false
+        },
+        {
+          "name": "c",
+          "x": "4.5",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia - 8",
+          "isConstruction": true
+        },
+        {
+          "name": "G1",
+          "x": "2.2",
+          "y": "2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "2.2",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia - 12",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Quadratic",
+          "from": "C",
+          "to": "D",
+          "control1": "c",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
     }
   ],
   "materials": [
@@ -1596,6 +1697,17 @@
       "width": 150,
       "cutFolded": false,
       "notes": ""
+    },
+    {
+      "id": "fuse",
+      "name": "Flizelina",
+      "fabric": "interfacing",
+      "color": "#FFFFFF",
+      "pattern": "none",
+      "gsm": 40,
+      "width": 150,
+      "cutFolded": false,
+      "notes": "Klejowa"
     }
   ],
   "accessories": [
@@ -1873,7 +1985,7 @@
   "instructions": [
     {
       "title": "Krojenie",
-      "body": "1. Denim **zdekatyzuj** dwukrotnie (pranie 40\u00B0C) \u2013 surowy denim kurczy si\u0119 nawet 8%.\n2. Z\u0142\u00F3\u017C wzd\u0142u\u017C praw\u0105 stron\u0105 do \u015Brodka. Nogawki tnij w jednym kierunku, nitka prosta r\u00F3wnolegle do brzegu.\n3. Karczek, kieszenie i pasek z denimu, worki kieszeni z mocnej bawe\u0142ny.\n4. Zaznacz kred\u0105 wz\u00F3r ozdobnego stebnowania na kieszeniach tylnych i po\u0142o\u017Cenie kieszeni na tyle.",
+      "body": "1. Denim **upierz dwukrotnie** w 40\u00B0C \u2013 surowy denim kurczy si\u0119 nawet 8%.\n2. Z\u0142\u00F3\u017C wzd\u0142u\u017C praw\u0105 stron\u0105 do \u015Brodka. Nogawki tnij w jednym kierunku, nitka prosta r\u00F3wnolegle do brzegu.\n3. Karczek, kieszenie i pasek z denimu, worki kieszeni z mocnej bawe\u0142ny.\n4. Zaznacz kred\u0105 wz\u00F3r ozdobnego stebnowania na kieszeniach tylnych i po\u0142o\u017Cenie kieszeni na tyle.",
       "pieces": [
         "front",
         "back",
@@ -1885,7 +1997,8 @@
         "pocketBag",
         "flyFacing",
         "flyShield",
-        "loops"
+        "loops",
+        "flyFuse"
       ],
       "seams": [],
       "poses": {},
@@ -1898,6 +2011,15 @@
           "marks": [],
           "pins": false,
           "materialId": "denim"
+        },
+        {
+          "kind": "cutting",
+          "caption": "Flizelina \u2013 bez naddatk\u00F3w",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "materialId": "fuse"
         }
       ]
     },
@@ -2499,7 +2621,7 @@
     },
     {
       "title": "Pasek, nity, guzik",
-      "body": "1. Ze szlufkowego pasa zr\u00F3b rurk\u0119 1 cm, przestebnuj po obu stronach i potnij na 5 szlufek.\n2. Pasek przyszyj praw\u0105 stron\u0105 do lewej strony spodni, z\u0142\u00F3\u017C, zakryj szew od prawej i przestebnuj dooko\u0142a.\n3. Szlufki (5 szt.) przyszyj ryglem u do\u0142u i u g\u00F3ry paska.\n4. Wybij dziurk\u0119 z oczkiem i zamocuj guzik jeansowy (m\u0142otkiem przez podk\u0142adk\u0119).\n5. Wbij nity, przyszyj naszywk\u0119 sk\u00F3rzan\u0105 na tyle paska.\n6. Pod\u0142\u00F3\u017C nogawki **2 \u00D7 1,5 cm** i przestebnuj nici\u0105 ozdobn\u0105.",
+      "body": "1. Z paska na szlufki zr\u00F3b rurk\u0119 1 cm, przestebnuj po obu stronach i potnij na 5 szlufek.\n2. Pasek przyszyj praw\u0105 stron\u0105 do lewej strony spodni, z\u0142\u00F3\u017C, zakryj szew od prawej i przestebnuj dooko\u0142a.\n3. Szlufki (5 szt.) przyszyj ryglem u do\u0142u i u g\u00F3ry paska.\n4. Wybij dziurk\u0119 z oczkiem i zamocuj guzik jeansowy (m\u0142otkiem przez podk\u0142adk\u0119).\n5. Wbij nity, przyszyj naszywk\u0119 sk\u00F3rzan\u0105 na tyle paska.\n6. Podwi\u0144 nogawki **2 \u00D7 1,5 cm** i przestebnuj nici\u0105 ozdobn\u0105.",
       "pieces": [
         "waistband",
         "front",

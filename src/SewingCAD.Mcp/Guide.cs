@@ -84,7 +84,9 @@ The 3D preview mirrors fold/pair pieces automatically.
   Draft bands and sleeve caps from them (`(front.CN.len + back.CN.len)*2*0.87`) so that every size fits.
 - Trousers: the crotch is sewn front to front and back to back (the same edge on both sides), never front to back.
 - `add_accessory` – buttons (count + x2,y2 to space them), zipper, ribbon, patch (with text), snap, clip, fringe, rivet,
-  buckle, drawstring, lace, label.
+  buckle, drawstring, lace, label, elastic (x,y → x2,y2 is the length to cut, size the width; name it "Guma 3 cm"). A material
+  the instructions name (elastic, interfacing) belongs on the shopping list: add the notion, or cut interfacing pieces from a
+  material of fabric `interfacing`.
 - `add_embroidery_stroke` (free-hand polyline) or `add_text_embroidery` (lettering/monograms).
 
 ## Instructions
