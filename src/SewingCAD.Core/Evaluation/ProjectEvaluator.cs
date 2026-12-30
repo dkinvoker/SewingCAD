@@ -301,6 +301,25 @@ public static class ProjectEvaluator
         }
     }
 
+    /// <summary>The coordinates of one piece only: quick enough for every step of a drag. Points that cannot be calculated are missing.</summary>
+    public static Dictionary<string, Vec2> EvaluatePoints(Project project, Piece piece)
+    {
+        var scope = new Scope(project, null);
+        var result = new Dictionary<string, Vec2>(StringComparer.Ordinal);
+        foreach (var p in piece.Points)
+        {
+            try
+            {
+                result[p.Name] = scope.EvalPoint(piece, p);
+            }
+            catch (ExpressionException)
+            {
+                // reported by Evaluate
+            }
+        }
+        return result;
+    }
+
     /// <summary>Evaluates a single formula in the context of a project (and optionally a piece).</summary>
     public static double EvaluateFormula(Project project, string formula, Piece? piece = null,
         IReadOnlyDictionary<string, double>? measurementOverrides = null) =>

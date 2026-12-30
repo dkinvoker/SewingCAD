@@ -370,18 +370,22 @@ public static partial class ProjectEditor
                 string Length(string prefix) => piece.Outline.Contains(e.Edge)
                     ? $"{prefix}{e.Edge.From}.len"
                     : $"hypot({prefix}{e.From}.x - {prefix}{e.To}.x; {prefix}{e.From}.y - {prefix}{e.To}.y)";
-                Renaming.RewriteFormulas(p, f => Renaming.ReplaceIdentifier(f, $"{piece.Id}.{e.Token}", Length(piece.Id + ".")));
+                Renaming.RewriteFormulas(p, f => Renaming.ReplaceIdentifier(f, $"{NameInFormulas(piece)}.{e.Token}", Length(NameInFormulas(piece) + ".")));
                 Renaming.RewritePieceFormulas(p, piece, f => Renaming.ReplaceIdentifier(f, e.Token, Length("")));
             }
         };
     }
+
+    /// <summary>What formulas of other pieces call a piece: its id, or its name when the id starts with a digit (files made
+    /// before ids began with a letter).</summary>
+    private static string NameInFormulas(Piece piece) => IsValidName(piece.Id) || !IsValidName(piece.Name.Replace(" ", "")) ? piece.Id : piece.Name.Replace(" ", "");
 
     /// <summary>Replaces "from.len" everywhere; <paramref name="with"/> gets the prefix to use for points of the piece
     /// ("" inside the piece, "id." elsewhere).</summary>
     private static void RewriteEdgeLength(Project p, Piece piece, string from, Func<string, string> with)
     {
         foreach (var name in new[] { piece.Id, piece.Name.Replace(" ", "") }.Distinct())
-            Renaming.RewriteFormulas(p, f => Renaming.ReplaceIdentifier(f, $"{name}.{from}.len", with(piece.Id + ".")));
+            Renaming.RewriteFormulas(p, f => Renaming.ReplaceIdentifier(f, $"{name}.{from}.len", with(NameInFormulas(piece) + ".")));
         Renaming.RewritePieceFormulas(p, piece, f => Renaming.ReplaceIdentifier(f, $"{from}.len", with("")));
     }
 

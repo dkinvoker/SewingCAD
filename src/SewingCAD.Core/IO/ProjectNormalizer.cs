@@ -180,5 +180,5 @@ internal static class ProjectNormalizer
             throw new InvalidDataException(CoreText.F("Two {0} have the same id '{1}'", CoreText.T(what), twice.Key));
     }
 
-    private static string NewId() => Guid.NewGuid().ToString("N")[..8];
+    private static string NewId() => Piece.NewId();
 }

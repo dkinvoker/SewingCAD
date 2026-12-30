@@ -192,7 +192,7 @@ public static class PatternRenderer
     }
 
     /// <summary>Moves the label off the grain line when the line would run through it and the piece has room.</summary>
-    private static Vec2 BesideGrain(EvaluatedPiece piece, Vec2 offset, Vec2 at, double length, double height, bool upright)
+    public static Vec2 BesideGrain(EvaluatedPiece piece, Vec2 offset, Vec2 at, double length, double height, bool upright)
     {
         if (piece.Source.Grainline.Count != 2 || !piece.Points.TryGetValue(piece.Source.Grainline[0], out var a) ||
             !piece.Points.TryGetValue(piece.Source.Grainline[1], out var b)) return at;

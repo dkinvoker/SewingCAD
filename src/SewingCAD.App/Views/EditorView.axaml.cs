@@ -17,6 +17,7 @@ public partial class EditorView : UserControl
         // a click anywhere on a seam card (also in its boxes) shows that seam on the canvas
         SeamList.AddHandler(PointerPressedEvent, OnSeamCardPressed, RoutingStrategies.Tunnel);
         AddHandler(KeyDownEvent, OnBoxKeyDown);
+        ShapeTools.AddHandler(KeyDownEvent, OnShapeKeyDown);
         AddHandler(LostFocusEvent, (_, e) =>
         {
             // the binding has written the text; when the model refused it the box must show the old value again
@@ -63,6 +64,31 @@ public partial class EditorView : UserControl
     private void OnEditorPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(EditorViewModel.ShowPieceProperties)) ShowPropertiesColumn();
+        // the panel follows what is selected on the canvas
+        if (e.PropertyName == nameof(EditorViewModel.SelectedEdgeIndex) && _editor is { HasSelectedEdge: true } edges) Reveal(EdgesList, edges.SelectedEdgeIndex);
+        if (e.PropertyName == nameof(EditorViewModel.SelectedPointName) && _editor is { SelectedPointName: { } name } points && Canvas.IsFocused)
+            Reveal(PointsList, points.Points.Select(p => p.Name).ToList().IndexOf(name));
+    }
+
+    private static void Reveal(ItemsControl list, int index) =>
+        Dispatcher.UIThread.Post(() => (index < 0 ? null : list.ContainerFromIndex(index))?.BringIntoView(), DispatcherPriority.Background);
+
+    // ---- the shape tool: drag, type the width, Tab, the height, Enter
+
+    private void OnShapeReady(object? sender, EventArgs e) =>
+        Dispatcher.UIThread.Post(() =>
+        {
+            ShapeWidthBox.Focus();
+            ShapeWidthBox.SelectAll();
+        });
+
+    private void OnShapeKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (_editor is not { HasShapeDraft: true } editor || e.Source is ComboBox or Button || e.Key is not (Key.Enter or Key.Escape)) return;
+        if (e.Key == Key.Enter) editor.CreateShapeCommand.Execute(null);
+        else editor.ClearShape();
+        if (!editor.HasShapeDraft) Canvas.Focus();
+        e.Handled = true;
     }
 
     // ---- shortcuts work wherever the focus is on the pattern tab, except where the keys are being typed or used
@@ -123,12 +149,14 @@ public partial class EditorView : UserControl
         if (_editor != null)
         {
             _editor.SeamShown -= OnSeamShown;
+            _editor.ShapeReady -= OnShapeReady;
             _editor.CommitRequested -= OnCommitRequested;
             _editor.PropertyChanged -= OnEditorPropertyChanged;
         }
         _editor = DataContext as EditorViewModel;
         if (_editor == null) return;
         _editor.SeamShown += OnSeamShown;
+        _editor.ShapeReady += OnShapeReady;
         _editor.CommitRequested += OnCommitRequested;
         _editor.PropertyChanged += OnEditorPropertyChanged;
         ShowPropertiesColumn();
