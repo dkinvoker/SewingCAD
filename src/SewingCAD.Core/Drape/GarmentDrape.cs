@@ -684,7 +684,7 @@ public sealed partial class GarmentDrape
                 var q = piece.Mesh.Rest[v];
                 // project onto the sewn edge in the flat piece
                 var bestD = float.MaxValue;
-                float bestS = 0;
+                float bestS = 0, past = 0;
                 for (var k = 0; k + 1 < rest.Count; k++)
                 {
                     var ab = rest[k + 1] - rest[k];
@@ -700,12 +700,24 @@ public sealed partial class GarmentDrape
                 var u = bestS / la;
                 var ub = swap ? InverseU(u, best.Rev, best.Off, best.Closed) : MapU(u, best.Rev, best.Off, best.Closed);
                 var (b0, b1, tt) = Locate(oIds, oArc, ub * lb);
-                if (shape != null) 
+                if (shape != null)
                 {
+                    // the point of a collar reaches past the end of the edge it is sewn to
+                    for (var side = 0; side < 2 && past == 0; side++)
+                    {
+                        var (tip, before) = side == 0 ? (rest[0], rest[Math.Min(3, rest.Count - 1)]) : (rest[^1], rest[Math.Max(0, rest.Count - 4)]);
+                        if (Vector2.DistanceSquared(tip, before) < 1e-6f) continue;
+                        var beyond = Vector2.Normalize(tip - before);
+                        if (Vector2.Dot(q - tip, beyond) is > 0.01f and var over && bestS == (side == 0 ? arc[0] : arc[^1]))
+                        {
+                            past = over;
+                            bestD = MathF.Abs(beyond.X * (q - tip).Y - beyond.Y * (q - tip).X);
+                        }
+                    }
                     var inner = u + (u < 0.5f ? 0.01f : -0.01f);
                     var step = (swap ? InverseU(inner, best.Rev, best.Off, best.Closed) : MapU(inner, best.Rev, best.Off, best.Closed)) - ub;
                     if (MathF.Abs(step) > 0.5f) step = -step; // round the start of a closed neckline
-                    shape[v] = new CollarPlace(ub * lb, bestD, Math.Min(bestS, la - bestS), MathF.Sign(step));
+                    shape[v] = new CollarPlace(ub * lb, bestD, Math.Min(bestS, la - bestS), MathF.Sign(step), past);
                 }
                 var basePos = Vector3.Lerp(_x[b0], _x[b1], tt);
                 var tangent = _x[b1] - _x[b0];
@@ -1928,13 +1940,21 @@ public sealed partial class GarmentDrape
         var sim = _pieces.Where(p => p.Simulated).ToList();
         var top = sim.Max(p => Enumerable.Range(p.Offset, p.Mesh.VertexCount).Max(i => _x[i].Y));
         float ring = 0;
-        foreach (var p in sim)
+        var bands = sim.Where(p => p.Instance.Region == "waistband").ToList();
+        // a waistband starts on the edge it is sewn to, which need not be level: its upper edge goes round the waist
+        float Level(DrapedPiece p, int e) => p.Mesh.EdgeVertices[e].Average(v => _x[p.Offset + v].Y);
+        foreach (var p in bands)
+        {
+            var longest = p.Mesh.EdgeArc.Max(a => a[^1]);
+            ring += Enumerable.Range(0, p.Mesh.EdgeArc.Length).Where(e => p.Mesh.EdgeArc[e][^1] > longest * 0.4f)
+                .GroupBy(e => MathF.Round(Level(p, e))).MaxBy(g => g.Key)!.Sum(e => p.Mesh.EdgeArc[e][^1]);
+        }
+        foreach (var p in bands.Count > 0 ? [] : sim)
             for (var e = 0; e < p.Mesh.EdgeVertices.Length; e++)
             {
                 var y = p.Mesh.EdgeVertices[e].Select(v => _x[p.Offset + v].Y).ToList();
                 if (y.Min() > top - 2.5f && MathF.Abs(y[0] - y[^1]) < 0.5f * p.Mesh.EdgeArc[e][^1]) ring += p.Mesh.EdgeArc[e][^1];
             }
-        var bands = sim.Where(p => p.Instance.Region == "waistband").ToList();
         var band = bands.Count == 0 ? casing : top - bands.Min(p => Enumerable.Range(p.Offset, p.Mesh.VertexCount).Min(i => _x[i].Y));
         if (ring < 20 || band > 25) return;
         // one entry per centimetre below the top edge
@@ -1942,7 +1962,7 @@ public sealed partial class GarmentDrape
         for (var k = 0; k < fit.Length; k++)
             fit[k] = k <= band + 1 ? Math.Clamp(_man.Girth(top - k, WaistLift + 0.1f) / ring, 0.55f, 1) : fit[k - 1];
         var gather = fit[(int)band];
-        if (gather > 0.995f) return;
+        // also when nothing has to be gathered: a waistband cut to the body lies on it, in the small of the back too
         _snug = new bool[_x.Length];
         for (var i = 0; i < _x.Length; i++)
             if (_x[i].Y > top - band - 0.5f && _w[i] > 0)
@@ -1950,6 +1970,11 @@ public sealed partial class GarmentDrape
                 _snug[i] = true;
                 _thickness[i] = WaistLift;
             }
+        if (gather > 0.995f)
+        {
+            _log.Add($"waist lies on the body: {ring:0.0} cm");
+            return;
+        }
         var fade = 7 + 40 * (1 - gather);
         float Around(float depth)
         {

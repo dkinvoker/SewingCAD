@@ -142,9 +142,9 @@ public static partial class BookletExporter
                 var rows = Writer.Rows(figures);
                 var left = w.Y - M - (i == 0 ? heading : 0);
                 var here = Writer.StartsHere(left, textHeight, rows);
-                if (!here && left > 200 && Writer.Rows(Figures(6)) is { Count: > 0 } compact && Writer.FitsWhole(left, textHeight, compact))
+                // smaller drawings, with texts of the usual size, rather than an empty half of the page
+                if (!here && left > 200 && new[] { 7.0, 6, 5 }.Select(h => Writer.Rows(Figures(h))).FirstOrDefault(r => r.Count > 0 && Writer.FitsWhole(left, textHeight, r)) is { } compact)
                 {
-                    // smaller drawings, with texts of the usual size, rather than an empty half of the page
                     rows = compact;
                     here = true;
                 }
@@ -183,7 +183,7 @@ public static partial class BookletExporter
     {
         var pieces = step.Pieces.Where(id => project.FindPiece(id) != null).Distinct().ToList();
         if (pieces.Count == 0 || step.Seams.Count > 0 || step.Poses.Count > 0 || pieces.Count == project.Pieces.Count) return null;
-        return new StepFigure { Kind = FigureKinds.Diagram, Pieces = [.. pieces.Select(id => new FigurePiece { PieceId = id })] };
+        return new StepFigure { Kind = FigureKinds.Diagram, Caption = string.Join(", ", pieces.Select(id => project.FindPiece(id)!.Name)), Pieces = [.. pieces.Select(id => new FigurePiece { PieceId = id })] };
     }
 
     private static FigBlock? FigureBlock(EvaluatedProject ev, StepFigure f, string label, string language, double heightCm, bool notions = false)
@@ -204,7 +204,7 @@ public static partial class BookletExporter
             }
             return new FigBlock(null, pdf, iw, ih, label, Times(f.Caption));
         }
-        var style = new FigureStyle { Language = language, PaperWidthCm = f.Kind == FigureKinds.Section ? 8 : 14, MaxPaperHeightCm = heightCm, Notions = notions };
+        var style = new FigureStyle { Language = language, PaperWidthCm = f.Kind == FigureKinds.Section ? 8 : Math.Min(14, heightCm * 1.7), MaxPaperHeightCm = heightCm, Notions = notions };
         var d = FigureRenderer.Render(ev, f, style);
         if (d.Bounds.Width <= 0 || d.Bounds.Height <= 0) return null;
         var w = d.Bounds.Width * d.PaperScale * PtPerCm;
@@ -783,11 +783,14 @@ public static partial class BookletExporter
         public sealed record FigRow(List<FigBlock> Figures, double Fit)
         {
             /// <summary>Drawn smaller than this a figure cannot be read.</summary>
-            public const double Smallest = 0.68;
+            public const double Smallest = 0.7;
+
+            /// <summary>Room across for a figure and its caption.</summary>
+            public static double Cell(FigBlock f, double scale) => Math.Max(f.Width * scale, 135);
 
             public double Drawing(double scale) => Figures.Max(f => f.Height) * Fit * scale;
             public List<string> Caption(FigBlock f, double scale) =>
-                Wrap(f.Label + (string.IsNullOrWhiteSpace(f.Caption) ? "" : "  " + f.Caption), 8.5, Math.Max(f.Width * Fit * scale, 140));
+                Wrap(f.Label + (string.IsNullOrWhiteSpace(f.Caption) ? "" : "  " + f.Caption), 8.5, Cell(f, Fit * scale));
             public double Height(double scale) => Drawing(scale) + Figures.Max(f => Caption(f, scale).Count) * 11 + 14;
         }
 
@@ -798,7 +801,12 @@ public static partial class BookletExporter
             var rows = new List<FigRow>();
             for (var i = 0; i < figures.Count;)
             {
-                static double FitOf(IReadOnlyCollection<FigBlock> r) => Math.Min(1, (maxW - 16 * (r.Count - 1)) / r.Sum(f => f.Width));
+                static double FitOf(IReadOnlyCollection<FigBlock> r)
+                {
+                    for (var k = 1.0; k > 0.79; k -= 0.01)
+                        if (r.Sum(f => FigRow.Cell(f, k)) + 16 * (r.Count - 1) <= maxW) return k;
+                    return r.Count == 1 ? 1 : 0;
+                }
                 var row = new List<FigBlock> { figures[i] };
                 while (i + row.Count < figures.Count && FitOf([.. row, figures[i + row.Count]]) >= 0.8) row.Add(figures[i + row.Count]);
                 rows.Add(new FigRow(row, FitOf(row)));
@@ -810,7 +818,7 @@ public static partial class BookletExporter
         /// <summary>The largest scale at which the rows fit in the height, null when even the smallest is too large.</summary>
         private static double? ScaleFor(IReadOnlyList<FigRow> rows, double height)
         {
-            for (var s = 1.0; s > FigRow.Smallest; s -= 0.02)
+            for (var s = 1.0; s * rows.Min(r => r.Fit) > FigRow.Smallest; s -= 0.02)
                 if (rows.Sum(r => r.Height(s)) <= height) return s;
             return null;
         }
@@ -846,25 +854,27 @@ public static partial class BookletExporter
                 }
                 var k = row.Fit * scale;
                 var height = row.Drawing(scale);
-                var x = M + (maxW - row.Figures.Sum(f => f.Width * k) - 16 * (row.Figures.Count - 1)) / 2;
+                var x = M + (maxW - row.Figures.Sum(f => FigRow.Cell(f, k)) - 16 * (row.Figures.Count - 1)) / 2;
                 var top = Y - 4;
                 foreach (var f in row.Figures)
                 {
                     var (fw, fh) = (f.Width * k, f.Height * k);
+                    var cell = FigRow.Cell(f, k);
+                    var fx = x + (cell - fw) / 2;
                     var ftop = top - (height - fh) / 2;
-                    if (f.Drawing != null) DrawFigure(Page, f.Drawing, x, ftop, fw, fh);
+                    if (f.Drawing != null) DrawFigure(Page, f.Drawing, fx, ftop, fw, fh);
                     else if (f.Image != null)
                     {
-                        Page.Image(f.Image, x, ftop - fh, fw, fh);
-                        Page.StrokeColor("#E5E7EB").LineWidth(0.5).Rect(x, ftop - fh, fw, fh).Stroke();
+                        Page.Image(f.Image, fx, ftop - fh, fw, fh);
+                        Page.StrokeColor("#E5E7EB").LineWidth(0.5).Rect(fx, ftop - fh, fw, fh).Stroke();
                     }
                     var cy = top - height - 12;
                     foreach (var line in row.Caption(f, scale))
                     {
-                        Page.Text(x + fw / 2, cy, 8.5, line, "#4B5563", TextAnchor.Middle);
+                        Page.Text(x + cell / 2, cy, 8.5, line, "#4B5563", TextAnchor.Middle);
                         cy -= 11;
                     }
-                    x += fw + 16;
+                    x += cell + 16;
                 }
                 Y -= row.Height(scale);
             }

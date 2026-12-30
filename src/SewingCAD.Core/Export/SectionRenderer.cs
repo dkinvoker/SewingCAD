@@ -88,9 +88,8 @@ internal static class SectionRenderer
             case SectionTypes.BlindHem:
             {
                 Layer(d, [new(-3.2, 0), new(2.3, 0), .. Arc(2.3, 0.16, 0.16, -90, 90), new(2.3, 0.32), new(0.7, 0.32)], color, up: true);
-                Overlock(d, 0.7, 0.2, 0.44, left: true);
                 // bites into the wrong side of the garment only: nothing comes out on the right side
-                d.Line([new(0.25, 0.09), new(0.36, 0.01), new(0.47, 0.09), new(1.0, 0.46), new(1.15, 0.33)], false, Stitch, 0.45);
+                d.Line([new(0.2, 0.2), new(0.32, 0.01), new(0.44, 0.2), new(0.95, 0.47), new(1.12, 0.32)], false, Stitch, 0.45);
                 Label(d, new(-2.4, -0.45), T("right side: no stitches show", "prawa strona: ściegu nie widać"));
                 Label(d, new(-2.4, 0.6), T("wrong side", "lewa strona"), Muted);
                 Label(d, new(0, 1.45), T("turned up once; the stitch catches 1–2 threads of the garment", "podwinięte raz; ścieg łapie 1–2 nitki wierzchu"), Muted, TextAnchor.Middle);
@@ -214,7 +213,7 @@ internal static class SectionRenderer
                 Layer(d, [new(3, 0), new(0.24, 0), .. Arc(0.24, 0.18, 0.18, -90, -270), new(1.3, 0.36)], color, up: false);
                 StitchV(d, 0, 0.0, 0.36);
                 Label(d, new(-2.2, -0.45), T("right side", "prawa strona"));
-                Label(d, new(-2.2, 0.75), T("wrong side", "lewa strona"), Muted);
+                Label(d, new(-2.9, 0.75), T("wrong side", "lewa strona"), Muted);
                 Label(d, new(0, 1.45), T("allowances pressed open", "naddatki rozprasowane"), Muted, TextAnchor.Middle);
                 PressArrows(d);
                 break;
