@@ -1,0 +1,1206 @@
+=== Długa, wkładana przez głowę koszula z lnu: stójka, krótka listwa z haftem i rozporki po bokach.
+--- A long pull-on linen shirt with a stand collar, a short embroidered placket and side vents.
+=== # Lniana koszula ze stójką
+
+Przewiewna koszula na lato, wzorowana na indyjskiej **kurcie**. Wkłada się ją przez głowę, więc zamiast długiej
+listwy ma krótkie rozcięcie na trzy guziki. To dobry krok pośredni między T-shirtem a klasyczną koszulą:
+uczysz się stójki i listwy, a nie musisz szyć karczka ani mankietów.
+
+## Materiały
+- len 150–190 g/m²,
+- flizelina klejowa do stójki i listew, 3 drewniane guziki 12 mm, mulina granatowa.
+
+## Parametry
+- `ease` – luz na ćwiartkę obwodu. Len się nie rozciąga, nie schodź poniżej 4 cm.
+- `length` – długość od podstawy szyi, domyślnie do połowy uda.
+- `slit` – wysokość rozporków po bokach.
+- `opening` – długość rozcięcia pod szyją. Sprawdź, czy przechodzi głowa.
+--- # Linen shirt with a stand collar
+
+An airy summer shirt modelled on the Indian **kurta**. It goes on over the head, so instead of a long
+placket it has a short opening with three buttons. It is a good step between a T-shirt and a classic shirt:
+you learn a stand collar and a placket without having to sew a yoke or cuffs.
+
+## Materials
+- linen, 150–190 g/m²,
+- fusible interfacing for the stand and plackets, three 12 mm wooden buttons, navy embroidery floss.
+
+## Parameters
+- `ease` – ease on a quarter of the body. Linen does not stretch, so do not go below 4 cm.
+- `length` – length from the base of the neck, by default to mid thigh.
+- `slit` – height of the side vents.
+- `opening` – length of the neck opening. Check that your head goes through.
+=== Wysokość rozporka bocznego
+--- Height of the side vent
+=== Długość rozcięcia pod szyją
+--- Length of the neck opening
+=== Obwód dekoltu i 2 × 1,5 cm na zachodzące na siebie listwy. Flizelina na wierzchnią część, rogi możesz zaokrąglić.
+--- The neckline plus 2 × 1.5 cm for the overlapping plackets. Interface the outer piece; you can round the corners.
+=== Len naturalny
+--- Natural linen
+=== Guziki drewniane
+--- Wooden buttons
+=== LEN
+--- LINEN
+=== Haft przy listwie
+--- Embroidery beside the placket
+=== Haft – linia
+--- Embroidery – line
+=== Haft – romb 1
+--- Embroidery – diamond 1
+=== Haft – romb 2
+--- Embroidery – diamond 2
+=== Haft – romb 3
+--- Embroidery – diamond 3
+=== Dekatyzacja i krojenie
+--- Pre-shrinking and cutting
+=== 1. Wypierz len w 40°C i wyprasuj go **jeszcze wilgotny**. Kurczy się nawet o 5%, a po praniu mięknie.
+2. Rozłóż len **w jednej warstwie**, prawą stroną do góry. Przód i tył odrysuj w całości: najpierw jedną połowę, potem
+   odwróć wykrój wzdłuż linii środka i dorysuj drugą. Rękawy odrysuj dwa razy, drugi w lustrzanym odbiciu.
+3. Nacięciami zaznacz środek główki, środki dekoltu i **początek rozporków** na bokach.
+4. Fastrygą zaznacz linię rozcięcia na środku przodu. Na razie jej nie tnij.
+5. Naprasuj flizelinę na wierzchnią stójkę, obie listwy i pasek 4 cm pod linią rozcięcia.
+--- 1. Wash the linen at 40°C and press it **while still damp**. It shrinks by up to 5% and softens with washing.
+2. Spread the linen **in a single layer**, right side up. Draw the front and back in full: first one half, then
+   flip the pattern along the centre line and draw the other. Draw the sleeve twice, the second time mirrored.
+3. Notch the top of the cap, the centres of the neckline and the **start of the vents** at the sides.
+4. Tack along the slit line at the centre front. Do not cut it yet.
+5. Fuse interfacing to the outer stand, both plackets and a 4 cm strip under the slit line.
+=== Żelazko gorące, dużo pary
+--- Hot iron, plenty of steam
+=== Haft wzdłuż rozcięcia
+--- Embroidery along the opening
+=== 1. Przerysuj wzór po obu stronach linii rozcięcia, 3 cm od niej – tyle zajmie listwa.
+2. Zygzak wyhaftuj ściegiem łańcuszkowym, linię sznureczkiem, romby ściegiem płaskim. Dwie nitki muliny wystarczą.
+3. Zaprasuj haft od lewej strony na ręczniku.
+--- 1. Trace the design on both sides of the slit line, 3 cm from it – the placket takes up that much.
+2. Work the zigzag in chain stitch, the line in stem stitch, the diamonds in satin stitch. Two strands of floss are enough.
+3. Press the embroidery from the wrong side on a towel.
+=== Haft leży 3 cm od linii rozcięcia
+--- The embroidery lies 3 cm from the slit line
+=== 1. Jeden długi brzeg każdej listwy zaprasuj na 1 cm do lewej strony.
+2. Drugi brzeg przyłóż do prawej strony przodu, 0,5 cm od linii rozcięcia, i przyszyj na 1 cm. Szwy biegną wtedy
+   **1,5 cm od linii** i muszą skończyć się na tej samej wysokości.
+3. Rozetnij linię między szwami i zakończ ją cięciem w kształcie litery Y, do ostatnich ściegów. Powstaje okienko
+   szerokie na 3 cm, czyli na jedną listwę.
+4. Złóż listwy na pół, zakryj szwy zaprasowanym brzegiem i przestebnuj 2 mm od krawędzi.
+5. Lewą listwę połóż na prawej, wsuń końce pod przód i przeszyj dół w kwadrat z krzyżykiem.
+--- 1. Press one long edge of each placket 1 cm to the wrong side.
+2. Lay the other edge on the right side of the front, 0.5 cm from the slit line, and sew at 1 cm. The seams then run
+   **1.5 cm from the line** and must end at the same height.
+3. Cut the line between the seams, ending in a Y-shaped cut to the last stitches. This makes a window
+   3 cm wide, the width of one placket.
+4. Fold the plackets in half, cover the seams with the pressed edge and topstitch 2 mm from the edge.
+5. Lay the left placket over the right, push the ends behind the front and stitch a box with a cross at the bottom.
+=== Listwa obok linii rozcięcia
+--- Placket beside the slit line
+=== Listwa złożona zakrywa szew
+--- Folded placket covers the seam
+=== 1. Zszyj ramiona **lewymi stronami** do siebie na 6 mm, wywróć, zaprasuj i przeszyj drugi raz na 9 mm.
+2. Naddatek połóż na tył i przestebnuj 2 mm od szwu.
+--- 1. Sew the shoulders **wrong sides together** at 6 mm, turn, press and stitch again at 9 mm.
+2. Press the allowance to the back and stitch it down 2 mm from the seam.
+=== Szew francuski zamyka strzępiące się brzegi
+--- A French seam encloses the fraying edges
+=== 1. Dolny brzeg wierzchniej stójki zaprasuj na 1 cm do lewej strony.
+2. Złóż obie części prawymi stronami, zszyj górę i krótkie boki. Przytnij naddatki, rogi zetnij, wywróć.
+3. Spodnią stójkę przypnij do **lewej strony** koszuli: środki tyłu razem, końce równo z krawędziami listew.
+   Listwy sięgają 1,5 cm za środek przodu, dlatego stójka jest o 3 cm dłuższa od samego dekoltu. Zszyj.
+4. Naddatki skieruj do góry, zakryj je wierzchnią stójką i przestebnuj całą stójkę dookoła 2 mm od brzegu.
+--- 1. Press the lower edge of the outer stand 1 cm to the wrong side.
+2. Put the two pieces right sides together and sew the top and short ends. Trim the allowances, clip the corners and turn.
+3. Pin the under stand to the **wrong side** of the shirt: centre backs together, ends level with the placket edges.
+   The plackets reach 1.5 cm past the centre front, so the stand is 3 cm longer than the neckline itself. Sew.
+4. Turn the allowances up, cover them with the outer stand and topstitch all round the stand, 2 mm from the edge.
+=== Stójka do dekoltu, środki dopasowane
+--- Stand to neckline, centres matched
+=== Stójka wywrócona i przestebnowana
+--- Stand turned and topstitched
+=== 1. Przypnij rękaw do podkroju na płasko: środek główki do szwu ramienia, końce do końców podkroju.
+2. Zszyj na 1,5 cm. Naddatek rękawa przytnij do 6 mm, szerszy zawiń na niego i przestebnuj na korpusie.
+--- 1. Pin the sleeve to the armhole flat: top of the cap to the shoulder seam, ends to the ends of the armhole.
+2. Sew at 1.5 cm. Trim the sleeve allowance to 6 mm, wrap the wider one over it and stitch it down on the body.
+=== Boki i rozporki
+--- Sides and vents
+=== 1. Obrzuć osobno naddatki boków przodu i tyłu.
+2. Zszyj rękaw i bok jednym szwem od nadgarstka **do nacięcia rozporka**. Zakończ kilkoma ściegami wstecz.
+3. Rozprasuj szew. Poniżej nacięcia zaprasuj naddatki tak, jakby szew biegł dalej, i podwiń je 5 mm.
+4. Przestebnuj rozporek 1 cm od krawędzi w kształt odwróconej litery U. Szczyt wzmocnij ryglem.
+--- 1. Neaten the side allowances of front and back separately.
+2. Sew underarm and side in one seam from the wrist **to the vent notch**. Finish with a few backstitches.
+3. Press the seam open. Below the notch press the allowances as if the seam carried on, and turn them in 5 mm.
+4. Topstitch the vent 1 cm from the edges in an upside-down U. Reinforce the top with a bar tack.
+=== Boki – szew kończy się przy nacięciu rozporka
+--- Sides – the seam stops at the vent notch
+=== Rygiel na szczycie rozporka
+--- Bar tack at the top of the vent
+=== Podwinięcia i guziki
+--- Hems and buttons
+=== 1. Podwiń dół przodu i tyłu osobno 1 + 2 cm i przestebnuj. Rogi rozporków zeszyj ręcznie.
+2. Podwiń rękawy 1 + 2 cm.
+3. Na lewej listwie zrób trzy pionowe dziurki, naprzeciw nich przyszyj guziki.
+4. Zaprasuj koszulę wilgotną, z parą.
+--- 1. Turn up the front and back hems separately 1 + 2 cm and stitch. Slip stitch the corners of the vents by hand.
+2. Turn up the sleeves 1 + 2 cm.
+3. Work three vertical buttonholes on the left placket and sew the buttons opposite them.
+4. Press the shirt while damp, with steam.
+=== Podwinięcie 1 + 2 cm
+--- Hem 1 + 2 cm
+=== Spódnica z półkola
+--- Half-circle skirt
+=== Wirująca spódnica w groszki wyliczona z obwodu talii: bez zaszewek, z paskiem i krytym zamkiem.
+--- A swirling polka dot skirt worked out from your waist: no darts, with a waistband and a concealed zip.
+=== # Spódnica z półkola
+
+Lekko retro spódnica, która ładnie faluje i nie ma ani jednej zaszewki. Cały krój to dwa łuki, a program
+liczy je sam: promień talii to `waist / pi`.
+
+## Materiały
+- bawełna, wiskoza lub cienka wełna 120–200 g/m². Sztywniejsza tkanina odstaje, lejąca opada miękko,
+- kryty zamek 20 cm, haftka lub guzik, flizelina do paska.
+
+## Parametry
+- `skirtLen` – długość od talii do dołu, bez paska.
+- `waistR` – promień łuku talii. Dla spódnicy z pełnego koła wpisz `waist / (2 * pi)` i skrój cztery takie części.
+
+> Wzór musi pasować do każdego kierunku nitki. Duże kraty i napisy ułożą się na bokach ukośnie.
+--- # Half-circle skirt
+
+A slightly retro skirt that moves beautifully and has not a single dart. The whole cut is two arcs, and the program
+works them out itself: the waist radius is `waist / pi`.
+
+## Materials
+- cotton, viscose or lightweight wool, 120–200 g/m². A stiffer fabric stands out, a fluid one falls softly,
+- a 20 cm concealed zip, a hook and eye or button, interfacing for the waistband.
+
+## Parameters
+- `skirtLen` – length from waist to hem, without the waistband.
+- `waistR` – radius of the waist arc. For a full circle skirt enter `waist / (2 * pi)` and cut four such pieces.
+
+> The print must suit every grain direction. Large checks and lettering will lie at an angle at the sides.
+=== Długość bez paska
+--- Length without the waistband
+=== Promień łuku talii
+--- Radius of the waist arc
+=== Promień dołu
+--- Hem radius
+=== Talia i 3 cm zakładki. Flizelina na całość.
+--- Waist plus a 3 cm extension. Interface all over.
+=== Bawełna w groszki
+--- Polka dot cotton
+=== Krojenie łuków
+--- Cutting the arcs
+=== 1. Złóż tkaninę wzdłuż prawą stroną do środka i przyłóż środek przodu, a potem tyłu **do złożenia**.
+2. Nie tnij łuku talii „na oko”: każdy dodatkowy centymetr w głąb powiększa talię o ponad 3 cm.
+3. Po wycięciu od razu przeszyj linię talii ściegiem prostym 8 mm od brzegu (**szew podtrzymujący**).
+   Łuk biegnie po skosie i bez tego się wyciągnie.
+4. Na pasek naprasuj flizelinę. Obrzuć boki.
+--- 1. Fold the fabric lengthways, right sides inside, and place the centre front, then the centre back, **on the fold**.
+2. Do not cut the waist arc by eye: every extra centimetre inwards makes the waist more than 3 cm bigger.
+3. Straight after cutting, stitch the waist line with a straight stitch 8 mm from the edge (**stay stitching**).
+   The arc runs across the bias and would stretch without it.
+4. Interface the waistband. Neaten the sides.
+=== Przód, tył i pasek na bawełnie
+--- Front, back and waistband on cotton
+=== Szew podtrzymujący w talii
+--- Stay stitching at the waist
+=== 1. Rozprasuj ząbki zamka letnim żelazkiem.
+2. Przyszyj zamek do **lewego** boku przodu i tyłu, od górnej krawędzi do nacięcia, stopką do zamków krytych.
+3. Zapnij zamek i zszyj resztę lewego boku, od końca zamka do dołu.
+4. Zszyj prawy bok i rozprasuj oba szwy.
+--- 1. Uncurl the zip teeth with a warm iron.
+2. Sew the zip to the **left** side of front and back, from the top edge to the notch, with a concealed zip foot.
+3. Close the zip and sew the rest of the left side, from the end of the zip to the hem.
+4. Sew the right side and press both seams open.
+=== 1. Zaprasuj jeden długi brzeg paska na 1 cm, potem złóż pasek wzdłuż na pół i zaprasuj zagięcie.
+2. Natnij naddatek talii spódnicy co 2 cm, do szwu podtrzymującego – łuk ułoży się w linię prostą.
+3. Przypnij pasek do talii prawymi stronami. Z tyłu zamka zostaw 3 cm zakładki. Zszyj na 1 cm.
+4. Złóż końce paska prawymi stronami, zszyj krótkie boki i wywróć.
+5. Zaprasowanym brzegiem zakryj szew od środka i przeszyj „w szew” od prawej strony. Dodaj dziurkę i guzik.
+--- 1. Press one long edge of the waistband 1 cm under, then fold the band in half lengthways and press the fold.
+2. Clip the skirt's waist allowance every 2 cm, down to the stay stitching – the arc will lie in a straight line.
+3. Pin the waistband to the waist, right sides together. Leave a 3 cm extension at the back of the zip. Sew at 1 cm.
+4. Fold the ends of the band right sides together, stitch the short sides and turn.
+5. Cover the seam on the inside with the pressed edge and stitch in the ditch from the right side. Add a buttonhole and button.
+=== Pasek do talii
+--- Waistband to the waist
+=== 1. Powieś spódnicę za pasek **na co najmniej dobę**. Części cięte po skosie wydłużą się bardziej niż środek.
+2. Załóż ją i wyrównaj dół, mierząc od podłogi.
+3. Przeszyj 5 mm od brzegu, zaprasuj na tym szwie, podwiń jeszcze raz na 1 cm i przestebnuj.
+   Na łuku szerokie podwinięcie by się marszczyło, dlatego jest tak wąskie.
+--- 1. Hang the skirt by its waistband **for at least a day**. The bias parts will drop more than the centre.
+2. Put it on and level the hem, measuring from the floor.
+3. Stitch 5 mm from the edge, press up on that stitching, turn another 1 cm and stitch.
+   A wide hem would pucker on the curve, which is why it is so narrow.
+=== Wąskie podwinięcie 0,5 + 1 cm
+--- Narrow 0.5 + 1 cm hem
+=== Stebnowanie dołu
+--- Stitching the hem
+=== Peleryna superbohatera z maską
+--- Superhero cape and mask
+=== Dwustronna peleryna z błyskawicą i filcowa maska: strój na bal w jedno popołudnie.
+--- A reversible cape with a lightning bolt and a felt mask: a fancy dress outfit in one afternoon.
+=== # Peleryna superbohatera z maską
+
+Dwustronna **peleryna** zapinana na rzep i **maska** z filcu. Projekt na jedno popołudnie, w którym dziecko może
+samo wybrać kolory i znak na plecach. Rozmiary 104–140.
+
+## Materiały
+- satyna w dwóch kolorach (wierzch i podszewka),
+- filc 2 mm na maskę i błyskawicę, gumka 1 cm × 30 cm, rzep 2 × 5 cm.
+
+## Bezpieczeństwo
+Zapięcie na **rzep** puszcza samo, gdy peleryna o coś zahaczy. Nie zastępuj go sznurkiem ani wstążką
+wiązaną pod szyją.
+
+## Parametry
+`capeL` to długość od szyi. Peleryna powinna kończyć się nad kolanem, żeby nie plątała się przy bieganiu.
+`capeFlare` poszerza dół.
+--- # Superhero cape and mask
+
+A reversible **cape** fastened with hook and loop tape, and a felt **mask**. A one-afternoon project in which the child can
+choose the colours and the emblem on the back. Sizes 104–140.
+
+## Materials
+- satin in two colours (outer and lining),
+- 2 mm felt for the mask and lightning bolt, 1 cm × 30 cm elastic, 2 × 5 cm hook and loop tape.
+
+## Safety
+A **hook and loop** fastening gives way on its own if the cape catches on something. Do not replace it with a cord or a ribbon
+tied at the neck.
+
+## Parameters
+`capeL` is the length from the neck. The cape should end above the knee, so that it does not tangle when running.
+`capeFlare` widens the bottom.
+=== Długość od szyi
+--- Length from the neck
+=== Poszerzenie dołu
+--- Extra hem width
+=== Długość przodu pod szyją
+--- Length of the front under the chin
+=== Peleryna
+--- Cape
+=== Przód zapięcia
+--- Fastening front
+=== środek przodu, rzep
+--- centre front, hook and loop tape
+=== Podszewka peleryny
+--- Cape lining
+=== Podszewka zapięcia
+--- Fastening lining
+=== Maska
+--- Mask
+=== Otwór na oko: owal 4 × 2,5 cm wokół linii. Przymierz przed wycięciem.
+--- Eye hole: a 4 × 2.5 cm oval round the line. Try on before cutting.
+=== otwór na oko
+--- eye hole
+=== Błyskawica
+--- Lightning bolt
+=== Satyna niebieska
+--- Blue satin
+=== Satyna czerwona
+--- Red satin
+=== Filc żółty
+--- Yellow felt
+=== Znaczek na zapięciu
+--- Emblem on the fastening
+=== S
+--- S
+=== Błyskawica – obszycie
+--- Lightning bolt – edging
+=== Zapięcie na rzep
+--- Hook and loop fastening
+=== 1. Pelerynę i podszewkę przyłóż do złożenia tkaniny, części zapięcia wytnij w parze z obu kolorów.
+2. Satyna mocno się strzępi – zostaw ją przypiętą do papieru aż do szycia.
+3. Z filcu wytnij błyskawicę i **dwie warstwy maski**. Filc się nie strzępi, więc nie ma naddatków.
+--- 1. Place the cape and lining on the fold; cut the fastening pieces as pairs from both colours.
+2. Satin frays badly – leave it pinned to the paper until you sew.
+3. From felt cut the lightning bolt and **two layers of the mask**. Felt does not fray, so there are no seam allowances.
+=== Wierzch
+--- Outer
+=== Filc: maska i błyskawica
+--- Felt: mask and lightning bolt
+=== Zaczynaj szew na skrawku, żeby maszyna nie wciągnęła satyny
+--- Start the seam on a scrap, so that the machine does not pull the satin in
+=== 1. Złóż pelerynę na pół, żeby znaleźć środek. Czubek błyskawicy połóż 12 cm pod dekoltem.
+2. Przyklej ją odrobiną kleju do tkanin albo taśmą dwustronną – szpilki marszczą satynę.
+3. Obszyj brzeg gęstym zygzakiem. W rogach zostaw igłę wbitą w filc i dopiero wtedy obróć pracę.
+
+> Zamiast błyskawicy możesz wyciąć gwiazdę albo pierwszą literę imienia.
+--- 1. Fold the cape in half to find the centre. Place the tip of the bolt 12 cm below the neckline.
+2. Stick it down with a dab of fabric glue or double-sided tape – pins pucker satin.
+3. Stitch round the edge with a close zigzag. At corners leave the needle in the felt and only then turn the work.
+
+> Instead of a bolt you can cut a star or the first letter of a name.
+=== Błyskawica na środku pleców
+--- Lightning bolt in the middle of the back
+=== do haftu
+--- embroidery
+=== Pod satynę podłóż flizelinę zrywalną
+--- Put tear-away stabiliser under the satin
+=== 1. Przyłóż obie części zapięcia do ramion peleryny prawymi stronami i zszyj na 1 cm.
+2. Rozprasuj szwy letnim żelazkiem. Tak samo zszyj podszewkę.
+--- 1. Lay the two fastening pieces on the cape shoulders, right sides together, and sew at 1 cm.
+2. Press the seams open with a warm iron. Sew the lining the same way.
+=== 1. Połóż pelerynę na podszewce prawymi stronami do siebie i przypnij brzegi.
+2. Zszyj **dookoła** na 1 cm: dekolt, przody, boki i dół. Na środku dołu zostaw otwór 12 cm.
+3. Rogi zetnij, a na dekolcie natnij naddatek co 1 cm.
+4. Wywróć przez otwór, wypchnij rogi, zaprasuj i przestebnuj całość 5 mm od brzegu. Szew zamknie też otwór.
+--- 1. Lay the cape on the lining, right sides together, and pin the edges.
+2. Sew **all round** at 1 cm: neckline, fronts, sides and hem. Leave a 12 cm gap in the middle of the hem.
+3. Clip the corners and snip the neckline allowance every 1 cm.
+4. Turn through the gap, ease out the corners, press and topstitch all round 5 mm from the edge. This also closes the gap.
+=== Wierzch i podszewka prawymi stronami do siebie
+--- Outer and lining right sides together
+=== Brzeg z podszewką, przestebnowany
+--- Edge with lining, topstitched
+=== Rzep
+--- Hook and loop tape
+=== 1. Zaokrąglij rogi obu kawałków rzepa – ostre drapią w szyję.
+2. Miękką część przyszyj pod spodem lewego przodu, szorstką na wierzchu prawego. Szorstka strona ma być
+   skierowana **na zewnątrz**, nie do skóry.
+3. Przymierz: między peleryną a szyją powinny zmieścić się dwa palce.
+--- 1. Round the corners of both pieces of tape – sharp ones scratch the neck.
+2. Sew the soft half under the left front and the rough half on top of the right. The rough side must face
+   **outwards**, away from the skin.
+3. Try it on: two fingers should fit between the cape and the neck.
+=== Rzep na środku przodu
+--- Hook and loop tape at centre front
+=== 1. Przyłóż jedną warstwę do twarzy dziecka i zaznacz oczy. Wytnij otwory w obu warstwach.
+2. Zmierz głowę od skroni do skroni przez tył i odetnij gumkę **krótszą o 10 cm**.
+3. Włóż końce gumki między warstwy przy skroniach i przypnij.
+4. Zszyj obie warstwy 3 mm od brzegu dookoła maski i wokół oczu. Końce gumki przeszyj trzy razy.
+--- 1. Hold one layer to the child's face and mark the eyes. Cut the holes in both layers.
+2. Measure the head from temple to temple round the back and cut the elastic **10 cm shorter**.
+3. Slip the ends of the elastic between the layers at the temples and pin.
+4. Sew the layers together 3 mm from the edge round the mask and round the eyes. Stitch over the elastic ends three times.
+=== Maska – dwie warstwy z filcu
+--- Mask – two layers of felt
+=== Dwie warstwy filcu przeszyte przy brzegu
+--- Two layers of felt stitched at the edge
+=== Skarpeta świąteczna
+--- Christmas stocking
+=== Święta
+--- Christmas
+=== Wielka skarpeta na prezenty z czerwonego polaru, z białym mankietem i haftowanym imieniem.
+--- A giant present stocking in red fleece with a white cuff and an embroidered name.
+=== # Skarpeta świąteczna
+
+Skarpeta na kominek, poręcz albo klamkę. Uszyjesz ją w **godzinę lub dwie** ze skrawków, a z imieniem na mankiecie
+będzie świetnym prezentem. Mieści pomarańczę, książkę kieszonkową i garść cukierków.
+
+## Materiały
+- polar, filc lub flausz w dwóch kolorach,
+- bawełna na podszewkę, tasiemka 1,5 × 16 cm na wieszak, mulina.
+
+## Parametry
+- `sockW` – szerokość cholewki, `sockH` – wysokość całej skarpety, `cuffTall` – wysokość mankietu.
+
+> To przedmiot, nie ubranie: w podglądzie 3D skarpeta stoi zszyta i wypchana.
+--- # Christmas stocking
+
+A stocking for the mantelpiece, banister or door handle. Sew it from scraps in **an hour or two**, and with a name on the cuff
+it makes a lovely present. It holds an orange, a paperback and a handful of sweets.
+
+## Materials
+- fleece, felt or coating fleece in two colours,
+- cotton for the lining, 16 cm of 1.5 cm tape for the hanging loop, embroidery floss.
+
+## Parameters
+- `sockW` – width of the leg, `sockH` – height of the whole stocking, `cuffTall` – height of the cuff.
+
+> This is an object, not a garment: in the 3D preview the stocking stands sewn up and stuffed.
+=== Szerokość cholewki
+--- Leg width
+=== Wysokość bez mankietu
+--- Height without the cuff
+=== Długość stopy
+--- Foot length
+=== Skarpeta
+--- Stocking
+=== góra
+--- top
+=== przód
+--- front
+=== podbicie
+--- instep
+=== palce
+--- toe
+=== podeszwa
+--- sole
+=== pięta
+--- heel
+=== tył
+--- back
+=== Sięga do górnego brzegu mankietu.
+--- Reaches to the top edge of the cuff.
+=== Wieszak
+--- Hanging loop
+=== Albo gotowa tasiemka.
+--- Or a ready-made tape.
+=== Polar czerwony
+--- Red fleece
+=== Polar biały
+--- White fleece
+=== Śnieżynka – ramię 1
+--- Snowflake – arm 1
+=== Śnieżynka – gałązka 1
+--- Snowflake – twig 1
+=== Śnieżynka – ramię 2
+--- Snowflake – arm 2
+=== Śnieżynka – gałązka 2
+--- Snowflake – twig 2
+=== Śnieżynka – ramię 3
+--- Snowflake – arm 3
+=== Śnieżynka – gałązka 3
+--- Snowflake – twig 3
+=== Śnieżynka – ramię 4
+--- Snowflake – arm 4
+=== Śnieżynka – gałązka 4
+--- Snowflake – twig 4
+=== Śnieżynka – ramię 5
+--- Snowflake – arm 5
+=== Śnieżynka – gałązka 5
+--- Snowflake – twig 5
+=== Śnieżynka – ramię 6
+--- Snowflake – arm 6
+=== Śnieżynka – gałązka 6
+--- Snowflake – twig 6
+=== Napis: ZUZIA
+--- Lettering: ZUZIA
+=== Mankiet do skarpety
+--- Stocking cuff
+=== Podbicie
+--- Instep
+=== Palce
+--- Toe
+=== Podeszwa
+--- Sole
+=== Pięta
+--- Heel
+=== Bok mankietu – przód
+--- Cuff side – front
+=== Bok mankietu – tył
+--- Cuff side – back
+=== 1. Złóż polar prawą stroną do środka i wytnij obie strony skarpety **naraz**, będą lustrzanym odbiciem.
+2. Tak samo wytnij podszewkę. Mankiet wytnij dwa razy.
+3. Sprawdź włos polaru: na wszystkich częściach powinien układać się w dół.
+--- 1. Fold the fleece right sides inside and cut both sides of the stocking **at once**; they will be mirror images.
+2. Cut the lining the same way. Cut the cuff twice.
+3. Check the nap of the fleece: it should run downwards on every piece.
+=== Skarpeta na polarze
+--- Stocking on fleece
+=== 90/14 universal
+--- 90/14 universal
+=== Zmniejsz nacisk stopki, polar jest gruby
+--- Reduce the presser foot pressure, fleece is thick
+=== 1. Napisz imię kredą na środku jednego mankietu i wyhaftuj je ściegiem płaskim. Haft tekstowy zmienisz w zakładce *Wykrój*.
+2. Śnieżynkę zacznij od sześciu ramion, potem dodaj gałązki.
+3. Na polar połóż folię rozpuszczalną – ściegi nie zapadną się we włos.
+--- 1. Chalk the name in the middle of one cuff and embroider it in satin stitch. Change the lettering on the *Pattern* tab.
+2. Start the snowflake with its six arms, then add the twigs.
+3. Lay water-soluble film on the fleece – the stitches will not sink into the pile.
+=== Imię na mankiecie, śnieżynka na cholewce
+--- Name on the cuff, snowflake on the leg
+=== 1. Przyłóż mankiet do góry skarpety prawymi stronami i zszyj na 1 cm. Powtórz z drugą stroną.
+2. Rozchyl naddatki palcami. Polaru **nie dotykaj gorącym żelazkiem**, bo się topi.
+--- 1. Lay the cuff on the top of the stocking, right sides together, and sew at 1 cm. Repeat for the other side.
+2. Open the allowances with your fingers. **Do not touch fleece with a hot iron** – it melts.
+=== Mankiet na górnej krawędzi skarpety
+--- Cuff on the top edge of the stocking
+=== Zszycie skarpety
+--- Sewing up the stocking
+=== 1. Połóż obie strony prawymi stronami do siebie. Najpierw przypnij miejsca, gdzie **spotykają się szwy mankietu**.
+2. Zszyj jednym szwem: od góry mankietu, przez podbicie, palce, podeszwę i piętę, z powrotem do góry.
+3. Przytnij naddatki na palcach i pięcie do 5 mm, na podbiciu natnij je co 1 cm.
+4. Wywróć i wypchnij łuki trzonkiem drewnianej łyżki.
+--- 1. Put the two sides right sides together. First pin where **the cuff seams meet**.
+2. Sew in one seam: from the top of the cuff, over the instep, toe, sole and heel, back to the top.
+3. Trim the allowances at toe and heel to 5 mm, clip them every 1 cm over the instep.
+4. Turn through and push out the curves with the handle of a wooden spoon.
+=== Szew dookoła, góra zostaje otwarta
+--- Seam all round, the top stays open
+=== Szew zwykły
+--- Plain seam
+=== Podszewka i wieszak
+--- Lining and hanging loop
+=== 1. Podszewkę zszyj tak samo, ale na podeszwie zostaw **otwór 10 cm**. Nie wywracaj jej.
+2. Pasek na wieszak złóż wzdłuż na trzy, przestebnuj i złóż w pętelkę. Przypnij do górnego brzegu mankietu przy tylnym
+   szwie, pętelką w dół.
+3. Włóż skarpetę do podszewki prawymi stronami do siebie. Podszewka sięga do góry mankietu, więc zrównaj
+   górne brzegi i zszyj dookoła, łapiąc wieszak.
+4. Wywróć przez otwór, zaszyj go i wsuń podszewkę do środka.
+5. Przeszyj wieszak jeszcze raz: pełna skarpeta potrafi ważyć ponad kilogram.
+--- 1. Sew the lining the same way, but leave a **10 cm gap** in the sole. Do not turn it.
+2. Fold the loop strip in three lengthways, stitch and fold into a loop. Pin it to the top edge of the cuff at the back
+   seam, loop downwards.
+3. Put the stocking inside the lining, right sides together. The lining reaches the top of the cuff, so level
+   the top edges and sew all round, catching in the loop.
+4. Turn through the gap, close it and push the lining inside.
+5. Stitch the loop once more: a full stocking can weigh over a kilogram.
+=== Górny brzeg z podszewką
+--- Top edge with lining
+=== Spodnie szerokie damskie
+--- Women's wide-leg trousers
+=== Spodnie z wysokim stanem i szeroką, prostą nogawką: zaszewki, kieszenie skośne, pasek i kryty zamek z tyłu.
+--- High-waisted trousers with a wide, straight leg: darts, slant pockets, a waistband and a concealed zip at the back.
+=== # Spodnie szerokie
+
+Eleganckie spodnie z **lejącej gabardyny**. Stan sięga talii, od bioder nogawka opada prosto i szeroko aż do buta.
+Z przodu i z tyłu po jednej zaszewce, w bokach skośne kieszenie. Kryty zamek jest w szwie środkowym tyłu,
+więc przód zostaje gładki i nie trzeba szyć rozporka.
+
+## Materiały
+- gabardyna, krepa albo wełna garniturowa 220–280 g/m². Tkanina ma opadać, a nie stać. Z lnu wyjdzie wersja letnia,
+- cienka bawełna na worki kieszeni, flizelina do paska,
+- kryty zamek 20 cm, płaski guzik 18 mm, 30 cm taśmy prostej z flizeliny do wejść kieszeni.
+
+## Parametry
+- `pantLen` – długość od talii do dołu, bez paska. Przymierz w butach: dół ma kończyć się 1–2 cm nad podłogą.
+- `kneeHalf` i `hemHalf` – połowa szerokości przodu w kolanie i u dołu. Do prostych spodni
+  zmień mnożniki 0.27 i 0.29 na 0.23 i 0.22.
+--- # Wide-leg trousers
+
+Elegant trousers in **fluid gabardine**. They sit at the natural waist, and from the hips the leg falls straight and wide to the shoe.
+One dart front and back, slant pockets at the sides. The concealed zip is in the centre back seam,
+so the front stays smooth and there is no fly to sew.
+
+## Materials
+- gabardine, crepe or suiting wool, 220–280 g/m². The fabric should drape, not stand out. Linen makes a summer version,
+- thin cotton for the pocket bags, interfacing for the waistband,
+- a 20 cm concealed zip, an 18 mm flat button, 30 cm of fusible stay tape for the pocket openings.
+
+## Parameters
+- `pantLen` – length from waist to hem, without the waistband. Try on in shoes: the hem should end 1–2 cm above the floor.
+- `kneeHalf` and `hemHalf` – half the front width at the knee and hem. For straight trousers
+  change the multipliers 0.27 and 0.29 to 0.23 and 0.22.
+=== Długość od talii do dołu, bez paska
+--- Length from waist to hem, without the waistband
+=== Szerokość zaszewki przodu
+--- Front dart width
+=== Szerokość zaszewki tyłu
+--- Back dart width
+=== Kieszeń skośna: odległość wejścia od boku, mierzona wzdłuż talii
+--- Slant pocket: distance of the opening from the side, measured along the waist
+=== Kieszeń skośna: koniec wejścia, mierzony wzdłuż boku
+--- Slant pocket: end of the opening, measured along the side
+=== Kieszeń skośna: szerokość worka
+--- Slant pocket: bag width
+=== Kieszeń skośna: głębokość worka od talii
+--- Slant pocket: bag depth from the waist
+=== Wysokość gotowego paska
+--- Finished waistband height
+=== Zakładka paska na guzik
+--- Waistband extension for the button
+=== wejście kieszeni
+--- pocket opening
+=== Widać je w wejściu kieszeni. Naszyj wolnymi brzegami na worek tylny, równo z talią i bokiem.
+--- It shows in the pocket opening. Stitch it by its free edges onto the under bag, level with the waist and side.
+=== wolny brzeg
+--- free edge
+=== Worek kieszeni – tylny
+--- Back pocket bag
+=== Leży od strony ciała. Najpierw naszyj na niego obłożenie, potem zszyj go z workiem przednim i wszyj w talię i bok.
+--- It lies next to the body. First stitch the facing onto it, then join it to the front bag and catch it into the waist and side.
+=== obłożenie kieszeni
+--- pocket facing
+=== Worek kieszeni – przedni
+--- Front pocket bag
+=== Skośny brzeg przyszyj do wejścia kieszeni na przodzie prawymi stronami do siebie, przytnij naddatek i przeszyj worek 2 mm od szwu. Wywiń na lewą stronę i przestebnuj wejście.
+--- Sew the slanted edge to the pocket opening on the front, right sides together, trim the allowance and understitch the bag 2 mm from the seam. Turn to the wrong side and topstitch the opening.
+=== Podklej flizeliną na całej długości i złóż wzdłuż na pół. Nacięcia oznaczają zakładkę, środki i szwy boczne.
+--- Interface the whole length and fold in half lengthways. The notches mark the extension, centres and side seams.
+=== linia złożenia
+--- fold line
+=== Flizelina paska
+--- Waistband interfacing
+=== Na zewnętrzną połowę paska. Jeśli brakuje szerokości, złóż ją z dwóch odcinków stykiem.
+--- For the outer half of the waistband. If it is not wide enough, butt two lengths together.
+=== Gabardyna bordowa
+--- Burgundy gabardine
+=== Kieszeniówka
+--- Pocketing
+=== Klejowa, do paska
+--- Fusible, for the waistband
+=== Wejście kieszeni
+--- Pocket opening
+=== 1. Gabardynę zdekatyzuj parą: prowadź żelazko tuż nad tkaniną i zostaw ją płasko do wyschnięcia.
+2. Złóż tkaninę wzdłuż, prawą stroną do środka. Wszystkie nogawki ułóż **górą w tę samą stronę** – gabardyna inaczej
+   odbija światło pod włos.
+3. Linię nitki prostej odmierz od brzegu na obu końcach. Przy tak szerokiej nogawce nawet 1 cm różnicy skręca ją wokół nogi.
+4. Worki wytnij z kieszeniówki, a obłożenia kieszeni z gabardyny.
+5. Natnij znaki na 4 mm: biodro, kolano, końce wejścia kieszeni, koniec zamka. Czubki zaszewek zaznacz fastrygą.
+6. Obrzuć pojedynczo boki, szwy wewnętrzne, krok i dół nogawek. Talia i skośne wejście zostają surowe.
+--- 1. Steam shrink the gabardine: hold the iron just above the fabric and leave it to dry flat.
+2. Fold the fabric lengthways, right sides inside. Lay all the legs with their **tops the same way** – gabardine
+   reflects light differently against the nap.
+3. Measure the grain line from the selvedge at both ends. On a leg this wide even 1 cm of difference twists it round the leg.
+4. Cut the bags from pocketing and the pocket facings from gabardine.
+5. Snip 4 mm notches: hip, knee, ends of the pocket opening, end of the zip. Mark the dart points with tacks.
+6. Neaten singly the sides, inside leg seams, crotch and hems. The waist and slanted opening stay raw.
+=== Układ na tkaninie złożonej wzdłuż
+--- Layout on fabric folded lengthways
+=== Worki kieszeni
+--- Pocket bags
+=== Do zamka: stopka do zamków krytych
+--- For the zip: a concealed zip foot
+=== 1. Złóż zaszewkę prawymi stronami do siebie, tak żeby obie linie leżały na sobie. Szpilki wbij w poprzek.
+2. Szyj od talii do czubka. Ostatni centymetr poprowadź **dokładnie po złożeniu**, nie cofaj ściegu, zawiąż nitki.
+3. Zaszewki przodu zaprasuj w stronę środka przodu, a tyłu w stronę środka tyłu. Czubek rozprasuj na poduszce krawieckiej.
+--- 1. Fold the dart right sides together so that both lines lie on each other. Pin across.
+2. Stitch from the waist to the point. Run the last centimetre **right on the fold**, do not backstitch, knot the threads.
+3. Press the front darts towards centre front and the back darts towards centre back. Press out the point over a tailor's ham.
+=== Róg przodu jest już odcięty w wykroju. W gotowych spodniach uzupełnia go obłożenie widoczne w wejściu kieszeni.
+
+1. Skośny brzeg przodu biegnie po ukosie i łatwo się rozciąga: od lewej strony naprasuj na nim taśmę z flizeliny.
+2. Worek przedni przyłóż do skośnego brzegu przodu prawymi stronami do siebie i zszyj na 1 cm.
+3. Naddatki przytnij do 5 mm, zaprasuj na worek i przeszyj worek 2 mm od szwu. Dzięki temu nie wyjdzie na wierzch.
+4. Wywiń worek na lewą stronę, zaprasuj i przestebnuj wejście 6 mm od brzegu.
+5. Obłożenie połóż na worku tylnym, lewą stroną do niego, równo z talią i bokiem. Naszyj dwa wewnętrzne brzegi zygzakiem.
+6. Podłóż worek tylny pod przód i dopasuj nacięcia: obłożenie ma uzupełnić róg. Zszyj dół obu worków na 1 cm i obrzuć.
+7. Przyfastryguj kieszeń do talii i boku, 5 mm od brzegu. Od teraz przód szyje się jak jedną część.
+--- The corner of the front is already cut off in the pattern. In the finished trousers the facing that shows in the pocket opening fills it.
+
+1. The slanted edge of the front runs off grain and stretches easily: fuse stay tape to it on the wrong side.
+2. Lay the front bag on the slanted edge of the front, right sides together, and sew at 1 cm.
+3. Trim the allowances to 5 mm, press them to the bag and understitch 2 mm from the seam, so the bag does not show.
+4. Turn the bag to the wrong side, press and topstitch the opening 6 mm from the edge.
+5. Place the facing on the back bag, wrong side down, level with the waist and side. Zigzag its two inner edges.
+6. Slip the back bag under the front and match the notches: the facing fills the corner. Sew the bottom of both bags at 1 cm and neaten.
+7. Baste the pocket to the waist and side, 5 mm from the edge. From now on the front is sewn as one piece.
+=== Worek przedni do wejścia kieszeni
+--- Front bag to the pocket opening
+=== Wejście kieszeni: naddatki przeszyte do worka
+--- Pocket opening: allowances stitched to the bag
+=== Obłożenie i worek tylny
+--- Facing and back bag
+=== 1. Połóż przód na tyle prawymi stronami do siebie. Zepnij talię, nacięcie biodra, nacięcie kolana i dół, dopiero potem resztę.
+2. Zszyj bok na 1,5 cm. Szew chwyta też obłożenie i worek kieszeni, a wejście zostaje wolne.
+3. Zszyj szew wewnętrzny każdej nogawki, od kroku do dołu. Tył ma tu głębszy łuk: ułóż go od spodu i dopasuj do przodu.
+4. Rozprasuj szwy na rękawnicy albo na zwiniętym ręczniku.
+--- 1. Lay the front on the back, right sides together. Pin the waist, hip notch, knee notch and hem first, then the rest.
+2. Sew the side at 1.5 cm. The seam also catches the facing and pocket bag, and the opening stays free.
+3. Sew the inside leg seam of each leg from crotch to hem. The back has a deeper curve here: lay it underneath and fit it to the front.
+4. Press the seams open over a mitt or a rolled towel.
+=== Kryty zamek z tyłu i krok
+--- Concealed zip at the back, and crotch
+=== Zamek kryty wszywa się w brzegi **jeszcze niezszyte**, dlatego robimy go przed szwem kroku.
+
+1. Letnim żelazkiem rozprasuj ząbki zamka, żeby się odchyliły.
+2. Otwarty zamek połóż prawą stroną na prawej stronie tyłu: ząbki na linii szwu (1,5 cm od brzegu), górny koniec 1 cm pod
+   surowym brzegiem talii. Szyj stopką do zamków krytych do nacięcia. Drugą taśmę przyszyj tak samo do drugiego tyłu.
+3. Zamknij zamek i sprawdź, czy talia i kieszenie są na jednej wysokości.
+4. Wywróć jedną nogawkę na prawą stronę i wsuń ją w drugą. Zepnij szwy wewnętrzne w kroku.
+5. Szyj od końca zamka przez krok aż do talii z przodu. Pierwsze 2 cm przy zamku zrób zwykłą stopką do zamków.
+6. Łuk kroku przeszyj drugi raz 2 mm obok i przytnij w nim naddatki do 7 mm. Prosty odcinek z tyłu rozprasuj.
+--- A concealed zip is sewn to edges that are **not yet joined**, so it goes in before the crotch seam.
+
+1. Uncurl the zip teeth with a warm iron.
+2. Lay the open zip right side to the right side of the back: teeth on the seam line (1.5 cm from the edge), top end 1 cm below
+   the raw waist edge. Sew with a concealed zip foot to the notch. Sew the other tape to the other back the same way.
+3. Close the zip and check that the waist and pockets are level.
+4. Turn one leg right side out and slip it into the other. Pin the inside leg seams at the crotch.
+5. Sew from the end of the zip through the crotch to the front waist. Work the first 2 cm by the zip with an ordinary zip foot.
+6. Stitch the crotch curve a second time 2 mm away and trim the allowances there to 7 mm. Press open the straight part at the back.
+=== Tył – nacięcie na końcu zamka
+--- Back – notch at the end of the zip
+=== 1. Naprasuj flizelinę na zewnętrzną połowę paska. Zaprasuj linię złamania i rozłóż pasek.
+2. Przypnij pasek do talii prawymi stronami do siebie. Nacięcia trafiają kolejno na: tył (za zakładką), bok, środek przodu,
+   drugi bok. Zakładka 3 cm wystaje poza zamek.
+3. Zszyj na 1 cm, naddatki zaprasuj w górę.
+4. Złóż pasek na linii złamania **prawymi stronami do środka** i zszyj krótkie końce. Przytnij rogi, wywróć pasek.
+5. Wolny brzeg podwiń na 1 cm, zakryj nim szew i przyszyj ręcznie ściegiem krytym albo od prawej strony „w szew”.
+6. Na wierzchnim końcu zrób poziomą dziurkę, na zakładce przyszyj guzik.
+--- 1. Fuse interfacing to the outer half of the waistband. Press the fold line and open the band out.
+2. Pin the waistband to the waist, right sides together. The notches fall in turn at: back (after the extension), side, centre front,
+   other side. The 3 cm extension projects beyond the zip.
+3. Sew at 1 cm and press the allowances up.
+4. Fold the waistband on the fold line **right sides inside** and stitch the short ends. Clip the corners and turn.
+5. Turn under 1 cm on the free edge, cover the seam and slip stitch by hand, or stitch in the ditch from the right side.
+6. Work a horizontal buttonhole on the outer end and sew the button on the extension.
+=== Pasek do talii – nacięcia na szwach
+--- Waistband to the waist – notches at the seams
+=== Pasek złożony zakrywa szew
+--- Folded waistband covers the seam
+=== Długość dziurki = średnica guzika + 3 mm
+--- Buttonhole length = button diameter + 3 mm
+=== Dół nogawek
+--- Leg hems
+=== 1. Powieś spodnie na dobę za pasek. Ukośne części nogawek wydłużą się i dopiero wtedy da się wyrównać dół.
+2. Załóż spodnie z butami, do których będą noszone, i zaznacz długość.
+3. Zaprasuj podwinięcie 4 cm na lewą stronę. Przyszyj ręcznie **ściegiem krytym**, chwytając po jednej nitce wierzchu,
+   albo maszyną ze stopką do ściegu krytego.
+4. Zaprasuj kanty: złóż nogawkę szwami do siebie i prasuj przez zaparzaczkę od dołu do czubka zaszewki.
+--- 1. Hang the trousers by the waistband for a day. The off-grain parts of the legs will drop, and only then can the hem be levelled.
+2. Try them on with the shoes you will wear them with and mark the length.
+3. Press a 4 cm hem to the wrong side. **Blind hem** by hand, picking up one thread of the outer fabric at a time,
+   or by machine with a blind hem foot.
+4. Press the creases: fold each leg seam to seam and press through a cloth from the hem to the point of the dart.
+=== Legginsy
+--- Leggings
+=== Dopasowane legginsy z wysokim, szerokim pasem. Tylko trzy elementy.
+--- Close-fitting leggings with a high, wide waistband. Just three pattern pieces.
+=== # Legginsy
+
+Codzienne legginsy z **dzianiny z elastanem**: przód, tył i szeroki pasek z gumą, bez sznurka. Wykrój jest
+węższy niż ciało, bo dzianina ma się na nim rozciągnąć.
+
+## Materiały
+- bawełna z elastanem albo dzianina sportowa 220–280 g/m², rozciągliwa **w obu kierunkach**: 10 cm musi się rozciągnąć
+  przynajmniej do 15 cm i wrócić,
+- guma 3 cm, długość: obwód talii minus 8 cm. **Jest potrzebna**: pas przechodzi przez biodra, a w talii trzyma go guma,
+- igła stretch 75, nici poliestrowe.
+
+> **Test przysiadu.** Naciągnij próbkę o połowę i przyłóż do dłoni. Jeśli widać skórę, dzianina jest za cienka.
+
+## Parametry
+- `rozciąg` – jaką część obwodu ciała ma wykrój. Domyślne 0.9 pasuje do większości dzianin. Do bardzo elastycznej lycry
+  wpisz 0.85, do bawełny z małą ilością elastanu 0.95.
+- `dłNogawki` – od kroku do dołu. Dla wersji 7/8 odejmij 8 cm.
+--- # Leggings
+
+Everyday leggings in a **knit with elastane**: front, back and a wide elasticated waistband, with no cord. The pattern is
+narrower than the body, because the knit is meant to stretch over it.
+
+## Materials
+- cotton with elastane or sports jersey, 220–280 g/m², stretching **both ways**: 10 cm must stretch
+  to at least 15 cm and recover,
+- 3 cm elastic, waist minus 8 cm. **It is needed**: the waistband goes over the hips, and the elastic holds it at the waist,
+- size 75 stretch needle, polyester thread.
+
+> **Squat test.** Stretch a sample by half and hold it against your hand. If you can see skin, the knit is too thin.
+
+## Parameters
+- `stretch` – what fraction of the body measurement the pattern has. The default 0.9 suits most knits. For very stretchy lycra
+  enter 0.85, for cotton with little elastane 0.95.
+- `legLength` – from crotch to hem. For a 7/8 version take off 8 cm.
+=== Część obwodu ciała, jaką ma wykrój
+--- Fraction of the body measurement the pattern has
+=== Krok: górny brzeg nogawki leży 5 cm pod talią, resztę zakrywa pas
+--- Crotch: the top edge of the leg lies 5 cm below the waist, the waistband covers the rest
+=== Długość wewnętrzna od kroku do kostki
+--- Inside leg from crotch to ankle
+=== Ćwiartka górnego brzegu nogawek
+--- Quarter of the top edge of the legs
+=== Długość pasa: po naciągnięciu przechodzi przez biodra, w talii trzyma go guma
+--- Waistband length: stretches over the hips, held at the waist by the elastic
+=== krok przodu
+--- front crotch
+=== Pas
+--- Waistband
+=== Najbardziej rozciągliwy kierunek dzianiny biegnie wzdłuż pasa. Po złożeniu ma 8,5 cm.
+--- The stretchiest direction of the knit runs along the band. Folded it is 8.5 cm.
+=== Dzianina z elastanem, granat
+--- Elastane knit, navy
+=== Rozciągliwość min. 50% w obu kierunkach
+--- At least 50% stretch both ways
+=== Pas w obwód
+--- Waistband into a ring
+=== Pas do nogawek
+--- Waistband to the legs
+=== Dzianina i krojenie
+--- The knit and cutting
+=== 1. Wypierz dzianinę tak, jak będziesz prać legginsy, i zostaw ją rozłożoną na kilka godzin – po rozwinięciu z belki się kurczy.
+2. Znajdź **najbardziej rozciągliwy kierunek** – zwykle od brzegu do brzegu. Ma otaczać nogę i talię, więc nitka prosta
+   nogawek biegnie wzdłuż brzegu, a pas leży w poprzek.
+3. Złóż dzianinę wzdłuż prawą stroną do środka. Nie pozwól jej zwisać ze stołu, bo się naciągnie.
+4. Użyj ciężarków i noża krążkowego albo cienkich szpilek wbitych w naddatki. Tył ma szerszy krok i wyższą górę – podpisz części.
+5. Nacięcia rób tylko na 3 mm, naddatek ma 0,7 cm.
+--- 1. Wash the knit as you will wash the leggings, and leave it spread out for a few hours – it shrinks back after coming off the bolt.
+2. Find the **direction of greatest stretch** – usually from selvedge to selvedge. It must go round the leg and waist, so the grain
+   of the legs runs along the selvedge and the waistband lies across.
+3. Fold the knit lengthways, right sides inside. Do not let it hang off the table, or it will stretch.
+4. Use weights and a rotary cutter, or fine pins placed in the allowances. The back has a wider crotch and a higher top – label the pieces.
+5. Snip notches only 3 mm deep, the allowance is 0.7 cm.
+=== Układ na dzianinie złożonej wzdłuż
+--- Layout on knit folded lengthways
+=== Szew musi rozciągać się razem z dzianiną, inaczej pęknie przy pierwszym przysiadzie. Najlepszy jest **owerlok czteronitkowy**.
+Na zwykłej maszynie wybierz ścieg elastyczny („błyskawicę”) albo bardzo wąski zygzak.
+
+> Zszyj próbkę i naciągnij ją do oporu. Jeśli nitka pęka, poluzuj napięcie albo zwiększ szerokość zygzaka.
+--- The seam must stretch with the knit, or it will break at the first squat. A **four-thread overlocker** is best.
+On an ordinary machine choose a stretch stitch (“lightning”) or a very narrow zigzag.
+
+> Sew a sample and stretch it as far as it goes. If the thread breaks, loosen the tension or widen the zigzag.
+=== Transport różnicowy 1,3 – brzegi nie falują
+--- Differential feed 1.3 – the edges do not wave
+=== Zamiast owerloka: szerokość 0,5–1 mm
+--- Instead of an overlocker: width 0.5–1 mm
+=== 1. Połóż przód na tyle prawymi stronami do siebie. Zepnij górę, nacięcie biodra, nacięcie kolana i dół.
+2. Zszyj bok od góry do dołu. **Nie ciągnij dzianiny** – prowadź ją tylko płasko przed stopką.
+3. Zszyj szew wewnętrzny, dopasowując nacięcia kolan. Między kolanem a krokiem tył naciągnij odrobinę.
+4. Zaprasuj naddatki na tył, letnim żelazkiem z parą.
+--- 1. Lay the front on the back, right sides together. Pin the top, hip notch, knee notch and hem.
+2. Sew the side from top to bottom. **Do not pull the knit** – just guide it flat in front of the foot.
+3. Sew the inside leg seam, matching the knee notches. Stretch the back slightly between knee and crotch.
+4. Press the allowances to the back with a warm steam iron.
+=== Naddatki obrzucone razem i zaprasowane na tył
+--- Allowances neatened together and pressed to the back
+=== 1. Jedną nogawkę wywróć na prawą stronę i wsuń w drugą, prawe strony do siebie.
+2. Zepnij szwy wewnętrzne w kroku. Naddatki ułóż w przeciwne strony, wtedy zgrubienie jest najmniejsze.
+3. Zszyj jednym ciągiem od środka przodu przez krok do środka tyłu.
+4. Na łuku, 10 cm w obie strony od szwów wewnętrznych, przeszyj drugi raz ściegiem elastycznym. To miejsce pracuje najmocniej.
+--- 1. Turn one leg right side out and slip it into the other, right sides together.
+2. Pin the inside leg seams at the crotch. Lay their allowances in opposite directions, for the least bulk.
+3. Sew in one run from centre front through the crotch to centre back.
+4. On the curve, 10 cm each side of the inside leg seams, stitch again with a stretch stitch. This place works hardest.
+=== Wysoki pas
+--- High waistband
+=== 1. Zszyj krótkie końce pasa prawymi stronami do siebie. Szew trafi na środek tyłu.
+2. Gumę zszyj w obwód na zakładkę 1,5 cm i przyszyj zygzakiem po lewej stronie pasa, tuż nad linią złamania,
+   równo ją naciągając.
+3. Złóż pas wzdłuż lewymi stronami do środka. Guma jest teraz w górnym brzegu.
+4. Nałóż pas na prawą stronę legginsów, surowe brzegi razem, **złożeniem w dół**. Nacięcia dzielą pas na ćwiartki:
+   szew na środek tyłu, środkowe nacięcie na środek przodu, pozostałe dwa w okolice szwów bocznych.
+5. Zszyj owerlokiem od strony pasa, lekko go naciągając między szpilkami. Odwiń pas do góry.
+--- 1. Sew the short ends of the waistband right sides together. The seam goes to centre back.
+2. Join the elastic into a ring with a 1.5 cm overlap and zigzag it to the wrong side of the band, just above the fold line,
+   stretching it evenly.
+3. Fold the waistband lengthways, wrong sides inside. The elastic is now in the top edge.
+4. Put the band on the right side of the leggings, raw edges together, **fold downwards**. The notches divide it into quarters:
+   seam to centre back, middle notch to centre front, the other two near the side seams.
+5. Overlock with the band uppermost, stretching it slightly between pins. Turn the band up.
+=== Pas złożony na pół, do górnego brzegu nogawek
+--- Folded waistband to the top edge of the legs
+=== Złożony pas – przekrój
+--- Folded waistband – cross-section
+=== 1. Przymierz legginsy. Dół ma kończyć się przy kostce i nie marszczyć się nad stopą.
+2. Podwiń 2 cm na lewą stronę i zaprasuj. Wąską nogawkę nałóż na wolne ramię maszyny.
+3. Przeszyj od prawej strony podwójną igłą albo zygzakiem 1,5 cm od brzegu. Zacznij przy szwie wewnętrznym.
+--- 1. Try the leggings on. They should end at the ankle and not wrinkle over the foot.
+2. Turn up 2 cm to the wrong side and press. Slip the narrow leg over the machine's free arm.
+3. Stitch from the right side with a twin needle or zigzag 1.5 cm from the edge. Start at the inside leg seam.
+=== Podwinięcie podwójną igłą
+--- Twin-needle hem
+=== Napięcie górnej nici zmniejszone
+--- Needle thread tension reduced
+=== Sukienka z dzianiny z długim rękawem
+--- Long-sleeved knit dress
+=== Miękka sukienka odcinana w talii, z dopasowaną górą, długim rękawem i rozkloszowaną spódnicą. Bez zamka.
+--- A soft dress with a waist seam, a fitted bodice, long sleeves and a flared skirt. No zip.
+=== # Sukienka z dzianiny
+
+Dopasowana góra, długi rękaw i spódnica, która rozchodzi się od talii w miękkie fale. Zakłada się ją przez głowę: dzianina
+się rozciąga, więc **nie ma ani zamka, ani zaszewek**.
+
+## Materiały
+- jersey wiskozowy, bawełniany z elastanem albo punto 200–260 g/m², rozciągliwość w poprzek co najmniej 35%,
+- przezroczysta guma 6 mm do talii i ramion, długość: obwód talii i 30 cm,
+- igła stretch 75, podwójna igła stretch.
+
+## Parametry
+- `skirtLen` – długość spódnicy od talii.
+- `kątKlosza` – kąt połowy przodu spódnicy w stopniach. Wzór sam dobiera go tak, żeby w każdym rozmiarze biodra miały
+  podobny luz. Możesz wpisać liczbę: 20 to łagodna litera A, 28 miękki klosz, 45 pełne półkole. Talia zawsze pasuje do góry.
+- `luz` – luz na ćwiartkę obwodu. Do grubszego punto wpisz `0.5`.
+--- # Knit dress
+
+A fitted bodice, long sleeves and a skirt that falls from the waist in soft folds. It goes on over the head: the knit
+stretches, so there is **no zip and no darts**.
+
+## Materials
+- viscose jersey, cotton jersey with elastane or ponte, 200–260 g/m², at least 35% crosswise stretch,
+- 6 mm clear elastic for the waist and shoulders, waist plus 30 cm,
+- size 75 stretch needle, stretch twin needle.
+
+## Parameters
+- `skirtLen` – skirt length from the waist.
+- `flareAngle` – angle of half the skirt front in degrees. The formula picks it so that every size has a similar ease at the
+  hips. You can enter a number instead: 20 is a gentle A-line, 28 a soft flare, 45 a full half circle. The waist always fits the bodice.
+- `ease` – ease on a quarter of the body. For a thicker ponte enter `0.5`.
+=== Luz na ćwiartkę obwodu w biuście
+--- Ease on a quarter of the bust
+=== Ćwiartka obwodu w biuście
+--- Quarter of the bust measurement
+=== O ile góra zwęża się do talii
+--- How much the bodice narrows to the waist
+=== Długość góry od podstawy szyi do talii
+--- Bodice length from the base of the neck to the waist
+=== Szew ramienia: rośnie razem z szerokością pleców
+--- Shoulder seam: grows with the back width
+=== Długość spódnicy od talii
+--- Skirt length from the waist
+=== Kąt połowy przodu spódnicy (stopnie)
+--- Angle of half the skirt front (degrees)
+=== Długość uchwytów łuku jako część promienia
+--- Length of the arc handles as a fraction of the radius
+=== Promień talii z przodu: łuk tak długi jak dół góry
+--- Front waist radius: an arc as long as the bottom of the bodice
+=== Promień talii z tyłu
+--- Back waist radius
+=== Góra – przód
+--- Bodice – front
+=== Góra – tył
+--- Bodice – back
+=== Spódnica – przód
+--- Skirt – front
+=== Spódnica – tył
+--- Skirt – back
+=== Plisa dekoltu
+--- Neckline band
+=== Rozciągliwy kierunek dzianiny biegnie wzdłuż plisy. Po złożeniu ma 2 cm.
+--- The stretchy direction of the knit runs along the band. Folded it is 2 cm.
+=== Jersey morski
+--- Teal jersey
+=== Rozciągliwość w poprzek min. 35%
+--- At least 35% crosswise stretch
+=== Plisa w obwód
+--- Band into a ring
+=== Plisa do dekoltu
+--- Band to neckline
+=== Boki góry
+--- Bodice sides
+=== Boki spódnicy
+--- Skirt sides
+=== Talia – przód
+--- Waist – front
+=== Talia – tył
+--- Waist – back
+=== 1. Wypierz jersey i wysusz na płasko. Wiskoza potrafi skurczyć się o 5–8%.
+2. Złóż dzianinę wzdłuż prawą stroną do środka. Cztery części korpusu przyłóż linią złożenia **dokładnie do zagięcia**,
+   rękawy wytnij w parze.
+3. Rozciągliwy kierunek otacza ciało: biegnie w poprzek góry i spódnicy, a w plisie dekoltu wzdłuż paska.
+4. Zaznacz nacięcia na podkrojach pach i główce (jedno to przód, dwa to tył), biodro na bokach spódnicy oraz środek przodu
+   i tyłu na talii.
+--- 1. Wash the jersey and dry it flat. Viscose can shrink by 5–8%.
+2. Fold the knit lengthways, right sides inside. Place the fold line of the four body pieces **exactly on the fold**,
+   and cut the sleeves as a pair.
+3. The stretchy direction goes round the body: across the bodice and skirt, and along the neckline band.
+4. Mark the notches on the armholes and sleeve cap (one is the front, two the back), the hip on the skirt sides and centre front
+   and back at the waist.
+=== Szwy główne wykonaj owerlokiem albo wąskim zygzakiem, podwinięcia podwójną igłą. Miękki jersey faluje przy byle okazji:
+zmniejsz docisk stopki, a na próbce sprawdź, czy szew leży płasko.
+--- Sew the main seams with an overlocker or a narrow zigzag, the hems with a twin needle. Soft jersey ripples at the slightest excuse:
+reduce the presser foot pressure and check on a sample that the seam lies flat.
+=== Transport różnicowy 1,3–1,5
+--- Differential feed 1.3–1.5
+=== Zamiast owerloka; brzegi obrzuć szerszym zygzakiem
+--- Instead of an overlocker; neaten the edges with a wider zigzag
+=== Podwinięcia rękawów i dołu
+--- Sleeve and skirt hems
+=== Ramiona i dekolt
+--- Shoulders and neckline
+=== 1. Zszyj ramiona prawymi stronami do siebie. Razem ze szwem przyszyj odcinek przezroczystej gumy, bez naciągania.
+   Ciężka spódnica nie rozciągnie wtedy ramion.
+2. Plisę zszyj w obwód i złóż wzdłuż lewymi stronami do środka.
+3. Szew plisy przypnij na środku tyłu, nacięcia do szwów ramion i środka przodu.
+4. Zszyj na 0,7 cm, naciągając **tylko plisę**. Najwięcej naciągu potrzebuje przód, na najgłębszym łuku.
+5. Naddatki zaprasuj w dół i przestebnuj 2 mm od szwu podwójną igłą.
+--- 1. Sew the shoulders right sides together, catching in a length of clear elastic without stretching it.
+   The heavy skirt will then not stretch the shoulders.
+2. Join the band into a ring and fold it lengthways, wrong sides inside.
+3. Pin the band seam to centre back, the notches to the shoulder seams and centre front.
+4. Sew at 0.7 cm, stretching **only the band**. The front needs most stretch, on the deepest curve.
+5. Press the allowances down and twin-needle 2 mm from the seam.
+=== Plisa do dekoltu – nacięcia na ramionach
+--- Band to neckline – notches at the shoulders
+=== Naddatki pod dekoltem, przestebnowane
+--- Allowances below the neckline, topstitched
+=== Rękawy i boki góry
+--- Sleeves and bodice sides
+=== 1. Rozłóż górę na płasko, prawą stroną do góry. Przyłóż rękaw prawą stroną w dół: szczyt główki do szwu ramienia,
+   pojedyncze nacięcie do przodu, podwójne do tyłu.
+2. Zszyj rękaw od strony korpusu. Główka jest równie długa jak podkrój, nic nie trzeba wdawać.
+3. Złóż górę wzdłuż ramion i zszyj jednym szwem rękaw i bok, od nadgarstka do talii. Szwy pach mają się spotkać.
+--- 1. Spread the bodice flat, right side up. Lay the sleeve on it right side down: top of the cap to the shoulder seam,
+   single notch to the front, double to the back.
+2. Sew the sleeve with the body uppermost. The cap is as long as the armhole, nothing needs easing in.
+3. Fold the bodice along the shoulders and sew underarm and side in one seam, from wrist to waist. The underarm seams should meet.
+=== Spódnica
+--- Skirt
+=== 1. Połóż przód spódnicy na tyle prawymi stronami do siebie, dopasuj nacięcia bioder i zszyj oba boki.
+2. Szyj **od dołu do talii**. Boki biegną po lekkim skosie i szyte z góry na dół wyciągają się przy brzegu.
+3. Zaprasuj naddatki na tył. Nie wieszaj spódnicy, dopóki nie będzie zszyta z górą.
+--- 1. Lay the skirt front on the back, right sides together, match the hip notches and sew both sides.
+2. Sew **from hem to waist**. The sides run at a slight slant and stretch at the edge if sewn from the top down.
+3. Press the allowances to the back. Do not hang the skirt up until it is joined to the bodice.
+=== Naddatki obrzucone razem
+--- Allowances neatened together
+=== Szew talii
+--- Waist seam
+=== 1. Wywróć spódnicę na lewą stronę i wsuń do niej górę, która jest na prawej stronie. Prawe strony są teraz do siebie, a brzegi
+   talii leżą razem.
+2. Zepnij szwy boczne, środek przodu i środek tyłu, potem miejsca pomiędzy. Oba brzegi mają tę samą długość.
+3. Przezroczystą gumę utnij na długość **obwodu talii**, zaznacz ćwiartki i przypnij do naddatku.
+4. Zszyj talię na 1 cm razem z gumą. Guma utrzyma ciężar spódnicy i talia nie opadnie na biodra.
+5. Zaprasuj naddatki w górę.
+--- 1. Turn the skirt inside out and slip the bodice, right side out, into it. The right sides now face each other and the
+   waist edges lie together.
+2. Pin the side seams, centre front and centre back, then in between. Both edges are the same length.
+3. Cut the clear elastic to the **waist measurement**, mark the quarters and pin it to the allowance.
+4. Sew the waist at 1 cm together with the elastic. The elastic carries the weight of the skirt and the waist will not drop to the hips.
+5. Press the allowances up.
+=== Spódnica do góry – przód
+--- Skirt to bodice – front
+=== Spódnica do góry – tył
+--- Skirt to bodice – back
+=== Naddatki talii razem z gumą, w stronę góry
+--- Waist allowances with the elastic, upwards
+=== Podwinięcia
+--- Hems
+=== 1. Powieś sukienkę na wieszaku na dobę. Klosz wyciągnie się na skosach, zwykle o 1–2 cm.
+2. Załóż sukienkę i niech ktoś zaznaczy długość od podłogi. Wyrównaj dół.
+3. Rękawy i dół podwiń na 2 cm, zaprasuj i przeszyj od prawej strony podwójną igłą. Na łuku dołu szyj powoli i nie naciągaj,
+   a nadmiar rozłóż równo i zaprasuj z parą.
+--- 1. Hang the dress on a hanger for a day. The flare will drop on the bias, usually by 1–2 cm.
+2. Put the dress on and have someone mark the length from the floor. Level the hem.
+3. Turn up the sleeves and hem 2 cm, press and twin-needle from the right side. On the curve of the hem sew slowly without stretching,
+   spread the fullness evenly and press it in with steam.
+=== Bluza dziecięca z kapturem
+--- Children's hoodie
+=== Ciepła bluza z misiem, kieszenią kangurką i kapturem na podszewce. Bez sznurka, bezpieczna na placu zabaw.
+--- A warm hoodie with a teddy bear, a kangaroo pocket and a lined hood. No cord, safe on the playground.
+=== # Bluza dziecięca z kapturem
+
+Bluza z **dresówki** na każdy dzień (domyślnie dla 8-latka, wzrost 128 cm; rozmiary 98–152). Kaptur ma miękką podszewkę,
+na piersi jest haftowany miś, a przy rękawach i dole są ściągacze, które rosną razem z dzieckiem.
+
+> **Bezpieczeństwo:** kaptur celowo nie ma sznurka. W ubraniach dla małych dzieci sznurki przy szyi są niedopuszczalne
+> (norma EN 14682), bo mogą zahaczyć się na zjeżdżalni albo o drzwi autobusu.
+
+## Materiały
+- dresówka 260–300 g/m², jersey na podszewkę kaptura, ściągacz o rozciągliwości min. 40%,
+- mulina w 3 kolorach, flizelina zrywalna pod haft.
+
+## Na wyrost
+Wybierz rozmiar według wzrostu. Żeby bluza starczyła na dwa sezony, dodaj 3 cm do `sleeveLen` i 2 cm do `length`:
+ściągacze przytrzymają nadmiar.
+--- # Children's hoodie
+
+An everyday **sweatshirt-fleece** hoodie (by default for an 8-year-old, height 128 cm; sizes 98–152). The hood has a soft lining,
+a teddy bear is embroidered on the chest, and ribbed cuffs and hem grow with the child.
+
+> **Safety:** the hood deliberately has no cord. Cords at the neck are not permitted in young children's clothing
+> (standard EN 14682), because they can catch on a slide or a bus door.
+
+## Materials
+- sweatshirt fleece, 260–300 g/m², jersey for the hood lining, ribbing with at least 40% stretch,
+- embroidery floss in 3 colours, tear-away stabiliser.
+
+## Room to grow
+Choose the size by height. To make the hoodie last two seasons, add 3 cm to `sleeveLen` and 2 cm to `length`:
+the ribbing holds up the extra.
+=== Połowa szerokości dekoltu (głowa dziecka jest duża)
+--- Half the neck width (a child's head is big)
+=== Szerokość kieszeni u dołu
+--- Pocket width at the bottom
+=== Ten sam kształt co kaptur, z miękkiego jerseyu.
+--- The same shape as the hood, in soft jersey.
+=== Wchodzi w szew ściągacza. Skośne wejście ma ok. 10 cm, tyle potrzebuje dłoń dziecka.
+--- It goes into the hem band seam. The slanted opening is about 10 cm, which is what a child's hand needs.
+=== Dresówka miętowa
+--- Mint sweatshirt fleece
+=== Jersey w paski
+--- Striped jersey
+=== Ściągacz musztardowy
+--- Mustard ribbing
+=== Miś – ucho
+--- Bear – ear
+=== Miś – środek ucha
+--- Bear – inner ear
+=== Miś – głowa
+--- Bear – head
+=== Miś – pyszczek
+--- Bear – muzzle
+=== Miś – oko
+--- Bear – eye
+=== Miś – nos
+--- Bear – nose
+=== Miś – uśmiech
+--- Bear – smile
+=== Kaptur – góra
+--- Hood – top
+=== Kaptur – tył
+--- Hood – back
+=== 1. Dresówkę i jersey wypierz w 40°C – ubrania dziecięce pierze się często i nie mogą się potem skurczyć.
+2. Złóż dresówkę wzdłuż prawą stroną do środka. Przód i tył przyłóż do złożenia, rękawy i kaptur wytnij w parze, kieszeń
+   z pojedynczej warstwy.
+3. Podszewkę kaptura wytnij z jerseyu w paski: dwie części w lustrzanym odbiciu.
+4. Ściągacz tnij tak, żeby rozciągał się **wzdłuż** pasków.
+5. Zaznacz nacięcia: szczyt główki, znaki na pachach (jedno to przód, dwa to tył), środek przodu, położenie kieszeni.
+--- 1. Wash the fleece and jersey at 40°C – children's clothes are washed often and must not shrink afterwards.
+2. Fold the fleece lengthways, right sides inside. Place the front and back on the fold, cut the sleeves and hood as pairs, the pocket
+   from a single layer.
+3. Cut the hood lining from striped jersey: two pieces, mirrored.
+4. Cut the ribbing so that it stretches **along** the strips.
+5. Mark the notches: top of the cap, armhole marks (one is the front, two the back), centre front, pocket position.
+=== Układ na dresówce złożonej wzdłuż
+--- Layout on sweatshirt fleece folded lengthways
+=== Ściągacze
+--- Ribbed bands
+=== Haft misia
+--- Embroidering the bear
+=== Haftuj **przed zszyciem bluzy**, kiedy przód leży płasko.
+
+1. Podłóż pod przód flizelinę zrywalną i napnij w tamborku, nie rozciągając dresówki.
+2. Zacznij od uszu i głowy (ścieg wypełniający), potem pyszczek, na końcu oczy, nos i uśmiech.
+3. Oderwij flizelinę i zaprasuj haft od lewej strony na ręczniku. Lewą stronę podklej miękką flizeliną, żeby nitki nie drapały.
+4. Nie masz hafciarki? Wytnij misia z filcu i naszyj gęstym zygzakiem. Nie przyszywaj guzików zamiast oczu, dziecko może je
+   odgryźć.
+--- Embroider **before making up the hoodie**, while the front lies flat.
+
+1. Put tear-away stabiliser under the front and hoop it without stretching the fleece.
+2. Start with the ears and head (fill stitch), then the muzzle, and last the eyes, nose and smile.
+3. Tear away the stabiliser and press the embroidery from the wrong side on a towel. Back it with soft interfacing so the threads do not scratch.
+4. No embroidery machine? Cut the bear from felt and stitch it on with a close zigzag. Do not sew on buttons for eyes, a child may
+   bite them off.
+=== Położenie misia na przodzie
+--- Position of the bear on the front
+=== 80/12 haft
+--- 80/12 embroidery
+=== Flizelina zrywalna pod spodem
+--- Tear-away stabiliser underneath
+=== 1. Skośne wejścia podwiń na 2 cm i przestebnuj podwójną igłą 1,5 cm od brzegu.
+2. Górę i proste boki zaprasuj na 1 cm do lewej strony.
+3. Przypnij kieszeń na środku przodu, dolnym brzegiem równo z dołem przodu.
+4. Przyszyj górę i boki 2 mm od brzegu. Końce wejść wzmocnij ryglem. Dół przyfastryguj, zamknie go szew ściągacza.
+--- 1. Turn the slanted openings 2 cm under and twin-needle 1.5 cm from the edge.
+2. Press the top and straight sides 1 cm to the wrong side.
+3. Pin the pocket to the centre of the front, its lower edge level with the bottom of the front.
+4. Sew the top and sides 2 mm from the edge. Bar tack the ends of the openings. Baste the bottom; the hem band seam closes it.
+=== Przyszycie góry i boków
+--- Sewing the top and sides
+=== 1. Zszyj ramiona prawymi stronami do siebie, naddatki zaprasuj do tyłu.
+2. Wszyj rękawy na płasko: szczyt główki do szwu ramienia, pojedyncze nacięcie do przodu.
+3. Zszyj jednym szwem rękaw i bok, od nadgarstka do dołu. Szwy pach mają się spotkać.
+--- 1. Sew the shoulders right sides together and press the allowances to the back.
+2. Set in the sleeves flat: top of the cap to the shoulder seam, single notch to the front.
+3. Sew underarm and side in one seam, from wrist to hem. The underarm seams should meet.
+=== Kaptur z podszewką
+--- Lined hood
+=== 1. Zszyj szew środkowy kaptura z dresówki, od przodu przez czubek głowy do karku. To samo zrób z podszewką.
+2. Na łuku natnij naddatki co 2 cm i rozprasuj je na zwiniętym ręczniku.
+3. Włóż podszewkę w kaptur prawymi stronami do siebie, dopasuj szwy środkowe i zszyj **brzeg wokół twarzy**.
+4. Wywróć, zaprasuj tak, żeby podszewka schowała się 1 mm pod dresówkę, i przestebnuj brzeg 2 cm od krawędzi.
+5. Złóż dolne brzegi kaptura i podszewki razem i przyfastryguj. Dalej traktuj je jak jedną warstwę.
+6. Przypnij kaptur do dekoltu prawymi stronami do siebie: szew kaptura na środek tyłu, przednie krawędzie stykają się
+   na środku przodu. Zszyj owerlokiem przez wszystkie warstwy.
+7. Na szew karku naszyj od środka tasiemkę albo pasek jerseyu, żeby nie ocierał szyi.
+--- 1. Sew the centre seam of the fleece hood, from the front over the crown to the nape. Do the same with the lining.
+2. Clip the allowances on the curve every 2 cm and press them open over a rolled towel.
+3. Put the lining into the hood right sides together, match the centre seams and sew the **edge round the face**.
+4. Turn, press so that the lining sits 1 mm inside the fleece, and topstitch 2 cm from the edge.
+5. Put the lower edges of hood and lining together and baste. Treat them as one layer from now on.
+6. Pin the hood to the neckline right sides together: hood seam to centre back, front edges meeting
+   at centre front. Overlock through all the layers.
+7. Stitch tape or a strip of jersey over the neck seam on the inside, so that it does not rub.
+=== Dwie części kaptura
+--- Two hood pieces
+=== Brzeg kaptura: dresówka i podszewka
+--- Hood edge: fleece and lining
+=== 1. Mankiety i ściągacz dołu zszyj w obwód, a potem złóż wzdłuż lewymi stronami do środka.
+2. Ściągacz dołu dzielą nacięcia na ćwiartki. Podziel tak samo dół bluzy: szwy boczne, środek przodu, środek tyłu.
+3. Przypnij ściągacz do prawej strony bluzy, szwem przy szwie bocznym. Zszyj od strony ściągacza i **naciągaj tylko jego**.
+   Złap dolny brzeg kieszeni.
+4. Mankiet nałóż na rękaw, szwem do szwu rękawa, i przyszyj tak samo. Wygodniej szyć od środka rękawa.
+5. Naddatki zaprasuj w stronę bluzy i przestebnuj dół podwójną igłą.
+--- 1. Sew the cuffs and hem band into rings, then fold them lengthways, wrong sides inside.
+2. The notches divide the hem band into quarters. Divide the hoodie hem the same way: side seams, centre front, centre back.
+3. Pin the band to the right side of the hoodie, its seam at a side seam. Sew with the band uppermost and **stretch only the band**.
+   Catch in the bottom edge of the pocket.
+4. Put the cuff over the sleeve, seam to sleeve seam, and sew it on the same way. It is easier to sew from inside the sleeve.
+5. Press the allowances towards the hoodie and twin-needle the hem.
+=== Ściągacz złożony na pół, do dołu bluzy
+--- Folded hem band to the bottom of the hoodie
+=== Guma do pasa (obwód talii minus 8 cm)
+--- Waistband elastic (waist minus 8 cm)

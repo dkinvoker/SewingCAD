@@ -8,7 +8,9 @@
 
 The top of the start page has **New project**, **Open project…** and **My measurements**. Below are your *Recent
 projects* with small pictures of their pieces, and the **29 sample projects** shown in 3D (dots show the difficulty).
-Narrow the samples down by category, difficulty or the search box (Polish letters need no accents). The ⚙ button opens
+Narrow the samples down by category, difficulty or the search box (Polish letters need no accents). The samples follow the language of the program: names, descriptions, instructions
+and variable names are in English or Polish, the pattern is the same (switching the language does not translate a
+project that is already open). The ⚙ button opens
 *Settings*: language (English/Polish), **appearance** (system, light or dark – the ◐ button flips it too), updates,
 `.swcad` file association (for the portable version) and the **MCP** configuration for AI agents.
 If SewingCAD was closed before a project was saved (crash, power cut), *Unsaved work found* appears at the top – a
@@ -239,7 +241,8 @@ not be cut. With *All sizes nested* on, the file has every size, one block per p
 
 ## 8. AI agents (MCP)
 
-Copy the configuration from the start page (⚙ *Settings*) into your agent's MCP settings (e.g. Claude Desktop). The agent can create and
+Copy the configuration from the start page (⚙ *Settings*) into your agent's MCP settings (e.g. Claude Desktop), or use
+**Copy the agent skill and MCP configuration** and paste the whole text to the agent. The agent can create and
 edit projects, render previews and export PDFs. If the same file is open in SewingCAD, the editor picks up the agent's
 changes automatically, and the agent reads what you save in the editor before its next step. It can undo its own edits
 and does not replace an existing file unless told to. If the file changes on disk while you have unsaved edits, nothing

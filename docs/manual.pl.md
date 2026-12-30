@@ -10,7 +10,8 @@ U góry strony startowej utworzysz **nowy projekt**, otworzysz plik `.swcad` i *
 projekty* z miniaturami wykrojów, a pod nimi **29 przykładowych projektów** pokazanych w 3D (kropki oznaczają
 trudność). Przykłady zawęzisz kategorią, trudnością albo wyszukiwarką (polskich znaków nie trzeba pisać: „spodnica”
 znajdzie spódnice). **Uszyj dla mnie** na karcie przykładu otwiera go od razu w Twoich wymiarach (przy kilku osobach
-pyta, dla kogo). Przycisk ⚙ otwiera *Ustawienia*: język (polski/angielski), **wygląd** (systemowy, jasny lub ciemny –
+pyta, dla kogo). Przy angielskim interfejsie przykłady (nazwy, opisy, instrukcje i nazwy zmiennych) otwierają się po
+angielsku, z tym samym wykrojem; już otwartego projektu zmiana języka nie tłumaczy. Przycisk ⚙ otwiera *Ustawienia*: język (polski/angielski), **wygląd** (systemowy, jasny lub ciemny –
 przełącza go też przycisk ◐), aktualizacje, skojarzenie plików `.swcad` (w wersji przenośnej) i konfigurację **MCP**
 dla agentów AI. Chcesz po prostu uszyć któryś wzór? Wybierz go i rozmiar (lista *Wymiary*) albo osobę, wydrukuj w skali
 100% i kliknij **Szyję to** – na karcie przykładu albo u góry edytora. Jeśli program zamknął się przed zapisaniem projektu (awaria, brak prądu), na górze strony pojawi się
@@ -254,7 +255,8 @@ mają być cięte. Przy włączonej opcji *Wszystkie rozmiary* plik zawiera każ
 
 ## 8. Agent AI (MCP)
 
-Skopiuj konfigurację ze strony startowej (⚙ *Ustawienia*) do ustawień MCP swojego agenta (np. Claude Desktop). Agent może tworzyć
+Skopiuj konfigurację ze strony startowej (⚙ *Ustawienia*) do ustawień MCP swojego agenta (np. Claude Desktop) albo użyj
+**Kopiuj instrukcję dla agenta i konfigurację MCP** i wklej całość agentowi. Agent może tworzyć
 i edytować projekty, renderować podgląd i eksportować PDF. Jeśli ten sam plik jest otwarty w SewingCAD, zmiany
 agenta pojawiają się w edytorze automatycznie, a agent przed każdym krokiem wczytuje to, co zapiszesz w edytorze. Swoje
 zmiany potrafi cofnąć i nie zastąpi istniejącego pliku bez wyraźnego polecenia. Jeśli plik zmieni się na dysku,

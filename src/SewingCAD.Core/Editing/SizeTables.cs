@@ -115,7 +115,7 @@ public static class SizeTables
     }
 
     private static (string Size, double[] Values)[] Table(string table) =>
-        Tables.TryGetValue(table, out var t) ? t : throw new EditException(CoreText.F("Unknown size table '{0}'. Known: {1}", table, string.Join(", ", All)));
+        Tables.TryGetValue(table == "kids" ? Children : table, out var t) ? t : throw new EditException(CoreText.F("Unknown size table '{0}'. Known: {1}", table, string.Join(", ", All)));
 
     private static string Known(string table, string size)
     {

@@ -21,7 +21,7 @@ public static partial class Samples
     }
 
     /// <summary>All sample projects: 16 menswear, 7 womenswear, 3 kids, 3 accessories.</summary>
-    public static IEnumerable<(string Id, Project Project)> All()
+    public static IEnumerable<(string Id, Project Project, string Prose)> All()
     {
         (string, Func<Project>)[] list =
         [
@@ -39,12 +39,13 @@ public static partial class Samples
         foreach (var (id, make) in list)
         {
             var p = make();
+            var prose = p.Description;
             Kit.FabricTable(p);
             Kit.Layout(p);
             StableIds(p);
             // samples are written in Polish, so their measurement and variable names are Polish too
             SewingCAD.Core.Editing.NameLocalizer.Localize(p, "pl");
-            yield return (id, p);
+            yield return (id, p, prose);
         }
     }
 }

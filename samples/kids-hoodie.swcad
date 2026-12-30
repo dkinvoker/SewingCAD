@@ -103,7 +103,7 @@
     },
     {
       "name": "szerDekoltu",
-      "formula": "szyja/6 \u002B 2.7",
+      "formula": "szyja/6 \u002B 3.5",
       "description": "Po\u0142owa szeroko\u015Bci dekoltu (g\u0142owa dziecka jest du\u017Ca)"
     },
     {
@@ -454,8 +454,8 @@
         },
         {
           "name": "N1",
-          "x": "SH.x*0.0637 \u002B a1.x*0.2874 \u002B a2.x*0.4322 \u002B AP.x*0.2166",
-          "y": "SH.y*0.0637 \u002B a1.y*0.2874 \u002B a2.y*0.4322 \u002B AP.y*0.2166",
+          "x": "SH.x*0.07 \u002B a1.x*0.2995 \u002B a2.x*0.4273 \u002B AP.x*0.2032",
+          "y": "SH.y*0.07 \u002B a1.y*0.2995 \u002B a2.y*0.4273 \u002B AP.y*0.2032",
           "isConstruction": true
         }
       ],
@@ -626,14 +626,14 @@
         },
         {
           "name": "N2",
-          "x": "SH.x*0.0843 \u002B a1.x*0.3238 \u002B a2.x*0.4148 \u002B AP.x*0.1771",
-          "y": "SH.y*0.0843 \u002B a1.y*0.3238 \u002B a2.y*0.4148 \u002B AP.y*0.1771",
+          "x": "SH.x*0.0902 \u002B a1.x*0.3328 \u002B a2.x*0.4092 \u002B AP.x*0.1677",
+          "y": "SH.y*0.0902 \u002B a1.y*0.3328 \u002B a2.y*0.4092 \u002B AP.y*0.1677",
           "isConstruction": true
         },
         {
           "name": "N3",
-          "x": "SH.x*0.1182 \u002B a1.x*0.368 \u002B a2.x*0.3818 \u002B AP.x*0.132",
-          "y": "SH.y*0.1182 \u002B a1.y*0.368 \u002B a2.y*0.3818 \u002B AP.y*0.132",
+          "x": "SH.x*0.1255 \u002B a1.x*0.3755 \u002B a2.x*0.3745 \u002B AP.x*0.1245",
+          "y": "SH.y*0.1255 \u002B a1.y*0.3755 \u002B a2.y*0.3745 \u002B AP.y*0.1245",
           "isConstruction": true
         }
       ],
@@ -787,20 +787,20 @@
         },
         {
           "name": "N1",
-          "x": "CT.x*0.0386 \u002B r1.x*0.2269 \u002B r2.x*0.4444 \u002B R.x*0.2901",
-          "y": "CT.y*0.0386 \u002B r1.y*0.2269 \u002B r2.y*0.4444 \u002B R.y*0.2901",
+          "x": "CT.x*0.0393 \u002B r1.x*0.2289 \u002B r2.x*0.4443 \u002B R.x*0.2875",
+          "y": "CT.y*0.0393 \u002B r1.y*0.2289 \u002B r2.y*0.4443 \u002B R.y*0.2875",
           "isConstruction": true
         },
         {
           "name": "N2",
-          "x": "L.x*0.2715 \u002B l1.x*0.4434 \u002B l2.x*0.2414 \u002B CT.x*0.0438",
-          "y": "L.y*0.2715 \u002B l1.y*0.4434 \u002B l2.y*0.2414 \u002B CT.y*0.0438",
+          "x": "L.x*0.2671 \u002B l1.x*0.4429 \u002B l2.x*0.2449 \u002B CT.x*0.0451",
+          "y": "L.y*0.2671 \u002B l1.y*0.4429 \u002B l2.y*0.2449 \u002B CT.y*0.0451",
           "isConstruction": true
         },
         {
           "name": "N3",
-          "x": "L.x*0.2064 \u002B l1.x*0.4286 \u002B l2.x*0.2966 \u002B CT.x*0.0684",
-          "y": "L.y*0.2064 \u002B l1.y*0.4286 \u002B l2.y*0.2966 \u002B CT.y*0.0684",
+          "x": "L.x*0.2023 \u002B l1.x*0.4269 \u002B l2.x*0.3004 \u002B CT.x*0.0704",
+          "y": "L.y*0.2023 \u002B l1.y*0.4269 \u002B l2.y*0.3004 \u002B CT.y*0.0704",
           "isConstruction": true
         }
       ],
@@ -1002,7 +1002,7 @@
       "mirroredPair": true,
       "seamAllowance": "1",
       "notes": "Ten sam kszta\u0142t co kaptur, z mi\u0119kkiego jerseyu.",
-      "layoutX": 132.1,
+      "layoutX": 134.1,
       "layoutY": 1.8,
       "points": [
         {
@@ -2477,18 +2477,18 @@
             {
               "type": "arrow",
               "pieceId": "hood",
-              "x": 12.271732226144586,
+              "x": 13.26808107648393,
               "y": 4.68,
-              "x2": 12.271732226144586,
+              "x2": 13.26808107648393,
               "y2": 4.68,
               "text": ""
             },
             {
               "type": "arrow",
               "pieceId": "hood",
-              "x": 23.04346445228917,
+              "x": 25.03616215296786,
               "y": 19.78,
-              "x2": 23.04346445228917,
+              "x2": 25.03616215296786,
               "y2": 19.78,
               "text": ""
             }

@@ -26,6 +26,8 @@ tools/
   Thumbnails            – draws the 3D pictures of the samples for the start page; run after every change of the samples:
                           `dotnet run -c Release --project tools/Thumbnails`
   SampleGenerator       – builds samples/*.swcad from C# (`-- --report` prints seam lengths, `--render dir` previews)
+                          and samples/en/*.json: the English texts from tools/SampleGenerator/English/*.txt (=== Polish,
+                          --- English; names.txt for variables). A sample with a text missing there gets no companion.
 ```
 
 The UI never edits the model directly: all changes go through `EditorViewModel.Apply`, which snapshots the project for

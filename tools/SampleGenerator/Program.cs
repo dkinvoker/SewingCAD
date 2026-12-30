@@ -23,9 +23,16 @@ internal static class Program
         var dir = positional.Count > 0 ? positional[0] : Path.Combine(FindRepoRoot(), "samples");
         Directory.CreateDirectory(dir);
         var failed = false;
-        foreach (var (id, project) in Samples.All())
+        var english = English.Read(Path.Combine(FindRepoRoot(), "tools", "SampleGenerator", "English"));
+        var untranslated = new List<string>();
+        foreach (var (id, project, prose) in Samples.All())
         {
             ProjectSerializer.Save(project, Path.Combine(dir, id + ".swcad"));
+            var companion = Path.Combine(dir, "en", id + ".json");
+            var translation = english.Translate(project, prose, untranslated);
+            Directory.CreateDirectory(Path.GetDirectoryName(companion)!);
+            if (translation != null) File.WriteAllText(companion, translation.ToJson());
+            else File.Delete(companion);
             var ev = ProjectEvaluator.Evaluate(project);
             var errors = ev.AllErrors.ToList();
             Console.WriteLine($"{id}: {project.Name} — {project.Pieces.Count} pieces, {errors.Count} errors");
@@ -96,6 +103,9 @@ internal static class Program
                 File.WriteAllBytes(Path.Combine(renderDir, id + "-2d.png"), PatternImage.RenderPng(ev, 700, 500));
             }
         }
+        // a sample with a missing text gets no companion, so the app says it is in Polish
+        if (untranslated.Count > 0)
+            Console.WriteLine($"No English for {untranslated.Distinct().Count()} texts:\n=== " + string.Join("\n=== ", untranslated.Distinct()));
         return failed ? 1 : 0;
     }
 

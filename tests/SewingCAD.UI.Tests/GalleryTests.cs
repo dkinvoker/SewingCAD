@@ -41,6 +41,25 @@ public class GalleryTests
     }
 
     [AvaloniaFact]
+    public void EnglishStartPageShowsAndOpensTheSamplesInEnglish()
+    {
+        var (window, vm, _) = UiTests.Open("en");
+        var shirt = vm.Start.Samples.Single(s => s.Info.Id == "mens-shirt");
+        Assert.Equal("Men's classic shirt", shirt.Name);
+        Assert.False(shirt.InPolish);
+        Assert.Contains("set_active_profile", vm.Start.SkillAndConfig);
+        Assert.Contains("\"--mcp\"", vm.Start.SkillAndConfig);
+        Screenshots.Save(window, "gallery-en");
+
+        vm.OpenSample("mens-shirt");
+        Assert.Equal("Men's classic shirt", Assert.IsType<EditorViewModel>(vm.Content).Project.Name);
+
+        vm.Language = "pl";
+        Assert.Equal("Koszula męska klasyczna", vm.Start.Samples.Single(s => s.Info.Id == "mens-shirt").Name);
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public void GalleryIsFilteredByCategorySearchAndDifficulty()
     {
         var (window, vm, _) = UiTests.Open("pl");

@@ -190,29 +190,32 @@ public static class Kit
     /// <summary>
     /// Adds the fabric to buy for every size to the description. Calculated from the cutting layout, so that it always agrees with the pattern.
     /// </summary>
-    public static void FabricTable(Project p)
+    public static void FabricTable(Project p, string language = "pl")
     {
         var sizes = p.Profiles.Count > 0 ? p.Profiles.Cast<MeasurementProfile?>().ToList() : [null];
         var layouts = sizes.Select(s => SewingCAD.Core.Export.CuttingLayout.Compute(SewingCAD.Core.Evaluation.PatternCheck.EvaluateSize(p, s))).ToList();
-        var pl = System.Globalization.CultureInfo.GetCultureInfo("pl-PL");
-        var sb = new System.Text.StringBuilder("\n\n## Ile materiału kupić\n");
+        var pl = language == "pl";
+        var culture = System.Globalization.CultureInfo.GetCultureInfo(pl ? "pl-PL" : "en-GB");
+        var sb = new System.Text.StringBuilder(pl ? "\n\n## Ile materiału kupić\n" : "\n\n## How much fabric to buy\n");
         string Length(IReadOnlyList<SewingCAD.Core.Export.MaterialLayout> layout, SewingCAD.Core.Export.MaterialLayout m) =>
-            string.Create(pl, $" {layout.First(x => x.Material == m.Material).BuyLength / 100:0.0} m |");
+            string.Create(culture, $" {layout.First(x => x.Material == m.Material).BuyLength / 100:0.0} m |");
         void Row(string first, IEnumerable<string> cells) => sb.Append($"| {first} |" + string.Concat(cells) + "\n");
         if (sizes.Count <= 6)
         {
-            Row("Materiał (szerokość)", sizes.Select(s => $" {s?.Name ?? "Długość"} |"));
+            Row(pl ? "Materiał (szerokość)" : "Fabric (width)", sizes.Select(s => $" {s?.Name ?? (pl ? "Długość" : "Length")} |"));
             sb.Append("|---|" + string.Concat(sizes.Select(_ => "---|")) + "\n");
             foreach (var m in layouts[0]) Row($"{m.Material.Name} ({m.FabricWidth:0} cm)", layouts.Select(l => Length(l, m)));
         }
         else
         {
             // many sizes would not fit across a page
-            Row("Rozmiar", layouts[0].Select(m => $" {m.Material.Name} ({m.FabricWidth:0} cm) |"));
+            Row(pl ? "Rozmiar" : "Size", layouts[0].Select(m => $" {m.Material.Name} ({m.FabricWidth:0} cm) |"));
             sb.Append("|---|" + string.Concat(layouts[0].Select(_ => "---|")) + "\n");
             for (var i = 0; i < sizes.Count; i++) Row(sizes[i]!.Name, layouts[0].Select(m => Length(layouts[i], m)));
         }
-        sb.Append("\nDługości wynikają z planów krojenia (tkanina złożona lub rozłożona, tak jak w instrukcji). Dolicz 5–10% na zbieganie w praniu, a przy kratce i pasach także na dopasowanie wzoru.");
+        sb.Append(pl
+            ? "\nDługości wynikają z planów krojenia (tkanina złożona lub rozłożona, tak jak w instrukcji). Dolicz 5–10% na zbieganie w praniu, a przy kratce i pasach także na dopasowanie wzoru."
+            : "\nThe lengths come from the cutting plans (fabric folded or opened out, as in the instructions). Add 5–10% for shrinkage in the wash, and more to match checks or stripes.");
         p.Description = p.Description.TrimEnd() + sb;
     }
 
