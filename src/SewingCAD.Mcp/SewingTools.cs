@@ -86,16 +86,23 @@ public sealed partial class SewingTools(McpSession session)
 
     [McpServerTool(Name = "list_samples", ReadOnly = true)]
     [Description("Lists the built-in sample projects (shirts, trousers, bags...). Studying a similar sample is the fastest way to learn the conventions.")]
-    public static string ListSamples() => Ok(SampleLibrary.List());
+    public static string ListSamples([Description("en or pl: language of names and summaries")] string language = "en") =>
+        Ok(SampleLibrary.List(OneOf(language, "language", ["pl", "en"])).Select(s => new
+        {
+            s.Id, s.Name, Category = s.CategoryName, s.Audience, s.Difficulty, s.Summary, s.Fits,
+            InPolishOnly = s.Translated ? (bool?)null : true,
+        }));
 
     [McpServerTool(Name = "open_sample")]
     [Description("Opens a copy of a built-in sample as the current project. With savePath it is saved there and further edits auto-save.")]
     public string OpenSample([Description("Sample id from list_samples")] string id, [Description("Optional .swcad path")] string? savePath = null,
-        [Description("Replace an existing file")] bool overwrite = false)
+        [Description("Replace an existing file")] bool overwrite = false,
+        [Description("en or pl: language of the texts and variable names. Use pl for a Polish user.")] string language = "en")
     {
+        language = OneOf(language, "language", ["pl", "en"]);
         var samples = SampleLibrary.List();
         if (samples.All(s => s.Id != id)) throw new EditException($"No sample '{id}'. Known: {string.Join(", ", samples.Select(s => s.Id))}");
-        session.Start(SampleLibrary.Load(id), savePath, overwrite);
+        session.Start(SampleLibrary.Load(id, language), savePath, overwrite);
         return Summary();
     }
 

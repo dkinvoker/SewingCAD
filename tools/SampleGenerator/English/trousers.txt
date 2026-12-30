@@ -1,0 +1,771 @@
+=== Spodnie chinosy
+--- Chinos
+=== Spodnie
+--- Trousers
+=== Klasyczne chinosy z diagonalu bawełnianego z kieszeniami skośnymi, rozporkiem na zamek i paskiem.
+--- Classic cotton twill chinos with slant pockets, a zip fly and a waistband.
+=== # Spodnie chinosy
+
+Spodnie o prostym, lekko zwężanym kroju z **bawełnianego diagonalu**. Kieszenie skośne z przodu,
+kieszenie wpuszczane z tyłu, rozporek na zamek i pasek ze szlufkami.
+
+## Materiały
+- diagonal (twill) 240 g/m²,
+- podszewka kieszeniowa, zamek spodniowy 18 cm, 3 guziki 15 mm (pasek i kieszenie tylne),
+- flizelina do paska.
+
+## Parametry
+Długość nogawki to `inseam + rise`. Szerokość w kolanie (`kneeHalf`) i u dołu (`hemHalf`) rośnie razem z obwodem uda;
+obie liczby to połowa szerokości przodu, a tył jest o 1,5 cm szerszy. Dla kroju *slim* dopisz w obu wzorach `- 1`.
+--- # Chinos
+
+Straight, slightly tapered trousers in **cotton twill**. Slant front pockets,
+back welt pockets, a zip fly and a waistband with belt loops.
+
+## Materials
+- cotton twill, 240 g/m²,
+- pocket lining, an 18 cm trouser zip, three 15 mm buttons (waistband and back pockets),
+- interfacing for the waistband.
+
+## Parameters
+The leg length is `inseam + rise`. The width at the knee (`kneeHalf`) and at the hem (`hemHalf`) grows with the thigh measurement;
+both numbers are half the front width, and the back is 1.5 cm wider. For a *slim* cut add `- 1` to both formulas.
+=== Długość od talii do dołu
+--- Length from waist to hem
+=== Połowa szerokości przodu w kolanie
+--- Half the front width at the knee
+=== Połowa szerokości przodu u dołu
+--- Half the front width at the hem
+=== Długość paska: talia spodni i 4 cm zakładki
+--- Waistband length: trouser waist plus a 4 cm extension
+=== Przód nogawki
+--- Front leg
+=== talia
+--- waist
+=== szew wewn.
+--- inside leg seam
+=== krok przód
+--- front crotch
+=== kieszeń skośna
+--- slant pocket
+=== rozporek
+--- fly
+=== Tył nogawki
+--- Back leg
+=== krok tył
+--- back crotch
+=== środek tyłu
+--- centre back
+=== zaszewka
+--- dart
+=== kieszeń wpuszczana
+--- welt pocket
+=== Pasek
+--- Waistband
+=== Złóż na pół, flizelina na całą długość.
+--- Fold in half; interfacing along the whole length.
+=== Worek kieszeni przedniej
+--- Front pocket bag
+=== Worek kieszeni tylnej
+--- Back pocket bag
+=== Jeden na kieszeń: krótsze brzegi do wypustek, potem złóż i zszyj boki.
+--- One per pocket: the shorter edges go to the welt strips, then fold and sew the sides.
+=== Obłożenie rozporka
+--- Fly facing
+=== Lewa strona zapięcia: podklej flizeliną.
+--- Left side of the closure: back with interfacing.
+=== Listewka rozporka
+--- Fly shield
+=== Złóż wzdłuż na pół – osłania skórę przed zamkiem.
+--- Fold in half lengthways – protects the skin from the zip.
+=== Wypustka kieszeni
+--- Pocket welt strip
+=== Po dwie na kieszeń, z flizeliną.
+--- Two per pocket, interfaced.
+=== Obłożenie kieszeni skośnej
+--- Slant pocket facing
+=== Naszyte na worek. Zastępuje odcięty róg przodu i widać je w wejściu kieszeni.
+--- Stitched onto the pocket bag. It replaces the cut-off corner of the front and shows in the pocket opening.
+=== Szlufki (pas)
+--- Belt loops (strip)
+=== Diagonal beżowy
+--- Beige twill
+=== Podszewka kieszeni
+--- Pocket lining
+=== Guzik paska
+--- Waistband button
+=== Guziki kieszeni tylnych
+--- Back pocket buttons
+=== Zamek rozporka
+--- Fly zip
+=== Szew boczny
+--- Side seam
+=== Szew wewnętrzny
+--- Inside leg seam
+=== Krok przodu
+--- Front crotch seam
+=== Krok tyłu
+--- Back crotch seam
+=== Krojenie i oznaczenia
+--- Cutting and marking
+=== 1. Diagonal ma skośny prążek – wszystkie nogawki tnij **w jednym kierunku** (góra wykroju w tę samą stronę),
+   inaczej nogawki będą się różnić odcieniem.
+2. Złóż tkaninę wzdłuż, prawą stroną do środka. Linia kantu (nitka prosta) równolegle do brzegu.
+3. Pasek tnij wzdłuż brzegu, worki kieszeni z cienkiej bawełny.
+4. Zaznacz zaszewki tyłu, wejścia kieszeni, koniec rozporka i nacięcia kolan.
+5. Obrzuć owerlokiem wszystkie brzegi nogawek przed szyciem – diagonal mocno się strzępi.
+--- 1. Twill has a diagonal rib – cut all the leg pieces **the same way up** (top of the pattern in the same direction),
+   or the legs will differ in shade.
+2. Fold the fabric lengthways, right sides inside. The crease line (grain) runs parallel to the selvedge.
+3. Cut the waistband along the selvedge, the pocket bags from thin cotton.
+4. Mark the back darts, pocket openings, end of the fly and the knee notches.
+5. Overlock all the raw edges of the legs before sewing – twill frays badly.
+=== Układ nogawek na diagonalu
+--- Leg layout on twill
+=== Worki kieszeni przednich i tylnych
+--- Front and back pocket bags
+=== Chinosy szyje się mocną nicią i trochę dłuższym ściegiem. Do stebnowań ozdobnych użyj nici
+o grubości 40 (*topstitch*) w kolorze kontrastowym, a w szpulce zwykłej nici.
+--- Chinos are sewn with strong thread and a slightly longer stitch. For decorative topstitching use size 40
+*topstitch* thread in a contrasting colour, with ordinary thread on the bobbin.
+=== 90/14 jeans
+--- 90/14 jeans
+=== do stębnowania
+--- topstitching
+=== 100/16 topstitch
+--- 100/16 topstitch
+=== Stebnowania 6 mm, nić 40
+--- Topstitching at 6 mm, size 40 thread
+=== Zaszewki i kieszenie tylne
+--- Darts and back pockets
+=== 1. Zszyj zaszewki tyłu od szerokiego końca do czubka, ostatnie 1 cm szyj **dokładnie po krawędzi** złożenia.
+   Nie cofaj ściegu na czubku – zawiąż nitki.
+2. Zaprasuj zaszewki w stronę środka tyłu na rękawnicy krawieckiej.
+3. Kieszenie wpuszczane: wypustki podklej flizeliną, złóż wzdłuż na pół i przyszyj po obu stronach linii
+   kieszeni, tak żeby stykały się złożonymi brzegami. Do dolnej wypustki doszyj jeden krótszy brzeg worka
+   kieszeni tylnej.
+4. Przetnij tył między szwami, na końcach w „Y”, przełóż wypustki i worek na lewą stronę i zaprasuj.
+5. Zagnij worek do góry, przyszyj jego drugi brzeg do górnej wypustki, zszyj boki worka i przestebnuj
+   trójkąciki na końcach wejścia.
+6. Na środku każdej kieszeni, pod wejściem, przyszyj guzik, a nad nim w wypustkach zrób dziurkę (albo pętelkę).
+--- 1. Sew the back darts from the wide end to the point, stitching the last 1 cm **right on the fold**.
+   Do not backstitch at the point – knot the threads.
+2. Press the darts towards the centre back over a tailor's ham.
+3. Welt pockets: interface the welt strips, fold them in half lengthways and stitch one on each side of the pocket
+   line so that their folded edges meet. Sew one short edge of the back pocket bag to the lower welt.
+4. Cut the back between the rows of stitching, ending in a “Y”, push the welts and bag through to the wrong side and press.
+5. Bring the bag up, sew its other edge to the upper welt, sew the sides of the bag and stitch down
+   the little triangles at the ends of the opening.
+6. Sew a button at the middle of each pocket, below the opening, and work a buttonhole (or make a loop) in the welts above it.
+=== Tył nogawki – zaszewka i linia kieszeni
+--- Back leg – dart and pocket line
+=== Kieszenie skośne
+--- Slant pockets
+=== 1. Przenieś na przód skośną linię kieszeni i **odetnij róg 1 cm nad nią** – ten centymetr to naddatek. Róg zastąpi obłożenie.
+2. Przyłóż worek kieszeni do skośnego brzegu prawymi stronami i przyszyj na 1 cm, dokładnie po linii.
+3. Przytnij naddatek do 5 mm, skieruj go na worek i przeszyj worek 2 mm od szwu, żeby nie wychodził na wierzch.
+4. Wywróć worek na lewą stronę, zaprasuj wejście i przestebnuj **6 mm** od brzegu.
+5. Obłożenie z diagonalu naszyj na drugą część worka, równo z górą i bokiem. Podłóż je pod wejście tak, żeby talia i bok
+   obłożenia uzupełniły odcięty róg, i zszyj worek dookoła.
+6. Sfastryguj górę i bok kieszeni z przodem w naddatku.
+--- 1. Transfer the slanted pocket line to the front and **cut the corner off 1 cm above it** – that centimetre is the seam allowance. The facing replaces the corner.
+2. Lay the pocket bag on the slanted edge, right sides together, and sew at 1 cm, exactly on the line.
+3. Trim the allowance to 5 mm, press it towards the bag and understitch the bag 2 mm from the seam so that it does not show.
+4. Turn the bag to the wrong side, press the opening and topstitch **6 mm** from the edge.
+5. Stitch the twill facing onto the other half of the bag, level with the top and side. Slip it under the opening so that the waist and side
+   of the facing complete the cut-off corner, and sew round the bag.
+6. Baste the top and side of the pocket to the front within the seam allowance.
+=== Worek kieszeni na wejściu kieszeni
+--- Pocket bag at the pocket opening
+=== Wejście kieszeni podkrojone i przestebnowane
+--- Pocket opening turned and topstitched
+=== Rozporek na zamek
+--- Zip fly
+=== 1. Zszyj szew środkowy przodów od dołu kroku do znaku końca rozporka.
+2. Obłożenie rozporka przyszyj prawą stroną do krawędzi lewego przodu, podkrój naddatki i wywróć do środka.
+3. Listewkę złóż wzdłuż na pół, obrzuć. Połóż na niej zamek (prawą stroną do góry) i przyszyj jego prawą taśmę.
+4. Prawy przód podwiń 7 mm i przyszyj tuż przy ząbkach, na zamku i listewce.
+5. Zamknij rozporek tak, żeby lewy przód zachodził 5 mm za ząbki. Od lewej strony przyszyj drugą taśmę zamka
+   **tylko do obłożenia**.
+6. Odchyl listewkę i od prawej strony przestebnuj **charakterystyczny łuk** 3,5 cm od środka. Na dole zrób rygiel
+   przez wszystkie warstwy, już z listewką.
+--- 1. Sew the centre front seam from the bottom of the crotch up to the end-of-fly mark.
+2. Sew the fly facing, right side down, to the edge of the left front, understitch and turn it in.
+3. Fold the fly shield in half lengthways and neaten. Lay the zip on it (right side up) and sew its right tape.
+4. Turn under 7 mm on the right front and stitch it close to the zip teeth, through zip and shield.
+5. Close the fly with the left front overlapping the teeth by 5 mm. From the wrong side sew the other zip tape
+   **to the facing only**.
+6. Move the shield aside and from the right side topstitch the **classic curve** 3.5 cm from the centre. At the bottom work a bar tack
+   through all layers, shield included.
+=== Obłożenie i listewka rozporka
+--- Fly facing and shield
+=== Linia stebnowania rozporka
+--- Fly topstitching line
+=== Rygiel u dołu rozporka
+--- Bar tack at the bottom of the fly
+=== Boki i szwy wewnętrzne
+--- Side and inside leg seams
+=== 1. Przyłóż przód do tyłu prawymi stronami, dopasuj nacięcia (biodro, kolano). Zszyj szew boczny.
+2. Rozprasuj naddatki na rękawnicy.
+3. Zszyj szwy wewnętrzne nogawek od kroku do dołu . Nad kolanem lekko **naciągnij tył**,
+   wtedy nogawka dobrze układa się pod pośladkiem.
+4. Rozprasuj, zaprasuj kanty: przód nogawki składamy na linii nitki prostej.
+--- 1. Lay the front on the back, right sides together, and match the notches (hip, knee). Sew the side seam.
+2. Press the allowances open over a ham or mitt.
+3. Sew the inside leg seams from the crotch down. Above the knee **stretch the back** slightly,
+   and the leg will sit well under the seat.
+4. Press open, then press the creases: fold the front leg along the grain line.
+=== Szew boczny – przód na tyle
+--- Side seam – front on back
+=== Szew rozprasowany, brzegi obrzucone
+--- Seam pressed open, edges neatened
+=== Krok
+--- Crotch
+=== 1. Wywróć jedną nogawkę na prawą stronę i wsuń ją w drugą (wywróconą na lewo) – prawe strony do siebie.
+2. Dopasuj szwy wewnętrzne w kroku, przypnij.
+3. Zszyj krok od końca rozporka przez krok do tyłu pasa. **W kroku przeszyj drugi raz** 2 mm obok – tu szew
+   najbardziej pracuje.
+4. Przytnij naddatek w kroku do 7 mm i obrzuć razem.
+--- 1. Turn one leg right side out and slip it into the other (inside out) – right sides together.
+2. Match the inside leg seams at the crotch and pin.
+3. Sew the crotch from the end of the fly, through the crotch, to the back waist. **Stitch the crotch a second time** 2 mm away – this seam
+   takes the most strain.
+4. Trim the allowance in the crotch to 7 mm and neaten both together.
+=== Jedna nogawka wsunięta w drugą
+--- One leg slipped into the other
+=== Krok – nogawka w nogawce
+--- Crotch – leg within leg
+=== Pasek, szlufki i podłożenie
+--- Waistband, belt loops and hems
+=== 1. Ze szlufkowego pasa zrób rurkę 1 cm, przestebnuj obie krawędzie, potnij na 6 szlufek po 8 cm.
+2. Fastryguj szlufki do góry spodni: przy szwach bocznych, po 2 z przodu i 2 z tyłu.
+3. Pasek z flizeliną przyszyj prawą stroną do lewej strony spodni (szlufki w szwie), złóż na pół,
+   zakryj szew od prawej strony i przestebnuj 2 mm.
+4. Szlufki odegnij do góry, podwiń końce i przyszyj ryglem do paska.
+5. Wykonaj dziurkę na pasku, przyszyj guzik. Podłóż nogawki 1 + 3 cm ściegiem krytym.
+--- 1. Make the belt loop strip into a 1 cm tube, topstitch both edges and cut into 6 loops of 8 cm.
+2. Baste the loops to the top of the trousers: at the side seams, 2 at the front and 2 at the back.
+3. Sew the interfaced waistband, right side to the wrong side of the trousers (loops caught in the seam), fold it in half,
+   cover the seam on the right side and topstitch at 2 mm.
+4. Bring the loops up, turn under the ends and bar tack them to the waistband.
+5. Work a buttonhole on the waistband and sew on the button. Hem the legs 1 + 3 cm with a blind stitch.
+=== Pasek do góry spodni
+--- Waistband to the top of the trousers
+=== Pasek złożony, zakrywa szew
+--- Folded waistband covering the seam
+=== Jeansy 5 kieszeni
+--- Five-pocket jeans
+=== Jeansy z ciężkiego denimu z karczkiem, nitami, skórzaną naszywką i pomarańczowym stebnowaniem.
+--- Heavy denim jeans with a yoke, rivets, a leather patch and orange topstitching.
+=== # Jeansy pięciokieszeniowe
+
+Najtrudniejszy projekt w kolekcji – klasyczne **jeansy 5 kieszeni** z denimu 13 oz.
+Wszystkie szwy są stebnowane podwójnie pomarańczową nicią, kieszenie wzmocnione nitami,
+na pasku skórzana naszywka.
+
+## Materiały
+- denim 13–14 oz (440 g/m²), bawełna na worki kieszeni,
+- nici jeansowe nr 30 pomarańczowe, igła jeans 100,
+- guzik jeansowy, 6 nitów, zamek metalowy 18 cm, naszywka skórzana.
+
+## Kolejność szycia
+Jeansy szyje się w kolejności *płaskiej*: najpierw kieszenie i karczek, potem szew wewnętrzny,
+krok i dopiero na końcu boki – to umożliwia przestebnowanie szwów na płasko.
+--- # Five-pocket jeans
+
+The hardest project in the collection – classic **five-pocket jeans** in 13 oz denim.
+All seams are double topstitched in orange thread, the pockets are reinforced with rivets
+and there is a leather patch on the waistband.
+
+## Materials
+- 13–14 oz denim (440 g/m²), cotton for the pocket bags,
+- orange jeans thread no. 30, size 100 jeans needle,
+- a jeans button, 6 rivets, an 18 cm metal zip, a leather patch.
+
+## Order of sewing
+Jeans are sewn *flat*: first the pockets and yoke, then the inside leg seam,
+the crotch and only at the end the sides – so that the seams can be topstitched flat.
+=== Zaszewka zamknięta w karczku: o tyle talia tyłu jest węższa
+--- Dart closed into the yoke: the back waist is that much narrower
+=== Kąt obrotu boku karczka przy zamykaniu zaszewki (stopnie)
+--- Angle the side of the yoke is turned when the dart is closed (degrees)
+=== kieszeń
+--- pocket
+=== szew wewnętrzny
+--- inside leg seam
+=== krok tyłu
+--- back crotch
+=== Zaszewka 1,75 cm jest już zamknięta w kroju, dlatego dolny brzeg jest lekko wygięty.
+--- The 1.75 cm dart is already closed in the pattern, so the lower edge is slightly curved.
+=== Kieszeń tylna
+--- Back pocket
+=== Kieszonka na monety
+--- Coin pocket
+=== Obłożenie kieszeni
+--- Pocket facing
+=== Naszyte na worek. Zastępuje odcięty róg przodu, na prawym jest kieszonka na monety.
+--- Stitched onto the pocket bag. It replaces the cut-off corner of the front; the right one carries the coin pocket.
+=== Potnij na 5 szlufek po 9 cm.
+--- Cut into 5 loops of 9 cm.
+=== Denim indygo
+--- Indigo denim
+=== Nit kieszeni
+--- Pocket rivet
+=== Nit kieszeni bok
+--- Pocket rivet, side
+=== Nit kieszonki na monety
+--- Coin pocket rivet
+=== Guzik jeansowy
+--- Jeans button
+=== Naszywka skórzana
+--- Leather patch
+=== Zamek
+--- Zip
+=== Ozdobne stebnowanie
+--- Decorative stitching
+=== Ozdobne stebnowanie 2
+--- Decorative stitching 2
+=== Środek karczka
+--- Yoke centre
+=== 1. Denim **zdekatyzuj** dwukrotnie (pranie 40°C) – surowy denim kurczy się nawet 8%.
+2. Złóż wzdłuż prawą stroną do środka. Nogawki tnij w jednym kierunku, nitka prosta równolegle do brzegu.
+3. Karczek, kieszenie i pasek z denimu, worki kieszeni z mocnej bawełny.
+4. Zaznacz kredą wzór ozdobnego stebnowania na kieszeniach tylnych i położenie kieszeni na tyle.
+--- 1. **Pre-shrink** the denim twice (40°C wash) – raw denim can shrink by 8%.
+2. Fold lengthways, right sides inside. Cut the legs the same way up, grain parallel to the selvedge.
+3. Cut the yoke, pockets and waistband from denim, the pocket bags from strong cotton.
+4. Chalk the decorative stitching design on the back pockets and the pocket positions on the back.
+=== Układ na denimie złożonym wzdłuż
+--- Layout on denim folded lengthways
+=== Maszyna i nici
+--- Machine and threads
+=== Jeansy to gruby materiał i wiele warstw. Klasyczny wygląd daje **gruba nić miodowa (30–40)** w stebnowaniach,
+zwykła nić w szpulce. Przed grubymi przejściami (szwy zakładkowe w kroku) podłóż pod tył stopki
+wyrównywacz lub złożony kawałek denimu. Szyj powoli, ręcznie pokrętłem przez najgrubsze miejsca.
+--- Jeans mean thick fabric and many layers. The classic look comes from **heavy gold thread (30–40)** for topstitching,
+with ordinary thread on the bobbin. Before thick places (flat-felled seams at the crotch), put a levelling tool or a folded
+scrap of denim under the back of the foot. Sew slowly, turning the handwheel by hand through the thickest spots.
+=== 100/16 jeans
+--- 100/16 jeans
+=== jeans
+--- jeans
+=== Nić 30–40 miodowa; napięcie górnej nici większe o 1
+--- Gold 30–40 thread; needle tension up by 1
+=== Rygle na kieszeniach i rozporku
+--- Bar tacks on pockets and fly
+=== Kieszenie przednie
+--- Front pockets
+=== 1. Kieszonkę na monety podwiń u góry 1 + 1 cm i przestebnuj, boki zaprasuj na 1 cm.
+2. Przyszyj kieszonkę do **prawego obłożenia**, 3 cm pod talią i 2,5 cm od boku, dwoma ściegami: 2 mm i 6 mm od brzegu.
+3. Na przodach zaznacz linię kieszeni i **odetnij róg 1 cm nad nią**, to naddatek. Róg zastąpi obłożenie.
+4. Worek przyszyj do wejścia prawymi stronami, przytnij naddatek, wywróć i przestebnuj **podwójnie** (2 mm i 8 mm).
+5. Obłożenie naszyj na drugą część worka, równo z górą i bokiem. Podłóż je pod wejście tak, żeby uzupełniło odcięty róg,
+   i zszyj worek dookoła szwem francuskim.
+6. Wbij nity w rogach wejścia kieszeni.
+--- 1. Turn down the top of the coin pocket by 1 + 1 cm and stitch; press the sides 1 cm under.
+2. Sew the coin pocket to the **right facing**, 3 cm below the waist and 2.5 cm from the side, with two rows: 2 mm and 6 mm from the edge.
+3. Mark the pocket line on the fronts and **cut the corner off 1 cm above it** – that is the seam allowance. The facing replaces the corner.
+4. Sew the bag to the opening right sides together, trim the allowance, turn and **double topstitch** (2 mm and 8 mm).
+5. Stitch the facing onto the other half of the bag, level with the top and side. Slip it under the opening so that it completes the cut-off corner,
+   and sew round the bag with a French seam.
+6. Set rivets at the corners of the pocket openings.
+=== Kieszonka na monety na obłożeniu
+--- Coin pocket on the facing
+=== Wejście kieszeni – podwójne stebnowanie
+--- Pocket opening – double topstitching
+=== Tył: karczek i kieszenie
+--- Back: yoke and pockets
+=== 1. Przestebnuj ozdobny wzór na kieszeniach tylnych **przed ich przyszyciem** – po kredowej linii.
+2. Podwiń górę kieszeni 1 + 1,5 cm i przestebnuj, resztę brzegów zaprasuj na 1 cm (czubek – idealnie symetryczny).
+3. Przyszyj karczek do tyłu **szwem zakładkowym**, naddatki w dół, przestebnuj podwójnie.
+4. Karczki łączą się na środku tyłu dopiero w szwie kroku – sprawdź, czy szwy karczka trafiają na siebie.
+5. Przypnij kieszenie wg oznaczeń, przyszyj podwójnym ściegiem i wzmocnij górne rogi ryglem.
+--- 1. Stitch the decorative design on the back pockets **before attaching them** – along the chalk line.
+2. Turn down the top of each pocket by 1 + 1.5 cm and stitch; press the other edges 1 cm under (the point – perfectly symmetrical).
+3. Join the yoke to the back with a **flat-felled seam**, allowances downwards, and double topstitch.
+4. The yokes only meet at the centre back in the crotch seam – check that the yoke seams line up.
+5. Pin the pockets at the marks, sew with double stitching and reinforce the top corners with a bar tack.
+=== Karczek do tyłu nogawki
+--- Yoke to the back leg
+=== Kieszeń tylna – podwójne przeszycie
+--- Back pocket – double stitching
+=== Karczek – szew zakładkowy
+--- Yoke – flat-felled seam
+=== Rozporek z zamkiem
+--- Zip fly
+=== 1. Przyszyj obłożenie do lewego przodu, a zamek do listewki i prawego przodu. Drugą taśmę zamka przyszyj do obłożenia.
+2. Od prawej strony przestebnuj **łuk rozporka podwójnie** nicią ozdobną.
+3. Na dole łuku wykonaj rygiel, który przechodzi przez wszystkie warstwy.
+--- 1. Sew the facing to the left front, and the zip to the fly shield and right front. Sew the other zip tape to the facing.
+2. From the right side **double topstitch the fly curve** in the contrast thread.
+3. At the bottom of the curve work a bar tack through all layers.
+=== Łuk rozporka
+--- Fly curve
+=== Szew wewnętrzny i krok
+--- Inside leg and crotch seams
+=== 1. Zszyj szwy wewnętrzne nogawek szwem zakładkowym – naddatek tyłu zawija naddatek przodu.
+2. Przestebnuj podwójnie od prawej strony. Przy wąskiej nogawce pomaga **wolne ramię** maszyny.
+3. Zszyj krok od rozporka do szwu wewnętrznego (też zakładkowo); w miejscu spotkania szwów szyj ręcznie pokrętłem.
+--- 1. Join the inside leg seams with a flat-felled seam – the back allowance wraps the front one.
+2. Double topstitch from the right side. On a narrow leg the machine's **free arm** helps.
+3. Sew the crotch from the fly to the inside leg seam (also flat-felled); turn the handwheel by hand where the seams meet.
+=== Szew wewnętrzny nogawki
+--- Inside leg seam
+=== 1. Zszyj boki prawymi stronami, przymierz spodnie – to ostatni moment na zwężenie.
+2. Obrzuć naddatki razem owerlokiem i zaprasuj do tyłu.
+3. Przestebnuj pojedynczo 6 mm od szwu, **tylko od paska do dołu kieszeni** – reszta zostaje płaska.
+--- 1. Sew the sides right sides together and try the jeans on – the last chance to take them in.
+2. Overlock the allowances together and press towards the back.
+3. Topstitch once, 6 mm from the seam, **only from the waistband to the bottom of the pocket** – the rest stays flat.
+=== Szew boczny obrzucony
+--- Neatened side seam
+=== Pasek, nity, guzik
+--- Waistband, rivets, button
+=== 1. Ze szlufkowego pasa zrób rurkę 1 cm, przestebnuj po obu stronach i potnij na 5 szlufek.
+2. Pasek przyszyj prawą stroną do lewej strony spodni, złóż, zakryj szew od prawej i przestebnuj dookoła.
+3. Szlufki (5 szt.) przyszyj ryglem u dołu i u góry paska.
+4. Wybij dziurkę z oczkiem i zamocuj guzik jeansowy (młotkiem przez podkładkę).
+5. Wbij nity, przyszyj naszywkę skórzaną na tyle paska.
+6. Podłóż nogawki **2 × 1,5 cm** i przestebnuj nicią ozdobną.
+--- 1. Make the belt loop strip into a 1 cm tube, topstitch both sides and cut into 5 loops.
+2. Sew the waistband, right side to the wrong side of the jeans, fold, cover the seam on the right side and topstitch all round.
+3. Bar tack the 5 loops at the bottom and top of the waistband.
+4. Work a keyhole buttonhole and fix the jeans button (with a hammer, through a pad).
+5. Set the rivets and sew the leather patch on the back of the waistband.
+6. Hem the legs **2 × 1.5 cm** and stitch in the contrast thread.
+=== Pasek do spodni
+--- Waistband to the jeans
+=== Podłożenie nogawki 2 × 1,5 cm
+--- Leg hem 2 × 1.5 cm
+=== Szorty lniane
+--- Linen shorts
+=== Wakacyjne szorty z lnu z paskiem na gumie i sznurkiem oraz kieszeniami w szwach bocznych.
+--- Summer linen shorts with an elasticated drawstring waist and in-seam pockets.
+=== # Szorty lniane
+
+Przewiewne szorty z **lnu**, z paskiem na gumie i ozdobnym sznurkiem. Kieszenie ukryte w szwach bocznych.
+
+## Materiały
+- len 180 g/m², guma 3,5 cm × obwód talii, sznurek 120 cm.
+--- # Linen shorts
+
+Airy shorts in **linen**, with an elasticated waist and a decorative cord. Pockets hidden in the side seams.
+
+## Materials
+- linen, 180 g/m², 3.5 cm elastic the length of your waist, 120 cm cord.
+=== tunel na gumę
+--- elastic casing
+=== Kieszeń w szwie
+--- In-seam pocket
+=== Len granatowy
+--- Navy linen
+=== Boki z kieszeniami
+--- Side seams with pockets
+=== Krojenie i obrzucanie
+--- Cutting and neatening
+=== 1. Len zdekatyzuj (pranie 40°C) – kurczy się do 5% i po praniu jest przyjemnie miękki.
+2. Złóż wzdłuż, tnij przód, tył i 4 worki kieszeni (dwie pary).
+3. Len mocno się strzępi: **obrzuć wszystkie brzegi** owerlokiem lub zygzakiem od razu po wykrojeniu.
+--- 1. Pre-shrink the linen (40°C wash) – it shrinks up to 5% and comes out pleasantly soft.
+2. Fold lengthways and cut the front, back and 4 pocket bags (two pairs).
+3. Linen frays badly: **neaten all edges** with an overlocker or zigzag straight after cutting.
+=== Układ na lnie złożonym wzdłuż
+--- Layout on linen folded lengthways
+=== 80/12 universal
+--- 80/12 universal
+=== Len: żelazko gorące z parą
+--- Linen: hot iron with steam
+=== Kieszenie w szwie bocznym
+--- In-seam pockets
+=== 1. Worek przyłóż do boku przodu prawymi stronami (między nacięciami) i przyszyj na 1 cm.
+2. Drugi worek tak samo przyszyj do boku tyłu.
+3. Odwiń worki na zewnątrz, naddatki do worka i przestebnuj worek 2 mm od szwu – nie będzie wychodził na wierzch.
+4. Przyłóż przód do tyłu prawymi stronami i zszyj bok **od paska do górnego nacięcia**, dalej dookoła worka,
+   i od dolnego nacięcia do dołu nogawki.
+5. Zaprasuj worek w stronę przodu.
+--- 1. Lay a bag on the side of the front, right sides together (between the notches), and sew at 1 cm.
+2. Sew the other bag to the side of the back in the same way.
+3. Fold the bags outwards, allowances towards the bag, and understitch 2 mm from the seam – the bag will not show.
+4. Lay the front on the back, right sides together, and sew the side **from the waist to the upper notch**, on round the bag,
+   and from the lower notch down to the hem.
+5. Press the bag towards the front.
+=== Worek przyszyty do boku przodu
+--- Bag sewn to the side of the front
+=== Boki z workami – szew omija wejście
+--- Sides with bags – the seam goes round the opening
+=== Nogawki i krok
+--- Legs and crotch
+=== 1. Zszyj szwy wewnętrzne obu nogawek prawymi stronami, zaprasuj.
+2. Wywróć jedną nogawkę na prawą stronę i wsuń w drugą.
+3. Zszyj krok jednym szwem od przodu do tyłu, w kroku przeszyj podwójnie.
+--- 1. Sew the inside leg seams of both legs right sides together and press.
+2. Turn one leg right side out and slip it into the other.
+3. Sew the crotch in one seam from front to back, stitching the crotch twice.
+=== Tunel na gumę i dół
+--- Elastic casing and hems
+=== 1. Na przodzie wykonaj **dwie dziurki** na sznurek 2 cm od środka, 2,5 cm poniżej linii złamania tunelu
+   (od lewej strony podklej kawałek flizeliny).
+2. Podwiń górę 1 cm, potem 3,5 cm i przestebnuj dolny brzeg tunelu, zostawiając 5 cm otworu na tyle.
+3. Wciągnij gumę 3 cm agrafką, zszyj jej końce zakładką, zaszyj otwór. Przeciągnij sznurek przez dziurki.
+4. Podwiń nogawki 1 + 2 cm i przestebnuj.
+--- 1. On the front make **two buttonholes** for the cord, 2 cm from the centre and 2.5 cm below the fold line of the casing
+   (back them with a scrap of interfacing on the wrong side).
+2. Turn the top down 1 cm, then 3.5 cm, and stitch the lower edge of the casing, leaving a 5 cm gap at the back.
+3. Thread 3 cm elastic through with a safety pin, overlap and sew its ends, close the gap. Thread the cord through the buttonholes.
+4. Turn up the legs 1 + 2 cm and stitch.
+=== Tunel z gumą
+--- Casing with elastic
+=== Tunel – stebnowanie
+--- Casing – topstitching
+=== Spodnie dresowe (joggery)
+--- Joggers
+=== Wygodne joggery z dresówki ze ściągaczami na dole nogawek i paskiem z gumą.
+--- Comfortable sweatshirt-fleece joggers with ribbed ankle cuffs and an elasticated waistband.
+=== # Joggery
+
+Spodnie dresowe zwężane ku dołowi, zakończone **ściągaczami**. Pasek z gumą i sznurkiem, kieszenie boczne.
+
+## Materiały
+- dresówka 280 g/m², ściągacz, guma 4 cm (obwód talii minus 5 cm), sznurek 130 cm.
+--- # Joggers
+
+Tapered sweatpants finished with **ribbed cuffs**. An elasticated drawstring waistband and side pockets.
+
+## Materials
+- sweatshirt fleece, 280 g/m², ribbing, 4 cm elastic (waist minus 5 cm), 130 cm cord.
+=== ściągacz
+--- ribbing
+=== Ściągacz nogawki
+--- Ankle cuff
+=== Wejście 15 cm w szwie bocznym, 6 cm pod paskiem.
+--- A 15 cm opening in the side seam, 6 cm below the waistband.
+=== Dresówka grafitowa
+--- Charcoal sweatshirt fleece
+=== 1. Dresówkę złóż wzdłuż prawą stroną do środka, nogawki ułóż wzdłuż kolumienek.
+2. Pasek tnij **w poprzek** (rozciągliwość wzdłuż paska), ściągacze nogawek z ribu.
+3. Zaznacz wejścia kieszeni w szwie bocznym.
+--- 1. Fold the fleece lengthways, right sides inside, and lay the legs along the wales.
+2. Cut the waistband **across** the fabric (stretch along the band), the ankle cuffs from rib.
+3. Mark the pocket openings on the side seam.
+=== Układ na dresówce
+--- Layout on sweatshirt fleece
+=== Transport różnicowy 1,5
+--- Differential feed 1.5
+=== Nogawki z kieszeniami
+--- Legs with pockets
+=== 1. Przyłóż worek do boku przodu prawymi stronami, 6 cm pod górną krawędzią, i przyszyj na 1 cm. Drugi worek
+   przyszyj tak samo do boku tyłu.
+2. Odwiń worki na zewnątrz, naddatki skieruj do worka i przestebnuj 2 mm od szwu.
+3. Złóż przód z tyłem prawymi stronami i zszyj bok jednym szwem: od góry do wejścia, dookoła worka i dalej
+   do dołu nogawki. Końce wejścia wzmocnij ryglem.
+4. Zszyj szwy wewnętrzne nogawek od kroku do dołu.
+--- 1. Lay a bag on the side of the front, right sides together, 6 cm below the top edge, and sew at 1 cm. Sew the other bag
+   to the side of the back in the same way.
+2. Fold the bags outwards, allowances towards the bag, and understitch 2 mm from the seam.
+3. Put the front and back right sides together and sew the side in one seam: from the top to the opening, round the bag and on
+   to the hem. Bar tack the ends of the opening.
+4. Sew the inside leg seams from crotch to hem.
+=== Worek przyłożony do boku przodu
+--- Bag laid on the side of the front
+=== Boki – omijając wejście kieszeni
+--- Sides – leaving the pocket opening
+=== 1. Wsuń nogawkę w nogawkę prawymi stronami do siebie.
+2. Zszyj krok jednym szwem od przodu do tyłu – szwy wewnętrzne muszą się spotkać.
+3. Owerlok w kroku przeszyj drugi raz ściegiem prostym 2 mm obok, dla wzmocnienia.
+--- 1. Slip one leg into the other, right sides together.
+2. Sew the crotch in one seam from front to back – the inside leg seams must meet.
+3. Stitch the overlocked crotch again with a straight stitch 2 mm away, for strength.
+=== Pasek ze sznurkiem i ściągacze
+--- Drawstring waistband and ankle cuffs
+=== 1. Na przodzie paska wykonaj dwie dziurki na sznurek (podklej flizeliną), zszyj pasek w obwód.
+2. Złóż pasek na pół wzdłuż, przypnij do góry spodni prawą stroną (szew paska na środku tyłu).
+3. Przyszyj, zostawiając 5 cm otworu; wciągnij gumę 3 cm, zszyj jej końce i zamknij otwór.
+4. Przeciągnij sznurek przez dziurki.
+5. Ściągacze nogawek zszyj w obwód, złóż na pół i przyszyj, **naciągając** do obwodu nogawki.
+--- 1. Make two buttonholes for the cord on the front of the waistband (back with interfacing) and sew the band into a ring.
+2. Fold the waistband in half lengthways and pin it to the right side of the trousers (band seam at centre back).
+3. Sew, leaving a 5 cm gap; thread 3 cm elastic through, sew its ends and close the gap.
+4. Thread the cord through the buttonholes.
+5. Sew the ankle cuffs into rings, fold in half and sew on, **stretching** them to fit the leg.
+=== Pasek złożony na pół do góry spodni
+--- Folded waistband to the top of the trousers
+=== Pasek z gumą – przekrój
+--- Elasticated waistband – cross-section
+=== Spodnie od piżamy
+--- Pyjama bottoms
+=== Bielizna nocna
+--- Nightwear
+=== Najprostsze spodnie: dwie części nogawek, tunel na gumę, bawełna w paski.
+--- The simplest trousers: two leg pieces, an elastic casing and striped cotton.
+=== # Spodnie od piżamy
+
+Projekt na pierwsze spodnie: **tylko dwa elementy** (przód i tył, każdy ×2), tunel na gumę i podwinięcie.
+
+## Materiały
+- bawełna lub flanela, guma 2,5 cm (obwód talii minus 4 cm).
+--- # Pyjama bottoms
+
+A first pair of trousers: **only two pattern pieces** (front and back, each cut twice), an elastic casing and hems.
+
+## Materials
+- cotton or flannel, 2.5 cm elastic (waist minus 4 cm).
+=== Bawełna w paski
+--- Striped cotton
+=== ZZZ
+--- ZZZ
+=== Krojenie w paski
+--- Cutting striped fabric
+=== 1. Złóż tkaninę wzdłuż tak, żeby **paski na obu warstwach leżały dokładnie na sobie** – przypnij co 10 cm.
+2. Przyłóż nogawki nitką prostą wzdłuż pasków. Paski przodu i tyłu powinny spotkać się w szwie bocznym
+   na tej samej wysokości (zgraj dół nogawek z tym samym paskiem).
+3. **Wybierz teraz wykończenie szwów.** Z owerlokiem lub zygzakiem: obrzuć brzegi od razu i szyj zwykłym szwem.
+   Bez owerloka: szew francuski (piżama będzie często prana) – wtedy brzegów nie obrzucaj.
+--- 1. Fold the fabric lengthways so that **the stripes of both layers lie exactly on top of each other** – pin every 10 cm.
+2. Place the legs with the grain along the stripes. The stripes of front and back should meet at the side seam
+   at the same height (put the hems on the same stripe).
+3. **Choose your seam finish now.** With an overlocker or zigzag: neaten the edges at once and sew a plain seam.
+   Without an overlocker: a French seam (pyjamas are washed often) – then do not neaten the edges.
+=== Układ nogawek – dół na tym samym pasku
+--- Leg layout – hems on the same stripe
+=== Nogawki
+--- Legs
+=== Paski dopasuj szpilkami na każdym pasku. Zszyj bok i szew wewnętrzny każdej nogawki wybranym sposobem:
+
+- **zwykły szew** (brzegi obrzucone): prawymi stronami do siebie, 1 cm od brzegu, naddatki zaprasuj na tył,
+- **szew francuski**: najpierw **lewymi** stronami do siebie 4 mm od brzegu, przytnij do 3 mm, wywróć
+  prawymi stronami do siebie i przeszyj 6 mm od brzegu; zaprasuj na tył.
+--- Match the stripes with a pin at every stripe. Sew the side and inside leg seam of each leg by your chosen method:
+
+- **plain seam** (edges neatened): right sides together, 1 cm from the edge, press the allowances to the back,
+- **French seam**: first **wrong** sides together 4 mm from the edge, trim to 3 mm, turn
+  right sides together and stitch 6 mm from the edge; press to the back.
+=== Boki – paski dopasowane
+--- Sides – stripes matched
+=== Szew francuski – czyste wnętrze
+--- French seam – clean inside
+=== 1. Wywróć jedną nogawkę na prawą stronę i wsuń w drugą – prawe strony do siebie.
+2. Zszyj krok od przodu do tyłu, dopasowując szwy wewnętrzne.
+3. W kroku przeszyj drugi raz dla wzmocnienia.
+--- 1. Turn one leg right side out and slip it into the other – right sides together.
+2. Sew the crotch from front to back, matching the inside leg seams.
+3. Stitch the crotch a second time for strength.
+=== Tunel i podwinięcie
+--- Casing and hems
+=== 1. Podwiń górę 1 cm, potem 3 cm (tunel), zaprasuj.
+2. Przestebnuj dolny brzeg tunelu, zostawiając 5 cm otworu na tyle.
+3. Wciągnij gumę 2,5 cm agrafką, nałóż końce na siebie 2 cm i zszyj zygzakiem, zamknij otwór.
+4. Podwiń nogawki 1 + 3 cm i przestebnuj.
+--- 1. Turn the top down 1 cm, then 3 cm (the casing), and press.
+2. Stitch the lower edge of the casing, leaving a 5 cm gap at the back.
+3. Thread 2.5 cm elastic through with a safety pin, overlap the ends by 2 cm, zigzag them together and close the gap.
+4. Turn up the legs 1 + 3 cm and stitch.
+=== Stebnowanie tunelu
+--- Stitching the casing
+=== Fartuch warsztatowy
+--- Workshop apron
+=== Akcesoria
+--- Accessories
+=== Fartuch z woskowanego płótna ze skórzanymi paskami, nitami i kieszeniami na narzędzia.
+--- A waxed canvas apron with leather straps, rivets and tool pockets.
+=== # Fartuch warsztatowy
+
+Solidny fartuch do warsztatu, kuchni albo grilla. **Płótno canvas**, paski ze skóry, wzmocnienia nitami.
+
+## Materiały
+- canvas 400 g/m²,
+- pasek skórzany 2,5 cm – 2,5 m (2 paski na szyję i 2 po 80 cm do wiązania), 12 nitów, 2 kółka/klamry.
+
+## Parametry
+Szerokość i długość wynikają ze wzrostu i obwodu bioder – fartuch rośnie razem z właścicielem.
+--- # Workshop apron
+
+A sturdy apron for the workshop, kitchen or barbecue. **Canvas**, leather straps and rivet reinforcements.
+
+## Materials
+- canvas, 400 g/m²,
+- 2.5 m of 2.5 cm leather strap (2 neck straps and 2 waist ties of 80 cm), 12 rivets, 2 rings or buckles.
+
+## Parameters
+The width and length follow your height and hip measurement – the apron grows with its owner.
+=== Szerokość śliniaka
+--- Bib width
+=== Szerokość dołu
+--- Width at the bottom
+=== Wysokość śliniaka
+--- Bib height
+=== Fartuch
+--- Apron
+=== Kieszeń na narzędzia
+--- Tool pocket
+=== przeszycie przegródki
+--- pocket divider stitching
+=== Kieszonka na piersi
+--- Chest pocket
+=== Canvas woskowany
+--- Waxed canvas
+=== Pasek na szyję
+--- Neck strap
+=== Pasek na szyję 2
+--- Neck strap 2
+=== Pasek do wiązania w talii
+--- Waist tie
+=== Pasek do wiązania w talii 2
+--- Waist tie 2
+=== Nity pasków
+--- Strap rivets
+=== Nity kieszeni
+--- Pocket rivets
+=== Krojenie i maszyna
+--- Cutting and machine
+=== 1. Canvas woskowany **nie lubi szpilek** – zostawiają trwałe dziurki. Używaj klipsów krawieckich.
+2. Tnij w pojedynczej warstwie nożem krążkowym, nitka prosta pionowo.
+3. Nie prasuj gorącym żelazkiem – wosk się topi. Zagięcia zaginaj kostką krawiecką lub młotkiem gumowym.
+--- 1. Waxed canvas **does not like pins** – they leave permanent holes. Use sewing clips.
+2. Cut in a single layer with a rotary cutter, grain vertical.
+3. Do not press with a hot iron – the wax melts. Crease folds with a bone folder or a rubber mallet.
+=== Układ na canvasie
+--- Layout on canvas
+=== teflonowa lub rolkowa
+--- Teflon or roller
+=== 110/18 jeans
+--- 110/18 jeans
+=== Nić 30 jasna; stopka nie klei się do wosku
+--- Light no. 30 thread; a foot that does not stick to wax
+=== Obrębienie fartucha
+--- Hemming the apron
+=== 1. Podwiń boki i łuki 1 cm, potem jeszcze raz 1 cm. Górę i dół podwiń dwa razy po 1,5 cm.
+2. Na łukach pod pachami nacinaj tylko pierwszą warstwę – druga ładnie się ułoży.
+3. Przestebnuj **podwójnym ściegiem** (2 mm i 8 mm od brzegu) jasną nicią.
+--- 1. Turn the sides and curves in 1 cm, then another 1 cm. Turn the top and bottom twice by 1.5 cm.
+2. On the underarm curves clip the first turn only – the second will then lie nicely.
+3. Stitch with **two rows** (2 mm and 8 mm from the edge) in light thread.
+=== Obrębienie dookoła – podwójne stebnowanie
+--- Hem all round – two rows of stitching
+=== Brzeg podwinięty dwukrotnie
+--- Double-turned edge
+=== Kieszenie
+--- Pockets
+=== 1. Górę kieszeni podwiń 1,5 + 3 cm i przestebnuj. Pozostałe brzegi zagnij na 1,5 cm.
+2. Przypnij klipsami kieszeń na fartuchu (wg oznaczeń) i przyszyj 2 mm od brzegu, potem drugi raz 8 mm.
+3. Przeszyj pionowe przegródki wzdłuż linii na kieszeni – od dołu do góry, zakończ ryglem.
+4. Kieszonkę na piersi przyszyj tak samo, naszywkę przynituj lub przyszyj przed przyszyciem kieszonki.
+5. Górne rogi kieszeni wzmocnij nitami.
+--- 1. Turn down the pocket top 1.5 + 3 cm and stitch. Turn in the other edges by 1.5 cm.
+2. Clip the pocket to the apron (at the marks) and sew 2 mm from the edge, then again at 8 mm.
+3. Stitch the dividers along the lines on the pocket, from bottom to top, ending with a bar tack.
+4. Sew the chest pocket in the same way; rivet or sew on the patch before attaching the pocket.
+5. Reinforce the top corners of the pockets with rivets.
+=== Kieszenie na fartuchu
+--- Pockets on the apron
+=== Kieszeń – przyszycie i przegródki
+--- Pocket – attaching and dividers
+=== Paski skórzane
+--- Leather straps
+=== 1. Końce pasków na szyję przyłóż od lewej strony śliniaka, 2 cm od rogów.
+2. Przebij otwory dziurkaczem i zamocuj nity (2 na każdy pasek).
+3. Dwa paski do wiązania (po 80 cm) przynituj do boków fartucha tuż pod łukiem, 1 cm od brzegu.
+   Zawiąż je z tyłu na kokardę. Końce pasków zetnij ukośnie, a krawędzie skóry możesz wygładzić woskiem.
+--- 1. Place the ends of the neck straps on the wrong side of the bib, 2 cm in from the corners.
+2. Punch holes and set the rivets (2 for each strap).
+3. Rivet the two waist ties (80 cm each) to the sides of the apron just below the curve, 1 cm from the edge.
+   Tie them in a bow at the back. Trim the strap ends at an angle; you can burnish the leather edges with wax.

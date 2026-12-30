@@ -134,7 +134,7 @@ public sealed partial class MainViewModel : ViewModelBase
         People.Refresh();
         if (person == null && People.People is [{ Values.Count: > 0 } only]) person = only;
         if (person is { Values.Count: > 0 }) OpenSampleFor(id, person);
-        else PeoplePage = new PeopleViewModel(this, p => OpenSampleFor(id, p), SampleLibrary.Load(id));
+        else PeoplePage = new PeopleViewModel(this, p => OpenSampleFor(id, p), SampleLibrary.Load(id, Loc.Instance.Language));
     }
 
     private void OpenSampleFor(string id, Person person)
@@ -295,9 +295,8 @@ public sealed partial class MainViewModel : ViewModelBase
 
     public void OpenSample(string id)
     {
-        var p = SampleLibrary.Load(id);
-        // samples use Polish measurement names; show English ones ("waist") in the English UI
-        Core.Editing.NameLocalizer.Localize(p, Loc.Instance.Language);
+        // in the English UI with English texts and names ("waist"), the geometry being that of the Polish file
+        var p = SampleLibrary.Load(id, Loc.Instance.Language);
         Content = new EditorViewModel(this, p, null) { IsDirty = false, SampleId = id };
     }
 

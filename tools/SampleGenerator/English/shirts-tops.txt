@@ -1,0 +1,1386 @@
+=== Koszulka T-shirt męska
+--- Men's T-shirt
+=== Koszulki
+--- T-shirts
+=== Klasyczny T-shirt z dzianiny jersey z krótkim rękawem i ściągaczem przy dekolcie.
+--- A classic jersey T-shirt with short sleeves and a ribbed neckband.
+=== # Koszulka T-shirt męska
+
+Podstawowy, luźny T-shirt z **dzianiny bawełnianej jersey**. Dobry pierwszy projekt na maszynie
+z owerlokiem albo ściegiem elastycznym.
+
+## Materiały
+- jersey bawełniany 160–180 g/m², szerokość 150 cm,
+- ściągacz (rib) 20 × 50 cm na wykończenie dekoltu,
+- nici poliestrowe w kolorze dzianiny, igła do dzianin (stretch) 80.
+
+## Parametry
+Wykrój jest sparametryzowany: szerokość wynika z obwodu klatki (`q = chest/4 + 2.5`), długość z wzrostu,
+a długość ściągacza to 87% zmierzonego obwodu dekoltu. Główka rękawa sama dopasowuje się do podkroju pachy. Zmień wymiary w zakładce *Wymiary* lub wybierz rozmiar S–XL.
+
+> Wskazówka: przy cienkiej dzianinie zwiększ luz (`ease`) do 3 cm.
+--- # Men's T-shirt
+
+A basic, relaxed T-shirt in **cotton jersey**. A good first project for an overlocker
+or for a sewing machine with a stretch stitch.
+
+## Materials
+- cotton jersey, 160–180 g/m², 150 cm wide,
+- ribbing, 20 × 50 cm, for the neckband,
+- polyester thread to match, size 80 stretch needle.
+
+## Parameters
+The pattern is parametric: the width follows the chest measurement (`q = chest/4 + 2.5`), the length follows the height,
+and the neckband is 87% of the measured neckline. The sleeve cap fits itself to the armhole. Change the measurements on the *Measurements* tab or choose a size from S to XL.
+
+> Tip: for a thin jersey, increase the ease (`ease`) to 3 cm.
+=== Wzrost
+--- Height
+=== Obwód klatki piersiowej / biustu
+--- Chest / bust
+=== Obwód talii
+--- Waist
+=== Obwód bioder
+--- Hips
+=== Obwód szyi
+--- Neck
+=== Długość ramienia (od szyi do barku)
+--- Shoulder length (neck to shoulder point)
+=== Szerokość pleców
+--- Back width
+=== Długość pleców (od karku do talii)
+--- Back length (nape to waist)
+=== Długość ręki (od barku do nadgarstka)
+--- Arm length (shoulder to wrist)
+=== Obwód ramienia
+--- Upper arm
+=== Obwód nadgarstka
+--- Wrist
+=== Długość nogawki wewnętrzna
+--- Inside leg
+=== Obwód uda
+--- Thigh
+=== Głębokość siedzenia
+--- Crotch depth
+=== Obwód głowy
+--- Head
+=== Luz na ćwiartkę obwodu
+--- Ease on a quarter of the body
+=== Ćwiartka obwodu z luzem
+--- Quarter width including ease
+=== Długość od podstawy szyi
+--- Length from the base of the neck
+=== Połowa szerokości dekoltu
+--- Half the neck width
+=== Głębokość pachy
+--- Armhole depth
+=== Szerokość rękawa
+--- Sleeve width
+=== Szczyt główki od tylnej pachy
+--- Top of the sleeve cap, from the back underarm
+=== Wysokość główki dopasowana do podkroju
+--- Sleeve cap height, fitted to the armhole
+=== Długość rękawa
+--- Sleeve length
+=== Szerokość dołu rękawa
+--- Sleeve hem width
+=== Przód
+--- Front
+=== dekolt
+--- neckline
+=== ramię
+--- shoulder
+=== pacha
+--- armhole
+=== bok
+--- side
+=== dół
+--- hem
+=== Tył
+--- Back
+=== Rękaw
+--- Sleeve
+=== główka tył
+--- back cap
+=== główka przód
+--- front cap
+=== szew rękawa
+--- underarm seam
+=== Ściągacz dekoltu
+--- Neckband
+=== Złóż wzdłuż na pół (prawą stroną na zewnątrz). Wszywaj lekko naciągając.
+--- Fold in half lengthways, right side out. Stretch slightly as you sew it on.
+=== Jersey bawełniany
+--- Cotton jersey
+=== Ściągacz
+--- Ribbing
+=== Rozciągliwość min. 50%
+--- At least 50% stretch
+=== Metka
+--- Label
+=== M
+--- M
+=== Ramiona
+--- Shoulders
+=== Ściągacz do dekoltu
+--- Neckband to neckline
+=== Główka – przód
+--- Sleeve cap – front
+=== Główka – tył
+--- Sleeve cap – back
+=== Boki
+--- Side seams
+=== Szew rękawa
+--- Underarm seam
+=== Przygotowanie i krojenie
+--- Preparing and cutting
+=== 1. **Zdekatyzuj dzianinę**: wypierz ją i wysusz tak, jak będziesz prać gotową koszulkę – bawełna kurczy się nawet o 5%.
+2. Złóż oba brzegi fabryczne do środka, **prawą stroną do wewnątrz**, tak żeby się spotkały – powstaną **dwa złożenia**.
+   Kolumienki (oczka) muszą biec prosto, równolegle do złożeń.
+3. Do jednego złożenia przyłóż **krawędź środka przodu**, do drugiego tyłu. Potem rozłóż resztę dzianiny i odrysuj
+   na niej rękawy, jeden w lustrzanym odbiciu – nitka prosta wzdłuż kolumienek.
+4. Ściągacz wytnij tak, żeby **największa rozciągliwość szła wzdłuż** paska.
+5. Zaznacz nacięcia (3 mm w naddatku): środek główki rękawa, środek przodu i tyłu na dekolcie oraz znaki na
+   podkrojach pach i główce – **jedno nacięcie to przód, dwa to tył**.
+
+> Tnij nożem krążkowym na macie – nożyczki ciągną dzianinę i krawędzie wychodzą faliste.
+--- 1. **Pre-shrink the jersey**: wash and dry it just as you will wash the finished T-shirt – cotton can shrink by as much as 5%.
+2. Fold both selvedges in to the middle, **right sides inside**, so that they meet – this makes **two folds**.
+   The wales (rows of knit loops) must run straight, parallel to the folds.
+3. Place the **centre front edge** on one fold and the centre back on the other. Then open out the rest of the jersey and
+   draw round the sleeve on it twice, the second one mirrored – grain along the wales.
+4. Cut the neckband so that the **greatest stretch runs along** the strip.
+5. Mark the notches (3 mm into the allowance): top of the sleeve cap, centre front and back of the neckline, and the marks on
+   the armholes and sleeve cap – **one notch is the front, two are the back**.
+
+> Cut with a rotary cutter on a mat – scissors drag jersey and leave wavy edges.
+=== Układ na dzianinie z dwoma złożeniami
+--- Layout on jersey with two folds
+=== Ustawienie maszyny
+--- Setting up the machine
+=== Do dzianiny potrzebujesz ściegu, który się rozciąga razem z materiałem:
+
+- **owerlok 4-nitkowy** – idealny do wszystkich szwów konstrukcyjnych (różnicowy transport 1,3–1,5),
+- albo **ścieg elastyczny** („błyskawica”) na zwykłej maszynie, długość 2,5 mm, i zygzak do obrzucenia,
+- **igła stretch 75/11 lub 80/12** – ma zaokrąglony czubek, który nie przecina oczek.
+
+Zrób próbę na skrawku złożonym podwójnie: szew po rozciągnięciu nie może pękać ani falować.
+--- Jersey needs a stitch that stretches with the fabric:
+
+- a **4-thread overlocker** – ideal for all the construction seams (differential feed 1.3–1.5),
+- or a **stretch stitch** (“lightning” stitch) on an ordinary machine, length 2.5 mm, plus zigzag to neaten,
+- a **75/11 or 80/12 stretch needle** – its rounded point does not cut the loops.
+
+Test on a doubled scrap: the seam must neither break nor ripple when stretched.
+=== standardowa
+--- standard
+=== 80/12 stretch
+--- 80/12 stretch
+=== Transport różnicowy 1,3; nacisk stopki lekko zmniejszony
+--- Differential feed 1.3; slightly reduced presser foot pressure
+=== Alternatywa bez owerloka
+--- Alternative without an overlocker
+=== Zszyj ramiona
+--- Sew the shoulders
+=== 1. Połóż tył prawą stroną do góry, przód na nim **prawą stroną w dół** – ramiona do ramion.
+2. Spnij szpilkami w poprzek szwu, główkami na zewnątrz.
+3. Na szew przyłóż **taśmę stabilizującą** (tasiemkę 6 mm lub pasek flizeliny tasiemkowej) od strony tyłu.
+4. Zszyj owerlokiem na szerokość naddatku 1 cm, wszywając taśmę.
+5. Zaprasuj naddatki **w stronę tyłu**.
+--- 1. Lay the back right side up and the front on top, **right side down** – shoulder to shoulder.
+2. Pin across the seam line with the pin heads outwards.
+3. Lay **stabilising tape** (6 mm tape or a narrow strip of fusible stay tape) on the seam, on the back side.
+4. Overlock with a 1 cm seam allowance, catching in the tape.
+5. Press the allowances **towards the back**.
+=== Ramiona – prawymi stronami do siebie, taśma w szwie
+--- Shoulders – right sides together, tape in the seam
+=== Szew owerlokowy, naddatki do tyłu
+--- Overlocked seam, allowances to the back
+=== Wszyj ściągacz w dekolt
+--- Sew on the neckband
+=== 1. Zszyj krótkie boki ściągacza w obwód (szew 0,7 cm), rozprasuj naddatki.
+2. Złóż ściągacz wzdłuż na pół, **prawą stroną na zewnątrz**, i zaprasuj na parze bez naciągania.
+3. Ściągacz ma nacięcia co ćwierć obwodu. Podziel tak samo dekolt i zaznacz szpilkami. Szew ściągacza ustaw na lewym ramieniu.
+4. Przypnij ściągacz do **prawej strony** dekoltu, surowe brzegi razem, dopasowując ćwiartki.
+5. Szyj na 0,7 cm od strony ściągacza, **naciągając tylko ściągacz** – dekolt leży swobodnie.
+6. Naddatki zaprasuj w stronę koszulki i przestebnuj **podwójną igłą** 6 mm od szwu.
+
+> Jeśli ściągacz po wszyciu odstaje – był za długi. Skróć go o 1–2 cm: zmniejsz mnożnik `0.87` w długości elementu *Ściągacz dekoltu*.
+--- 1. Sew the short ends of the band together to make a ring (0.7 cm seam) and press the seam open.
+2. Fold the band in half lengthways, **right side out**, and steam press without stretching.
+3. The band is notched at every quarter. Divide the neckline the same way and mark with pins. Put the band seam at the left shoulder.
+4. Pin the band to the **right side** of the neckline, raw edges together, matching the quarters.
+5. Sew 0.7 cm from the edge with the band uppermost, **stretching only the band** – the neckline lies relaxed.
+6. Press the allowances towards the T-shirt and topstitch with a **twin needle** 6 mm from the seam.
+
+> If the band stands away once sewn on, it was too long. Shorten it by 1–2 cm: reduce the multiplier `0.87` in the length of the *Neckband* piece.
+=== Ściągacz złożony na pół, wszyty w dekolt prawą stroną
+--- Folded band sewn to the right side of the neckline
+=== Ściągacz złożony – przekrój
+--- Folded band – cross-section
+=== Wszyj rękawy na płasko
+--- Set in the sleeves flat
+=== 1. Rozłóż korpus prawą stroną do góry. Rękaw połóż **prawą stroną w dół**.
+2. Nacięcie na szczycie główki przypnij do szwu ramienia, potem końce główki do końców podkroju pachy.
+3. Dopasuj nacięcia: pojedyncze do przodu, podwójne do tyłu. Główka jest tak długa jak podkrój, nie trzeba jej marszczyć.
+4. Zszyj owerlokiem od strony rękawa. Naddatki zaprasuj w stronę rękawa.
+
+Wszywanie *na płasko* (przed zszyciem boków) jest dużo łatwiejsze niż wszywanie w okrągło.
+--- 1. Open out the body, right side up. Lay the sleeve on it **right side down**.
+2. Pin the notch at the top of the cap to the shoulder seam, then the ends of the cap to the ends of the armhole.
+3. Match the notches: single to the front, double to the back. The cap is the same length as the armhole, so no gathering is needed.
+4. Overlock with the sleeve uppermost. Press the allowances towards the sleeve.
+
+Setting sleeves in *flat* (before the side seams are sewn) is much easier than setting them in the round.
+=== Główka rękawa do podkroju – nacięcie przy szwie ramienia
+--- Sleeve cap to armhole – notch at the shoulder seam
+=== Zszyj boki i rękawy
+--- Sew the sides and underarms
+=== 1. Złóż koszulkę prawą stroną do środka, wyrównaj dół rękawa i dół korpusu.
+2. **Szwy pod pachą muszą się spotkać** – przypnij je najpierw, naddatki skieruj w przeciwne strony.
+3. Zszyj jednym ciągłym szwem: od dołu rękawa, przez pachę, do dołu koszulki.
+4. Zabezpiecz końce łańcuszka owerloka – przewlecz je igłą z dużym uchem pod szew.
+--- 1. Fold the T-shirt right sides together and match the sleeve hems and the body hems.
+2. **The underarm seams must meet** – pin them first, with the allowances facing opposite ways.
+3. Sew in one continuous seam: from the sleeve hem, through the underarm, down to the hem of the T-shirt.
+4. Secure the ends of the overlock chain – thread them under the stitching with a large-eyed needle.
+=== Boki – przód na tyle prawymi stronami
+--- Side seams – front on back, right sides together
+=== Podłóż dół i rękawy
+--- Hem the body and sleeves
+=== 1. Podwiń dół koszulki na **2,5 cm** do lewej strony i zaprasuj. Przypnij co 8 cm.
+2. Aby podwinięcie nie falowało, możesz podkleić je pasem taśmy klejowej do dzianin (*stretch tape*).
+3. Przeszyj od prawej strony **podwójną igłą** 4 mm, ścieg prosty 3 mm, 2 cm od dołu.
+4. Tak samo podłóż rękawy.
+5. Wyciągnij nitki na lewą stronę i zawiąż. Przyszyj metkę na środku tyłu.
+6. Zaprasuj całość przez tkaninę zaparzaczkę – żelazko na „bawełna”, bez przesuwania po dzianinie.
+--- 1. Turn up the hem by **2.5 cm** to the wrong side and press. Pin every 8 cm.
+2. To stop the hem rippling, you can back it with a strip of fusible hemming tape for knits (*stretch tape*).
+3. Stitch from the right side with a 4 mm **twin needle**, 3 mm straight stitch, 2 cm from the edge.
+4. Hem the sleeves in the same way.
+5. Pull the thread ends through to the wrong side and knot them. Sew the label at the centre back.
+6. Press the whole garment through a pressing cloth – iron on the cotton setting, without sliding it over the jersey.
+=== podwójna stretch 4,0/75
+--- 4.0/75 stretch twin
+=== Napięcie górnej nici lekko zmniejszone
+--- Needle thread tension slightly reduced
+=== Podwinięcie pojedyncze z dwuigłą
+--- Single-fold hem stitched with a twin needle
+=== Linia stebnowania dołu
+--- Hem stitching line
+=== Koszula męska klasyczna
+--- Men's classic shirt
+=== Koszule
+--- Shirts
+=== Koszula z oxfordu z karczkiem, kołnierzem na stójce, mankietami i kieszonką.
+--- An Oxford shirt with a yoke, a collar on a stand, cuffs and a breast pocket.
+=== # Koszula męska klasyczna
+
+Ponadczasowa koszula z **bawełnianego oxfordu**. Projekt pokazuje karczek, listwę guzikową,
+kołnierz ze stójką, mankiety z rozporkiem oraz kieszeń naszywaną.
+
+## Materiały
+- oxford bawełniany 120–140 g/m²,
+- flizelina klejowa średnia (kołnierz, stójka, mankiety),
+- guziki 11 mm – 10 szt. (7 na listwie, 1 w stójce, po 1 w każdym mankiecie) i 1 zapasowy.
+
+## Parametry
+- `ease` – luz (domyślnie 4 cm na ćwiartkę, czyli 16 cm w obwodzie: *regular fit*),
+- `tail` – o ile poły są dłuższe na środku,
+- `cuffW` – długość mankietu liczona z obwodu nadgarstka.
+
+Wymiary dobierzesz z listy rozmiarów S–XL albo wpiszesz własne.
+--- # Men's classic shirt
+
+A timeless shirt in **cotton Oxford**. The project covers a yoke, a button placket,
+a collar with stand, cuffs with sleeve openings and a patch pocket.
+
+## Materials
+- cotton Oxford, 120–140 g/m²,
+- medium-weight fusible interfacing (collar, stand, cuffs),
+- 11 mm buttons – 10 (7 on the placket, 1 on the stand, 1 on each cuff) and 1 spare.
+
+## Parameters
+- `ease` – ease (4 cm per quarter by default, that is 16 cm all round: a *regular fit*),
+- `tail` – how much longer the shirt tails are at the centre,
+- `cuffW` – cuff length, worked out from the wrist measurement.
+
+Choose your measurements from the sizes S–XL or enter your own.
+=== Długość od podstawy szyi do boku
+--- Length from the base of the neck to the side
+=== Wydłużenie poły na środku
+--- Extra length of the shirt tail at the centre
+=== Głębokość karczka
+--- Yoke depth
+=== Połowa szerokości listwy guzikowej (brzeg przodu od środka)
+--- Half the button placket width (front edge to centre line)
+=== Wysokość mankietu
+--- Cuff height
+=== Długość rękawa bez mankietu
+--- Sleeve length without the cuff
+=== Szerokość dołu rękawa (2 zakładki)
+--- Sleeve hem width (2 pleats)
+=== Długość mankietu
+--- Cuff length
+=== Lewy przód: listwa z dziurkami. Prawy przód: guziki.
+--- Left front: buttonhole placket. Right front: buttons.
+=== listwa (1 + 3,5 cm)
+--- placket (1 + 3.5 cm)
+=== Karczek
+--- Yoke
+=== Wytnij 2 razy na złożeniu: wierzch i podszewka karczka.
+--- Cut twice on the fold: outer yoke and yoke lining.
+=== szew karczka
+--- yoke seam
+=== rozporek mankietu
+--- sleeve opening
+=== Mankiet
+--- Cuff
+=== Złożony na pół, flizelina na połowę wierzchnią.
+--- Folded in half, with interfacing on the outer half.
+=== linia złamania
+--- fold line
+=== Stójka
+--- Collar stand
+=== Nacięcia na dole: środek przodu, ramię, środek tyłu, ramię, środek przodu.
+--- Notches on the lower edge: centre front, shoulder, centre back, shoulder, centre front.
+=== kołnierz
+--- collar
+=== koniec stójki
+--- end of stand
+=== Kołnierz
+--- Collar
+=== Spodni kołnierz przytnij po trzech bokach o 2 mm. Szew schowa się wtedy pod spód.
+--- Trim 2 mm from three sides of the under collar. The seam will then roll to the underside.
+=== brzeg zewnętrzny
+--- outer edge
+=== szpic
+--- collar point
+=== stójka
+--- stand
+=== Kieszeń
+--- Pocket
+=== obłożenie
+--- facing
+=== Lamówka rozporka
+--- Sleeve opening binding
+=== Pasek na obie krawędzie rozcięcia długości 12 cm.
+--- One strip binds both edges of the 12 cm slit.
+=== Flizelina kołnierza
+--- Collar interfacing
+=== Flizelina stójki
+--- Stand interfacing
+=== Flizelina mankietu
+--- Cuff interfacing
+=== Oxford błękitny
+--- Blue Oxford
+=== Flizelina
+--- Interfacing
+=== Klejowa, do kołnierza i mankietów
+--- Fusible, for collar and cuffs
+=== Guziki listwy
+--- Placket buttons
+=== Guzik mankietu
+--- Cuff button
+=== Guzik stójki
+--- Stand button
+=== SC
+--- SC
+=== Karczek – tył
+--- Yoke – back
+=== Boki (szew francuski)
+--- Side seams (French seam)
+=== Kołnierz do stójki
+--- Collar to stand
+=== Stójka do dekoltu
+--- Stand to neckline
+=== 1. Wypierz i wyprasuj oxford – bawełna koszulowa kurczy się 2–3%.
+2. Złóż tkaninę wzdłuż prawą stroną do środka. Tył i karczek przyłóż **do złożenia**, przody i rękawy
+   wytnij w parze. Kołnierz, stójkę i mankiety też tnij przez dwie warstwy – od razu wychodzą po dwie sztuki.
+   Kieszeń wytnij na końcu, z rozłożonej, pojedynczej warstwy.
+3. Flizelinę tnij **bez naddatków** – szwy będą cieńsze. Naprasuj ją na wierzchnie części kołnierza i stójki
+   oraz na jedną połowę każdego mankietu: żelazko na „wełna”, bez pary,
+   docisk 10–12 s w każdym miejscu, nie przesuwaj żelazka.
+4. Zaznacz nacięcia: szczyt główki, znaki na podkrojach pach i główce (jedno to przód, dwa to tył), zakładki na dole
+   rękawa, środek tyłu, linię złamania listwy.
+--- 1. Wash and press the Oxford – cotton shirting shrinks by 2–3%.
+2. Fold the fabric lengthways, right sides together. Place the back and yoke **on the fold**, and cut the fronts and sleeves
+   as pairs. Cut the collar, stand and cuffs through both layers too – you get two of each at once.
+   Cut the pocket last, from a single opened-out layer.
+3. Cut the interfacing **without seam allowances** – the seams will be less bulky. Fuse it to the outer collar and stand
+   pieces and to one half of each cuff: iron on the wool setting, no steam,
+   press for 10–12 s in each place without sliding the iron.
+4. Mark the notches: top of the sleeve cap, marks on the armholes and cap (one is the front, two the back), the pleats at
+   the sleeve hem, centre back and the placket fold line.
+=== Układ elementów na tkaninie złożonej wzdłuż
+--- Layout on fabric folded lengthways
+=== Flizelina – bez naddatków
+--- Interfacing – no seam allowances
+=== Elementy z flizeliną (kropki)
+--- Interfaced pieces (dotted)
+=== Koszula szyta jest ściegiem prostym o **krótszej długości** niż zwykle – szwy są równiejsze i mocniejsze.
+Do stebnowań przy brzegu (2 mm) użyj stopki z prowadnikiem albo stopki do stębnowania krawędzi.
+
+> Wymień igłę przed rozpoczęciem – tępa igła robi „zaciągnięcia” na gęstej bawełnie.
+--- A shirt is sewn with a straight stitch **shorter than usual** – the seams look neater and are stronger.
+For stitching close to an edge (2 mm), use a foot with a guide or an edgestitching foot.
+
+> Fit a new needle before you start – a blunt one pulls threads in closely woven cotton.
+=== 70/10 lub 80/12 microtex
+--- 70/10 or 80/12 microtex
+=== Szwy konstrukcyjne
+--- Construction seams
+=== do stębnowania krawędzi
+--- edgestitching
+=== Stebnowania 2 mm i 6 mm od brzegu
+--- Topstitching 2 mm and 6 mm from the edge
+=== Listwy przodów
+--- Front plackets
+=== 1. Na lewym przodzie zaprasuj naddatek listwy do lewej strony 1 + 3,5 cm: najpierw 1 cm, potem jeszcze raz 3,5 cm.
+   Powstaje listwa szerokości 3,5 cm, której środek to środek przodu – tam trafią dziurki i guziki.
+2. Przestebnuj listwę **2 mm od obu brzegów** od prawej strony.
+3. Na prawym przodzie (strona guzików) podwiń listwę tak samo, ale stebnuj tylko wewnętrzny brzeg.
+--- 1. On the left front, press the placket allowance to the wrong side by 1 + 3.5 cm: first 1 cm, then another 3.5 cm.
+   This makes a 3.5 cm placket centred on the centre front line – the buttonholes and buttons go there.
+2. Topstitch the placket **2 mm from both edges** from the right side.
+3. On the right front (button side), turn the placket under in the same way, but stitch the inner edge only.
+=== Stebnowanie listwy 2 mm od brzegu
+--- Stitching the placket 2 mm from the edge
+=== Listwa podwinięta dwukrotnie
+--- Double-turned placket
+=== 1. Obłożenie kieszeni podwiń 1 + 2,5 cm do lewej strony i przestebnuj.
+2. Pozostałe brzegi zaprasuj na 1 cm do lewej strony – pomoże szablon z kartonu.
+3. Przypnij kieszeń na lewym przodzie wg oznaczeń i przyszyj **2 mm od brzegu**.
+4. Górne rogi wzmocnij małym trójkątem (5 × 10 mm) – tu kieszeń najczęściej się wyrywa.
+--- 1. Turn the pocket facing to the wrong side by 1 + 2.5 cm and stitch.
+2. Press the other edges 1 cm to the wrong side – a card template helps.
+3. Pin the pocket to the left front at the marks and sew it on **2 mm from the edge**.
+4. Reinforce the top corners with small triangles (5 × 10 mm) – this is where pockets usually tear.
+=== Przyszycie kieszeni 2 mm od brzegu
+--- Attaching the pocket 2 mm from the edge
+=== Karczek metodą „burrito”
+--- The yoke by the “burrito” method
+=== 1. Połóż wierzchni karczek prawą stroną do góry, na nim tył prawą stroną w dół, a na tym spodni karczek
+   prawą stroną w dół. Zszyj szew karczka – tył jest teraz „przekładany” między dwiema warstwami.
+2. Odwiń karczki do góry i zaprasuj. Przestebnuj 2 mm od szwu przez obie warstwy karczka.
+3. Przypnij ramiona przodów do **wierzchniego** karczka prawymi stronami.
+4. Zwiń przody i tył w rulon, wciągnij spodni karczek na wierzch i przypnij ramiona między warstwami
+   (jak naleśnik – „burrito”). Zszyj ramiona przez trzy warstwy.
+5. Wywróć całość przez otwór szyi. Wszystkie szwy karczka są teraz ukryte.
+--- 1. Lay the outer yoke right side up, the back on it right side down, and the inner yoke on top,
+   right side down. Sew the yoke seam – the back is now sandwiched between two layers.
+2. Fold the yokes up and press. Topstitch 2 mm from the seam through both yoke layers.
+3. Pin the front shoulders to the **outer** yoke, right sides together.
+4. Roll up the fronts and back, bring the inner yoke over the roll and pin the shoulders between the layers
+   (like a wrap – the “burrito”). Sew the shoulders through three layers.
+5. Turn everything right side out through the neck opening. All the yoke seams are now hidden.
+=== Tył między dwiema warstwami karczka
+--- Back sandwiched between the two yoke layers
+=== Ramiona przodu do karczka
+--- Front shoulders to the yoke
+=== Szew ukryty między warstwami karczka
+--- Seam hidden between the yoke layers
+=== 1. Złóż dwie części kołnierza prawymi stronami do siebie (wierzchnia z flizeliną na górze).
+2. Zszyj brzeg zewnętrzny i oba szpice, dolną krawędź (wklęsłą, z nacięciem na środku) zostaw otwartą. Na czubku szpica zrób
+   **jeden ukośny ścieg**, będzie ostrzejszy.
+3. Przytnij naddatki do 3 mm, rogi ukośnie. Wywróć, wypchnij rogi tępym szpikulcem.
+4. Zaprasuj tak, żeby szew był lekko schowany pod spód. Przestebnuj 6 mm od brzegu.
+--- 1. Put the two collar pieces right sides together (the interfaced outer collar on top).
+2. Stitch the outer edge and both ends, leaving the lower edge (the hollow curve with the centre notch) open. At each point, take
+   **one diagonal stitch** for a sharper corner.
+3. Trim the allowances to 3 mm and clip the corners diagonally. Turn through and ease out the points with a blunt tool.
+4. Press so that the seam rolls slightly to the underside. Topstitch 6 mm from the edge.
+=== Kołnierz – stebnowanie 6 mm od brzegu
+--- Collar – topstitched 6 mm from the edge
+=== Kołnierz wywrócony i przestebnowany
+--- Collar turned through and topstitched
+=== Stójka i wszycie w dekolt
+--- The stand and attaching the collar
+=== 1. Włóż kołnierz między dwie części stójki (prawe strony stójki do kołnierza). Nacięcia środka tyłu trafiają na siebie, a szpice
+   kończą się 2 cm przed końcami stójki, na linii środka przodu. Zszyj górny brzeg i zaokrąglone końce. Łuki natnij co 1 cm.
+2. Wywróć stójkę, zaprasuj.
+3. Przyszyj **spodnią** stójkę do dekoltu: prawa strona stójki do lewej strony koszuli. Dopasuj nacięcia: środek tyłu,
+   ramiona i środek przodu.
+4. Wierzchnią stójkę podwiń na 1 cm, przypnij tak, żeby zakryła szew, i przestebnuj 2 mm od brzegu
+   dookoła całej stójki.
+--- 1. Put the collar between the two stand pieces (right sides of the stand facing the collar). The centre back notches meet, and the collar ends
+   stop 2 cm short of the stand ends, on the centre front line. Stitch the top edge and the rounded ends. Clip the curves every 1 cm.
+2. Turn the stand through and press.
+3. Sew the **under** stand to the neckline: right side of the stand to the wrong side of the shirt. Match the notches: centre back,
+   shoulders and centre front.
+4. Turn under 1 cm on the outer stand, pin it so that it covers the seam, and topstitch 2 mm from the edge
+   all round the stand.
+=== Kołnierz między warstwami stójki
+--- Collar between the two stand layers
+=== Stójka do dekoltu – środki dopasowane
+--- Stand to neckline – centres matched
+=== Rozporek rękawa
+--- Sleeve opening
+=== Rozporek szyje się **na płasko, zanim rękaw trafi do podkroju** – potem trudno się do niego dostać.
+
+1. Przeszyj wąskie „V” wokół linii rozporka: 5 mm od niej przy dole, zbiegając do zera na czubku. Rozetnij do czubka.
+2. Rozłóż rozcięcie w linię prostą i przyłóż lamówkę prawą stroną do **lewej** strony rękawa. Zszyj na 5 mm,
+   na czubku łapiąc tylko 1–2 nitki rękawa.
+3. Podwiń drugi brzeg lamówki 7 mm, przełóż na prawą stronę, zakryj szew i przestebnuj 1 mm od brzegu.
+4. Złóż rękaw przy rozcięciu i przeszyj czubek lamówki skośnie – nie będzie się wywijać na wierzch.
+5. Lamówkę od strony przodu rękawa podwiń do środka, tylną zostaw wystawioną pod guzik.
+--- The sleeve opening is sewn **flat, before the sleeve goes into the armhole** – it is hard to reach later.
+
+1. Stitch a narrow “V” round the slit line: 5 mm from it at the hem, tapering to nothing at the tip. Cut up to the tip.
+2. Spread the slit into a straight line and lay the binding right side to the **wrong** side of the sleeve. Stitch 5 mm in,
+   catching only 1–2 threads of the sleeve at the tip.
+3. Turn under 7 mm on the other edge of the binding, take it to the right side, cover the seam and topstitch 1 mm from the edge.
+4. Fold the sleeve at the slit and stitch diagonally across the top of the binding – it will not flip out.
+5. Turn the binding on the front side of the sleeve inside; leave the back one showing, to take the button.
+=== Rękaw z linią rozporka i lamówka
+--- Sleeve with slit line, and binding
+=== Lamówka obejmuje brzeg rozcięcia
+--- Binding enclosing the edge of the slit
+=== Rękawy szwem zakładkowym
+--- Sleeves with a flat-felled seam
+=== 1. Rękaw przypnij do podkroju **lewymi stronami** do siebie – szew zakładkowy wychodzi na prawą stronę.
+2. Zszyj na 1 cm. Przytnij naddatek rękawa do 4 mm.
+3. Szerszy naddatek korpusu zawiń wokół węższego i zaprasuj w stronę korpusu.
+4. Przestebnuj 2 mm od zawiniętego brzegu. Od prawej strony widać dwa równoległe szwy.
+--- 1. Pin the sleeve to the armhole **wrong sides** together – a flat-felled seam finishes on the right side.
+2. Stitch at 1 cm. Trim the sleeve allowance to 4 mm.
+3. Wrap the wider body allowance round the narrow one and press towards the body.
+4. Topstitch 2 mm from the folded edge. Two parallel rows of stitching show on the right side.
+=== Rękaw do podkroju pachy
+--- Sleeve to armhole
+=== Szew zakładkowy
+--- Flat-felled seam
+=== Boki szwem francuskim
+--- Side seams as French seams
+=== 1. Złóż koszulę **lewymi stronami** do siebie. Zszyj bok i rękaw jednym szwem 5 mm od brzegu.
+2. Przytnij naddatki do 3 mm, wywróć na lewą stronę i zaprasuj dokładnie na szwie.
+3. Zszyj drugi raz 6 mm od brzegu – surowe brzegi są zamknięte w środku.
+4. Zaprasuj szew w stronę tyłu.
+--- 1. Put the shirt **wrong sides** together. Sew side and underarm in one seam, 5 mm from the edge.
+2. Trim the allowances to 3 mm, turn inside out and press right on the seam.
+3. Stitch again 6 mm from the edge – the raw edges are enclosed.
+4. Press the seam towards the back.
+=== Boki – szyte najpierw lewymi stronami
+--- Sides – first sewn wrong sides together
+=== Szew francuski
+--- French seam
+=== Mankiety
+--- Cuffs
+=== 1. Mankiet z flizeliną złóż wzdłuż linii złamania prawymi stronami do siebie i zszyj krótkie boki.
+2. Przytnij rogi, wywróć, zaprasuj. Wolny brzeg wierzchniej części podwiń na 1 cm.
+3. Na dole rękawa ułóż **dwie zakładki** w stronę rozporka, aż dół będzie tak długi jak mankiet. Sfastryguj je.
+4. Spodnią część mankietu przyszyj do **lewej** strony dołu rękawa.
+5. Wierzchnią część przełóż na prawą stronę, zakryj szew i przestebnuj dookoła 2 mm od brzegu.
+--- 1. Fold the interfaced cuff along the fold line, right sides together, and stitch the short ends.
+2. Clip the corners, turn through and press. Turn under 1 cm on the free edge of the outer half.
+3. Make **two pleats** at the sleeve hem, folded towards the opening, until the hem is as long as the cuff. Baste them.
+4. Sew the inner half of the cuff to the **wrong** side of the sleeve hem.
+5. Take the outer half to the right side, cover the seam and topstitch all round, 2 mm from the edge.
+=== Mankiet do dołu rękawa
+--- Cuff to sleeve hem
+=== Mankiet złożony, zakrywa szew
+--- Folded cuff covering the seam
+=== Dół, dziurki i guziki
+--- Hem, buttonholes and buttons
+=== 1. Podłóż dół koszuli wąskim podwinięciem **2 × 6 mm**; na zaokrągleniach zaprasuj ostrożnie parą.
+2. Na lewej listwie zaznacz 7 pionowych dziurek co 9–10 cm. Wykonaj je programem maszyny
+   i rozetnij przecinakiem od końców do środka.
+3. W stójce (lewa strona przodu) zrób jedną **poziomą** dziurkę na linii środka przodu, 1,75 cm od końca.
+4. W każdym mankiecie zrób po jednej poziomej dziurce 1,5 cm od końca, po stronie bliżej rozporka od strony przodu.
+5. Przyszyj guziki: 7 na prawej listwie, 1 na prawym końcu stójki i po 1 na drugim końcu każdego mankietu.
+   Miejsce zaznacz przez gotową dziurkę.
+6. Zaprasuj gotową koszulę: najpierw kołnierz i mankiety, potem rękawy, na końcu korpus.
+--- 1. Hem the shirt with a narrow **2 × 6 mm** double turn; press carefully with steam round the curves.
+2. Mark 7 vertical buttonholes on the left placket, 9–10 cm apart. Stitch them with the machine's buttonhole programme
+   and cut them open with a buttonhole cutter from the ends towards the middle.
+3. Make one **horizontal** buttonhole in the stand (left front side) on the centre front line, 1.75 cm from the end.
+4. Make one horizontal buttonhole in each cuff, 1.5 cm from the end, on the end towards the front of the sleeve opening.
+5. Sew on the buttons: 7 on the right placket, 1 at the right end of the stand and 1 at the other end of each cuff.
+   Mark each position through the finished buttonhole.
+6. Press the finished shirt: collar and cuffs first, then the sleeves, and the body last.
+=== Wąskie podwinięcie dołu 2 × 6 mm
+--- Narrow 2 × 6 mm hem
+=== do dziurek
+--- buttonhole
+=== Długość dziurki = średnica guzika + 2 mm
+--- Buttonhole length = button diameter + 2 mm
+=== Koszulka polo
+--- Polo shirt
+=== Polo z dzianiny pique z dzianym kołnierzem, krytą listwą na trzy guziki i wyhaftowanym logo.
+--- A pique polo with a knitted collar, a concealed three-button placket and an embroidered logo.
+=== # Koszulka polo
+
+Sportowa koszulka z dzianiny **pique**, z kołnierzem z gotowego ściągacza i krótką listwą na trzy guziki.
+Na lewej piersi wyhaftowane jest małe logo – możesz je zmienić w zakładce *Wykrój* narzędziem **Haft**.
+
+## Materiały
+- dzianina pique 200 g/m²,
+- gotowy kołnierz dziany lub ściągacz 10 × 50 cm,
+- 3 guziki 11 mm, flizelina do listwy.
+--- # Polo shirt
+
+A sporty top in **pique** knit, with a ready-made rib collar and a short three-button placket.
+A small logo is embroidered on the left chest – you can change it on the *Pattern* tab with the **Embroidery** tool.
+
+## Materials
+- pique knit, 200 g/m²,
+- a ready-made knitted collar or ribbing, 10 × 50 cm,
+- three 11 mm buttons, interfacing for the placket.
+=== Długość
+--- Length
+=== Połowa szer. dekoltu
+--- Half the neck width
+=== Dół rękawa
+--- Sleeve hem
+=== rozcięcie listwy
+--- placket opening
+=== szew listwy
+--- placket seam
+=== Kołnierz dziany
+--- Knitted collar
+=== Listwa
+--- Placket
+=== Złożona wzdłuż ma 3 cm szerokości, tyle co okienko w przodzie.
+--- Folded lengthways it is 3 cm wide, the same as the window in the front.
+=== Pique granatowe
+--- Navy pique
+=== Ściągacz biały
+--- White ribbing
+=== Logo
+--- Logo
+=== Napis: SC
+--- Lettering: SC
+=== Boki z rozporkami
+--- Side seams with vents
+=== Krojenie i flizelina
+--- Cutting and interfacing
+=== 1. Pique ma wyraźny prążek – ułóż wszystkie elementy tak, żeby **nitka prosta biegła wzdłuż prążka**.
+2. Złóż oba brzegi dzianiny do środka, prawą stroną do wewnątrz, tak żeby się spotkały – powstaną **dwa złożenia**.
+   Do jednego przyłóż przód, do drugiego tył. Rękawy odrysuj na rozłożonej reszcie, jeden w lustrzanym odbiciu.
+   Kołnierz dziany jest gotowym elementem – przytnij go na długość.
+3. Na listwy naprasuj flizelinę do dzianin (elastyczną), także na linię rozcięcia przodu (pasek 4 cm).
+4. Zaznacz kredą linię rozcięcia listwy na przodzie – **jeszcze nie tnij**.
+--- 1. Pique has a clear rib – place every piece so that the **grain line runs along the rib**.
+2. Fold both edges of the knit in to the middle, right sides inside, so that they meet – this makes **two folds**.
+   Place the front on one and the back on the other. Draw round the sleeve on the opened-out remainder, once mirrored.
+   The knitted collar is ready made – just cut it to length.
+3. Fuse stretch interfacing to the plackets, and also along the placket opening line on the front (a 4 cm strip).
+4. Chalk the placket opening line on the front – **do not cut yet**.
+=== Układ na pique z dwoma złożeniami
+--- Layout on pique with two folds
+=== Listwy z flizeliną
+--- Interfaced plackets
+=== Listwa polo
+--- Polo placket
+=== 1. Obie listwy złóż wzdłuż na pół, lewą stroną do środka, i zaprasuj. Jeden długi brzeg podwiń na 1 cm.
+2. Narysuj na przodzie linie szwów listwy: po obu stronach rozcięcia, **1,5 cm od niego**, długości 14 cm.
+3. Przyłóż listwy prawą stroną do prawej strony przodu, surowy brzeg 0,5 cm od linii rozcięcia, i przyszyj na 1 cm,
+   dokładnie po narysowanych liniach. Oba szwy kończą się **na tej samej wysokości**.
+4. Rozetnij przód wzdłuż linii, 1 cm przed końcem szwów skręć nożyczkami do ich ostatnich ściegów (litera Y).
+   Powstaje okienko szerokie na 3 cm, czyli na jedną listwę.
+5. Odwróć listwy w stronę okienka, zakryj szwy podwiniętym brzegiem i przestebnuj 2 mm od krawędzi.
+6. Lewą listwę połóż na prawej – obie wypełniają teraz całe okienko. Wsuń ich dolne końce i trójkąt z nacięcia
+   pod przód i przeszyj w prostokąt z krzyżykiem.
+--- 1. Fold both placket strips in half lengthways, wrong sides together, and press. Turn under 1 cm on one long edge.
+2. Draw the placket seam lines on the front: on each side of the opening, **1.5 cm from it**, 14 cm long.
+3. Lay the plackets right side to the right side of the front, raw edge 0.5 cm from the cutting line, and sew at 1 cm,
+   exactly on the drawn lines. Both seams end **at the same height**.
+4. Cut the front along the line; 1 cm before the ends of the seams, snip out to their last stitches (a Y shape).
+   This makes a window 3 cm wide, the width of one placket.
+5. Turn the plackets into the window, cover the seams with the turned-under edge and topstitch 2 mm from the edge.
+6. Lay the left placket over the right – together they now fill the window. Push their lower ends and the triangle from the snips
+   behind the front and stitch a box with a cross.
+=== Listwa przyłożona do linii rozcięcia
+--- Placket laid along the cutting line
+=== Listwa złożona, zakrywa szew
+--- Folded placket covering the seam
+=== Haft logo
+--- Embroider the logo
+=== Logo wyhaftuj **przed zszyciem boków**, na płasko. Pod pique podłóż flizelinę zrywalną, na wierzch
+rozpuszczalną folię – ścieg nie zapadnie się w prążek. Haftuj ściegiem satynowym gęstość 0,4 mm.
+--- Embroider the logo **before sewing the sides**, with the front flat. Put tear-away stabiliser under the pique and
+water-soluble film on top, so the stitches do not sink into the rib. Use satin stitch at 0.4 mm density.
+=== Ramiona i kołnierz
+--- Shoulders and collar
+=== 1. Zszyj ramiona prawymi stronami owerlokiem, wszywając taśmę stabilizującą.
+2. Przypnij kołnierz do dekoltu od prawej strony – środek kołnierza na środku tyłu, końce **w połowie
+   szerokości listew**, czyli na linii środka przodu. Zszyj.
+3. Szew na tyle zakryj tasiemką karkową (odcinek od ramienia do ramienia) i przestebnuj obie jej krawędzie.
+--- 1. Overlock the shoulders right sides together, catching in stabilising tape.
+2. Pin the collar to the right side of the neckline – centre of the collar at centre back, ends **halfway across the
+   plackets**, that is on the centre front line. Sew.
+3. Cover the seam at the back with back neck tape (from shoulder to shoulder) and topstitch both its edges.
+=== Ramiona prawymi stronami
+--- Shoulders right sides together
+=== Kołnierz dziany do dekoltu
+--- Knitted collar to neckline
+=== Rękawy i boki z rozporkami
+--- Sleeves, and sides with vents
+=== 1. Wszyj rękawy na płasko – środek główki do szwu ramienia.
+2. Zszyj szwy rękawów i boki jednym szwem, ale **zatrzymaj się 6 cm nad dołem przodu** (rozporek).
+3. Tył jest dłuższy o 3 cm – sprawdź, czy rozporki zaczynają się na tej samej wysokości.
+4. Naddatki rozporków podwiń na 1 cm i przestebnuj w kształt litery U. Górę rozporka zabezpiecz ryglem.
+--- 1. Set in the sleeves flat – top of the cap to the shoulder seam.
+2. Sew underarms and sides in one seam, but **stop 6 cm above the front hem** (vent).
+3. The back is 3 cm longer – check that both vents start at the same height.
+4. Turn the vent allowances under by 1 cm and stitch in a U shape. Secure the top of the vent with a bar tack.
+=== Główka rękawa do podkroju
+--- Sleeve cap to armhole
+=== Boki – szew kończy się nad rozporkiem
+--- Sides – the seam stops above the vent
+=== Rygiel na końcu rozporka
+--- Bar tack at the end of the vent
+=== Podłożenie, dziurki i guziki
+--- Hem, buttonholes and buttons
+=== 1. Podwiń dół przodu i tyłu na 2,5 cm, rękawy na 2 cm. Przeszyj podwójną igłą.
+2. Na lewej (górnej) listwie wykonaj **trzy pionowe dziurki** co 5 cm, pierwszą 1,5 cm pod kołnierzem.
+3. Przyszyj guziki na spodniej listwie.
+--- 1. Turn up the front and back hem by 2.5 cm and the sleeves by 2 cm. Stitch with a twin needle.
+2. On the left (upper) placket make **three vertical buttonholes** 5 cm apart, the first 1.5 cm below the collar.
+3. Sew the buttons on the under placket.
+=== Podwinięcie z dwuigłą
+--- Hem stitched with a twin needle
+=== Bluza z kapturem
+--- Hoodie
+=== Bluzy
+--- Sweatshirts
+=== Ciepła bluza z dresówki z kapturem, kieszenią kangurką, ściągaczami i haftem na piersi.
+--- A warm sweatshirt-fleece hoodie with a kangaroo pocket, ribbed bands and embroidery on the chest.
+=== # Bluza z kapturem (hoodie)
+
+Wygodna bluza z **dresówki pętelkowej lub drapanej**, z dwuczęściowym kapturem ze sznurkiem,
+kieszenią kangurką i ściągaczami przy rękawach i dole. Na piersi haftowany napis.
+
+## Materiały
+- dresówka 280–320 g/m²,
+- ściągacz 1 × 1,
+- sznurek 140 cm, 2 przelotki metalowe.
+
+## Wskazówki
+Dresówka ma ograniczoną rozciągliwość, dlatego luz jest większy niż w T-shircie (`ease = 6`).
+--- # Hoodie
+
+A comfortable hoodie in **loopback or brushed sweatshirt fleece**, with a two-piece drawstring hood,
+a kangaroo pocket and ribbing at the cuffs and hem. Lettering is embroidered on the chest.
+
+## Materials
+- sweatshirt fleece, 280–320 g/m²,
+- 1 × 1 ribbing,
+- 140 cm cord, 2 metal eyelets.
+
+## Tips
+Sweatshirt fleece stretches only a little, so the ease is greater than in a T-shirt (`ease = 6`).
+=== Luz
+--- Ease
+=== Ćwiartka obwodu
+--- Quarter width
+=== Długość bez ściągacza
+--- Length without the ribbed band
+=== Dekolt
+--- Neckline
+=== Pacha
+--- Armhole
+=== Wysokość kaptura
+--- Hood height
+=== Głębokość kaptura: dół równy połowie dekoltu
+--- Hood depth: the lower edge equals half the neckline
+=== Kaptur
+--- Hood
+=== tunel
+--- casing
+=== szew środkowy
+--- centre seam
+=== Kieszeń kangurka
+--- Kangaroo pocket
+=== Skośne wejścia mają ponad 15 cm, żeby zmieściła się dłoń.
+--- The slanted openings are longer than 15 cm, so that a hand fits in.
+=== wejście
+--- opening
+=== Ściągacz dołu
+--- Hem band
+=== Dresówka szara melanż
+--- Grey marl sweatshirt fleece
+=== Sznurek
+--- Cord
+=== Przelotki
+--- Eyelets
+=== Napis: TATRY
+--- Lettering: TATRY
+=== Góry
+--- Mountains
+=== Szew środkowy kaptura
+--- Hood centre seam
+=== Kaptur do dekoltu
+--- Hood to neckline
+=== Rękawy – przód
+--- Sleeves – front
+=== Rękawy – tył
+--- Sleeves – back
+=== Mankiet w obwód
+--- Cuff into a ring
+=== Ściągacz dołu w obwód
+--- Hem band into a ring
+=== Krojenie
+--- Cutting
+=== 1. Dresówka pętelkowa ma prawą stronę gładką, lewą – pętelki lub meszek. Do krojenia rozłóż ją **prawą stroną do góry**.
+2. Krój **w jednej warstwie**: dresówka jest gruba, a tak potrzeba jej najmniej. Przód i tył odrysuj w całości – najpierw
+   jedną połowę, potem odwróć wykrój wzdłuż linii środka i dorysuj drugą. Rękawy i kaptur odrysuj po dwa razy, drugi raz
+   w lustrzanym odbiciu.
+3. Ściągacz (rib) tnij tak, by **rozciągliwość biegła wzdłuż** mankietów i pasa.
+4. Zaznacz nacięcia: szczyt główki, znaki na pachach i główce (jedno to przód, dwa to tył), środek przodu i tyłu,
+   położenie kieszeni (kredą od prawej strony).
+--- 1. Loopback fleece has a smooth right side and loops or a brushed nap on the wrong side. Spread it **right side up** for cutting.
+2. Cut **in a single layer**: the fleece is thick, and this takes the least fabric. Draw the front and back in full – first
+   one half, then flip the pattern along the centre line and draw the other. Draw the sleeves and hood pieces twice each, the second
+   time mirrored.
+3. Cut the ribbing so that the **stretch runs along** the cuffs and hem band.
+4. Mark the notches: top of the sleeve cap, marks on the armholes and cap (one is the front, two the back), centre front and back,
+   and the pocket position (in chalk on the right side).
+=== Układ na dresówce w jednej warstwie
+--- Layout on sweatshirt fleece in a single layer
+=== Ściągacz – mankiety i pas
+--- Ribbing – cuffs and hem band
+=== Dresówka jest gruba – zwiększ długość ściegu i użyj mocniejszej igły. Szwy konstrukcyjne owerlokiem,
+stebnowania podwójną igłą lub coverlockiem.
+--- Sweatshirt fleece is thick – lengthen the stitch and use a stronger needle. Overlock the construction seams
+and topstitch with a twin needle or a coverstitch machine.
+=== 90/14 stretch
+--- 90/14 stretch
+=== Transport różnicowy 1,5 – brzegi nie falują
+--- Differential feed 1.5 – the edges do not wave
+=== coverlock
+--- coverstitch
+=== Stebnowania kieszeni i kaptura
+--- Topstitching the pocket and hood
+=== 1. Skośne wejścia kieszeni podwiń na 2 cm do lewej strony i przestebnuj podwójną igłą 1,5 cm od brzegu.
+2. Górę i boki zaprasuj na 1 cm do lewej strony.
+3. Przypnij kieszeń na przodzie wg oznaczenia – środek kieszeni na środku przodu.
+4. Przyszyj górę i boki **2 mm od brzegu**, dół zostaw otwarty – wejdzie w szew ściągacza.
+5. Końce wejść zabezpiecz ryglem lub kilkoma ściegami wstecz.
+--- 1. Turn the slanted pocket openings 2 cm to the wrong side and twin-needle 1.5 cm from the edge.
+2. Press the top and sides 1 cm to the wrong side.
+3. Pin the pocket to the front at the marks – centre of the pocket on centre front.
+4. Sew the top and sides **2 mm from the edge**, leaving the bottom open – it goes into the hem band seam.
+5. Secure the ends of the openings with a bar tack or a few backstitches.
+=== Wejścia kieszeni i przyszycie do przodu
+--- Pocket openings and attaching to the front
+=== Haft na przodzie
+--- Embroidery on the front
+=== 1. Wyhaftuj napis i linię gór **na płasko, przed zszyciem bluzy**.
+2. Pod haft podłóż flizelinę zrywalną, napnij przód w tamborku bez rozciągania pętelek.
+3. Po haftowaniu oderwij flizelinę i zaprasuj haft od lewej strony przez ręcznik.
+--- 1. Embroider the lettering and the mountain line **flat, before making up the hoodie**.
+2. Put tear-away stabiliser under the embroidery and hoop the front without stretching the loops.
+3. When finished, tear away the stabiliser and press the embroidery from the wrong side over a towel.
+=== Ramiona, rękawy, boki
+--- Shoulders, sleeves, sides
+=== 1. Zszyj ramiona prawymi stronami (owerlok), zaprasuj naddatki do tyłu.
+2. Wszyj rękawy na płasko – środek główki do szwu ramienia.
+3. Zszyj boki z rękawami jednym ciągłym szwem od mankietu do dołu – szwy pod pachą muszą się spotkać.
+--- 1. Overlock the shoulders right sides together and press the allowances to the back.
+2. Set in the sleeves flat – top of the cap to the shoulder seam.
+3. Sew sides and underarms in one continuous seam from cuff to hem – the underarm seams must meet.
+=== Rękaw do podkroju
+--- Sleeve to armhole
+=== Boki – przód na tyle
+--- Sides – front on back
+=== 1. Złóż obie części kaptura prawymi stronami do siebie i zszyj szew środkowy.
+2. Rozprasuj naddatki, przestebnuj po obu stronach szwu podwójną igłą.
+3. Zaprasuj brzeg przodu kaptura 4 cm do lewej strony i rozłóż – to linia zagięcia tunelu.
+4. Wybij **przelotki** w wierzchniej części tunelu: 1,5 cm za linią zagięcia (5,5 cm od surowego brzegu) i 4 cm
+   nad dolnym brzegiem kaptura. Od lewej strony podklej je wcześniej flizeliną.
+5. Podwiń brzeg 1 cm, potem złóż po zaprasowanej linii (tunel) i przestebnuj. Przelotki zostają na wierzchu.
+6. Ramiona bluzy są już zszyte, więc dekolt tworzy pełny obwód. Przypnij kaptur do dekoltu prawymi stronami – szew środkowy kaptura na środku tyłu,
+   krawędzie przodu kaptura zachodzą na siebie 1 cm na środku przodu. Zszyj owerlokiem.
+7. Przeciągnij sznurek przez przelotki i tunel agrafką.
+--- 1. Put the two hood pieces right sides together and sew the centre seam.
+2. Press the seam open and twin-needle on both sides of it.
+3. Press the front edge of the hood 4 cm to the wrong side and open it out again – this is the fold line of the casing.
+4. Set the **eyelets** in the outer layer of the casing: 1.5 cm beyond the fold line (5.5 cm from the raw edge) and 4 cm
+   above the lower edge of the hood. Back them with interfacing on the wrong side first.
+5. Turn under 1 cm on the edge, then fold on the pressed line (the casing) and stitch. The eyelets stay on the outside.
+6. The shoulders are already sewn, so the neckline is a full circle. Pin the hood to the neckline right sides together – hood centre seam at centre back,
+   the front edges of the hood overlapping by 1 cm at centre front. Overlock.
+7. Thread the cord through the eyelets and casing with a safety pin.
+=== Dwie części kaptura – szew środkowy
+--- Two hood pieces – centre seam
+=== Tunel na sznurek
+--- Drawstring casing
+=== Ściągacze – mankiety i pas
+--- Ribbed bands – cuffs and hem
+=== 1. Zszyj mankiety i ściągacz dołu w obwód (krótkie boki prawymi stronami), rozprasuj naddatki.
+2. Złóż wzdłuż na pół lewymi stronami do siebie – surowe brzegi razem.
+3. Nacięcia dzielą ściągacz dołu na ćwiartki, a mankiet na połowy. Podziel tak samo dół bluzy i rękaw, zaznacz szpilkami.
+4. Przypnij ściągacz do **prawej strony** bluzy, szew ściągacza przy szwie bocznym.
+5. Szyj owerlokiem od strony ściągacza, **naciągając go** do długości otworu.
+   Pamiętaj, żeby złapać dół kieszeni kangurka.
+--- 1. Sew the cuffs and hem band into rings (short ends right sides together) and press the seams open.
+2. Fold them in half lengthways, wrong sides together – raw edges level.
+3. The notches divide the hem band into quarters and the cuff into halves. Divide the hem and sleeve ends the same way and mark with pins.
+4. Pin the band to the **right side** of the hoodie, with the band seam at a side seam.
+5. Overlock with the band uppermost, **stretching it** to the length of the opening.
+   Remember to catch in the bottom of the kangaroo pocket.
+=== Ściągacz dołu złożony na pół, do dołu bluzy
+--- Folded hem band to the bottom of the hoodie
+=== Ściągacz – przekrój
+--- Ribbed band – cross-section
+=== Kurtka bomberka
+--- Bomber jacket
+=== Kurtki
+--- Jackets
+=== Bomberka z satyny z prążkowanymi ściągaczami, zamkiem błyskawicznym i naszywką na rękawie.
+--- A satin bomber jacket with striped ribbed bands, a zip and a patch on the sleeve.
+=== # Kurtka bomberka
+
+Klasyczna kurtka lotnicza z **satyny poliestrowej** na podszewce, z kontrastowymi ściągaczami
+w paski, zamkiem rozdzielczym i naszywką na lewym rękawie.
+
+## Materiały
+- satyna / nylon i podszewka,
+- ściągacz w paski,
+- zamek rozdzielczy metalowy 65 cm (skróć go u góry do długości przodu), zamek 12 cm do kieszonki, naszywka termo.
+--- # Bomber jacket
+
+A classic flight jacket in lined **polyester satin**, with contrasting striped ribbing,
+an open-ended zip and a patch on the left sleeve.
+
+## Materials
+- satin or nylon, plus lining,
+- striped ribbing,
+- a 65 cm open-ended metal zip (shorten it at the top to the length of the front), a 12 cm zip for the small pocket, an iron-on patch.
+=== środek przodu
+--- centre front
+=== Podszewka przodu
+--- Front lining
+=== Podszewka tyłu
+--- Back lining
+=== Podszewka rękawa
+--- Sleeve lining
+=== Satyna oliwkowa
+--- Olive satin
+=== Ściągacz w paski
+--- Striped ribbing
+=== Podszewka pomarańczowa
+--- Orange lining
+=== Zamek rozdzielczy
+--- Open-ended zip
+=== Naszywka
+--- Patch
+=== PL
+--- PL
+=== Kieszonka na rękawie
+--- Sleeve pocket
+=== 1. Satyna jest śliska – tnij na pojedynczej warstwie lub na tkaninie podklejonej papierem.
+   Używaj ciężarków zamiast szpilek (szpilki zostawiają ślady).
+2. Podszewkę (przód, tył i rękaw) tnij z osobnych elementów wykroju, ściągacze w poprzek z pasiastej dzianiny –
+   **paski poziomo**.
+3. Zaznacz nacięcia kredą krawiecką lub mydłem – na satynie nie używaj długopisu.
+--- 1. Satin is slippery – cut it in a single layer, or with paper underneath.
+   Use pattern weights instead of pins (pins leave marks).
+2. Cut the lining (front, back and sleeve) from its own pattern pieces, and the bands across the striped knit –
+   with the **stripes horizontal**.
+3. Mark the notches with tailor's chalk or a sliver of soap – never use a ballpoint pen on satin.
+=== Układ na satynie
+--- Layout on satin
+=== Podszewka
+--- Lining
+=== Satyna marszczy się przy zbyt długim ściegu i napiętej nici. Do szycia ściągaczy użyj owerloka
+albo wąskiego zygzaka, żeby szew mógł się rozciągnąć.
+--- Satin puckers if the stitch is too long and the thread too tight. Sew the ribbing on with an overlocker
+or a narrow zigzag, so that the seam can stretch.
+=== 70/10 microtex
+--- 70/10 microtex
+=== Nacisk stopki zmniejszony; nić poliestrowa
+--- Reduced presser foot pressure; polyester thread
+=== Szwy ze ściągaczem
+--- Seams with ribbing
+=== Kieszonka na rękawie i naszywka
+--- Sleeve pocket and patch
+=== 1. Na lewym rękawie zaznacz prostokąt kieszonki 14 × 1 cm, od lewej strony podklej flizeliną.
+2. Przyłóż zamek 12 cm i podszewkę kieszonki, przeszyj prostokąt, rozetnij środek z jaskółkami na końcach.
+3. Przełóż podszewkę na lewą stronę, przestebnuj ramkę zamka 2 mm od brzegu, zszyj worek kieszonki.
+4. Naszywkę przyprasuj i obszyj ściegiem prostym 1 mm od brzegu.
+Robi się to **na płasko, przed zszyciem rękawa**.
+--- 1. Mark a 14 × 1 cm pocket rectangle on the left sleeve and back it with interfacing on the wrong side.
+2. Lay on the 12 cm zip and the pocket lining, stitch round the rectangle and cut the middle, snipping into the corners.
+3. Pull the lining through to the wrong side, topstitch the zip window 2 mm from the edge and sew up the pocket bag.
+4. Iron on the patch and straight stitch 1 mm from its edge.
+This is done **flat, before the sleeve seam is sewn**.
+=== Korpus kurtki
+--- The body of the jacket
+=== 1. Zszyj ramiona przodów z tyłem prawymi stronami, rozprasuj naddatki.
+2. Wszyj rękawy (główka do podkroju, środek główki do szwu ramienia).
+3. Przestebnuj szwy rękawów **6 mm** od szwu na korpusie, naddatki do korpusu.
+4. Zszyj boki z rękawami jednym szwem.
+--- 1. Sew the front shoulders to the back, right sides together, and press the seams open.
+2. Set in the sleeves (cap to armhole, top of the cap to the shoulder seam).
+3. Topstitch **6 mm** from the armhole seams on the body, allowances towards the body.
+4. Sew sides and underarms in one seam.
+=== Szew przestebnowany 6 mm
+--- Seam topstitched at 6 mm
+=== Ściągacze i kołnierz
+--- Ribbed bands and collar
+=== 1. Złóż ściągacze na pół wzdłuż (lewymi stronami do siebie) i sfastryguj surowe brzegi.
+2. Przyszyj na 0,8 cm kołnierz do dekoltu i ściągacz do dołu, **naciągając je równomiernie** – końce kończą się
+   1,5 cm przed krawędzią przodu (miejsce na zamek).
+3. Mankiety zszyj w obwód, złóż na pół i wszyj w rękawy, szew mankietu przy szwie rękawa.
+--- 1. Fold the bands in half lengthways (wrong sides together) and baste the raw edges.
+2. With a 0.8 cm seam, sew the collar to the neckline and the band to the hem, **stretching them evenly** – they stop
+   1.5 cm short of the front edge (room for the zip).
+3. Sew the cuffs into rings, fold in half and sew to the sleeves, cuff seam at the underarm seam.
+=== Ściągacz dołu złożony na pół
+--- Folded hem band
+=== Zamek i podszewka
+--- Zip and lining
+=== 1. Przypnij zamek rozdzielczy do krawędzi przodów, prawą stroną zamka do prawej strony kurtki, ząbki do środka.
+   Przyszyj stopką do zamków.
+2. Zszyj podszewkę jak kurtkę (ramiona, rękawy, boki), w jednym rękawie zostaw **otwór 15 cm**.
+3. Połóż podszewkę na kurtce prawymi stronami do siebie i zszyj wzdłuż zamka, kołnierza i ściągacza dołu.
+4. Wywróć całą kurtkę przez otwór w rękawie podszewki, połącz mankiety z podszewką rękawów.
+5. Zaszyj otwór ściegiem krytym, zaprasuj przez tkaninę.
+--- 1. Pin the open-ended zip to the front edges, right side of the zip to the right side of the jacket, teeth inwards.
+   Sew with a zip foot.
+2. Make up the lining like the jacket (shoulders, sleeves, sides), leaving a **15 cm gap** in one sleeve.
+3. Lay the lining on the jacket right sides together and stitch along the zip, collar and hem band.
+4. Turn the whole jacket through the gap in the lining sleeve and join the cuffs to the lining sleeves.
+5. Close the gap with a slip stitch and press through a cloth.
+=== Przód kurtki i podszewka – prawymi stronami do siebie
+--- Jacket front and lining – right sides together
+=== Krawędź z zamkiem – kurtka i podszewka
+--- Zip edge – jacket and lining
+=== Koszula flanelowa w kratę
+--- Checked flannel shirt
+=== Ciepła koszula wierzchnia z flaneli w kratę z dwiema kieszeniami z patkami.
+--- A warm checked flannel overshirt with two flap pockets.
+=== # Koszula flanelowa (overshirt)
+
+Luźniejsza koszula wierzchnia z grubej **flaneli w kratę**, noszona także jako lekka kurtka.
+Dwie kieszenie z patkami, guziki z rogu, karczek i rękaw z mankietem.
+
+## Dopasowanie kraty
+Przy krojeniu dopasuj kratę na środku przodu, na kieszeniach i na bokach. Kup o **20% materiału więcej**.
+Tabela poniżej podaje długość bez tej rezerwy. Karczek i kieszenie można wykroić po skosie – efekt ukośnej kraty jest bardzo dekoracyjny.
+--- # Flannel overshirt
+
+A roomier overshirt in thick **checked flannel**, which can also be worn as a light jacket.
+Two flap pockets, horn buttons, a yoke and cuffed sleeves.
+
+## Matching the check
+When cutting, match the check at the centre front, on the pockets and at the sides. Buy **20% more fabric**.
+The table below gives the length without that reserve. The yoke and pockets can be cut on the bias – a diagonal check looks very decorative.
+=== krawędź przodu
+--- front edge
+=== Odszycie przodu
+--- Front facing
+=== Podklej flizeliną na całości. Wewnętrzny brzeg obrzuć.
+--- Interface all over. Neaten the inner edge.
+=== brzeg wewnętrzny
+--- inner edge
+=== Patka
+--- Flap
+=== Flanela w kratę
+--- Checked flannel
+=== Guziki z rogu
+--- Horn buttons
+=== Guzik patki
+--- Flap button
+=== Kołnierz do dekoltu
+--- Collar to neckline
+=== Krojenie z dopasowaniem kraty
+--- Cutting and matching the check
+=== 1. Flanelę w kratę tnij **w jednej warstwie** – tylko wtedy masz pewność, że krata zgadza się na obu przodach.
+2. Wybierz dominujący pasek kraty i ustaw go na tej samej wysokości na przodach, tyle i rękawach
+   (najlepiej na linii pach).
+3. Karczek i kieszenie możesz wyciąć **ze skosu** – to klasyczny akcent flaneli i nie trzeba dopasowywać kraty.
+4. Środek przodu (linia guzików) ustaw dokładnie na środku pionowego paska.
+5. Odszycia przodu tnij wzdłuż nitki, podklej je flizeliną i obrzuć ich wewnętrzny brzeg. Krata odszycia nie musi pasować.
+--- 1. Cut checked flannel **in a single layer** – only then can you be sure the check agrees on both fronts.
+2. Choose the dominant line of the check and set it at the same height on the fronts, back and sleeves
+   (best at the underarm line).
+3. You can cut the yoke and pockets **on the bias** – a classic flannel detail, with no check to match.
+4. Put the centre front (button line) exactly in the middle of a vertical stripe.
+5. Cut the front facings on the straight grain, interface them and neaten their inner edge. The check on a facing need not match.
+=== Układ elementów – dominujący pasek kraty na linii pach
+--- Layout – dominant line of the check at the underarm
+=== Kieszenie z patkami
+--- Flap pockets
+=== 1. Górę kieszeni podwiń 1 + 2,5 cm i przestebnuj. Pozostałe brzegi (z czubkiem) zaprasuj na 1 cm.
+2. Przypnij kieszeń na przodzie tak, żeby **krata kieszeni zgadzała się z kratą przodu**. Przyszyj 2 mm od brzegu.
+3. Patki zszyj prawymi stronami (spód + wierzch) wzdłuż boków i czubka, przytnij, wywróć, przestebnuj 6 mm.
+4. Wykonaj dziurkę w patce, przyszyj patkę **1,5 cm nad kieszenią** do góry nogami, przytnij naddatek,
+   odwiń w dół i przestebnuj 6 mm – surowy brzeg schowa się pod spodem.
+--- 1. Turn down the top of the pocket by 1 + 2.5 cm and stitch. Press the other edges (with the point) 1 cm under.
+2. Pin the pocket to the front so that **the check on the pocket matches the front**. Sew 2 mm from the edge.
+3. Sew the flaps right sides together (under and upper) along the sides and point, trim, turn and topstitch at 6 mm.
+4. Work a buttonhole in the flap, sew the flap **1.5 cm above the pocket** upside down, trim the allowance,
+   fold it down and topstitch at 6 mm – the raw edge is hidden underneath.
+=== Kieszeń przyszyta 2 mm od brzegu
+--- Pocket sewn 2 mm from the edge
+=== Patka – stebnowanie 6 mm
+--- Flap – topstitched at 6 mm
+=== Karczek i ramiona
+--- Yoke and shoulders
+=== Zszyj karczek metodą „burrito”, dokładnie jak w klasycznej koszuli:
+1. Tył między dwiema warstwami karczka – zszyj, odwiń, przestebnuj 2 mm.
+2. Przody przypnij do wierzchniego karczka, zwiń całość w rulon i zamknij w spodnim karczku.
+3. Zszyj ramiona przez trzy warstwy i wywróć przez szyję.
+--- Sew the yoke by the “burrito” method, exactly as for the classic shirt:
+1. Sandwich the back between the two yoke layers – sew, fold up, topstitch at 2 mm.
+2. Pin the fronts to the outer yoke, roll everything up and enclose it in the inner yoke.
+3. Sew the shoulders through three layers and turn through the neck.
+=== Tył między warstwami karczka
+--- Back between the yoke layers
+=== Szew zamknięty w karczku
+--- Seam enclosed in the yoke
+=== Rękawy i boki
+--- Sleeves and sides
+=== 1. Wszyj rękawy szwem zakładkowym – lewymi stronami do siebie, naddatek rękawa przycięty, szerszy zawinięty.
+2. Przestebnuj **podwójnie**: 2 mm i 6 mm od szwu – to wygląda „roboczo” i wzmacnia gruby materiał.
+3. Zszyj boki z rękawami tak samo, szwem zakładkowym, od mankietu do dołu.
+--- 1. Set in the sleeves with a flat-felled seam – wrong sides together, sleeve allowance trimmed, the wider one wrapped over it.
+2. Topstitch **twice**: 2 mm and 6 mm from the seam – it looks like workwear and strengthens the thick fabric.
+3. Sew sides and underarms the same way, with a flat-felled seam from cuff to hem.
+=== Szew zakładkowy z podwójnym stebnowaniem
+--- Flat-felled seam with two rows of stitching
+=== Kołnierz, mankiety, dół
+--- Collar, cuffs, hem
+=== 1. Kołnierz typu *camp* (bez stójki): zszyj obie części po trzech bokach, wywróć, przestebnuj 6 mm.
+2. Przypnij kołnierz do prawej strony dekoltu: środek na środku tyłu, końce **na linii środka przodu**, czyli 2,5 cm od
+   krawędzi. Na odcinku od ramienia do ramienia przypnij tylko spodnią część, wierzchnią odchyl.
+3. Na przodach połóż odszycia prawą stroną do dołu, kołnierz znajdzie się w środku. Zszyj dekolt i obie krawędzie przodu
+   aż do dołu. Zetnij rogi, natnij łuki, przy szwach ramion natnij naddatek aż do szwu.
+4. Wywróć odszycia do środka i zaprasuj. Ich brzeg na ramieniu przyszyj ręcznie do naddatku szwu.
+5. Z tyłu podwiń brzeg wierzchniej części kołnierza na 1 cm, zakryj nim szew dekoltu i przestebnuj 2 mm od brzegu.
+6. Na dole rękawa ułóż **dwie zakładki** po 1,5 cm w stronę rozporka (rękaw jest o 3 cm szerszy niż mankiet)
+   i sfastryguj je. Potem mankiety jak w koszuli: złóż, zszyj boki, wywróć, przyszyj spodnią część do lewej
+   strony rękawa, wierzchnią zakryj szew i przestebnuj.
+7. Podłóż dół razem z odszyciem wąskim podwinięciem 2 × 7 mm.
+8. Przestebnuj krawędzie przodów 6 mm od brzegu, wykonaj pionowe dziurki na lewym przodzie i przyszyj guziki z rogu.
+--- 1. *Camp* collar (no stand): sew the two layers on three sides, turn through, topstitch at 6 mm.
+2. Pin the collar to the right side of the neckline: centre at centre back, ends **on the centre front line**, that is 2.5 cm from
+   the edge. Between the shoulder seams pin only the under collar and fold the upper one out of the way.
+3. Lay the facings on the fronts, right side down, so that the collar is inside. Stitch the neckline and both front edges
+   down to the hem. Trim the corners, clip the curves, and at the shoulder seams clip the allowance right up to the seam.
+4. Turn the facings inside and press. Hand sew their shoulder edge to the seam allowance.
+5. At the back turn under 1 cm on the upper collar, cover the neck seam with it and topstitch 2 mm from the edge.
+6. Make **two pleats** of 1.5 cm at the sleeve hem, folded towards the opening (the sleeve is 3 cm wider than the cuff),
+   and baste them. Then attach the cuffs as on a shirt: fold, stitch the sides, turn, sew the inner half to the wrong
+   side of the sleeve, cover the seam with the outer half and topstitch.
+7. Hem together with the facing with a narrow 2 × 7 mm double turn.
+8. Topstitch the front edges 6 mm in, work vertical buttonholes on the left front and sew on the horn buttons.
+=== Przód i jego odszycie
+--- Front and its facing
+=== Krawędź przodu z odszyciem
+--- Front edge with facing
+=== Kołnierz – stebnowanie 6 mm
+--- Collar – topstitched at 6 mm
+=== Wąskie podwinięcie dołu
+--- Narrow hem
+=== Kamizelka garniturowa
+--- Tailored waistcoat
+=== Kamizelki
+--- Waistcoats
+=== Kamizelka z tweedu w jodełkę z satynowym tyłem, pięcioma guzikami i klamrą regulacyjną.
+--- A herringbone tweed waistcoat with a satin back, five buttons and an adjusting buckle.
+=== # Kamizelka garniturowa
+
+Elegancka kamizelka z **tweedu w jodełkę**, z tyłem z podszewkowej satyny i regulacją klamrą.
+Przody zakończone szpicami, dwie kieszenie wpuszczane z listewką.
+
+## Materiały
+- tweed na przody, satyna podszewkowa na tył, podszewkę i worki kieszeni,
+- flizelina krawiecka, 5 guzików 15 mm, klamra kamizelkowa 3 cm.
+--- # Tailored waistcoat
+
+A smart waistcoat in **herringbone tweed**, with a satin lining back and a buckled back strap.
+Pointed fronts and two welt pockets.
+
+## Materials
+- tweed for the fronts, lining satin for the back, linings and pocket bags,
+- tailoring interfacing, five 15 mm buttons, a 3 cm waistcoat buckle.
+=== Długość do boku
+--- Length to the side
+=== Głęboka pacha
+--- Deep armhole
+=== Głębokość dekoltu V
+--- Depth of the V neckline
+=== kieszeń górna
+--- upper pocket
+=== kieszeń dolna
+--- lower pocket
+=== Wytnij 2 razy na złożeniu: tył i podszewka tyłu.
+--- Cut twice on the fold: back and back lining.
+=== Worek kieszeni
+--- Pocket bag
+=== Listewka kieszeni
+--- Pocket welt
+=== Pasek regulacji
+--- Back strap
+=== Tweed w jodełkę
+--- Herringbone tweed
+=== Satyna tył
+--- Back satin
+=== Guziki
+--- Buttons
+=== Klamra
+--- Buckle
+=== Krojenie i usztywnienie
+--- Cutting and stabilising
+=== 1. Tweed w jodełkę ma kierunek – wszystkie elementy przodu tnij **w jednym kierunku** (góra wykroju do góry).
+2. Tył i podszewkę tnij z satyny, paski regulacji także z satyny.
+3. Na całe przody naprasuj flizelinę tkaną średniej grubości: żelazko „wełna”, para, docisk 15 s, przez
+   mokrą zaparzaczkę. Zostaw do ostygnięcia na płasko.
+4. Wzdłuż krawędzi przodu i dekoltu naprasuj taśmę stabilizującą 1 cm (zapobiega wyciąganiu skosu).
+--- 1. Herringbone tweed has a direction – cut all the front pieces **the same way up** (top of the pattern at the top).
+2. Cut the back and its lining from satin, and the back straps from satin too.
+3. Fuse medium-weight woven interfacing to the whole fronts: wool setting, steam, press 15 s through
+   a damp pressing cloth. Leave flat to cool.
+4. Fuse 1 cm stay tape along the front edge and neckline (stops the bias stretching).
+=== Przody i listewki z tweedu
+--- Fronts and welts in tweed
+=== Tył i paski z satyny
+--- Back and straps in satin
+=== Przód z flizeliną
+--- Interfaced front
+=== Kieszenie z listewką
+--- Welt pockets
+=== 1. Listewkę złóż wzdłuż na pół prawymi stronami, zszyj krótkie boki, wywróć, zaprasuj.
+2. Przyłóż listewkę do linii kieszeni na prawej stronie przodu (brzegi surowe w górę) i przyszyj.
+3. Nad nią przyłóż worek kieszeni i przyszyj równoległą linię **1 cm wyżej, 5 mm krótszą z obu stron**.
+4. Rozetnij między szwami z jaskółkami w rogach, przełóż worki na lewą stronę.
+5. Postaw listewkę do góry i przyszyj jej boki do przodu ściegiem krytym lub przestebnuj 1 mm.
+6. Zszyj worki kieszeni dookoła.
+--- 1. Fold the welt in half lengthways, right sides together, stitch the short ends, turn and press.
+2. Lay the welt on the pocket line on the right side of the front (raw edges upwards) and stitch.
+3. Above it lay the pocket bag and stitch a parallel line **1 cm higher, 5 mm shorter at each end**.
+4. Cut between the rows, snipping into the corners, and pull the bags through to the wrong side.
+5. Stand the welt upright and slip stitch its ends to the front, or stitch them at 1 mm.
+6. Sew round the pocket bags.
+=== Listewka na linii kieszeni
+--- Welt on the pocket line
+=== Przód z podszewką
+--- Front and lining
+=== 1. Połóż przód tweedowy na podszewce przodu prawymi stronami do siebie.
+2. Zszyj wzdłuż **dekoltu, krawędzi przodu, szpica dołu i podkroju pachy** – boki i ramiona zostaw otwarte.
+3. Przytnij naddatki do 5 mm, natnij łuki co 1 cm, rogi skośnie.
+4. Wywróć przez otwarty bok, wypchnij szpic i zaprasuj tak, żeby podszewka cofnęła się 1–2 mm do środka.
+--- 1. Lay the tweed front on the front lining, right sides together.
+2. Stitch round the **neckline, front edge, bottom point and armhole** – leave the side and shoulder open.
+3. Trim the allowances to 5 mm, clip the curves every 1 cm, trim the corners diagonally.
+4. Turn through the open side, ease out the point and press so that the lining rolls 1–2 mm to the inside.
+=== Przód z tweedu i jego podszewka
+--- Tweed front and its lining
+=== Krawędź przodu – tweed i podszewka
+--- Front edge – tweed and lining
+=== Tył z paskiem regulacji
+--- Back with strap
+=== 1. Paski regulacji złóż na pół wzdłuż, zszyj, wywróć, zaprasuj szwem na środku spodu.
+2. Przyszyj paski do tyłu w talii (1–2 cm od boków), na jeden pasek nawlecz klamrę.
+3. Połóż tył na podszewce tyłu prawymi stronami, paski regulacji zostają w środku. Zszyj dekolt, pachy i dół,
+   ramiona i boki zostaw otwarte. Przytnij naddatki i natnij łuki.
+4. **Nie wywracaj tyłu** – zostaje lewą stroną na zewnątrz, bo za chwilę wsuniesz w niego gotowe przody.
+--- 1. Fold the back straps in half lengthways, stitch, turn and press with the seam in the middle of the underside.
+2. Sew the straps to the back at the waist (1–2 cm from the sides) and thread the buckle onto one of them.
+3. Lay the back on the back lining, right sides together, with the straps between them. Stitch the neckline, armholes and hem,
+   leaving shoulders and sides open. Trim the allowances and clip the curves.
+4. **Do not turn the back through** – it stays inside out, because the finished fronts go into it next.
+=== Tył – dekolt, pachy i dół zszyte z podszewką
+--- Back – neckline, armholes and hem sewn to the lining
+=== Łączenie i guziki
+--- Joining and buttons
+=== 1. Wywrócone już przody wsuń między tył a podszewkę tyłu: prawa strona tweedu do prawej strony tyłu.
+   Dopasuj ramiona i zszyj je przez 4 warstwy.
+2. Tak samo zszyj boki. W jednym boku nie łap podszewki tyłu na odcinku 10 cm – to **otwór do wywrócenia**.
+3. Dopiero teraz wywróć całą kamizelkę przez ten otwór, wyciągając przody na wierzch. Zaprasuj
+   i zaszyj otwór ręcznie ściegiem krytym.
+4. Wykonaj 5 dziurek na lewym przodzie (pozioma dziurka „oczko”), przyszyj guziki na nóżce z nici.
+5. Zaprasuj przez wilgotną zaparzaczkę, przody na rękawnicy krawieckiej.
+--- 1. Slip the turned fronts between the back and the back lining: right side of the tweed to the right side of the back.
+   Match the shoulders and sew through 4 layers.
+2. Sew the sides in the same way. On one side leave the back lining free for 10 cm – this is the **turning gap**.
+3. Only now turn the whole waistcoat through the gap, bringing the fronts out. Press
+   and close the gap by hand with a slip stitch.
+4. Work 5 buttonholes on the left front (horizontal keyhole buttonholes) and sew on the buttons with a thread shank.
+5. Press through a damp cloth, the fronts over a tailor's ham or mitt.
+=== Ramiona przodu i tyłu
+--- Front and back shoulders
+=== Dziurka z oczkiem, nić gruba
+--- Keyhole buttonhole, heavy thread
+=== Koszulka bez rękawów (tank top)
+--- Tank top
+=== Lekka koszulka na ramiączkach z dzianiny, wykończona lamówką.
+--- A light knit vest top with shoulder straps, finished with bindings.
+=== # Tank top
+
+Najprostszy projekt w kolekcji: **dwa elementy i lamówki**. Idealny do nauki szycia dzianin.
+
+## Materiały
+- jersey lub dzianina wiskozowa,
+- lamówka z tej samej dzianiny (pas 4 cm wycięty w poprzek).
+--- # Tank top
+
+The simplest project in the collection: **two pieces and bindings**. Ideal for learning to sew knits.
+
+## Materials
+- cotton or viscose jersey,
+- binding in the same knit (a 4 cm strip cut across the fabric).
+=== Szeroki dekolt
+--- Wide neckline
+=== Lamówka dekoltu
+--- Neck binding
+=== 90% obwodu dekoltu i 2 × 6 mm na zszycie w obwód.
+--- 90% of the neckline, plus 2 × 6 mm to join it into a ring.
+=== Lamówka pachy
+--- Armhole binding
+=== 90% długości podkroju. Końce zszywa się razem z bokami.
+--- 90% of the armhole length. The ends are sewn in with the side seams.
+=== Jersey melanż
+--- Marl jersey
+=== 1. Złóż oba brzegi jerseyu do środka, prawą stroną do wewnątrz, tak żeby się spotkały – powstaną **dwa złożenia**.
+   Do jednego przyłóż przód, do drugiego tył.
+2. Lamówki tnij z rozłożonej reszty, w poprzek kolumienek (największa rozciągliwość wzdłuż lamówki), szerokość 4 cm.
+3. Zaznacz środek przodu i tyłu na dekolcie.
+--- 1. Fold both edges of the jersey in to the middle, right sides inside, so that they meet – this makes **two folds**.
+   Place the front on one and the back on the other.
+2. Cut the bindings from the opened-out remainder, across the wales (greatest stretch along the binding), 4 cm wide.
+3. Mark centre front and centre back on the neckline.
+=== Układ na jerseyu z dwoma złożeniami
+--- Layout on jersey with two folds
+=== 1. Złóż przód z tyłem prawymi stronami, ramiona do ramion.
+2. Zszyj owerlokiem, wszywając cienką tasiemkę stabilizującą – wąskie ramiączka łatwo się wyciągają.
+3. Naddatki zaprasuj do tyłu.
+--- 1. Put the front and back right sides together, shoulder to shoulder.
+2. Overlock, catching in a fine stabilising tape – narrow straps stretch easily.
+3. Press the allowances to the back.
+=== 75/11 stretch
+--- 75/11 stretch
+=== Transport różnicowy 1,3
+--- Differential feed 1.3
+=== Lamówki dekoltu i pach
+--- Neck and armhole bindings
+=== 1. Lamówkę dekoltu zszyj w obwód na 6 mm. Wszystkie lamówki złóż wzdłuż na pół lewą stroną do środka i zaprasuj.
+2. Przyłóż do dekoltu od prawej strony, surowe brzegi razem, i przyszyj owerlokiem na 6 mm,
+   **lekko naciągając lamówkę** (ok. 10%) – na zaokrągleniach odrobinę mocniej.
+3. Zaprasuj lamówkę do góry, naddatki do środka i przestebnuj podwójną igłą 3 mm od szwu.
+4. Podkroje pach wykończ **otwartymi** lamówkami, na płasko, zanim zszyjesz boki.
+--- 1. Join the neck binding into a ring with a 6 mm seam. Fold all the bindings in half lengthways, wrong side inside, and press.
+2. Lay it on the right side of the neckline, raw edges together, and overlock at 6 mm,
+   **stretching the binding slightly** (about 10%) – a little more round the curves.
+3. Press the binding up and the allowances inwards, and twin-needle 3 mm from the seam.
+4. Finish the armholes with **open** bindings, flat, before sewing the sides.
+=== Lamówka – przekrój
+--- Binding – cross-section
+=== podwójna stretch 2,5/75
+--- 2.5/75 stretch twin
+=== Boki i dół
+--- Sides and hem
+=== 1. Zszyj boki jednym szwem od pachy do dołu – końce lamówek pach muszą się spotkać.
+2. Podwiń dół na 2 cm i przeszyj podwójną igłą.
+3. Zaprasuj przez zaparzaczkę.
+--- 1. Sew each side in one seam from underarm to hem – the ends of the armhole bindings must meet.
+2. Turn up the hem by 2 cm and stitch with a twin needle.
+3. Press through a cloth.
+=== Boki prawymi stronami
+--- Sides right sides together
+=== Podwinięcie dołu
+--- Hem

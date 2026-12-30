@@ -25,7 +25,8 @@ public static class Guide
 - **Units are centimetres.** The drafting coordinate system is **y-down** (x to the right, y towards the hem).
 - **Measurements** are body inputs. **Variables** are formulas (ease, derived widths).
 - **Names follow the project's language** (`language` in get_project). Formula examples below are English; in a Polish
-  project – `new_project(language: "pl")` and all samples – use the Polish names: {names}.
+  project – `new_project(language: "pl")` or `open_sample(language: "pl")` – use the Polish names: {names}. Samples open in
+  English unless you ask for `pl`.
 - **Profiles** store measurement values for a person/size. The active profile drives evaluation and printing and wins
   over `set_measurement`, which sets the default.
 - **People** the user saved in the app: `list_people`, then `apply_person(name)` drafts the open project for one of them. A size with the
@@ -37,7 +38,7 @@ public static class Guide
 
 ## Fast start
 `list_blocks`, then `insert_block` front and back before `sleeve`: complete pieces with numbered, labelled edges. `add_facing` makes a facing from edges of a piece, `add_shape_piece` a pocket, flap or tab from width and height (straight, pointed or rounded bottom, half on the fold).
-`add_sizes` adds standard sizes (women 34-52, men XS-3XL, children 80-164). `add_waistband`, `add_slant_pocket` and `add_fly` draft and sew those parts for skirts and trousers; make the panel seams first and the waistband last.
+`add_sizes` adds standard sizes (women 34-52, men XS-3XL, children or kids 80-164); choose one with `set_active_profile`. `add_waistband`, `add_slant_pocket` and `add_fly` draft and sew those parts for skirts and trousers; make the panel seams first and the waistband last.
 Join them with `add_seam`, change ease and lengths with `set_variable`, reshape with set_point / set_edge.
 
 ## Formulas
@@ -90,6 +91,7 @@ seams, collar, sleeves, side seams, hems, buttonholes, pressing. `set_step_pose`
 
 ## Checking
 `check_pattern` (all sizes: seam lengths, parts without seams, outlines, missing measurements, different allowances on sewn edges), `get_fit_report` (body against garment at chest, waist, hips, over the head and hips, in every size), `evaluate` (sizes, edge lengths), `get_piece` (one piece), `render_preview(view="pattern"|"3d")` then read the PNG,
-`export_pdf` for printing (turns the paper the way that needs fewer sheets), `export_projector_pdf` for cutting with a projector, `export_dxf` for plotters and cutting machines, `export_booklet_pdf` for an illustrated sewing booklet, `export_practice_sheet` for a beginner's A4 exercise page (materials cut folded: `cutFolded`; buttons on each of two cuffs: `sets=2`), `get_shopping_list` for fabric lengths and notions. Study `list_samples` / `open_sample` (e.g. men's shirt) to copy proven drafting.
+`export_pdf` for printing (turns the paper the way that needs fewer sheets), `export_projector_pdf` for cutting with a projector, `export_dxf` for plotters and cutting machines, `export_booklet_pdf` for an illustrated sewing booklet, `export_practice_sheet` for a beginner's A4 exercise page, `get_shopping_list` for fabric lengths and notions.
+Set `cutFolded` on materials that are cut folded, and `sets=2` for buttons that go on each of two cuffs. Study `list_samples` / `open_sample` (e.g. men's shirt) to copy proven drafting.
 """;
 }

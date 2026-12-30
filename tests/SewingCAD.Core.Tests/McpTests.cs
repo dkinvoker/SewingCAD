@@ -253,6 +253,13 @@ public sealed class McpTests : IAsyncLifetime
         Assert.Contains("no file yet", (await Ok("set_variable", new { name = "ease", formula = "3" }))["notSaved"]!.GetValue<string>());
     }
 
+    [Fact]
+    public async Task SamplesOpenInEnglishUnlessPolishIsAsked()
+    {
+        Assert.Equal("en", (await Ok("open_sample", new { id = "mens-shirt" }))["language"]!.GetValue<string>());
+        Assert.Equal("pl", (await Ok("open_sample", new { id = "mens-shirt", language = "pl" }))["language"]!.GetValue<string>());
+    }
+
     [Theory]
     [InlineData("{ not json")]
     [InlineData(null)]

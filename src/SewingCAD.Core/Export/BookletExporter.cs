@@ -279,7 +279,7 @@ public static partial class BookletExporter
     /// <summary>Beginnings of Polish words that name a type or a finish.</summary>
     private static readonly Dictionary<string, string[]> NameStems = new(StringComparer.Ordinal)
     {
-        ["zipper"] = ["zam"], ["ribbon"] = ["taśm", "wstążk", "paska", "pasek", "kokard"], ["snap"] = ["nap", "zatrzask"], ["clip"] = ["zapin", "zapięc"],
+        ["zipper"] = ["zam"], ["ribbon"] = ["taśm", "wstążk", "paska", "pasek", "kokard", "gum", "elastic"], ["snap"] = ["nap", "zatrzask"], ["clip"] = ["zapin", "zapięc"],
         ["rivet"] = ["nit", "przelot", "oczk"], ["buckle"] = ["klamr", "sprzącz"], ["patch"] = ["naszyw", "łat"], ["label"] = ["metk", "wszyw"],
         ["metal"] = ["metal"], ["wood"] = ["drew"], ["horn"] = ["róg", "rog"], ["pearl"] = ["perł"], ["leather"] = ["skór"], ["plastic"] = ["plast"],
         ["fabric"] = ["materiał", "tkanin"],
