@@ -226,7 +226,7 @@ only those. In *Position in this step* every piece can be turned, tilted, pulled
 out to illustrate how it is sewn. The **Description** tab holds a longer formatted project description.
 
 Steps can be illustrated like a sewing book: drawings of pieces right sides together with stitching lines and pins,
-18 seam and hem cross-sections, machine settings cards, the cutting plan and your own photos (JPEG/PNG). The right
+21 seam and hem cross-sections, machine settings cards, the cutting plan and your own photos (JPEG/PNG). The right
 column previews the page as it prints in the sewing booklet.
 
 ## 7. Printing

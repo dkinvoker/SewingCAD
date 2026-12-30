@@ -1,6 +1,7 @@
 using SewingCAD.Core.Evaluation;
 using SewingCAD.Core.Export;
 using SewingCAD.Core.Geometry;
+using SewingCAD.Core.Model;
 
 namespace SewingCAD.Core.Rendering;
 
@@ -17,8 +18,11 @@ public static class PatternImage
             var bounds = Rect.FromPoints(packed.SelectMany(x => new[] { new Vec2(x.Key.Bounds.X, x.Key.Bounds.Y) + x.Value, new Vec2(x.Key.Bounds.Right, x.Key.Bounds.Bottom) + x.Value }));
             return Math.Min(width / Math.Max(1, bounds.Width + 4), height / Math.Max(1, bounds.Height + 8));
         }
+        // in the language of the project, which an agent often edits with the application set to another one
+        var options = new RenderOptions { ShowPointNames = true, Title = ev.Source.Name, Language = LanguageOf(ev.Source) };
         var room = Enumerable.Range(0, 20).Select(i => 60 * Math.Pow(1.15, i)).MaxBy(Scale);
-        var drawing = PatternRenderer.Render(ev, new RenderOptions { ShowPointNames = true, ShowConstruction = true, Title = ev.Source.Name, PackWidth = room });
+        options.PackWidth = room;
+        var drawing = PatternRenderer.Render(ev, options);
         var img = new RasterImage(width, height);
         img.Clear(new Rgb(1, 1, 1));
         var b = drawing.Bounds.Inflate(2);
@@ -39,8 +43,50 @@ public static class PatternImage
             img.FillPolygon(piece.CutLine.Select(p => P(p + off + new Vec2(0, 3.5))).ToList(), Rgb.Lerp(col, new Rgb(1, 1, 1), 0.45f));
         }
 
+        // the lines of a label keep the distance their smallest readable size needs
+        var label = new List<TextPrimitive>();
+        void FlushLabel()
+        {
+            if (label.Count == 0) return;
+            var upright = Math.Abs(label[0].Rotation) > 45;
+            var heights = label.Select(t => Math.Max(7, t.Size * scale * 0.75)).ToList();
+            var start = P(label[0].At);
+            var (minor, major) = (0.0, 0.0);
+            for (var i = 0; i < label.Count; i++)
+            {
+                var from = P(label[i].At);
+                minor = i == 0 ? 0 : Math.Max(minor + heights[i] * 1.6, upright ? from.X - start.X : from.Y - start.Y);
+                Write(label[i], start + (upright ? new Vec2(minor, major) : new Vec2(major, minor)), heights[i]);
+            }
+            label.Clear();
+        }
+        void Write(TextPrimitive t, Vec2 at, double h)
+        {
+            var tw = StrokeFont.MeasureWidth(t.Text, h);
+            var x = t.Anchor switch { TextAnchor.Middle => -tw / 2, TextAnchor.End => -tw, _ => 0 };
+            var a = t.Rotation * Math.PI / 180;
+            var (sin, cos) = (Math.Sin(a), Math.Cos(a));
+            Vec2 Turn(Vec2 p) => at + new Vec2(p.X * cos - p.Y * sin, p.X * sin + p.Y * cos);
+            // all of it on the picture
+            var ends = Rect.FromPoints([Turn(new Vec2(x, -h)), Turn(new Vec2(x + tw, 0))]);
+            var shift = new Vec2(Math.Max(0, 2 - ends.X) - Math.Max(0, ends.Right - width + 2), Math.Max(0, 2 - ends.Y) - Math.Max(0, ends.Bottom - height + 2));
+            foreach (var stroke in StrokeFont.LayoutPoints(t.Text, x, -h, h))
+                img.Polyline(stroke.Select(p => Turn(p) + shift).ToList(), false, Math.Max(1, h * 0.12), Rgb.FromHex(t.Color));
+        }
+
         foreach (var item in drawing.Items)
         {
+            if (item is TextPrimitive { IsLabel: true } line && (label.Count == 0 || line.Size <= label[^1].Size + 1e-9))
+            {
+                label.Add(line);
+                continue;
+            }
+            FlushLabel();
+            if (item is TextPrimitive { IsLabel: true } next)
+            {
+                label.Add(next);
+                continue;
+            }
             switch (item)
             {
                 case PolylinePrimitive pl:
@@ -59,18 +105,19 @@ public static class PatternImage
                     break;
                 }
                 case TextPrimitive t:
-                {
-                    var h = Math.Max(7, t.Size * scale * 0.75);
-                    var at = P(t.At);
-                    var tw = StrokeFont.MeasureWidth(t.Text, h);
-                    var x = t.Anchor switch { TextAnchor.Middle => at.X - tw / 2, TextAnchor.End => at.X - tw, _ => at.X };
-                    foreach (var stroke in StrokeFont.LayoutPoints(t.Text, x, at.Y - h, h))
-                        img.Polyline(stroke, false, Math.Max(1, h * 0.12), Rgb.FromHex(t.Color));
+                    Write(t, P(t.At), Math.Max(7, t.Size * scale * 0.75));
                     break;
-                }
             }
         }
+        FlushLabel();
         return img;
+    }
+
+    /// <summary>Polish when the names in the project are; else the language of the application.</summary>
+    private static string? LanguageOf(Project project)
+    {
+        var text = project.Name + string.Concat(project.Pieces.Select(p => p.Name)) + string.Concat(project.Measurements.Select(m => m.Name + m.Description));
+        return text.Any(c => "ąćęłńśźżĄĆĘŁŃŚŹŻ".Contains(c)) ? "pl" : null;
     }
 
     private static void Dashed(RasterImage img, List<Vec2> pts, bool closed, double w, Rgb c, double dash)

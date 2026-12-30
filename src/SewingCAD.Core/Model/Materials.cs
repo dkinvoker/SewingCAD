@@ -305,6 +305,8 @@ public static class SectionTypes
     public const string TopstitchedSeam = "seam-topstitched";
     public const string DoubleFoldHem = "hem-double";
     public const string SingleFoldHem = "hem-single";
+    /// <summary>Hem turned up once and held by a stitch that does not show on the right side.</summary>
+    public const string BlindHem = "hem-blind";
     public const string FoldedBand = "band-folded";
     public const string Facing = "facing-understitched";
     public const string Binding = "binding";
@@ -317,12 +319,14 @@ public static class SectionTypes
     public const string Strap = "strap";
     /// <summary>Crotch seam of trousers: one leg turned right side out inside the other.</summary>
     public const string LegInLeg = "leg-in-leg";
+    public const string InvisibleZip = "zip-invisible";
+    public const string TopstitchedZip = "zip-topstitched";
 
     public static readonly string[] All =
     [
         PlainSeamOpen, PlainSeamSide, OverlockedSeam, FrenchSeam, FlatFelledSeam, TopstitchedSeam,
-        DoubleFoldHem, SingleFoldHem, FoldedBand, Facing, Binding, Enclosed,
-        EnclosedInterfaced, WaistBand, CuffBand, PlacketBand, Strap, LegInLeg,
+        DoubleFoldHem, SingleFoldHem, BlindHem, FoldedBand, Facing, Binding, Enclosed,
+        EnclosedInterfaced, WaistBand, CuffBand, PlacketBand, Strap, LegInLeg, InvisibleZip, TopstitchedZip,
     ];
 }
 
