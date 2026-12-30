@@ -119,4 +119,78 @@ public sealed partial class SampleShoppingTests
         a.CutLength = "nowhere";
         Assert.Contains(PatternCheck.Run(p), i => i.Kind == IssueKind.Formula && i.Message.Contains("nowhere"));
     }
+
+    [Fact]
+    public void ABiggerSizeNeverNeedsLessFabric()
+    {
+        var wrong = new List<string>();
+        foreach (var info in SampleLibrary.List())
+        {
+            var p = SampleLibrary.Load(info.Id);
+            var sizes = p.Profiles.Select(s => CuttingLayout.Compute(PatternCheck.EvaluateSize(p, s))).ToList();
+            for (var i = 1; i < sizes.Count; i++)
+                foreach (var (small, big) in sizes[i - 1].Zip(sizes[i]))
+                    if (big.BuyLength < small.BuyLength - 0.1) wrong.Add($"{info.Id} {p.Profiles[i].Name} {big.Material.Name}: {small.BuyLength} > {big.BuyLength}");
+        }
+        Assert.Empty(wrong);
+    }
+
+    [Fact]
+    public void StepsWithABlindHemOrAnInvisibleZipShowIt()
+    {
+        var missing = new List<string>();
+        foreach (var info in SampleLibrary.List())
+            foreach (var step in SampleLibrary.Load(info.Id).Instructions)
+            {
+                bool Shows(string section) => step.Figures.Any(f => f.Section == section);
+                if (step.Title.Contains("kryty zamek", StringComparison.OrdinalIgnoreCase) && !Shows(SectionTypes.InvisibleZip)) missing.Add($"{info.Id}: {step.Title}");
+                if (step.Figures.Any(f => f.Caption.Contains("ściegiem krytym")) && !Shows(SectionTypes.BlindHem)) missing.Add($"{info.Id}: {step.Title}");
+            }
+        Assert.Empty(missing);
+    }
+
+    [Fact]
+    public void ShirtCuffsHaveAButtonEach()
+    {
+        foreach (var id in new[] { "mens-shirt", "mens-flannel-overshirt" })
+        {
+            var p = SampleLibrary.Load(id);
+            Assert.Equal(2, p.Accessories.Single(a => a.PieceId == "cuff" && a.Type == AccessoryTypes.Button).Sets);
+        }
+    }
+
+    [Theory]
+    [InlineData("pl")]
+    [InlineData("en")]
+    public void EveryLabelEmblemAndBowIsSewnOnInSomeStep(string language)
+    {
+        string[] Words(string type) => (type, language) switch
+        {
+            (AccessoryTypes.Label, "pl") => ["metk"],
+            (AccessoryTypes.Label, _) => ["the label"],
+            (AccessoryTypes.Patch, "pl") => ["naszywk", "znacz", "łat"],
+            (AccessoryTypes.Patch, _) => ["patch", "emblem"],
+            (AccessoryTypes.Ribbon, "pl") => ["kokard", "wstążk", "taśm", "lamówk"],
+            (AccessoryTypes.Ribbon, _) => ["a bow", "ribbon", "tape", "trim", "braid"],
+            _ => [],
+        };
+        var missing = new List<string>();
+        foreach (var info in SampleLibrary.List())
+        {
+            var p = SampleLibrary.Load(info.Id, language);
+            var steps = string.Join("\n", p.Instructions.Select(s => s.Body));
+            missing.AddRange(p.Accessories.Where(a => Words(a.Type) is { Length: > 0 } words && !words.Any(w => steps.Contains(w, StringComparison.OrdinalIgnoreCase)))
+                .Select(a => $"{info.Id}: {a.Name}"));
+        }
+        Assert.Empty(missing);
+    }
+
+    [Fact]
+    public void TheShiftDressIsTurnedThroughBeforeItsBackIsClosed()
+    {
+        var steps = SampleLibrary.Load("womens-shift-dress").Instructions.Select(s => s.Body).ToList();
+        var turned = steps.FindIndex(b => b.Contains("Wywróć sukienkę"));
+        var closed = steps.FindIndex(b => b.Contains("szwu środkowego tyłu"));
+        Assert.InRange(turned, 0, closed - 1);
+    }
 }

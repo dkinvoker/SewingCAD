@@ -138,6 +138,7 @@ public static partial class Samples
             6. Łuk kroku przeszyj drugi raz 2 mm obok i przytnij w nim naddatki do 7 mm. Prosty odcinek z tyłu rozprasuj.
             """, [front, back], [s3, s3b])
             .Flat("Tył – nacięcie na końcu zamka", (back, "right"))
+            .Section(SectionTypes.InvisibleZip, "Kryty zamek w szwie środkowym tyłu")
             .Section(SectionTypes.LegInLeg, "Jedna nogawka wsunięta w drugą")
             .Seams(p, "Krok", s3, s3b)
             .Pose(back, rotY: 180);
@@ -161,7 +162,7 @@ public static partial class Samples
                albo maszyną ze stopką do ściegu krytego.
             4. Zaprasuj kanty: złóż nogawkę szwami do siebie i prasuj przez zaparzaczkę od dołu do czubka zaszewki.
             """, [front, back])
-            .Section(SectionTypes.SingleFoldHem, "Dół podłożony ściegiem krytym")
+            .Section(SectionTypes.BlindHem, "Dół podłożony ściegiem krytym")
             .Machine("blind-hem", 2.5, 2, "80/12", "do ściegu krytego", "Ustaw prowadnik na zagięciu");
         return p;
     }
@@ -293,6 +294,7 @@ public static partial class Samples
             4. Nałóż pas na prawą stronę legginsów, surowe brzegi razem, **złożeniem w dół**. Nacięcia dzielą pas na ćwiartki:
                szew na środek tyłu, środkowe nacięcie na środek przodu, pozostałe dwa w okolice szwów bocznych.
             5. Zszyj owerlokiem od strony pasa, lekko go naciągając między szpilkami. Odwiń pas do góry.
+            6. Metkę przyszyj z tyłu tuż pod pasem, przy szwie środkowym, drobnym zygzakiem.
             """, [band, front, back], [ring, s4])
             .Seam(p, s4, "Pas złożony na pół, do górnego brzegu nogawek")
             .Section(SectionTypes.WaistBand, "Złożony pas – przekrój");
@@ -406,6 +408,7 @@ public static partial class Samples
             3. Szew plisy przypnij na środku tyłu, nacięcia do szwów ramion i środka przodu.
             4. Zszyj na 0,7 cm, naciągając **tylko plisę**. Najwięcej naciągu potrzebuje przód, na najgłębszym łuku.
             5. Naddatki zaprasuj w dół i przestebnuj 2 mm od szwu podwójną igłą.
+            6. Przyszyj metkę na środku tyłu, tuż pod plisą.
             """, [front, back, band], [s1, ring, s2])
             .Seam(p, s1, "Ramiona prawymi stronami")
             .Seam(p, s2, "Plisa do dekoltu – nacięcia na ramionach")

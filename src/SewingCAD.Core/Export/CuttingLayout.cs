@@ -233,6 +233,18 @@ public static class CuttingLayout
                 var (p, l) = Pack(fold, lanes, foldRight != null, width, allowRotation, MaskFor, left);
                 if (l < length - 1e-6) (placed, length) = (p, l);
             }
+            // What sticks out at the end of the shortest marker goes in earlier, as long as that makes it shorter. Without this a smaller
+            // size can need more fabric than the next one, only because its pieces happened to be laid in a worse order.
+            for (var pass = 0; pass < items.Count; pass++)
+            {
+                var bottom = length - Gap - 1e-6;
+                int Index(PlacedPiece p) => items.FindIndex(it => it.Piece == p.Piece && it.Copy == p.Copy);
+                var order = placed!.Where(p => p.Box.Bottom >= bottom).Concat(placed!.Where(p => p.Box.Bottom < bottom)).Select(Index).ToArray();
+                if (foldRight != null) order = order.OrderBy(i => foldRight[i] == null).ToArray();
+                var (p, l) = Pack(order, lanes, foldRight != null, width, allowRotation, MaskFor, left);
+                if (l >= length - 1e-6) break;
+                (placed, length) = (p, l);
+            }
             return (placed!.OrderBy(p => p.Box.Y).ThenBy(p => p.Box.X).ToList(), length);
     }
 

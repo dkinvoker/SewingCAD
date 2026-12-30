@@ -1748,6 +1748,20 @@
       "count": 1,
       "sets": 2,
       "text": ""
+    },
+    {
+      "id": "acc3",
+      "type": "button",
+      "name": "Guzik mankietu",
+      "pieceId": "cuff",
+      "x": "2",
+      "y": "wysMankietu/2",
+      "size": 1.3,
+      "color": "#3B2A1E",
+      "finish": "horn",
+      "count": 1,
+      "sets": 2,
+      "text": ""
     }
   ],
   "embroideries": [],
@@ -2202,7 +2216,7 @@
     },
     {
       "title": "Ko\u0142nierz, mankiety, d\u00F3\u0142",
-      "body": "1. Ko\u0142nierz typu *camp* (bez st\u00F3jki): zszyj obie cz\u0119\u015Bci po trzech bokach, wywr\u00F3\u0107, przestebnuj 6 mm.\n2. Przypnij ko\u0142nierz do prawej strony dekoltu: \u015Brodek na \u015Brodku ty\u0142u, ko\u0144ce **na linii \u015Brodka przodu**, czyli 2,5 cm od\n   kraw\u0119dzi. Na odcinku od ramienia do ramienia przypnij tylko spodni\u0105 cz\u0119\u015B\u0107, wierzchni\u0105 odchyl.\n3. Na przodach po\u0142\u00F3\u017C odszycia praw\u0105 stron\u0105 do do\u0142u, ko\u0142nierz znajdzie si\u0119 w \u015Brodku. Zszyj dekolt i obie kraw\u0119dzie przodu\n   a\u017C do do\u0142u. Zetnij rogi, natnij \u0142uki, przy szwach ramion natnij naddatek a\u017C do szwu.\n4. Wywr\u00F3\u0107 odszycia do \u015Brodka i zaprasuj. Ich brzeg na ramieniu przyszyj r\u0119cznie do naddatku szwu.\n5. Z ty\u0142u podwi\u0144 brzeg wierzchniej cz\u0119\u015Bci ko\u0142nierza na 1 cm, zakryj nim szew dekoltu i przestebnuj 2 mm od brzegu.\n6. Na dole r\u0119kawa u\u0142\u00F3\u017C **dwie zak\u0142adki** po 1,5 cm w stron\u0119 rozporka (r\u0119kaw jest o 3 cm szerszy ni\u017C mankiet)\n   i sfastryguj je. Potem mankiety jak w koszuli: z\u0142\u00F3\u017C, zszyj boki, wywr\u00F3\u0107, przyszyj spodni\u0105 cz\u0119\u015B\u0107 do lewej\n   strony r\u0119kawa, wierzchni\u0105 zakryj szew i przestebnuj.\n7. Pod\u0142\u00F3\u017C d\u00F3\u0142 razem z odszyciem w\u0105skim podwini\u0119ciem 2 \u00D7 7 mm.\n8. Przestebnuj kraw\u0119dzie przod\u00F3w 6 mm od brzegu, wykonaj pionowe dziurki na lewym przodzie i przyszyj guziki z rogu.",
+      "body": "1. Ko\u0142nierz typu *camp* (bez st\u00F3jki): zszyj obie cz\u0119\u015Bci po trzech bokach, wywr\u00F3\u0107, przestebnuj 6 mm.\n2. Przypnij ko\u0142nierz do prawej strony dekoltu: \u015Brodek na \u015Brodku ty\u0142u, ko\u0144ce **na linii \u015Brodka przodu**, czyli 2,5 cm od\n   kraw\u0119dzi. Na odcinku od ramienia do ramienia przypnij tylko spodni\u0105 cz\u0119\u015B\u0107, wierzchni\u0105 odchyl.\n3. Na przodach po\u0142\u00F3\u017C odszycia praw\u0105 stron\u0105 do do\u0142u, ko\u0142nierz znajdzie si\u0119 w \u015Brodku. Zszyj dekolt i obie kraw\u0119dzie przodu\n   a\u017C do do\u0142u. Zetnij rogi, natnij \u0142uki, przy szwach ramion natnij naddatek a\u017C do szwu.\n4. Wywr\u00F3\u0107 odszycia do \u015Brodka i zaprasuj. Ich brzeg na ramieniu przyszyj r\u0119cznie do naddatku szwu.\n5. Z ty\u0142u podwi\u0144 brzeg wierzchniej cz\u0119\u015Bci ko\u0142nierza na 1 cm, zakryj nim szew dekoltu i przestebnuj 2 mm od brzegu.\n6. Na dole r\u0119kawa u\u0142\u00F3\u017C **dwie zak\u0142adki** po 1,5 cm w stron\u0119 rozporka (r\u0119kaw jest o 3 cm szerszy ni\u017C mankiet)\n   i sfastryguj je. Potem mankiety jak w koszuli: z\u0142\u00F3\u017C, zszyj boki, wywr\u00F3\u0107, przyszyj spodni\u0105 cz\u0119\u015B\u0107 do lewej\n   strony r\u0119kawa, wierzchni\u0105 zakryj szew i przestebnuj.\n7. Pod\u0142\u00F3\u017C d\u00F3\u0142 razem z odszyciem w\u0105skim podwini\u0119ciem 2 \u00D7 7 mm.\n8. Przestebnuj kraw\u0119dzie przod\u00F3w 6 mm od brzegu, wykonaj pionowe dziurki na lewym przodzie i przyszyj guziki z rogu.\n9. W ka\u017Cdym mankiecie zr\u00F3b jedn\u0105 poziom\u0105 dziurk\u0119, 1,5 cm od ko\u0144ca po stronie przodu rozporka. Guzik przyszyj na drugim ko\u0144cu.",
       "pieces": [
         "collar",
         "facing",

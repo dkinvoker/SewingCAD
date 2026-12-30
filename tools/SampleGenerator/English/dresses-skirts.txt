@@ -104,7 +104,7 @@ with a concealed zip in the left side seam and a buttoned waistband.
 3. Przyszyj ręcznie **ściegiem krytym** (podszywanie) – łapiąc tylko 1–2 nitki wierzchu,
    albo maszynowo ściegiem krytym z odpowiednią stopką.
 --- 1. Try the skirt on and pin the length.
-2. Turn up the hem by 3 cm and press. On a flared hem the allowance is too full – ease it with a gathering baste and steam it in.
+2. Turn up the hem by 3 cm and press. On a flared hem the allowance is too full: run an ease stitch along its edge, draw it up slightly and shrink the fullness with steam.
 3. Hem by hand with a **blind hemming stitch**, catching only 1–2 threads of the outer fabric,
    or by machine with a blind stitch and the matching foot.
 === Dół podłożony ściegiem krytym
@@ -220,11 +220,13 @@ Cut silk between two layers of paper and use a fine 60/8 needle. Finish the seam
 3. Środkową część wiązania przyszyj do dekoltu jak lamówkę: jedną warstwę do prawej strony dekoltu,
    drugą podwiń i przyszyj ręcznie od lewej strony ściegiem krytym.
 4. Naprzeciw pętelki przyszyj guzik.
+5. Wolne końce zawiąż z przodu w kokardę i wyrównaj ich długość.
 --- 1. Join the bias pieces of the tie into one strip and fold it lengthways, right sides together.
 2. Stitch **the ends only** (from the end to the neckline mark), trim, turn and press.
 3. Sew the middle part of the tie to the neckline as a binding: one layer to the right side of the neckline,
    turn under the other and slip stitch it by hand on the wrong side.
 4. Sew on the button opposite the loop.
+5. Tie the loose ends into a bow at the front and even up their length.
 === Wiązanie jako lamówka dekoltu
 --- Tie used as neck binding
 === Rękawy
@@ -312,11 +314,15 @@ and back waist darts give it its shape.
 === Kryty zamek w tyle
 --- Concealed zip at the back
 === 1. Rozprasuj ząbki zamka krytego letnim żelazkiem.
-2. Przyszyj taśmy zamka do obu części tyłu stopką do zamków krytych, od góry do znaku.
-3. Zszyj resztę szwu środkowego tyłu poniżej zamka zwykłą stopką do zamków. Rozprasuj.
+2. Odchyl odszycia do góry, żeby nie złapać ich w szew. Górne końce taśm podwiń i przyszyj zamek do obu części tyłu
+   stopką do zamków krytych, od szwu dekoltu do znaku.
+3. Zapnij zamek i zszyj resztę szwu środkowego tyłu, od końca zamka do dołu, zwykłą stopką do zamków. Rozprasuj.
+4. Odłóż odszycia do środka. Ich krawędzie przy zamku podwiń i przyszyj ręcznie do jego taśmy.
 --- 1. Uncurl the teeth of the concealed zip with a warm iron.
-2. Sew the zip tapes to both back pieces with a concealed zip foot, from the top to the mark.
-3. Sew the rest of the centre back seam below the zip with an ordinary zip foot. Press open.
+2. Fold the facings up, out of the way of the stitching. Turn under the top ends of the tapes and sew the zip to both back pieces
+   with a concealed zip foot, from the neckline seam to the mark.
+3. Close the zip and sew the rest of the centre back seam, from the end of the zip to the hem, with an ordinary zip foot. Press open.
+4. Fold the facings back inside. Turn under their edges at the zip and slip stitch them to its tape.
 === Tył – linia zamka w szwie środkowym
 --- Back – zip line in the centre seam
 === Ramiona i odszycia
@@ -327,16 +333,14 @@ and back waist darts give it its shape.
 4. Natnij łuki co 1 cm, przytnij naddatki do 5 mm.
 5. **Podkrój** odszycie: naddatki do odszycia, przestebnuj odszycie 2 mm od szwu. Dzięki temu odszycie nie wychodzi na wierzch.
 6. Wywróć sukienkę: przez tunel między sukienką a odszyciem na ramieniu przeciągnij **każdy tył osobno**
-   w stronę przodu. Działa to tylko dlatego, że tył jest rozcięty na środku. Zaprasuj.
-7. Krawędzie odszycia przy zamku podwiń i przyszyj ręcznie do jego taśmy.
+   w stronę przodu. Uda się to tylko teraz, gdy szew środkowy tyłu jest jeszcze otwarty na całej długości. Zaprasuj.
 --- 1. Sew the dress shoulders right sides together and press open.
 2. Sew the facing shoulders and neaten the outer edge of the facings.
 3. Lay the facing on the neckline and armholes, right sides together, and stitch.
 4. Clip the curves every 1 cm and trim the allowances to 5 mm.
 5. **Understitch** the facing: allowances towards the facing, stitch on the facing 2 mm from the seam. This keeps the facing from showing.
 6. Turn the dress through: pull **each back separately** towards the front through the tunnel between dress and facing
-   at the shoulder. This only works because the back is open down the middle. Press.
-7. Turn under the facing edges at the zip and slip stitch them to its tape.
+   at the shoulder. This only works now, while the centre back seam is still open along its whole length. Press.
 === Odszycia przodu i tyłu
 --- Front and back facings
 === Odszycie podkrojone
@@ -351,3 +355,9 @@ and back waist darts give it its shape.
 3. Turn up the hem 1 + 3 cm and blind hem by hand.
 === Boki razem z odszyciami
 --- Sides together with facings
+=== Kryty zamek wszyty w bok
+--- Invisible zip set into the side seam
+=== Szew boczny pod zamkiem, rozprasowany
+--- Side seam below the zip, pressed open
+=== Kryty zamek w szwie środkowym tyłu
+--- Invisible zip in the centre back seam

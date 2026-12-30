@@ -1130,7 +1130,16 @@
         },
         {
           "kind": "section",
-          "caption": "Szew rozprasowany",
+          "caption": "Kryty zamek wszyty w bok",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "section": "zip-invisible"
+        },
+        {
+          "kind": "section",
+          "caption": "Szew boczny pod zamkiem, rozprasowany",
           "pieces": [],
           "stitches": [],
           "marks": [],
@@ -1244,7 +1253,7 @@
           "stitches": [],
           "marks": [],
           "pins": false,
-          "section": "hem-single"
+          "section": "hem-blind"
         },
         {
           "kind": "machine",

@@ -2609,6 +2609,15 @@
           "marks": [],
           "pins": false,
           "section": "band-waist"
+        },
+        {
+          "kind": "section",
+          "caption": "D\u00F3\u0142 pod\u0142o\u017Cony \u015Bciegiem krytym",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "section": "hem-blind"
         }
       ]
     }

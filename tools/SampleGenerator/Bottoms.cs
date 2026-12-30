@@ -173,6 +173,7 @@ public static partial class Samples
             """, [wb, front, back, loop], [s4])
             .Seam(p, s4, "Pasek do góry spodni")
             .Section(SectionTypes.WaistBand, "Pasek złożony, zakrywa szew")
+            .Section(SectionTypes.BlindHem, "Dół podłożony ściegiem krytym")
             .Pose(wb, lift: 4);
         Interfacing(p, FuseStrip(p, "bandFuse", "Flizelina paska", $"{wb.Id}.B.x", "8"), FuseStrip(p, "weltFuse", "Flizelina wypustek", "16", "5", 4),
             FuseCopy(p, "flyFuse", flyFacing, "Flizelina obłożenia rozporka"));
@@ -278,12 +279,12 @@ public static partial class Samples
             """, [front, back, yoke, bpocket, coinFacing, coin, wb, bag, flyFacing, flyShield, loops])
             .Cutting("denim", "Układ na denimie złożonym wzdłuż");
         Step(p, "Maszyna i nici", """
-            Jeansy to gruby materiał i wiele warstw. Klasyczny wygląd daje **gruba nić miodowa (30–40)** w stebnowaniach,
+            Jeansy to gruby materiał i wiele warstw. Klasyczny wygląd daje **gruba pomarańczowa nić (30–40)** w stebnowaniach,
             zwykła nić w szpulce. Przed grubymi przejściami (szwy zakładkowe w kroku) podłóż pod tył stopki
             wyrównywacz lub złożony kawałek denimu. Szyj powoli, ręcznie pokrętłem przez najgrubsze miejsca.
             """, [front])
             .Machine("straight", 2.5, 0, "100/16 jeans", "standardowa", "Szwy konstrukcyjne")
-            .Machine("straight", 3.5, 0, "100/16 topstitch", "jeans", "Nić 30–40 miodowa; napięcie górnej nici większe o 1")
+            .Machine("straight", 3.5, 0, "100/16 topstitch", "jeans", "Nić 30–40 pomarańczowa; napięcie górnej nici większe o 1")
             .Machine("bartack", 0.4, 3.5, "100/16 jeans", "standardowa", "Rygle na kieszeniach i rozporku");
         Step(p, "Kieszenie przednie", """
             1. Kieszonkę na monety podwiń u góry 1 + 1 cm i przestebnuj, boki zaprasuj na 1 cm.
@@ -543,6 +544,7 @@ public static partial class Samples
             .Seams(p, "Krok", s3, s3b);
         Step(p, "Tunel i podwinięcie", """
             1. Podwiń górę 1 cm, potem 3 cm (tunel), zaprasuj.
+               Rozłóż zagięcie i przyszyj metkę na prawej stronie tyłu, przy szwie środkowym, 2 cm poniżej górnego zagięcia. Złóż tunel z powrotem.
             2. Przestebnuj dolny brzeg tunelu, zostawiając 5 cm otworu na tyle.
             3. Wciągnij gumę 2,5 cm agrafką, nałóż końce na siebie 2 cm i zszyj zygzakiem, zamknij otwór.
             4. Podwiń nogawki 1 + 3 cm i przestebnuj.
