@@ -587,7 +587,7 @@ public static partial class Samples
         BandNotches(band, "A", "D", "band.B.x/4", "band.B.x/2", "band.B.x*0.75");
         BandNotches(cuff, "A", "D", "cuff.B.x/2");
         band.Place("waistband", top: 0);
-        ProjectEditor.AddAccessory(p, AccessoryTypes.Drawstring, hood.Id, "1.5", "hoodH - 2", "1.5", "hoodH + 18", size: 0.8, color: "#F2F2F2", finish: "fabric", name: "Sznurek");
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Drawstring, hood.Id, "1.5", "hoodH - 2", "1.5", "hoodH + 18", size: 0.8, color: "#F2F2F2", finish: "fabric", name: "Sznurek").CutLength = "140";
         ProjectEditor.AddAccessory(p, AccessoryTypes.Rivet, hood.Id, "1.5", "hoodH - 4", size: 0.9, color: "#C8C8C8", finish: "metal", name: "Przelotki").Sets = 2;
         Text(p, front, "TATRY", 2, 16, 3.2, "#F2F2F2", "satin", 2);
         Stroke(p, front, "Góry", "#F2F2F2", "running", 1.2, false, 2, 14, 5, 10, 7, 12, 10, 7.5, 13, 11, 15.5, 9, 18, 14);

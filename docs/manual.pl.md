@@ -55,6 +55,7 @@ i ostatnich projektów łączą się, a niezapisana praca działającego okna ni
 
 ### Najszybszy start: bloki i pióro
 - **Nowy element z bloku** wstawia gotowy, parametryczny element wyliczony z Twoich wymiarów: przód i tył korpusu,
+  korpus damski z zaszewką piersiową i zaszewkami w talii (do talii; zszyty z panelami spódnicy daje sukienkę),
   przód koszuli z listwą, rękaw, przód i tył spodni, panel spódnicy, spódnica z pełnego koła, ¾ koła, półkola lub ćwiartki (przód i tył ze szwem bocznym), prostokąt, koło. Brakujące wymiary i zmienne
   (luz, długości) dodają się same – zmień je, a element przerysuje się.
 - **Narysuj nowy element** tworzy pusty element i włącza **pióro**: kliknięcie stawia narożnik, *kliknij i przeciągnij*
@@ -163,8 +164,9 @@ potrzebne i kliknij *Dodaj rozmiary*; bez zaznaczenia dodasz całą tabelę. Roz
   i wykończeniem (plastik, metal, drewno, róg, masa perłowa…). Pozycje też mogą być formułami; guziki rozkładasz
   równomiernie podając drugi punkt i liczbę. Wstążka narysowana poza krawędź elementu staje się w podglądzie 3D paskiem:
   para skierowana w górę łączy się za szyją, para skierowana na boki jest zawiązana z tyłu.
-  **Guma** biegnie od punktu do punktu: ta odległość to długość do ucięcia (formuła, np. `talia - 5`), a szerokość
-  wpisz w nazwie – obie trafią na listę zakupów.
+  **Guma, sznurki, wstążki i koronki** biegną od punktu do punktu, a ta odległość trafia wraz z szerokością na listę zakupów.
+  Gdy potrzeba więcej, niż widać na wykroju (sznurek idzie dalej tunelem, guma obejmuje całą talię), wypełnij pole *długość do ucięcia*:
+  `140` albo `talia - 5`. `0` oznacza, że nic nie kupujesz, np. gdy kokardę szyjesz z tkaniny.
 - **Szwy**: wybierz narzędzie *Szew* (S) i kliknij na wykroju dwie krawędzie, które mają być zszyte. Przed drugim
   kliknięciem widać przy kursorze, czy długości pasują. Jeśli szew biegnie po kilku krawędziach (pasek wszyty do przodu
   i tyłu), dołóż je klikając z Shiftem. Dwa kliknięcia w tę samą krawędź zszywają ją z lustrzanym odbiciem. Na liście
@@ -180,7 +182,8 @@ potrzebne i kliknij *Dodaj rozmiary*; bez zaznaczenia dodasz całą tabelę. Roz
 Na dole okna widać, czy wykrój pasuje **we wszystkich rozmiarach**. Program porównuje długości zszywanych krawędzi
 (po zszyciu zaszewek i z obu stron złożenia), sprawdza kontury, szerokość tkaniny, nitkę prostą, naddatki, które nachodzą na siebie przy wąskim rozcięciu, i to, czy rozmiary mają
 wszystkie potrzebne wymiary, a wymiary są prawdopodobne. Jeden błąd w formule to jedna pozycja, nawet gdy korzysta
-z niej wiele punktów. Lista pokazuje też różne naddatki na krawędziach zszywanych ze sobą. Kliknij *Uwagi do wykroju*, a potem pozycję z listy, aby przejść do miejsca z problemem.
+z niej wiele punktów. Lista pokazuje też różne naddatki na krawędziach zszywanych ze sobą oraz krok, bok, ramię, podkrój
+pachy i środek tyłu, których nie łączy żaden szew. Jeśli krawędź celowo zostaje otwarta, wpisz w jej etykiecie *rozcięcie*, *otwarte* lub *zamek*. Kliknij *Uwagi do wykroju*, a potem pozycję z listy, aby przejść do miejsca z problemem.
 
 ### Dopasowanie
 *Dopasowanie* obok kontroli wykroju porównuje uszyte ubranie z ciałem w wybranym rozmiarze: obwód w klatce, talii

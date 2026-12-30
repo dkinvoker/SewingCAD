@@ -66,7 +66,8 @@ Fractions may be typed with a decimal comma (`2,5`). Separate the arguments of a
 border; point at it to see why.
 
 ### Quick start: blocks and the pen
-- **New piece from block** inserts a ready parametric piece drafted from your measurements: bodice front/back, shirt
+- **New piece from block** inserts a ready parametric piece drafted from your measurements: bodice front/back, women's
+  bodice with bust and waist darts (to the waist; sewn to the skirt panels it makes a dress), shirt
   front with placket, sleeve, trouser front/back, skirt panel, circle skirt (full, three-quarter, half or quarter circle; front and back with the side seam), rectangle, circle. Missing measurements and variables
   (ease, lengths) are added automatically.
 - **Draw new piece** creates an empty piece and switches to the **pen**: click = corner, *click and drag* = smooth
@@ -153,8 +154,9 @@ you need and click *Add sizes*; with none ticked you get the whole table. Sizes 
   and finish (plastic, metal, wood, horn, pearl…). Positions can be formulas; give a second point and a count to space
   buttons evenly. A ribbon drawn past the edge of its piece becomes a strap in the 3D preview: a pair pointing up joins
   behind the neck, a pair pointing sideways is tied at the back.
-  **Elastic** runs from one point to another: that distance is the length to cut (a formula such as `waist - 5`); put
-  its width in the name – both go to the shopping list.
+  **Elastic, cords, ribbons and lace** run from one point to another, and that distance goes to the shopping list with the width.
+  When more is needed than is drawn (a cord that goes on through its tunnel, elastic round the whole waist), fill in *length to cut*: `140` or
+  `waist - 5`. `0` means nothing to buy, for example a bow made of the fabric.
 - **Seams**: choose the *Seam* tool (S) and click the two edges to sew together on the pattern. Before the second click
   the lengths are compared at the pointer. When a seam runs over several edges (a waistband sewn to the front and the
   back) add them with Shift+click; clicking one edge twice sews it to its mirror image. The list sets thread colour and
@@ -170,7 +172,8 @@ you need and click *Add sizes*; with none ticked you get the whole table. Sizes 
 The bottom of the window tells whether the pattern fits **in every size**. SewingCAD compares the lengths of sewn edges
 (with darts closed and both sides of a fold counted), and checks outlines, fabric width, grain lines, allowances that overlap at a narrow slit and whether sizes
 have all measurements they need and the measurements are plausible. One mistake in a formula is one entry, however many
-points use it. Edges sewn together with different seam allowances are listed too. Click *Pattern check*, then an entry, to go to the problem.
+points use it. Edges sewn together with different seam allowances are listed too, and so are a crotch, side, shoulder,
+armhole or centre back that no seam joins. Write *vent*, *slit* or *zip* in the label of an edge that stays open on purpose. Click *Pattern check*, then an entry, to go to the problem.
 
 ### Fit
 *Fit* next to the pattern check compares the sewn garment with the body in the chosen size: girth at the chest, waist and

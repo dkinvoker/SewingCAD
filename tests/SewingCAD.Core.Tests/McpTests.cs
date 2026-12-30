@@ -459,6 +459,8 @@ public sealed class McpTests : IAsyncLifetime
         foreach (var blockId in new[] { "bodice-front", "bodice-back" }) await Ok("insert_block", new { blockId });
         Assert.Contains("Unsewn", (await Raw("check_pattern")).Text);
         await Ok("add_seam", new { pieceA = "bodicefront", edgeA = 1, pieceB = "bodiceback", edgeB = 1 });
+        Assert.Contains("the side (edge 4) is not sewn", (await Raw("check_pattern")).Text);
+        await Ok("add_seam", new { pieceA = "bodicefront", edgeA = 3, pieceB = "bodiceback", edgeB = 3 });
         Assert.DoesNotContain("Unsewn", (await Raw("check_pattern")).Text);
     }
 
@@ -798,5 +800,22 @@ public sealed class McpTests : IAsyncLifetime
         File.Move(File1, moved);
         await Ok("open_project", new { path = moved });
         Assert.Single(JsonNode.Parse((await Raw("list_versions")).Text)!.AsArray());
+    }
+
+    [Fact]
+    public async Task ACordHasALengthOfItsOwn()
+    {
+        await New();
+        await Ok("add_rectangle_piece", new { name = "Hood", id = "h", width = "30", height = "40" });
+        var id = (await Ok("add_accessory", new { type = "drawstring", piece = "h", x = "1", y = "1", x2 = "1", y2 = "21", size = 0.8, length = "100 + 40" }))["result"]!["id"]!.GetValue<string>();
+        async Task<(double Width, double Length)> Listed()
+        {
+            var n = (await Ok("get_shopping_list", new { }))["notions"]![0]!;
+            return (n["widthCm"]!.GetValue<double>(), n["lengthCm"]!.GetValue<double>());
+        }
+        Assert.Equal((0.8, 140), await Listed());
+        await Ok("update_accessory", new { id, length = "" });
+        Assert.Equal((0.8, 20), await Listed());
+        Assert.Contains("length is only for", await Fails("update_accessory", new { id, type = "zipper", length = "20" }));
     }
 }

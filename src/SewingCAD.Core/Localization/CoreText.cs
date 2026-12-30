@@ -102,6 +102,15 @@ public static class CoreText
         ["{0}: edge {1} of {2} is already sewn by the seam {3}"] = "{0}: krawędź {1} elementu {2} jest już zszyta szwem {3}",
         ["Edge {0} of {1} is already sewn by the seam '{2}'"] = "Krawędź {0} elementu {1} jest już zszyta szwem „{2}”",
         ["{0} is not sewn to anything (add its seams)"] = "{0} nie jest z niczym zszyty (dodaj szwy tego elementu)",
+        ["{0}: the crotch ({1}) is not sewn: sew it to its mirror image"] = "{0}: krok ({1}) nie jest zszyty – zszyj tę krawędź z jej lustrzanym odbiciem",
+        ["edge {0}"] = "krawędź {0}", ["edges {0}"] = "krawędzie {0}",
+        ["{0}: the inseam ({1}) is not sewn"] = "{0}: wewnętrzny szew nogawki ({1}) nie jest zszyty",
+        ["{0}: the side ({1}) is not sewn"] = "{0}: bok ({1}) nie jest zszyty",
+        ["{0}: the shoulder ({1}) is not sewn"] = "{0}: ramię ({1}) nie jest zszyte",
+        ["{0}: no sleeve is sewn into the armhole ({1})"] = "{0}: do podkroju pachy ({1}) nie wszyto rękawa",
+        ["{0}: the centre back ({1}) is not sewn and nothing fastens it"] = "{0}: środek tyłu ({1}) nie jest zszyty ani zapinany",
+        ["{0} on {1} has no end, so its length is not known (give x2 and y2)"] = "{0} na elemencie {1}: brak końca, więc nie wiadomo, jak ma być długi (podaj x2 i y2)",
+        ["zipper"] = "zamek", ["ribbon"] = "wstążka", ["lace"] = "koronka", ["fringe"] = "frędzle", ["drawstring"] = "sznurek", ["elastic"] = "guma",
         ["{0} has no grain line"] = "{0} nie ma nitki prostej",
 
         // editing

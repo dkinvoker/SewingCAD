@@ -1059,6 +1059,7 @@
       "y": "2",
       "x2": "B.x/2 - 5",
       "y2": "16",
+      "cutLength": "130",
       "size": 0.7,
       "color": "#E6E6E6",
       "finish": "fabric",

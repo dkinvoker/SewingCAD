@@ -105,7 +105,7 @@ public sealed partial class PatternCanvas
         return null;
     }
 
-    private static bool IsLong(Accessory acc) => acc.Type is AccessoryTypes.Zipper or AccessoryTypes.Ribbon or AccessoryTypes.Fringe or AccessoryTypes.Lace or AccessoryTypes.Drawstring;
+    private static bool IsLong(Accessory acc) => AccessoryTypes.IsLinear(acc.Type);
 
     /// <summary>The line inside the selected piece under the pointer.</summary>
     private Segment? HitLine(Point screen)

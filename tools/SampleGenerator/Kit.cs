@@ -52,7 +52,7 @@ public static class Kit
         foreach (var (n, f, d) in vars) ProjectEditor.SetVariable(p, n, f, d);
     }
 
-    /// <summary>Elastic that runs from (x, y) to (x2, y2) on a piece; that distance is the length to cut, for the shopping list.</summary>
+    /// <summary>Elastic that runs from (x, y) to (x2, y2) on a piece; that distance is the length to cut, unless CutLength says otherwise.</summary>
     public static Accessory Elastic(Project p, PieceBuilder on, string name, double width, string x, string y, string x2, string y2) =>
         ProjectEditor.AddAccessory(p, AccessoryTypes.Elastic, on.Id, x, y, x2, y2, size: width, color: "#F4F4F4", finish: "fabric", name: name);
 

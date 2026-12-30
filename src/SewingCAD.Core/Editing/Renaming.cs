@@ -130,6 +130,7 @@ public static partial class Renaming
         a.Y = rewrite(a.Y);
         if (a.X2 != null) a.X2 = rewrite(a.X2);
         if (a.Y2 != null) a.Y2 = rewrite(a.Y2);
+        if (a.CutLength != null) a.CutLength = rewrite(a.CutLength);
     }
 }
 
@@ -202,6 +203,12 @@ public static class NameLocalizer
         ("dart", "zaszewka"),
         ("backDart", "zaszewkaTyłu"),
         ("hipDepth", "głębBioder"),
+        ("bustEase", "luzBiustu"),
+        ("bustQ", "ćwiartkaBiustu"),
+        ("waistEase", "luzTalii"),
+        ("bustDart", "zaszewkaPiersiowa"),
+        ("waistDart", "zaszewkaTalii"),
+        ("bodiceDepth", "głębPachyKorpusu"),
         ("bell", "poszerzenieRękawa"),
         ("bandW", "szerListwy"),
         ("neckHalf", "połDekoltu"),

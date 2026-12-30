@@ -1138,6 +1138,7 @@
       "y": "CN.y - 1",
       "x2": "-6",
       "y2": "CN.y \u002B 18",
+      "cutLength": "0",
       "size": 2.5,
       "color": "#E9C9C3",
       "finish": "fabric",

@@ -1371,6 +1371,7 @@
       "y": "wysKaptura - 2",
       "x2": "1.5",
       "y2": "wysKaptura \u002B 18",
+      "cutLength": "140",
       "size": 0.8,
       "color": "#F2F2F2",
       "finish": "fabric",

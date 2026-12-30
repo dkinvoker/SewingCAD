@@ -73,7 +73,7 @@ public static partial class BookletExporter
             w.Swatch(m.Color, $"{FabricText(m, pl)} — {Number(length / 100, pl, "0.0#")} m × {m.Width:0} cm  ({Number(area, pl, "0.00")} m²{shrink})");
         }
         foreach (var n in bom.Notions)
-            w.Swatch(n.Color, NotionText(n.Type, n.Name, n.Finish, n.Size, n.Quantity, pl));
+            w.Swatch(n.Color, NotionText(n.Type, n.Name, n.Finish, n.Size, n.Quantity, pl, (n.Width, n.Length)));
         foreach (var (kind, width, height, quantity) in bom.Stabilisers)
             w.Swatch("#FFFFFF", $"{quantity} × {(kind == BillOfMaterials.TearAway ? T("tear-away embroidery stabiliser", "flizelina do haftu, zrywalna") : T("water-soluble embroidery stabiliser or film", "flizelina lub folia do haftu, rozpuszczalna"))}, {width:0} × {height:0} cm");
         if (bom.ThreadColors.Count > 0)
@@ -278,7 +278,7 @@ public static partial class BookletExporter
     /// "7 × guzik kieszeni, masa perłowa, 1,1 cm": how many, what, made of what and how big. The type is added only when the name
     /// does not say it, the material not when it goes without saying.
     /// </summary>
-    internal static string NotionText(string type, string name, string finish, double size, int quantity, bool pl)
+    internal static string NotionText(string type, string name, string finish, double size, int quantity, bool pl, (double Width, double? Length)? cut = null)
     {
         bool Says(params string[] stems) => stems.Any(s => name.Split(' ').Any(w => w.StartsWith(s, StringComparison.OrdinalIgnoreCase)));
         name = Times(name.Trim());
@@ -286,11 +286,13 @@ public static partial class BookletExporter
         var parts = new List<string>();
         // names are written like a list entry, "Guziki listwy"; abbreviations ("YKK") stay as they are
         if (name.Length > 1 && !char.IsUpper(name[1])) name = char.ToLowerInvariant(name[0]) + name[1..];
-        if (name.Length == 0) name = word;
+        // one added in the editor is called by its type, in English
+        if (name.Length == 0 || name == type) name = word;
         else if (!Says(type, word[..Math.Min(4, word.Length)]) && !(NameStems.TryGetValue(type, out var stems) && Says(stems))) parts.Add(word);
         var textile = type is AccessoryTypes.Ribbon or AccessoryTypes.Fringe or AccessoryTypes.Lace or AccessoryTypes.Drawstring or AccessoryTypes.Label or AccessoryTypes.Elastic;
         if (!(textile && finish == "fabric") && !Says(finish) && !(NameStems.TryGetValue(finish, out var made) && Says(made))) parts.Add(Word(finish, pl));
-        parts.Add(type == AccessoryTypes.Elastic || type == AccessoryTypes.Zipper && size >= BillOfMaterials.ShopZipLength(0) ? pl ? $"długość {Number(size, pl)} cm" : $"{Number(size, pl)} cm long" : $"{Number(size, pl)} cm");
+        parts.Add(cut is var (width, length) ? BillOfMaterials.SizeText(type, name, size, quantity, width, length, pl)
+            : BillOfMaterials.SizeText(type == AccessoryTypes.Zipper ? type : "", name, size, quantity, size, null, pl));
         // a plural does not go with "7 ×" in Polish
         var plural = pl && quantity > 1 && PolishPlurals.Contains(name.Split(' ')[0]);
         return (plural ? $"{name} ({quantity} szt.), " : $"{quantity} × {name}, ") + string.Join(", ", parts);

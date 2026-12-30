@@ -1277,10 +1277,10 @@ public sealed partial class EditorViewModel : ViewModelBase
         var cx = Expression.FormatNumber(b.Center.X);
         var cy = Expression.FormatNumber(b.Center.Y);
         type ??= AccessoryTypes.Button;
-        var linear = type is AccessoryTypes.Zipper or AccessoryTypes.Ribbon or AccessoryTypes.Fringe or AccessoryTypes.Lace or AccessoryTypes.Drawstring;
+        var linear = AccessoryTypes.IsLinear(type);
         Apply(p => ProjectEditor.AddAccessory(p, type, piece.Id, cx, cy,
             linear ? cx : null, linear ? Expression.FormatNumber(b.Center.Y + 15) : null,
-            color: type == AccessoryTypes.Zipper ? "#2B2B2B" : "#F2F2F2",
+            finish: AccessoryTypes.IsCutToLength(type) ? "fabric" : "plastic", color: type == AccessoryTypes.Zipper ? "#2B2B2B" : "#F2F2F2",
             size: type switch { AccessoryTypes.Patch => 6, AccessoryTypes.Ribbon => 1.5, AccessoryTypes.Fringe => 4, _ => 1.2 }));
     }
 

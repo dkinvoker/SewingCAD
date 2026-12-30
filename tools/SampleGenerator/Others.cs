@@ -145,7 +145,7 @@ public static partial class Samples
         // closer to the underarm than usual: over sizes 34–52 the notches then still meet
         ArmholeNotches(p, front, back, sleeve, fromUnderarm: 5);
         var tie = Rect(p, "tie", "Wiązanie", "silk", $"{Len(("front", "CN"), ("back", "CN"))}*2 + 90", "8").Allowance("0.7").Note("Obwód dekoltu i 2 × 45 cm na kokardę. Skos 45° wygląda najlepiej.");
-        ProjectEditor.AddAccessory(p, AccessoryTypes.Ribbon, front.Id, "-1", "CN.y - 1", "-6", "CN.y + 18", size: 2.5, color: "#E9C9C3", finish: "fabric", name: "Kokarda");
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Ribbon, front.Id, "-1", "CN.y - 1", "-6", "CN.y + 18", size: 2.5, color: "#E9C9C3", finish: "fabric", name: "Kokarda").CutLength = "0";
         ProjectEditor.AddAccessory(p, AccessoryTypes.Button, back.Id, "0.5", "4", size: 1, color: "#F7F1EA", finish: "pearl", name: "Guzik z pętelką");
         var s1 = Sew(p, front, "NS", back, "NS", "Ramiona");
         var s2 = SewMany(p, "Rękawy – przód", [(sleeve, "CT")], [(front, "SH")], "2%");
@@ -414,8 +414,8 @@ public static partial class Samples
         Vars(p, ("scarfW", "28", "Szerokość"), ("scarfL", "150", "Długość bez frędzli"));
         var scarf = Rect(p, "scarf", "Szalik", "wool", "scarfW", "scarfL").Allowance("0.5").Sa("A", "0").Sa("C", "0")
             .Place("neck");
-        ProjectEditor.AddAccessory(p, AccessoryTypes.Fringe, scarf.Id, "0", "scarfL", "scarfW", "scarfL", size: 8, color: "#7C1F2A", finish: "fabric", name: "Frędzle dół");
-        ProjectEditor.AddAccessory(p, AccessoryTypes.Fringe, scarf.Id, "scarfW", "0", "0", "0", size: 8, color: "#7C1F2A", finish: "fabric", name: "Frędzle góra");
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Fringe, scarf.Id, "0", "scarfL", "scarfW", "scarfL", size: 8, color: "#7C1F2A", finish: "fabric", name: "Frędzle dół").CutLength = "0";
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Fringe, scarf.Id, "scarfW", "0", "0", "0", size: 8, color: "#7C1F2A", finish: "fabric", name: "Frędzle góra").CutLength = "0";
         Text(p, scarf, "JK", 3, scarf.Piece.Points.Count > 0 ? 136 : 136, 5, "#E8D9A8", "chain", 1.2);
         Step(p, "Przygotowanie", """
             1. Wytnij szalik **dokładnie wzdłuż nitki** – wyciągnij jedną nitkę wątku i tnij wzdłuż powstałej linii.

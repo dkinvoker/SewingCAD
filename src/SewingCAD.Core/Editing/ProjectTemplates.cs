@@ -64,13 +64,27 @@ public static class ProjectTemplates
         return p;
     }
 
-    /// <summary>A new project for somebody from "My measurements"; a person shorter than 150 cm gets the defaults of a child.</summary>
+    /// <summary>A new project for somebody from "My measurements"; somebody with the body of a child gets the defaults of a child.</summary>
     public static Project ForPerson(bool polish, IO.Person person)
     {
-        var child = person.Values.TryGetValue("height", out var height) && height < 150;
-        var p = Blank(polish, child ? "kids" : person.Female ? "women" : "men");
+        var p = Blank(polish, IsChild(person) ? "kids" : person.Female ? "women" : "men");
         IO.PeopleLibrary.Apply(p, person);
         return p;
+    }
+
+    /// <summary>
+    /// Height alone does not tell: a woman of 148 cm is no child, a boy of 155 cm still is one. Up to the tallest size for children the
+    /// girths decide (from 130 cm), and anybody with the chest or the hips of an adult is an adult. Without either only a height below 150 cm counts.
+    /// </summary>
+    internal static bool IsChild(IO.Person person)
+    {
+        if (!person.Values.TryGetValue("height", out var height) || height >= 165) return false;
+        if (height < 130) return true;
+        double? Girth(string name) => person.Values.TryGetValue(name, out var v) && v > 0 ? v : null;
+        var (chest, hip) = (Girth("chest"), Girth("hip"));
+        if (chest == null && hip == null) return height < 150;
+        // just below the smallest adult sizes; the tallest boys reach the hips of a man long before his chest
+        return person.Female ? !(chest >= 78 || hip >= 84) : chest < 82 || chest == null && hip < 88;
     }
 
     /// <summary>Adds the standard measurements that are missing (in either language). <paramref name="only"/> uses English names.</summary>
