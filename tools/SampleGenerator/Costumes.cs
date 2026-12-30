@@ -46,7 +46,7 @@ public static partial class Samples
 
             > Bezpieczeństwo: szerokie rękawy trzymaj z dala od świec i kuchenki.
             """);
-        Mat(p, "wool", "Gabardyna czarna", FabricTypes.Wool, "#24222B", 230);
+        Mat(p, "wool", "Gabardyna czarna", FabricTypes.Wool, "#24222B", 230, folded: true);
         Mat(p, "satin", "Satyna szkarłatna", FabricTypes.Satin, "#8E1524", 110);
         p.ThreadColor = "#24222B";
         const string gold = "#D9A62E";
@@ -158,7 +158,7 @@ public static partial class Samples
             4. Wolny brzeg spodniej listwy podwiń na 1,5 cm, zakryj nim szew i przyszyj ręcznie albo „w szew” od prawej strony.
             """, [front, band], [sBand])
             .Seam(p, sBand, "Listwa na krawędzi przodu, prawymi stronami")
-            .Section(SectionTypes.FoldedBand, "Listwa zakrywa szew od środka");
+            .Section(SectionTypes.PlacketBand, "Listwa zakrywa szew od środka");
         Step(p, "Ramiona i rękawy", """
             1. Zszyj ramiona prawymi stronami do siebie i rozprasuj szwy.
             2. Naszyj ozdobną taśmę na płaskie rękawy, 4 cm nad linią dołu – teraz jest to łatwe, po zszyciu rękawa już nie.
@@ -229,7 +229,7 @@ public static partial class Samples
             - `slit` – wysokość rozporków po bokach.
             - `opening` – długość rozcięcia pod szyją. Sprawdź, czy przechodzi głowa.
             """);
-        Mat(p, "linen", "Len naturalny", FabricTypes.Linen, "#E4DCC8", 170);
+        Mat(p, "linen", "Len naturalny", FabricTypes.Linen, "#E4DCC8", 170, folded: true);
         p.ThreadColor = "#CFC4A8";
         const string navy = "#27406B";
         Sizes(p, "S", "M", "L", "XL");
@@ -299,7 +299,7 @@ public static partial class Samples
             5. Lewą listwę połóż na prawej, wsuń końce pod przód i przeszyj dół w kwadrat z krzyżykiem.
             """, [front, placket])
             .Flat("Listwa obok linii rozcięcia", (front, "right"), (placket, "wrong"))
-            .Section(SectionTypes.FoldedBand, "Listwa złożona zakrywa szew")
+            .Section(SectionTypes.PlacketBand, "Listwa złożona zakrywa szew")
             .Pose(placket, lift: 4);
         Step(p, "Ramiona", """
             1. Zszyj ramiona **lewymi stronami** do siebie na 6 mm, wywróć, zaprasuj i przeszyj drugi raz na 9 mm.
@@ -315,7 +315,7 @@ public static partial class Samples
             4. Naddatki skieruj do góry, zakryj je wierzchnią stójką i przestebnuj całą stójkę dookoła 2 mm od brzegu.
             """, [collar, front, back], [s2])
             .Seam(p, s2, "Stójka do dekoltu, środki dopasowane")
-            .Section(SectionTypes.Enclosed, "Stójka wywrócona i przestebnowana")
+            .Section(SectionTypes.EnclosedInterfaced, "Stójka wywrócona i przestebnowana")
             .Pose(collar, lift: 6);
         Step(p, "Rękawy", """
             1. Przypnij rękaw do podkroju na płasko: środek główki do szwu ramienia, końce do końców podkroju.
@@ -365,7 +365,7 @@ public static partial class Samples
 
             > Wzór musi pasować do każdego kierunku nitki. Duże kraty i napisy ułożą się na bokach ukośnie.
             """);
-        Mat(p, "cotton", "Bawełna w groszki", FabricTypes.Cotton, "#24365E", 145, "dots", "#F5F0E6");
+        Mat(p, "cotton", "Bawełna w groszki", FabricTypes.Cotton, "#24365E", 145, "dots", "#F5F0E6", folded: true);
         p.ThreadColor = "#24365E";
         Sizes(p, "36", "38", "40", "42");
         Vars(p,
@@ -418,7 +418,7 @@ public static partial class Samples
             5. Zaprasowanym brzegiem zakryj szew od środka i przeszyj „w szew” od prawej strony. Dodaj dziurkę i guzik.
             """, [wb, front, back], [s2])
             .Seam(p, s2, "Pasek do talii")
-            .Section(SectionTypes.FoldedBand, "Pasek – przekrój");
+            .Section(SectionTypes.WaistBand, "Pasek – przekrój");
         Step(p, "Dół", """
             1. Powieś spódnicę za pasek **na co najmniej dobę**. Części cięte po skosie wydłużą się bardziej niż środek.
             2. Załóż ją i wyrównaj dół, mierząc od podłogi.
@@ -454,8 +454,8 @@ public static partial class Samples
             `capeL` to długość od szyi. Peleryna powinna kończyć się nad kolanem, żeby nie plątała się przy bieganiu.
             `capeFlare` poszerza dół.
             """);
-        Mat(p, "blue", "Satyna niebieska", FabricTypes.Satin, "#1F4FB5", 100);
-        Mat(p, "red", "Satyna czerwona", FabricTypes.Satin, "#C8202F", 100);
+        Mat(p, "blue", "Satyna niebieska", FabricTypes.Satin, "#1F4FB5", 100, folded: true);
+        Mat(p, "red", "Satyna czerwona", FabricTypes.Satin, "#C8202F", 100, folded: true);
         Mat(p, "felt", "Filc żółty", FabricTypes.Fleece, "#F5C400", 250, width: 45);
         p.ThreadColor = "#1F4FB5";
         Sizes(p, "104", "116", "128", "140");
@@ -570,9 +570,9 @@ public static partial class Samples
             > To przedmiot, nie ubranie: w podglądzie 3D skarpeta stoi zszyta i wypchana.
             """);
         p.Kind = ProjectKinds.Object;
-        Mat(p, "red", "Polar czerwony", FabricTypes.Fleece, "#B3202C", 280);
+        Mat(p, "red", "Polar czerwony", FabricTypes.Fleece, "#B3202C", 280, folded: true);
         Mat(p, "white", "Polar biały", FabricTypes.Fleece, "#F7F4EE", 280);
-        Mat(p, "lining", "Bawełna w paski", FabricTypes.Cotton, "#F4EFE4", 130, "stripes", "#2E6B45");
+        Mat(p, "lining", "Bawełna w paski", FabricTypes.Cotton, "#F4EFE4", 130, "stripes", "#2E6B45", folded: true);
         p.ThreadColor = "#B3202C";
         Vars(p, ("sockW", "17", "Szerokość cholewki"), ("sockH", "40", "Wysokość bez mankietu"), ("footL", "28", "Długość stopy"), ("cuffTall", "9", "Wysokość mankietu"));
         PieceBuilder Sock(string id, string name, string material, string top) =>

@@ -28,12 +28,12 @@ public sealed class FitRowItem(FitRow row)
     public string Body => Number(row.Body);
     /// <summary>For openings the girth with the fabric stretched and the zip open.</summary>
     public string Garment => Number(row.IsOpening ? row.Opened : row.Garment);
-    public string Ease => row.Ease is { } e ? (e > 0 ? "+" : "") + Number(e) : "";
+    public string Ease => row.Ease is { } e ? (Math.Round(e) > 0 ? "+" : "") + Number(e) : "";
     public string Label => row.Label;
     public string Note => row.Note;
     public bool HasNote => row.Note.Length > 0;
     public bool IsProblem => row.IsProblem;
-    private static string Number(double? v) => v is { } x ? x.ToString("0", CultureInfo.InvariantCulture) : "–";
+    private static string Number(double? v) => v is { } x ? (Math.Round(x) + 0.0).ToString("0", CultureInfo.InvariantCulture) : "–"; // + 0.0: never "-0"
 }
 
 /// <summary>Pattern check of every size, run in the background after edits.</summary>

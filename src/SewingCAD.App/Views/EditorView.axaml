@@ -41,6 +41,7 @@
                 <MenuItem Name="ExportProjectorItem" Header="{l:T ExportProjector}" Command="{Binding ExportProjectorCommand}" />
                 <MenuItem Name="ExportDxfItem" Header="{l:T ExportDxf}" Command="{Binding ExportDxfCommand}" />
                 <MenuItem Header="{l:T ExportBooklet}" Command="{Binding ExportBookletCommand}" />
+                <MenuItem Name="ExportPracticeItem" Header="{l:T ExportPractice}" Command="{Binding ExportPracticeSheetCommand}" />
               </MenuFlyout>
             </Button.Flyout>
           </Button>
@@ -260,6 +261,7 @@
                                 <TextBlock Grid.Column="2" Classes="muted" VerticalAlignment="Center" Text="{l:T WidthCm}" />
                                 <TextBox Grid.Column="3" Classes="small" Text="{Binding Width, UpdateSourceTrigger=LostFocus}" />
                               </Grid>
+                                <CheckBox Content="{l:T CutFolded}" IsChecked="{Binding CutFolded}" />
                               <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding Pattern, Converter={x:Static vm:Converters.NotNone}}">
                                 <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T PatternColor}" />
                                 <ColorPicker Color="{Binding AvaloniaPatternColor}" Width="44" />
@@ -328,6 +330,10 @@
                                 <TextBox Grid.Column="1" Classes="small" Text="{Binding Size, UpdateSourceTrigger=LostFocus}" />
                                 <TextBlock Grid.Column="2" Classes="muted" VerticalAlignment="Center" Text="{l:T Count}" />
                                 <TextBox Grid.Column="3" Classes="small" Text="{Binding Count, UpdateSourceTrigger=LostFocus}" />
+                              </Grid>
+                              <Grid ColumnDefinitions="Auto,60" ColumnSpacing="4" HorizontalAlignment="Left" ToolTip.Tip="{l:T SetsHelp}">
+                                <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T Sets}" />
+                                <TextBox Grid.Column="1" Classes="small" Text="{Binding Sets, UpdateSourceTrigger=LostFocus}" />
                               </Grid>
                               <TextBox Classes="small" Watermark="{l:T PatchText}" Text="{Binding Text, UpdateSourceTrigger=LostFocus}" />
                             </StackPanel>

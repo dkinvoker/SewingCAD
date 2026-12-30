@@ -7,7 +7,7 @@
   "kind": "object",
   "difficulty": 1,
   "summary": "Mocna torba z p\u0142\u00F3tna z dnem, d\u0142ugimi uchwytami, kieszeni\u0105 wewn\u0119trzn\u0105 i wyhaftowanym napisem.",
-  "description": "# Torba na zakupy\n\nTorba z grubego **p\u0142\u00F3tna canvas** z p\u0142askim dnem i d\u0142ugimi uchwytami na rami\u0119.\nNa przedniej \u015Bciance wyhaftowany napis *\u201EZakupy\u201D* i listek.\n\n## Materia\u0142y\n- canvas 340 g/m\u00B2 na \u015Bcianki i uchwyty, bawe\u0142na na podszewk\u0119.\n\n\u003E Torba to przedmiot, nie ubranie: w podgl\u0105dzie 3D stoi zszyta na pod\u0142odze, z wype\u0142nionym dnem i uchwytami.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | D\u0142ugo\u015B\u0107 |\n|---|---|\n| Canvas ecru (150 cm) | 0,7 m |\n| Bawe\u0142na w kropki (150 cm) | 0,5 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Torba na zakupy\n\nTorba z grubego **p\u0142\u00F3tna canvas** z p\u0142askim dnem i d\u0142ugimi uchwytami na rami\u0119.\nNa przedniej \u015Bciance wyhaftowany napis *\u201EZakupy\u201D* i listek.\n\n## Materia\u0142y\n- canvas 340 g/m\u00B2 na \u015Bcianki i uchwyty, bawe\u0142na na podszewk\u0119.\n\n\u003E Torba to przedmiot, nie ubranie: w podgl\u0105dzie 3D stoi zszyta na pod\u0142odze, z wype\u0142nionym dnem i uchwytami.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | D\u0142ugo\u015B\u0107 |\n|---|---|\n| Canvas ecru (150 cm) | 0,7 m |\n| Bawe\u0142na w kropki (150 cm) | 0,5 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -596,6 +596,7 @@
       "pattern": "none",
       "gsm": 340,
       "width": 150,
+      "cutFolded": false,
       "notes": ""
     },
     {
@@ -607,6 +608,7 @@
       "pattern": "dots",
       "gsm": 120,
       "width": 150,
+      "cutFolded": false,
       "notes": ""
     }
   ],
@@ -1113,7 +1115,7 @@
           "stitches": [],
           "marks": [],
           "pins": false,
-          "section": "binding"
+          "section": "strap"
         }
       ]
     },

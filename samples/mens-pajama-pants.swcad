@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 1,
   "summary": "Najprostsze spodnie: dwie cz\u0119\u015Bci nogawek, tunel na gum\u0119, bawe\u0142na w paski.",
-  "description": "# Spodnie od pi\u017Camy\n\nProjekt na pierwsze spodnie: **tylko dwa elementy** (prz\u00F3d i ty\u0142, ka\u017Cdy \u00D72), tunel na gum\u0119 i podwini\u0119cie.\n\n## Materia\u0142y\n- bawe\u0142na lub flanela, guma 2,5 cm (obw\u00F3d talii minus 4 cm).\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Bawe\u0142na w paski (150 cm) | 1,2 m | 1,6 m | 2,4 m | 2,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Spodnie od pi\u017Camy\n\nProjekt na pierwsze spodnie: **tylko dwa elementy** (prz\u00F3d i ty\u0142, ka\u017Cdy \u00D72), tunel na gum\u0119 i podwini\u0119cie.\n\n## Materia\u0142y\n- bawe\u0142na lub flanela, guma 2,5 cm (obw\u00F3d talii minus 4 cm).\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Bawe\u0142na w paski (150 cm) | 1,2 m | 1,7 m | 2,1 m | 2,3 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -598,6 +598,7 @@
       "pattern": "stripes",
       "gsm": 130,
       "width": 150,
+      "cutFolded": true,
       "notes": ""
     }
   ],
@@ -613,6 +614,7 @@
       "color": "#FFFFFF",
       "finish": "fabric",
       "count": 1,
+      "sets": 1,
       "text": "ZZZ"
     }
   ],
@@ -706,7 +708,7 @@
   "instructions": [
     {
       "title": "Krojenie w paski",
-      "body": "1. Z\u0142\u00F3\u017C tkanin\u0119 wzd\u0142u\u017C tak, \u017Ceby **paski na obu warstwach le\u017Ca\u0142y dok\u0142adnie na sobie** \u2013 przypnij co 10 cm.\n2. Przy\u0142\u00F3\u017C nogawki nitk\u0105 prost\u0105 wzd\u0142u\u017C pask\u00F3w. Paski przodu i ty\u0142u powinny spotka\u0107 si\u0119 w szwie bocznym\n   na tej samej wysoko\u015Bci (zgraj d\u00F3\u0142 nogawek z tym samym paskiem).\n3. Obrzu\u0107 brzegi zygzakiem lub owerlokiem.",
+      "body": "1. Z\u0142\u00F3\u017C tkanin\u0119 wzd\u0142u\u017C tak, \u017Ceby **paski na obu warstwach le\u017Ca\u0142y dok\u0142adnie na sobie** \u2013 przypnij co 10 cm.\n2. Przy\u0142\u00F3\u017C nogawki nitk\u0105 prost\u0105 wzd\u0142u\u017C pask\u00F3w. Paski przodu i ty\u0142u powinny spotka\u0107 si\u0119 w szwie bocznym\n   na tej samej wysoko\u015Bci (zgraj d\u00F3\u0142 nogawek z tym samym paskiem).\n3. **Wybierz teraz wyko\u0144czenie szw\u00F3w.** Z owerlokiem lub zygzakiem: obrzu\u0107 brzegi od razu i szyj zwyk\u0142ym szwem.\n   Bez owerloka: szew francuski (pi\u017Cama b\u0119dzie cz\u0119sto prana) \u2013 wtedy brzeg\u00F3w nie obrzucaj.",
       "pieces": [
         "front",
         "back"
@@ -744,7 +746,7 @@
     },
     {
       "title": "Nogawki",
-      "body": "1. Przy\u0142\u00F3\u017C prz\u00F3d do ty\u0142u prawymi stronami, dopasuj paski (szpilki na ka\u017Cdym pasku).\n2. Zszyj bok i szew wewn\u0119trzny ka\u017Cdej nogawki, naddatki zaprasuj na ty\u0142.\n3. Je\u015Bli nie masz owerloka, u\u017Cyj **szwu francuskiego** \u2013 pi\u017Cama b\u0119dzie cz\u0119sto prana.",
+      "body": "Paski dopasuj szpilkami na ka\u017Cdym pasku. Zszyj bok i szew wewn\u0119trzny ka\u017Cdej nogawki wybranym sposobem:\n\n- **zwyk\u0142y szew** (brzegi obrzucone): prawymi stronami do siebie, 1 cm od brzegu, naddatki zaprasuj na ty\u0142,\n- **szew francuski**: najpierw **lewymi** stronami do siebie 4 mm od brzegu, przytnij do 3 mm, wywr\u00F3\u0107\n  prawymi stronami do siebie i przeszyj 6 mm od brzegu; zaprasuj na ty\u0142.",
       "pieces": [
         "front",
         "back"
@@ -857,6 +859,15 @@
       ],
       "poses": {},
       "figures": [
+        {
+          "kind": "section",
+          "caption": "Jedna nogawka wsuni\u0119ta w drug\u0105",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "section": "leg-in-leg"
+        },
         {
           "kind": "diagram",
           "caption": "Krok",

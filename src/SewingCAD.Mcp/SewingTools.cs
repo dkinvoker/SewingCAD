@@ -598,11 +598,13 @@ public sealed partial class SewingTools(McpSession session)
     [McpServerTool(Name = "add_material")]
     [Description("Adds a material. fabric: cotton, denim, linen, wool, tweed, silk, jersey, fleece, leather, corduroy, canvas, oxford, flannel, satin, knit. Optional pattern: none, stripes, checks, dots, herringbone with patternColor.")]
     public string AddMaterial(string name, string fabric, [Description("#RRGGBB")] string color, double? gsm = null, string? id = null,
-        string? pattern = null, string? patternColor = null, double? width = null) =>
+        string? pattern = null, string? patternColor = null, double? width = null,
+        [Description("The fabric is cut folded lengthwise (two layers); the cutting plan shows it so")] bool? cutFolded = null) =>
         Mutate(p =>
         {
             var m = ProjectEditor.AddMaterial(p, name, fabric, color, gsm, id);
             MaterialLook(m, pattern, patternColor, gsm, width);
+            m.CutFolded = cutFolded ?? false;
         }, p => new { id = p.Materials[^1].Id });
 
     private static void MaterialLook(Material m, string? pattern, string? patternColor, double? gsm, double? width)
@@ -616,7 +618,7 @@ public sealed partial class SewingTools(McpSession session)
     [McpServerTool(Name = "update_material")]
     [Description("Changes material properties; only given values change.")]
     public string UpdateMaterial(string id, string? name = null, string? fabric = null, string? color = null, double? gsm = null,
-        string? pattern = null, string? patternColor = null, double? width = null) =>
+        string? pattern = null, string? patternColor = null, double? width = null, bool? cutFolded = null) =>
         Mutate(p =>
         {
             var m = p.FindMaterial(id) ?? throw new EditException($"No material '{id}'");
@@ -624,6 +626,7 @@ public sealed partial class SewingTools(McpSession session)
             if (fabric != null) m.Fabric = OneOf(fabric, "fabric", FabricTypes.All);
             if (color != null) m.Color = Colour(color, "color");
             MaterialLook(m, pattern, patternColor, gsm, width);
+            if (cutFolded != null) m.CutFolded = cutFolded.Value;
         });
 
     [McpServerTool(Name = "remove_material")]
@@ -690,17 +693,20 @@ public sealed partial class SewingTools(McpSession session)
     [McpServerTool(Name = "add_accessory")]
     [Description("Adds a notion on a piece. type: button, zipper, ribbon, patch, snap, clip, fringe, rivet, buckle, drawstring, lace, label. x,y are formulas in piece coordinates; zipper, ribbon, fringe, lace and drawstring also need x2,y2; count>1 repeats evenly from (x,y) to (x2,y2). finish: plastic, metal, wood, horn, pearl, fabric, leather.")]
     public string AddAccessory(string type, string piece, string x, string y, string? x2 = null, string? y2 = null, int count = 1,
-        [Description("Diameter / width in cm")] double size = 1.2, string color = "#F2F2F2", string finish = "plastic", string? name = null, string? text = null) =>
+        [Description("Diameter / width in cm")] double size = 1.2, string color = "#F2F2F2", string finish = "plastic", string? name = null, string? text = null,
+        [Description("How many finished parts get these (2 for one button on each of two cuffs); the shopping list counts count × sets")] int sets = 1) =>
         Mutate(p =>
         {
             InRange(count, "count", 1, 500);
-            CheckAccessory(ProjectEditor.AddAccessory(p, type, piece, x, y, x2, y2, count, size, color, finish, name, text));
+            var added = ProjectEditor.AddAccessory(p, type, piece, x, y, x2, y2, count, size, color, finish, name, text);
+            added.Sets = (int)InRange(sets, "sets", 1, 100);
+            CheckAccessory(added);
         }, p => new { id = p.Accessories[^1].Id });
 
     [McpServerTool(Name = "update_accessory")]
     [Description("Changes a notion by id; only given values change.")]
     public string UpdateAccessory(string id, string? type = null, string? piece = null, string? x = null, string? y = null, string? x2 = null, string? y2 = null, int? count = null,
-        double? size = null, string? color = null, string? finish = null, string? name = null, string? text = null) =>
+        double? size = null, string? color = null, string? finish = null, string? name = null, string? text = null, int? sets = null) =>
         Mutate(p =>
         {
             var a = p.Accessories.FirstOrDefault(z => z.Id == id) ?? throw new EditException($"No accessory '{id}'");
@@ -716,6 +722,7 @@ public sealed partial class SewingTools(McpSession session)
             if (finish != null) a.Finish = finish;
             if (name != null) a.Name = name;
             if (text != null) a.Text = text;
+            if (sets != null) a.Sets = (int)InRange(sets.Value, "sets", 1, 100);
             CheckAccessory(a);
         });
 
@@ -775,7 +782,7 @@ public sealed partial class SewingTools(McpSession session)
         });
 
     [McpServerTool(Name = "add_step_figure")]
-    [Description("Adds an illustration to instruction step `index` (0-based), like in sewing books. kind: auto (drawings of the step's seams), seam (seamId: the two pieces right sides together with stitching and pins), pieces (pieceIds laid flat, side 'right'/'wrong'), section (sectionType: seam-open, seam-side, seam-overlock, seam-french, seam-flat-felled, seam-topstitched, hem-double, hem-single, band-folded, facing-understitched, binding, enclosed-edge), machine (stitch: straight, zigzag, stretch, overlock, coverstitch, twin-needle, blind-hem, buttonhole, bartack; length/width mm, needle, foot, notes), cutting (materialId optional). caption is printed under the figure.")]
+    [Description("Adds an illustration to instruction step `index` (0-based), like in sewing books. kind: auto (drawings of the step's seams), seam (seamId: the two pieces right sides together with stitching and pins), pieces (pieceIds laid flat, side 'right'/'wrong'), section (sectionType: seam-open, seam-side, seam-overlock, seam-french, seam-flat-felled, seam-topstitched, hem-double, hem-single, band-folded (rib band), band-waist, band-cuff, band-placket, strap, facing-understitched, binding, enclosed-edge, enclosed-interfaced, leg-in-leg), machine (stitch: straight, zigzag, stretch, overlock, coverstitch, twin-needle, blind-hem, buttonhole, bartack; length/width mm, needle, foot, notes), cutting (materialId optional). caption is printed under the figure.")]
     public string AddStepFigure(int index, string kind, string? caption = null, string? seamId = null, List<string>? pieceIds = null, string side = "right",
         string? sectionType = null, string? stitch = null, double length = 2.5, double width = 0, string? needle = null, string? foot = null,
         string? notes = null, string? materialId = null) =>
@@ -970,6 +977,16 @@ public sealed partial class SewingTools(McpSession session)
         {
             Language = ExportLanguage(language), ProfileName = string.IsNullOrEmpty(clone.ActiveProfile) ? null : clone.ActiveProfile, Cancel = cancel,
         });
+        path = Out(path);
+        doc.Save(path);
+        return Ok(new { ok = true, path, pages = doc.Pages.Count });
+    }
+
+    [McpServerTool(Name = "export_practice_sheet")]
+    [Description("Exports an A4 practice sheet for a beginner at the machine: straight lines, curves and corners, each with a 1 cm seam allowance.")]
+    public string ExportPracticeSheet(string path, [Description("pl or en (default: the project's)")] string? language = null)
+    {
+        var doc = HelpSheets.PracticeSheet(ExportLanguage(language));
         path = Out(path);
         doc.Save(path);
         return Ok(new { ok = true, path, pages = doc.Pages.Count });

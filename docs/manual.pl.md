@@ -189,6 +189,11 @@ W ustawieniach wydruku (⚙) opcja *Wszystkie rozmiary na jednym wykroju* drukuj
 naraz, każdy inną linią i kolorem – jak arkusz z wykrojami w gazecie.
 Jeśli po obróceniu papieru wyjdzie mniej arkuszy, pasek stanu o tym powie (⚙ → *Poziomo*).
 
+**Pomoc przy szyciu.** Okładka wydruku i strona *Zanim zaczniesz* w książeczce objaśniają linie wykroju, a słowniczek
+tłumaczy użyte słowa. *Eksport → Kartka do ćwiczeń A4* daje proste, łuki i narożniki z naddatkiem 1 cm na próbę maszyny.
+Jeśli tkaninę kroi się złożoną, zaznacz przy materiale *Krojona złożona na pół* – plan krojenia pokaże złożenie.
+Przy guziku lub nicie pole *na ilu częściach* mnoży liczbę na liście zakupów (np. 2 mankiety).
+
 **Krojenie z projektorem.** *Eksport → Plik do projektora* zapisuje PDF bez dzielenia na kartki. Zawieś projektor prosto
 nad stołem, otwórz stronę 1 i zmieniaj powiększenie, aż każda kratka będzie miała 10 × 10 cm, a obie przekątne będą równe.
 Potem, przy tym samym powiększeniu, przejdź do strony swojej tkaniny: leżą na niej wszystkie elementy, ułożone na tkaninie

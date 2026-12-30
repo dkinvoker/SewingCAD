@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 4,
   "summary": "Klasyczne chinosy z diagonalu bawe\u0142nianego z kieszeniami sko\u015Bnymi, rozporkiem na zamek i paskiem.",
-  "description": "# Spodnie chinosy\n\nSpodnie o prostym, lekko zw\u0119\u017Canym kroju z **bawe\u0142nianego diagonalu**. Kieszenie sko\u015Bne z przodu,\nkieszenie wpuszczane z ty\u0142u, rozporek na zamek i pasek ze szlufkami.\n\n## Materia\u0142y\n- diagonal (twill) 240 g/m\u00B2,\n- podszewka kieszeniowa, zamek spodniowy 18 cm, 3 guziki 15 mm (pasek i kieszenie tylne),\n- flizelina do paska.\n\n## Parametry\nD\u0142ugo\u015B\u0107 nogawki to \u0060d\u0142ugo\u015B\u0107Nogi \u002B g\u0142\u0119boko\u015B\u0107Siedzenia\u0060. Szeroko\u015B\u0107 w kolanie (\u0060po\u0142Kolana\u0060) i u do\u0142u (\u0060po\u0142Do\u0142u\u0060) ro\u015Bnie razem z obwodem uda;\nobie liczby to po\u0142owa szeroko\u015Bci przodu, a ty\u0142 jest o 1,5 cm szerszy. Dla kroju *slim* dopisz w obu wzorach \u0060- 1\u0060.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Diagonal be\u017Cowy (150 cm) | 1,3 m | 1,3 m | 1,4 m | 2,2 m |\n| Podszewka kieszeni (150 cm) | 0,4 m | 0,4 m | 0,4 m | 0,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Spodnie chinosy\n\nSpodnie o prostym, lekko zw\u0119\u017Canym kroju z **bawe\u0142nianego diagonalu**. Kieszenie sko\u015Bne z przodu,\nkieszenie wpuszczane z ty\u0142u, rozporek na zamek i pasek ze szlufkami.\n\n## Materia\u0142y\n- diagonal (twill) 240 g/m\u00B2,\n- podszewka kieszeniowa, zamek spodniowy 18 cm, 3 guziki 15 mm (pasek i kieszenie tylne),\n- flizelina do paska.\n\n## Parametry\nD\u0142ugo\u015B\u0107 nogawki to \u0060d\u0142ugo\u015B\u0107Nogi \u002B g\u0142\u0119boko\u015B\u0107Siedzenia\u0060. Szeroko\u015B\u0107 w kolanie (\u0060po\u0142Kolana\u0060) i u do\u0142u (\u0060po\u0142Do\u0142u\u0060) ro\u015Bnie razem z obwodem uda;\nobie liczby to po\u0142owa szeroko\u015Bci przodu, a ty\u0142 jest o 1,5 cm szerszy. Dla kroju *slim* dopisz w obu wzorach \u0060- 1\u0060.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Diagonal be\u017Cowy (150 cm) | 1,8 m | 1,8 m | 2,2 m | 2,4 m |\n| Podszewka kieszeni (150 cm) | 0,4 m | 0,4 m | 0,4 m | 0,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -1460,6 +1460,7 @@
       "pattern": "none",
       "gsm": 240,
       "width": 150,
+      "cutFolded": true,
       "notes": ""
     },
     {
@@ -1470,6 +1471,7 @@
       "pattern": "none",
       "gsm": 110,
       "width": 150,
+      "cutFolded": false,
       "notes": ""
     }
   ],
@@ -1485,6 +1487,7 @@
       "color": "#6B5A3C",
       "finish": "horn",
       "count": 1,
+      "sets": 1,
       "text": ""
     },
     {
@@ -1498,6 +1501,7 @@
       "color": "#6B5A3C",
       "finish": "horn",
       "count": 2,
+      "sets": 1,
       "text": ""
     },
     {
@@ -1513,6 +1517,7 @@
       "color": "#A89468",
       "finish": "metal",
       "count": 1,
+      "sets": 1,
       "text": ""
     }
   ],
@@ -2085,6 +2090,15 @@
       "poses": {},
       "figures": [
         {
+          "kind": "section",
+          "caption": "Jedna nogawka wsuni\u0119ta w drug\u0105",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "section": "leg-in-leg"
+        },
+        {
           "kind": "diagram",
           "caption": "Krok \u2013 nogawka w nogawce",
           "pieces": [
@@ -2252,7 +2266,7 @@
           "stitches": [],
           "marks": [],
           "pins": false,
-          "section": "band-folded"
+          "section": "band-waist"
         }
       ]
     }

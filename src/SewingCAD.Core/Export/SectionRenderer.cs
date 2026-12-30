@@ -40,9 +40,9 @@ internal static class SectionRenderer
                 Label(d, new(-2.2, 0.55), T("wrong side", "lewa strona"), Muted);
                 Label(d, new(0, 1.45), type switch
                 {
-                    SectionTypes.OverlockedSeam => T("allowances overlocked together, pressed to one side", "zapasy obrzucone razem, zaprasowane na jedną stronę"),
-                    SectionTypes.TopstitchedSeam => T("allowances to one side, topstitched", "zapasy na jedną stronę, przestebnowane"),
-                    _ => T("allowances pressed to one side", "zapasy zaprasowane na jedną stronę"),
+                    SectionTypes.OverlockedSeam => T("allowances overlocked together, pressed to one side", "naddatki obrzucone razem, zaprasowane na jedną stronę"),
+                    SectionTypes.TopstitchedSeam => T("allowances to one side, topstitched", "naddatki na jedną stronę, przestebnowane"),
+                    _ => T("allowances pressed to one side", "naddatki zaprasowane na jedną stronę"),
                 }, Muted, TextAnchor.Middle);
                 break;
             }
@@ -86,15 +86,52 @@ internal static class SectionRenderer
                 break;
             }
             case SectionTypes.FoldedBand:
+            case SectionTypes.WaistBand:
+            case SectionTypes.CuffBand:
+            case SectionTypes.PlacketBand:
             {
                 Layer(d, [new(-3, 0), new(-0.08, 0), .. Arc(-0.08, 0.12, 0.12, -90, 0), new(0.04, 0.85)], color, up: true);
                 Layer(d, [new(2.4, 0), new(0.2, 0), new(0.2, 0.85)], contrast, up: false);
                 Layer(d, [new(0.36, 0.85), new(0.36, 0.3), new(2.4, 0.3), .. Arc(2.4, 0.15, 0.15, 90, -90), new(2.4, 0)], contrast, up: false);
-                Overlock(d, 0.85, -0.05, 0.45, horizontal: true);
+                if (type == SectionTypes.FoldedBand) Overlock(d, 0.85, -0.05, 0.45, horizontal: true);
                 StitchH(d, 0.55, -0.12, 0.5);
+                var (part, partPl) = type switch
+                {
+                    SectionTypes.WaistBand => ("waistband", "pasek"),
+                    SectionTypes.CuffBand => ("cuff", "mankiet"),
+                    SectionTypes.PlacketBand => ("placket", "listwa"),
+                    _ => ("band", "ściągacz"),
+                };
+                var female = type == SectionTypes.PlacketBand;
                 Label(d, new(-2.2, -0.45), T("garment, right side", "ubranie, prawa strona"));
-                Label(d, new(1.5, -0.45), T("band folded in half", "ściągacz złożony na pół"));
-                Label(d, new(0, 1.45), T("band, garment edge and stitching together", "ściągacz i brzeg ubrania zszyte razem"), Muted, TextAnchor.Middle);
+                Label(d, new(1.5, -0.45), T($"{part} folded in half", $"{partPl} {(female ? "złożona" : "złożony")} na pół"));
+                Label(d, new(0, 1.45), T($"{part}, garment edge and stitching together", $"{partPl} i brzeg ubrania zszyte razem"), Muted, TextAnchor.Middle);
+                break;
+            }
+            case SectionTypes.Strap:
+            {
+                // folded in four: the raw edges turned to the middle, then folded again
+                Layer(d, [new(-0.6, 0.18), new(1.5, 0.18), .. Arc(1.5, 0.09, 0.09, 90, -90), new(1.5, 0), new(-1.5, 0), .. Arc(-1.5, 0.3, 0.3, 270, 90),
+                    new(1.5, 0.6), .. Arc(1.5, 0.51, 0.09, 90, -90), new(-0.6, 0.42)], color, up: true);
+                StitchV(d, -1.35, -0.12, 0.72);
+                StitchV(d, 1.25, -0.12, 0.72);
+                Label(d, new(-2.2, -0.45), T("strap, right side outside", "pasek, prawa strona na wierzchu"));
+                Label(d, new(0, 1.45), T("folded in four, stitched along both edges", "złożony na cztery, przeszyty wzdłuż obu brzegów"), Muted, TextAnchor.Middle);
+                break;
+            }
+            case SectionTypes.LegInLeg:
+            {
+                Vec2[] Shape(double k) => [new(-2.2 * k, -1.8), new(-1.2 * k, -0.6), new(-0.5 * k, 0.1), new(0, 0.3), new(0.5 * k, 0.1), new(1.2 * k, -0.7),
+                    new(2.2 * k, -2), new(1.4 * k, 1.2), new(0.75 * k, 3 + k / 2), new(-0.75 * k, 3 + k / 2), new(-1.4 * k, 1.2)];
+                d.Line([.. Shape(1.25)], true, Ink, 0.4, null, "#FFFFFF");
+                d.Line([.. Shape(1)], true, Ink, 0.25, [2, 1.2], color);
+                var seam = Shape(1).Take(7).ToList();
+                d.Line(seam, false, Stitch, 0.6, [2, 1]);
+                Label(d, new(-3, -2.4), T("outer leg: wrong side out", "nogawka zewnętrzna: na lewej stronie"));
+                Label(d, new(0, 1.1), T("inner leg:", "nogawka w środku:"), Ink, TextAnchor.Middle);
+                Label(d, new(0, 1.5), T("right side out", "na prawej stronie"), Ink, TextAnchor.Middle);
+                Label(d, new(0, -0.4), T("crotch seam", "szew kroku"), Stitch, TextAnchor.Middle);
+                Label(d, new(0, 4.4), T("right sides meet; sew the whole U from front to back", "prawe strony do siebie; zszyj całe U od przodu do tyłu"), Muted, TextAnchor.Middle);
                 break;
             }
             case SectionTypes.Facing:
@@ -105,7 +142,7 @@ internal static class SectionRenderer
                 StitchV(d, 1.75, 0.08, 0.5);
                 Label(d, new(-2.0, -0.45), T("garment (outside)", "wierzch"));
                 Label(d, new(-2.0, 0.85), T("facing (inside)", "odszycie (wewnątrz)"), Muted);
-                Label(d, new(0, 1.45), T("understitching holds allowances to the facing", "podszycie trzyma zapasy przy odszyciu"), Muted, TextAnchor.Middle);
+                Label(d, new(0, 1.45), T("understitching holds allowances to the facing", "podszycie trzyma naddatki przy odszyciu"), Muted, TextAnchor.Middle);
                 break;
             }
             case SectionTypes.Binding:
@@ -114,18 +151,19 @@ internal static class SectionRenderer
                 Layer(d, [new(0.4, -0.16), new(1.75, -0.16), .. Arc(1.75, 0, 0.16, -90, 90), new(1.75, 0.16), new(0.4, 0.16)], contrast, up: true);
                 StitchV(d, 0.75, -0.32, 0.3);
                 Label(d, new(-2.0, -0.45), T("garment", "ubranie"));
-                Label(d, new(1.2, -0.6), T("bias binding", "lamówka ze skosu"));
+                Label(d, new(1.2, -0.6), T("binding", "lamówka"));
                 Label(d, new(0, 1.45), T("binding wraps the raw edge", "lamówka obejmuje surowy brzeg"), Muted, TextAnchor.Middle);
                 break;
             }
             case SectionTypes.Enclosed:
+            case SectionTypes.EnclosedInterfaced:
             {
                 Layer(d, [new(-3, 0), new(2.4, 0), .. Arc(2.4, 0.2, 0.2, -90, 90), new(2.4, 0.4), new(-3, 0.4)], color, up: true);
                 Layer(d, [new(2.2, 0.14), new(1.7, 0.14)], color, up: false);
                 Layer(d, [new(2.2, 0.26), new(1.7, 0.26)], color, up: true);
                 d.Line([new(-3, 0.07), new(2.25, 0.07)], false, "#9CA3AF", 0.25, [0.4, 0.4]);
                 StitchV(d, 2.05, -0.12, 0.52);
-                Label(d, new(-2.0, -0.45), T("upper collar / cuff (interfaced)", "wierzch (z flizeliną)"));
+                Label(d, new(-2.0, -0.45), type == SectionTypes.Enclosed ? T("upper side", "wierzch") : T("upper side (interfaced)", "wierzch (z flizeliną)"));
                 Label(d, new(-2.0, 0.85), T("under side", "spód"), Muted);
                 Label(d, new(0, 1.45), T("turned out, edge stitched", "wywinięte, przestebnowane przy brzegu"), Muted, TextAnchor.Middle);
                 break;
@@ -137,7 +175,7 @@ internal static class SectionRenderer
                 StitchV(d, 0, 0.0, 0.36);
                 Label(d, new(-2.2, -0.45), T("right side", "prawa strona"));
                 Label(d, new(-2.2, 0.75), T("wrong side", "lewa strona"), Muted);
-                Label(d, new(0, 1.45), T("allowances pressed open", "zapasy rozprasowane"), Muted, TextAnchor.Middle);
+                Label(d, new(0, 1.45), T("allowances pressed open", "naddatki rozprasowane"), Muted, TextAnchor.Middle);
                 PressArrows(d);
                 break;
             }

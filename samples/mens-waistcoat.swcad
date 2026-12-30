@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 4,
   "summary": "Kamizelka z tweedu w jode\u0142k\u0119 z satynowym ty\u0142em, pi\u0119cioma guzikami i klamr\u0105 regulacyjn\u0105.",
-  "description": "# Kamizelka garniturowa\n\nElegancka kamizelka z **tweedu w jode\u0142k\u0119**, z ty\u0142em z podszewkowej satyny i regulacj\u0105 klamr\u0105.\nPrzody zako\u0144czone szpicami, dwie kieszenie wpuszczane z listewk\u0105.\n\n## Materia\u0142y\n- tweed na przody, satyna podszewkowa na ty\u0142, podszewk\u0119 i worki kieszeni,\n- flizelina krawiecka, 5 guzik\u00F3w 15 mm, klamra kamizelkowa 3 cm.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Tweed w jode\u0142k\u0119 (150 cm) | 0,8 m | 0,8 m | 0,8 m | 0,8 m |\n| Satyna ty\u0142 (150 cm) | 1,3 m | 1,3 m | 1,4 m | 1,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Kamizelka garniturowa\n\nElegancka kamizelka z **tweedu w jode\u0142k\u0119**, z ty\u0142em z podszewkowej satyny i regulacj\u0105 klamr\u0105.\nPrzody zako\u0144czone szpicami, dwie kieszenie wpuszczane z listewk\u0105.\n\n## Materia\u0142y\n- tweed na przody, satyna podszewkowa na ty\u0142, podszewk\u0119 i worki kieszeni,\n- flizelina krawiecka, 5 guzik\u00F3w 15 mm, klamra kamizelkowa 3 cm.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Tweed w jode\u0142k\u0119 (150 cm) | 0,8 m | 0,8 m | 0,8 m | 0,8 m |\n| Satyna ty\u0142 (150 cm) | 1,3 m | 1,3 m | 1,4 m | 1,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -1058,6 +1058,7 @@
       "pattern": "herringbone",
       "gsm": 380,
       "width": 150,
+      "cutFolded": false,
       "notes": ""
     },
     {
@@ -1068,6 +1069,7 @@
       "pattern": "none",
       "gsm": 90,
       "width": 150,
+      "cutFolded": false,
       "notes": ""
     }
   ],
@@ -1085,6 +1087,7 @@
       "color": "#2A211A",
       "finish": "horn",
       "count": 5,
+      "sets": 1,
       "text": ""
     },
     {
@@ -1098,6 +1101,7 @@
       "color": "#B8B8B8",
       "finish": "metal",
       "count": 1,
+      "sets": 1,
       "text": ""
     }
   ],

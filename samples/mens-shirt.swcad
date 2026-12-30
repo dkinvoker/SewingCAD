@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 4,
   "summary": "Koszula z oxfordu z karczkiem, ko\u0142nierzem na st\u00F3jce, mankietami i kieszonk\u0105.",
-  "description": "# Koszula m\u0119ska klasyczna\n\nPonadczasowa koszula z **bawe\u0142nianego oxfordu**. Projekt pokazuje karczek, listw\u0119 guzikow\u0105,\nko\u0142nierz ze st\u00F3jk\u0105, mankiety z rozporkiem oraz kiesze\u0144 naszywan\u0105.\n\n## Materia\u0142y\n- oxford bawe\u0142niany 120\u2013140 g/m\u00B2,\n- flizelina klejowa \u015Brednia (ko\u0142nierz, st\u00F3jka, mankiety),\n- guziki 11 mm \u2013 11 szt. (7 na listwie, 1 w st\u00F3jce, 2 w mankietach, 1 zapasowy).\n\n## Parametry\n- \u0060luz\u0060 \u2013 luz (domy\u015Blnie 4 cm na \u0107wiartk\u0119, czyli 16 cm w obwodzie: *regular fit*),\n- \u0060wyd\u0142u\u017CenieTy\u0142u\u0060 \u2013 o ile po\u0142y s\u0105 d\u0142u\u017Csze na \u015Brodku,\n- \u0060szerMankietu\u0060 \u2013 d\u0142ugo\u015B\u0107 mankietu liczona z obwodu nadgarstka.\n\nWymiary dobierzesz z listy rozmiar\u00F3w S\u2013XL albo wpiszesz w\u0142asne.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Oxford b\u0142\u0119kitny (150 cm) | 1,5 m | 1,7 m | 1,7 m | 1,8 m |\n| Flizelina (150 cm) | 0,1 m | 0,1 m | 0,2 m | 0,2 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Koszula m\u0119ska klasyczna\n\nPonadczasowa koszula z **bawe\u0142nianego oxfordu**. Projekt pokazuje karczek, listw\u0119 guzikow\u0105,\nko\u0142nierz ze st\u00F3jk\u0105, mankiety z rozporkiem oraz kiesze\u0144 naszywan\u0105.\n\n## Materia\u0142y\n- oxford bawe\u0142niany 120\u2013140 g/m\u00B2,\n- flizelina klejowa \u015Brednia (ko\u0142nierz, st\u00F3jka, mankiety),\n- guziki 11 mm \u2013 10 szt. (7 na listwie, 1 w st\u00F3jce, po 1 w ka\u017Cdym mankiecie) i 1 zapasowy.\n\n## Parametry\n- \u0060luz\u0060 \u2013 luz (domy\u015Blnie 4 cm na \u0107wiartk\u0119, czyli 16 cm w obwodzie: *regular fit*),\n- \u0060wyd\u0142u\u017CenieTy\u0142u\u0060 \u2013 o ile po\u0142y s\u0105 d\u0142u\u017Csze na \u015Brodku,\n- \u0060szerMankietu\u0060 \u2013 d\u0142ugo\u015B\u0107 mankietu liczona z obwodu nadgarstka.\n\nWymiary dobierzesz z listy rozmiar\u00F3w S\u2013XL albo wpiszesz w\u0142asne.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Oxford b\u0142\u0119kitny (150 cm) | 1,9 m | 2,0 m | 2,0 m | 2,6 m |\n| Flizelina (150 cm) | 0,1 m | 0,1 m | 0,2 m | 0,2 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -1679,6 +1679,7 @@
       "pattern": "none",
       "gsm": 130,
       "width": 150,
+      "cutFolded": true,
       "notes": ""
     },
     {
@@ -1689,6 +1690,7 @@
       "pattern": "none",
       "gsm": 40,
       "width": 150,
+      "cutFolded": false,
       "notes": "Klejowa, do ko\u0142nierza i mankiet\u00F3w"
     }
   ],
@@ -1706,6 +1708,7 @@
       "color": "#F4F4F0",
       "finish": "pearl",
       "count": 7,
+      "sets": 1,
       "text": ""
     },
     {
@@ -1719,10 +1722,25 @@
       "color": "#F4F4F0",
       "finish": "pearl",
       "count": 1,
+      "sets": 2,
       "text": ""
     },
     {
       "id": "acc3",
+      "type": "button",
+      "name": "Guzik st\u00F3jki",
+      "pieceId": "stand",
+      "x": "1.2",
+      "y": "1.75",
+      "size": 1.1,
+      "color": "#F4F4F0",
+      "finish": "pearl",
+      "count": 1,
+      "sets": 1,
+      "text": ""
+    },
+    {
+      "id": "acc4",
       "type": "label",
       "name": "Metka",
       "pieceId": "yoke",
@@ -1732,6 +1750,7 @@
       "color": "#1E3A5F",
       "finish": "fabric",
       "count": 1,
+      "sets": 1,
       "text": "SC"
     }
   ],
@@ -1869,7 +1888,7 @@
   "instructions": [
     {
       "title": "Przygotowanie i krojenie",
-      "body": "1. Wypierz i wyprasuj oxford \u2013 bawe\u0142na koszulowa kurczy si\u0119 2\u20133%.\n2. Z\u0142\u00F3\u017C tkanin\u0119 wzd\u0142u\u017C praw\u0105 stron\u0105 do \u015Brodka. Ty\u0142 i karczek przy\u0142\u00F3\u017C **do z\u0142o\u017Cenia**, przody i r\u0119kawy\n   wytnij w parze. Ko\u0142nierz, st\u00F3jk\u0119 i mankiety tnij z pojedynczej warstwy.\n3. Flizelin\u0119 tnij **bez naddatk\u00F3w** \u2013 szwy b\u0119d\u0105 cie\u0144sze. Naprasuj j\u0105 na wierzchnie cz\u0119\u015Bci ko\u0142nierza i st\u00F3jki\n   oraz na jedn\u0105 po\u0142ow\u0119 ka\u017Cdego mankietu: \u017Celazko na \u201Ewe\u0142na\u201D, bez pary,\n   docisk 10\u201312 s w ka\u017Cdym miejscu, nie przesuwaj \u017Celazka.\n4. Zaznacz naci\u0119cia: szczyt g\u0142\u00F3wki, znaki na podkrojach pach i g\u0142\u00F3wce (jedno to prz\u00F3d, dwa to ty\u0142), zak\u0142adki na dole\n   r\u0119kawa, \u015Brodek ty\u0142u, lini\u0119 z\u0142amania listwy.",
+      "body": "1. Wypierz i wyprasuj oxford \u2013 bawe\u0142na koszulowa kurczy si\u0119 2\u20133%.\n2. Z\u0142\u00F3\u017C tkanin\u0119 wzd\u0142u\u017C praw\u0105 stron\u0105 do \u015Brodka. Ty\u0142 i karczek przy\u0142\u00F3\u017C **do z\u0142o\u017Cenia**, przody i r\u0119kawy\n   wytnij w parze. Ko\u0142nierz, st\u00F3jk\u0119 i mankiety te\u017C tnij przez dwie warstwy \u2013 od razu wychodz\u0105 po dwie sztuki.\n   Kiesze\u0144 wytnij na ko\u0144cu, z roz\u0142o\u017Conej, pojedynczej warstwy.\n3. Flizelin\u0119 tnij **bez naddatk\u00F3w** \u2013 szwy b\u0119d\u0105 cie\u0144sze. Naprasuj j\u0105 na wierzchnie cz\u0119\u015Bci ko\u0142nierza i st\u00F3jki\n   oraz na jedn\u0105 po\u0142ow\u0119 ka\u017Cdego mankietu: \u017Celazko na \u201Ewe\u0142na\u201D, bez pary,\n   docisk 10\u201312 s w ka\u017Cdym miejscu, nie przesuwaj \u017Celazka.\n4. Zaznacz naci\u0119cia: szczyt g\u0142\u00F3wki, znaki na podkrojach pach i g\u0142\u00F3wce (jedno to prz\u00F3d, dwa to ty\u0142), zak\u0142adki na dole\n   r\u0119kawa, \u015Brodek ty\u0142u, lini\u0119 z\u0142amania listwy.",
       "pieces": [
         "front",
         "back",
@@ -2278,7 +2297,7 @@
           "stitches": [],
           "marks": [],
           "pins": false,
-          "section": "enclosed-edge"
+          "section": "enclosed-interfaced"
         }
       ]
     },
@@ -2551,7 +2570,7 @@
         },
         {
           "kind": "section",
-          "caption": "Szew zak\u0142adkowy (flat-felled)",
+          "caption": "Szew zak\u0142adkowy",
           "pieces": [],
           "stitches": [],
           "marks": [],
@@ -2681,13 +2700,13 @@
           "stitches": [],
           "marks": [],
           "pins": false,
-          "section": "band-folded"
+          "section": "band-cuff"
         }
       ]
     },
     {
       "title": "D\u00F3\u0142, dziurki i guziki",
-      "body": "1. Pod\u0142\u00F3\u017C d\u00F3\u0142 koszuli w\u0105skim podwini\u0119ciem **2 \u00D7 6 mm**; na zaokr\u0105gleniach zaprasuj ostro\u017Cnie par\u0105.\n2. Na lewej listwie zaznacz dziurki co 9\u201310 cm (pierwsza w st\u00F3jce, pozioma). Wykonaj dziurki programem\n   maszyny, rozetnij przecinakiem od ko\u0144c\u00F3w do \u015Brodka.\n3. Przyszyj guziki na prawej listwie w miejscach odpowiadaj\u0105cych dziurkom.\n4. Zaprasuj gotow\u0105 koszul\u0119: najpierw ko\u0142nierz i mankiety, potem r\u0119kawy, na ko\u0144cu korpus.",
+      "body": "1. Pod\u0142\u00F3\u017C d\u00F3\u0142 koszuli w\u0105skim podwini\u0119ciem **2 \u00D7 6 mm**; na zaokr\u0105gleniach zaprasuj ostro\u017Cnie par\u0105.\n2. Na lewej listwie zaznacz 7 pionowych dziurek co 9\u201310 cm. Wykonaj je programem maszyny\n   i rozetnij przecinakiem od ko\u0144c\u00F3w do \u015Brodka.\n3. W st\u00F3jce (lewa strona przodu) zr\u00F3b jedn\u0105 **poziom\u0105** dziurk\u0119, 1,2 cm od ko\u0144ca.\n4. W ka\u017Cdym mankiecie zr\u00F3b po jednej poziomej dziurce 1,5 cm od ko\u0144ca, po stronie bli\u017Cej rozporka od strony przodu.\n5. Przyszyj guziki: 7 na prawej listwie, 1 na prawym ko\u0144cu st\u00F3jki i po 1 na drugim ko\u0144cu ka\u017Cdego mankietu.\n   Miejsce zaznacz przez gotow\u0105 dziurk\u0119.\n6. Zaprasuj gotow\u0105 koszul\u0119: najpierw ko\u0142nierz i mankiety, potem r\u0119kawy, na ko\u0144cu korpus.",
       "pieces": [
         "cuff",
         "sleeve",

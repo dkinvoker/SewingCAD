@@ -31,7 +31,7 @@ public static class ProjectorExporter
         options ??= new ProjectorOptions();
         var doc = new PdfDocument { Title = project.Source.Name };
         AddPage(doc, Grid(options), options);
-        foreach (var layout in CuttingLayout.Compute(project))
+        foreach (var layout in CuttingLayout.Compute(project, allowFold: false))
         {
             var drawing = Render(project, layout, options);
             var all = drawing.Bounds;

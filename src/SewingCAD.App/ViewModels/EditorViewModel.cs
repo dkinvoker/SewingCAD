@@ -815,6 +815,16 @@ public sealed partial class EditorViewModel : ViewModelBase
         await TryExportAsync(path, file => BookletExporter.Save(ProjectEvaluator.Evaluate(project), file, options));
     }
 
+    [RelayCommand]
+    private async Task ExportPracticeSheet()
+    {
+        var path = await AskExportPath("ExportPractice", Loc.Instance.IsPolish ? "-cwiczenia" : "-practice", ".pdf", "PDF");
+        if (path == null) return;
+        ExportPracticeSheetTo(path);
+    }
+
+    public bool ExportPracticeSheetTo(string path) => TryExport(path, file => HelpSheets.PracticeSheet(Loc.Instance.Language).Save(file));
+
     /// <summary>Generates a temporary PDF and opens it in the system viewer for printing.</summary>
     [RelayCommand]
     private void Print()
