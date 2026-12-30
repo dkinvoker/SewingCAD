@@ -3,6 +3,32 @@
 All notable changes to SewingCAD. Versions are `major.minor.build`; the build number is assigned by CI on every push to `main`.
 The newest section is used as the GitHub release notes.
 
+## [0.24] – 2026-12-30
+
+### Added
+- **Drawing with guidance.** Points snap into line with other points and to 0.5 cm; Shift keeps lines level, upright or at 45°,
+  Ctrl turns snapping off. The pen shows the length and angle of the edge: type a number and press Enter for an exact length.
+- **Shape tool (R).** Draw a pocket, flap or tab, type its size, choose a straight, pointed or rounded bottom, optionally half
+  on the fold. MCP: `add_shape_piece`, `set_edge_length`.
+- Selected edges show their length: type a new one, drag the edge, or press Delete to join its neighbours.
+
+### Improved
+- Dragging a point or an edge shows the new outline **live**, with the old one as a thin line; Esc cancels, and a slightly
+  shaky click no longer changes the pattern. Curve handles follow their points and smooth joints stay smooth. The status
+  bar shows how a drag changed a formula.
+- **Trousers and skirts in 3D** lie on the waist, elastic waists are gathered to the body, and crotches and underarms drape
+  smoothly. The mannequin has a more natural back, seat and legs. Satin looks like fabric rather than wet vinyl.
+- Samples: hem instructions match the seam allowances, shirt buttons sit in the middle of the placket, the chinos have back
+  pocket bags and buttons, hoodie and bomber cuffs fit the wrist. Formulas of samples and blocks are shorter.
+- Printing and PDF export tell you when turning the paper would use fewer sheets.
+
+### Fixed
+- Sewing for a person no longer overwrites a size with the same name (such as “M”); measurements that could not be
+  filled are listed.
+- Several open copies of SewingCAD no longer lose each other's people, settings or recent projects, or offer each other's
+  live work as lost. A damaged people file is kept as a dated copy and reported.
+- Renaming a piece keeps formulas that refer to it working. Notches on the canvas start on the cutting line.
+
 ## [0.23] – 2026-12-29
 
 ### Added
