@@ -483,6 +483,12 @@ public sealed partial class MaterialRow(EditorViewModel editor, Material model) 
         set => Editor.Apply(_ => Model.Name = value);
     }
 
+    public bool CutFolded
+    {
+        get => Model.CutFolded;
+        set { if (value != Model.CutFolded) Editor.Apply(_ => Model.CutFolded = value); }
+    }
+
     public string Fabric
     {
         get => Model.Fabric;
@@ -543,6 +549,12 @@ public sealed partial class MaterialRow(EditorViewModel editor, Material model) 
         set => SetNumber(value, v => Model.Width = v, positive: true);
     }
 
+    public string Shrinkage
+    {
+        get => Num(Model.Shrinkage);
+        set => SetNumber(value, v => Model.Shrinkage = Math.Clamp(v, 0, Core.Export.MaterialLayout.MaxShrinkage));
+    }
+
     public string Notes
     {
         get => Model.Notes;
@@ -560,6 +572,16 @@ public sealed partial class MaterialRow(EditorViewModel editor, Material model) 
 
 public sealed partial class AccessoryRow(EditorViewModel editor, Accessory model) : RowBase(editor)
 {
+    public string Sets
+    {
+        get => Model.Sets.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        set
+        {
+            if (int.TryParse(value, out var n) && n is >= 1 and <= 100 && n != Model.Sets) Editor.Apply(_ => Model.Sets = n);
+            else OnPropertyChanged();
+        }
+    }
+
     public Accessory Model { get; } = model;
 
     public string Type
@@ -832,6 +854,13 @@ public sealed partial class StepRow(EditorViewModel editor, InstructionStep mode
     }
 
     public string Header => $"{Number}. {Model.Title}";
+    /// <summary>"Zrobione": ticked by whoever sews it, kept outside the project.</summary>
+    public bool IsDone
+    {
+        get => Editor.IsStepDone(Model);
+        set => Editor.SetStepDone(Model, value);
+    }
+    internal void RefreshDone() => OnPropertyChanged(nameof(IsDone));
     public int Number => Editor.Project.Instructions.IndexOf(Model) + 1;
 
     /// <summary>Illustrations of the step.</summary>

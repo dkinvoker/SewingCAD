@@ -439,15 +439,15 @@ public sealed partial class SewingTools(McpSession session)
     public string RenamePoint(string piece, string oldName, string newName) => Mutate(p => ProjectEditor.RenamePoint(p, piece, oldName, newName));
 
     [McpServerTool(Name = "set_outline")]
-    [Description("Replaces the piece outline with a closed loop of straight edges through the given point names (in order, clockwise recommended). Use set_edge afterwards to turn edges into curves or change allowances.")]
+    [Description("Replaces the piece outline with a closed loop through the given point names (in order, clockwise recommended). Edges between points that were neighbours before keep their curve, allowance, label and seam; new ones are straight: turn them into curves with set_edge.")]
     public string SetOutline(string piece, List<string> points) => Mutate(p => ProjectEditor.SetOutlineFromPoints(p, piece, points));
 
     [McpServerTool(Name = "add_segment")]
-    [Description("Appends an outline edge or (internal=true) an internal line such as a dart leg or pocket placement. kind: Line, Quadratic (control1) or Cubic (control1, control2). Outline edges must chain: each edge starts where the previous ended and the last ends at the first start.")]
+    [Description("Appends an outline edge or (internal=true) an internal line such as a dart leg or pocket placement. With `index` the outline edge is inserted as that number between two edges, which then meet its ends (the edge before ends at `from`, the one after starts at `to`), so the outline stays closed and seams keep their edges. kind: Line, Quadratic (control1) or Cubic (control1, control2). Outline edges must chain: each edge starts where the previous ended and the last ends at the first start.")]
     public string AddSegment(string piece, string from, string to, string kind = "Line", string? control1 = null, string? control2 = null,
         bool @internal = false, [Description("Allowance formula overriding the piece default; '0' for none")] string? seamAllowance = null,
-        [Description("Edge lies on the fold")] bool fold = false, string? label = null) =>
-        Mutate(p => ProjectEditor.AddSegment(p, piece, from, to, ParseKind(kind), control1, control2, @internal, seamAllowance, fold, label));
+        [Description("Edge lies on the fold")] bool fold = false, string? label = null, [Description("Insert into the outline as this edge (0-based)")] int? index = null) =>
+        Mutate(p => ProjectEditor.AddSegment(p, piece, from, to, ParseKind(kind), control1, control2, @internal, seamAllowance, fold, label, index));
 
     [McpServerTool(Name = "list_blocks", ReadOnly = true)]
     [Description("Lists ready parametric blocks (bodice, sleeve, trousers, skirt, …) for insert_block.")]
@@ -598,15 +598,19 @@ public sealed partial class SewingTools(McpSession session)
     [McpServerTool(Name = "add_material")]
     [Description("Adds a material. fabric: cotton, denim, linen, wool, tweed, silk, jersey, fleece, leather, corduroy, canvas, oxford, flannel, satin, knit. Optional pattern: none, stripes, checks, dots, herringbone with patternColor.")]
     public string AddMaterial(string name, string fabric, [Description("#RRGGBB")] string color, double? gsm = null, string? id = null,
-        string? pattern = null, string? patternColor = null, double? width = null) =>
+        string? pattern = null, string? patternColor = null, double? width = null,
+        [Description("The fabric is cut folded lengthwise (two layers); the cutting plan shows it so")] bool? cutFolded = null,
+        [Description("% the fabric shrinks in the wash (0-20); the length to buy grows by it")] double? shrinkage = null) =>
         Mutate(p =>
         {
             var m = ProjectEditor.AddMaterial(p, name, fabric, color, gsm, id);
-            MaterialLook(m, pattern, patternColor, gsm, width);
+            MaterialLook(m, pattern, patternColor, gsm, width, shrinkage);
+            m.CutFolded = cutFolded ?? false;
         }, p => new { id = p.Materials[^1].Id });
 
-    private static void MaterialLook(Material m, string? pattern, string? patternColor, double? gsm, double? width)
+    private static void MaterialLook(Material m, string? pattern, string? patternColor, double? gsm, double? width, double? shrinkage)
     {
+        if (shrinkage != null) m.Shrinkage = InRange(shrinkage.Value, "shrinkage", 0, Core.Export.MaterialLayout.MaxShrinkage);
         if (pattern != null) m.Pattern = OneOf(pattern, "pattern", Patterns);
         if (patternColor != null) m.PatternColor = Colour(patternColor, "patternColor");
         if (gsm != null) m.Gsm = InRange(gsm.Value, "gsm", 5, 2000);
@@ -616,14 +620,16 @@ public sealed partial class SewingTools(McpSession session)
     [McpServerTool(Name = "update_material")]
     [Description("Changes material properties; only given values change.")]
     public string UpdateMaterial(string id, string? name = null, string? fabric = null, string? color = null, double? gsm = null,
-        string? pattern = null, string? patternColor = null, double? width = null) =>
+        string? pattern = null, string? patternColor = null, double? width = null,
+        [Description("% the fabric shrinks in the wash (0-20)")] double? shrinkage = null, bool? cutFolded = null) =>
         Mutate(p =>
         {
             var m = p.FindMaterial(id) ?? throw new EditException($"No material '{id}'");
             if (name != null) m.Name = name;
             if (fabric != null) m.Fabric = OneOf(fabric, "fabric", FabricTypes.All);
             if (color != null) m.Color = Colour(color, "color");
-            MaterialLook(m, pattern, patternColor, gsm, width);
+            if (cutFolded != null) m.CutFolded = cutFolded.Value;
+            MaterialLook(m, pattern, patternColor, gsm, width, shrinkage);
         });
 
     [McpServerTool(Name = "remove_material")]
@@ -633,30 +639,39 @@ public sealed partial class SewingTools(McpSession session)
     [McpServerTool(Name = "add_seam")]
     [Description("Sews outline edge edgeA of pieceA to edgeB of pieceB (0-based). One seam per real seam; an edge can be sewn once. A side made of several edges (waistband to front + back): the rest in moreA / moreB as pieceId:edgeIndex. ease = intended difference A - B in cm (3) or percent of B (-15% for stretched ribbing). check_pattern compares the lengths.")]
     public string AddSeam(string pieceA, int edgeA, string pieceB, int edgeB, string? threadColor = null, [Description("0-3")] int topstitchRows = 0, string? name = null,
-        List<string>? moreA = null, List<string>? moreB = null, string? ease = null) =>
-        Mutate(p =>
+        List<string>? moreA = null, List<string>? moreB = null, string? ease = null)
+    {
+        List<Seam>? parts = null;
+        return Mutate(p =>
         {
             var seam = ProjectEditor.AddSeam(p, pieceA, edgeA, pieceB, edgeB, null, 0, name);
-            foreach (var (list, sideA) in new[] { (moreA, true), (moreB, false) })
-            foreach (var (piece, edge) in Edges(p, list ?? []))
-                ProjectEditor.AddSeamEdge(p, seam.Id, sideA, piece, edge);
+            var (a, b) = (seam.SideA().Concat(Edges(p, moreA ?? [])).ToList(), seam.SideB().Concat(Edges(p, moreB ?? [])).ToList());
+            // a whole crotch sewn to its mirror image: split below
+            if (a.Count > 1 && a.ToHashSet().SetEquals(b)) seam.SetEdges(a, b);
+            else
+                foreach (var (list, sideA) in new[] { (a, true), (b, false) })
+                foreach (var (piece, edge) in list.Skip(1))
+                    ProjectEditor.AddSeamEdge(p, seam.Id, sideA, piece, edge);
             SeamLook(p, seam, threadColor, topstitchRows, ease);
-        }, p => SeamResult(p, p.Seams[^1]));
+            parts = ProjectEditor.SplitMirrorSeam(p, seam);
+        }, p => SeamResult(p, parts!));
+    }
 
     [McpServerTool(Name = "update_seam")]
     [Description("Corrects a seam (id or name); only given values change. a and b replace the whole side, e.g. [\"front:0\",\"back:0\"]. ease \"\" = none.")]
     public string UpdateSeam(string id, List<string>? a = null, List<string>? b = null, string? ease = null, string? name = null, string? threadColor = null,
         [Description("0-3")] int? topstitchRows = null)
     {
-        Seam? seam = null;
+        List<Seam>? parts = null;
         return Mutate(p =>
         {
-            seam = ProjectEditor.GetSeam(p, id);
+            var seam = ProjectEditor.GetSeam(p, id);
             if (!seam.SetEdges(a == null ? seam.SideA().ToList() : Edges(p, a), b == null ? seam.SideB().ToList() : Edges(p, b)))
                 throw new EditException("A side of a seam needs at least one edge");
             if (name != null) seam.Name = name;
             SeamLook(p, seam, threadColor, topstitchRows, ease ?? seam.Ease);
-        }, p => SeamResult(p, seam!));
+            parts = ProjectEditor.SplitMirrorSeam(p, seam);
+        }, p => SeamResult(p, parts!));
     }
 
     [McpServerTool(Name = "remove_seam")]
@@ -680,27 +695,39 @@ public sealed partial class SewingTools(McpSession session)
         ProjectEditor.RequireUnsewnEdges(p, seam);
     }
 
+    private static object SeamResult(Project p, List<Seam> parts) => parts.Count == 1 ? SeamResult(p, parts[0]) : new
+    {
+        note = "Both sides had the same edges: each edge is sewn to its own mirror image, so this became one seam per edge (two fronts together, two backs together).",
+        seams = parts.Select(s => SeamResult(p, s)),
+    };
+
     /// <summary>The compared lengths come back at once, so a wrong edge is noticed when the seam is made.</summary>
     private static object SeamResult(Project p, Seam seam)
     {
         var m = SeamCheck.Measure(ProjectEvaluator.Evaluate(p), seam);
-        return new { seam.Id, lengthA = N(m.A), lengthB = N(m.B), fits = m.Ok, m.Error };
+        // the crotch of trousers is two seams; comparing front and back there would only mislead
+        var warning = LegOutline.JoinsFrontToBackAtTheCentre(ProjectEvaluator.Evaluate(p), seam)
+            ? "These are the centre edges above the crotch: sew front to front and back to back (the same edge on both sides), as two seams." : null;
+        return new { seam.Id, lengthA = N(m.A), lengthB = N(m.B), fits = m.Ok && warning == null, m.Error, warning };
     }
 
     [McpServerTool(Name = "add_accessory")]
     [Description("Adds a notion on a piece. type: button, zipper, ribbon, patch, snap, clip, fringe, rivet, buckle, drawstring, lace, label. x,y are formulas in piece coordinates; zipper, ribbon, fringe, lace and drawstring also need x2,y2; count>1 repeats evenly from (x,y) to (x2,y2). finish: plastic, metal, wood, horn, pearl, fabric, leather.")]
     public string AddAccessory(string type, string piece, string x, string y, string? x2 = null, string? y2 = null, int count = 1,
-        [Description("Diameter / width in cm")] double size = 1.2, string color = "#F2F2F2", string finish = "plastic", string? name = null, string? text = null) =>
+        [Description("Diameter / width in cm")] double size = 1.2, string color = "#F2F2F2", string finish = "plastic", string? name = null, string? text = null,
+        [Description("How many finished parts get these (2 for one button on each of two cuffs); the shopping list counts count × sets")] int sets = 1) =>
         Mutate(p =>
         {
             InRange(count, "count", 1, 500);
-            CheckAccessory(ProjectEditor.AddAccessory(p, type, piece, x, y, x2, y2, count, size, color, finish, name, text));
+            var added = ProjectEditor.AddAccessory(p, type, piece, x, y, x2, y2, count, size, color, finish, name, text);
+            added.Sets = (int)InRange(sets, "sets", 1, 100);
+            CheckAccessory(added);
         }, p => new { id = p.Accessories[^1].Id });
 
     [McpServerTool(Name = "update_accessory")]
     [Description("Changes a notion by id; only given values change.")]
     public string UpdateAccessory(string id, string? type = null, string? piece = null, string? x = null, string? y = null, string? x2 = null, string? y2 = null, int? count = null,
-        double? size = null, string? color = null, string? finish = null, string? name = null, string? text = null) =>
+        double? size = null, string? color = null, string? finish = null, string? name = null, string? text = null, int? sets = null) =>
         Mutate(p =>
         {
             var a = p.Accessories.FirstOrDefault(z => z.Id == id) ?? throw new EditException($"No accessory '{id}'");
@@ -716,6 +743,7 @@ public sealed partial class SewingTools(McpSession session)
             if (finish != null) a.Finish = finish;
             if (name != null) a.Name = name;
             if (text != null) a.Text = text;
+            if (sets != null) a.Sets = (int)InRange(sets.Value, "sets", 1, 100);
             CheckAccessory(a);
         });
 
@@ -775,7 +803,7 @@ public sealed partial class SewingTools(McpSession session)
         });
 
     [McpServerTool(Name = "add_step_figure")]
-    [Description("Adds an illustration to instruction step `index` (0-based), like in sewing books. kind: auto (drawings of the step's seams), seam (seamId: the two pieces right sides together with stitching and pins), pieces (pieceIds laid flat, side 'right'/'wrong'), section (sectionType: seam-open, seam-side, seam-overlock, seam-french, seam-flat-felled, seam-topstitched, hem-double, hem-single, band-folded, facing-understitched, binding, enclosed-edge), machine (stitch: straight, zigzag, stretch, overlock, coverstitch, twin-needle, blind-hem, buttonhole, bartack; length/width mm, needle, foot, notes), cutting (materialId optional). caption is printed under the figure.")]
+    [Description("Adds an illustration to instruction step `index` (0-based), like in sewing books. kind: auto (drawings of the step's seams), seam (seamId: the two pieces right sides together with stitching and pins), pieces (pieceIds laid flat, side 'right'/'wrong'), section (sectionType: seam-open, seam-side, seam-overlock, seam-french, seam-flat-felled, seam-topstitched, hem-double, hem-single, band-folded (rib band), band-waist, band-cuff, band-placket, strap, facing-understitched, binding, enclosed-edge, enclosed-interfaced, leg-in-leg), machine (stitch: straight, zigzag, stretch, overlock, coverstitch, twin-needle, blind-hem, buttonhole, bartack; length/width mm, needle, foot, notes), cutting (materialId optional). caption is printed under the figure.")]
     public string AddStepFigure(int index, string kind, string? caption = null, string? seamId = null, List<string>? pieceIds = null, string side = "right",
         string? sectionType = null, string? stitch = null, double length = 2.5, double width = 0, string? needle = null, string? foot = null,
         string? notes = null, string? materialId = null) =>
@@ -878,16 +906,18 @@ public sealed partial class SewingTools(McpSession session)
     }
 
     [McpServerTool(Name = "get_fit_report", ReadOnly = true)]
-    [Description("Compares the sewn garment with the body in every size (or in one `profile`): girth at chest, waist and hips with the ease and a verdict (TooTight, Fitted, Regular, Loose, Gathered), whether the neck opening goes over the head (fabric stretch, zips, slits and button plackets counted) and the waist opening over the hips (GoesOver, TooSmall). Verdict CannotTell comes with the reason, usually a missing side seam, closure or measurement: girths need a seam between front and back; openings are recognised from zipper/button accessories and from internal lines labelled slit/opening/fly that start at the edge. Fix every problem or confirm that it is intended.")]
+    [Description("Compares the sewn garment with the body in every size (or in one `profile`): girth at chest, waist and hips with the ease and a verdict (TooTight, Fitted, Regular, Loose, Gathered), whether the neck opening goes over the head (fabric stretch, zips, slits and button plackets counted) and the waist opening over the hips (GoesOver, TooSmall). Verdict CannotTell comes with the reason, usually a missing side seam, closure or measurement: girths need a seam between front and back; openings are recognised from zipper/button accessories and from internal lines labelled slit/opening/fly that start at the edge. fits is true, false or \"unknown\": unknown means that something could not be measured (see the notes), not that the garment fits. The notes are in the language of the project. Fix every problem or confirm that it is intended.")]
     public string GetFitReport(string? profile = null)
     {
         var p = session.Require();
-        var sizes = profile == null ? FitReport.Run(p, "en")
-            : [FitReport.Measure(PatternCheck.EvaluateSize(p, p.FindProfile(profile) ?? throw new EditException($"No profile '{profile}'")), profile, "en")];
+        var sizes = profile == null ? FitReport.Run(p, session.Language)
+            : [FitReport.Measure(PatternCheck.EvaluateSize(p, p.FindProfile(profile) ?? throw new EditException($"No profile '{profile}'")), profile, session.Language)];
+        // nothing measured is not the same as everything fits
+        object fits = sizes.Any(s => s.Rows.Any(r => r.IsProblem)) ? false
+            : sizes.All(s => s.Rows.Count > 0 && s.Rows.All(r => r.Verdict != FitVerdict.CannotTell)) ? true : "unknown";
         return Ok(new
         {
-            ok = true,
-            fits = !sizes.Any(s => s.Rows.Any(r => r.IsProblem)),
+            ok = true, fits,
             sizes = sizes.Select(s => new
             {
                 s.Size,
@@ -975,6 +1005,16 @@ public sealed partial class SewingTools(McpSession session)
         return Ok(new { ok = true, path, pages = doc.Pages.Count });
     }
 
+    [McpServerTool(Name = "export_practice_sheet")]
+    [Description("Exports an A4 practice sheet for a beginner at the machine: straight lines, curves and corners, each with a 1 cm seam allowance.")]
+    public string ExportPracticeSheet(string path, [Description("pl or en (default: the project's)")] string? language = null)
+    {
+        var doc = HelpSheets.PracticeSheet(ExportLanguage(language));
+        path = Out(path);
+        doc.Save(path);
+        return Ok(new { ok = true, path, pages = doc.Pages.Count });
+    }
+
     [McpServerTool(Name = "get_shopping_list", ReadOnly = true)]
     [Description("Bill of materials: fabric needed per material (length to buy from a cutting layout on the fabric width, area), notions with quantities and thread colours.")]
     public string GetShoppingList(string? profile = null)
@@ -986,7 +1026,7 @@ public sealed partial class SewingTools(McpSession session)
         return Ok(new
         {
             fabrics = bom.Fabrics.Select(f => new { material = f.Material.Name, id = f.Material.Id, fabric = f.Material.Fabric, color = f.Material.Color,
-                widthCm = f.Material.Width, lengthToBuyCm = f.LengthCm, areaM2 = Math.Round(f.AreaM2, 2) }),
+                widthCm = f.Material.Width, shrinkagePercent = f.Material.Shrinkage, lengthToBuyCm = f.LengthCm, areaM2 = Math.Round(f.AreaM2, 2) }),
             notions = bom.Notions.Select(n => new { n.Type, n.Name, n.Color, n.Finish, sizeCm = n.Size, n.Quantity }),
             threads = bom.ThreadColors,
         });

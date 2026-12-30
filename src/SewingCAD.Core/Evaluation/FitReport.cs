@@ -108,9 +108,8 @@ public static class FitReport
             // depths are taken on a panel that reaches the shoulder and has no dart in its side
             var reference = new[] { side.Front, side.Back }
                 .OrderBy(w => !w.Pieces.Any(p => shoulders.Any(s => s.Piece == p))).ThenBy(w => w.DartWidth).First();
-            var first = reference.Parts[0].Piece;
-            var neck = shoulders.Where(s => s.Piece == first).Select(s => first.Edges[s.Edge].Points.Min(q => q.Y)).DefaultIfEmpty(double.NaN).Min();
-            if (double.IsNaN(neck)) neck = first.SeamLine.Min(q => q.Y) - first.Source.Placement.Top;
+            var first = reference.First;
+            var neck = shoulders.Where(s => s.Piece == first).Select(s => Height(first, first.Edges[s.Edge].Points.Min(q => q.Y))).DefaultIfEmpty(0).Min();
             Girth(FitPoint.Chest, "chest", side, pieces, 0.1, false);
             if (Body("backLength") is not { } backLength)
             {
@@ -118,9 +117,13 @@ public static class FitReport
                 return;
             }
             if (withLegs) return; // the trousers of a set show the waist and hips
-            // a garment that ends higher has nothing to compare there
-            if (reference.DepthOf(neck + backLength) is { } waist) Girth(FitPoint.Waist, "waist", side, pieces, waist, false);
-            if (reference.DepthOf(neck + backLength + HipDepth) is { } hip) Girth(FitPoint.Hip, "hip", side, pieces, hip, false);
+            var lowest = pieces.Max(p => Height(p, p.SeamLine.Max(q => q.Y)));
+            foreach (var (point, measurement, height) in new[] { (FitPoint.Waist, "waist", neck + backLength), (FitPoint.Hip, "hip", neck + backLength + HipDepth) })
+            {
+                if (reference.DepthOf(height) is { } depth) Girth(point, measurement, side, pieces, depth, false);
+                // a garment that ends higher has nothing to compare there; one that goes on needs a side seam
+                else if (lowest > height + 5) Cannot(point, Body(measurement), L("no side seam joins the front and the back at this height", "na tej wysokości żaden szew boczny nie łączy przodu z tyłem"));
+            }
         }
 
         /// <summary>The fullest place of the hips below the waist: 20 cm for an adult, less for a child.</summary>
@@ -137,22 +140,25 @@ public static class FitReport
             }
             var legs = pieces[0].Source.Placement.Region.StartsWith("leg", StringComparison.Ordinal);
             var depth = HipDepth;
-            var first = side.Front.Parts[0].Piece;
+            var first = side.Front.First;
             // the side rises above the waist at the centre, from which the hips are measured
             if (Ring(first) == null && TopEdges(first, side) is { Count: > 0 } top)
-                depth = side.Front.DepthOf(top.Max(e => first.Edges[e].Points.Max(q => q.Y)) + depth) ?? depth;
+                depth = side.Front.DepthOf(Height(first, top.Max(e => first.Edges[e].Points.Max(q => q.Y))) + depth) ?? depth;
             if (legs)
             {
                 // below this the slice would run into the crotch extension
-                var last = side.Front.Parts[^1].Piece;
-                var left = side.Front.At(0)!.Value.At.X > last.SeamLine.Average(q => q.X);
+                var last = side.Front.Last;
+                var left = side.Front.Parts[^1].Line[0].X > last.SeamLine.Average(q => q.X);
                 var crotch = left ? last.SeamLine.MinBy(q => q.X).Y : last.SeamLine.MaxBy(q => q.X).Y;
-                depth = Math.Min(depth, side.Front.DepthOf(crotch - 5.5) ?? depth);
+                depth = Math.Min(depth, side.Front.DepthOf(Height(last, crotch - 5.5)) ?? depth);
             }
             Girth(FitPoint.Hip, "hip", side, pieces, depth, true);
 
             var (waist, stretch, band) = WaistEdge(side);
-            var slit = Slit(pieces.Concat(band).ToList(), side.Front.Parts.Concat(side.Back.Parts).Select(x => x.Piece).Distinct().Select(p => (p, TopEdges(p, side))).ToList());
+            // every panel that reaches the waist may hold the zip, not only those at the side
+            var top0 = Height(first, side.Front.Parts.First(x => x.Piece == first).Line[0].Y);
+            var reaching = pieces.Where(p => Height(p, p.SeamLine.Min(q => q.Y)) < top0 + 5 || side.Front.Pieces.Concat(side.Back.Pieces).Contains(p)).ToList();
+            var slit = Slit(pieces.Concat(band).ToList(), reaching.Select(p => (p, UpperEdges(p).Union(side.Front.Pieces.Concat(side.Back.Pieces).Contains(p) ? TopEdges(p, side) : []).ToList())).ToList());
             var fastened = band.Any(p => Fasteners(p).Any());
             var hips = Body("hip");
             var pullOn = slit == null && !fastened;
@@ -183,20 +189,23 @@ public static class FitReport
             var counted = new HashSet<(EvaluatedPiece, int)>();
             foreach (var walk in new[] { side.Front, side.Back })
             {
-                var piece = walk.Parts[0].Piece;
+                var piece = walk.First;
                 var edges = TopEdges(piece, side);
                 if (edges.Count == 0) return (null, 1, band);
+                var banded = false;
                 var all = edges.Select(e => (Piece: piece, Edge: e)).ToList();
                 foreach (var seam in _project.Seams)
                 foreach (var (mine, other) in Sides(seam))
                 {
                     if (!mine.Any(m => m.Piece == piece && edges.Contains(m.Edge)) || other.Count == 0 || other.Any(o => o.Piece.Source.Placement.Region != "waistband")) continue;
-                    all = mine;
+                    (all, banded) = (mine, true);
                     band = other.Select(o => o.Piece).Distinct().ToList();
                     shorter = other.Sum(o => Sewn(o.Piece, o.Edge) * (IsHalf(o.Piece) ? 2 : 1));
                 }
+                // without a waistband the corner behind a slanted pocket is added from the pocket piece
+                if (!banded) all.AddRange(walk.Parts.Where(x => x.Cover).SelectMany(x => TopEdges(x.Piece, side).Take(1).Select(e => (x.Piece, e))).Distinct());
                 foreach (var e in all)
-                    if (counted.Add(e)) (sum, stretch) = (sum + Sewn(e.Piece, e.Edge) * (IsHalf(e.Piece) ? 2 : 1), Math.Min(stretch, StretchOf(e.Piece)));
+                    if (counted.Add(e)) (sum, stretch) = (sum + Sewn(e.Piece, e.Edge) * Copies(e.Piece), Math.Min(stretch, StretchOf(e.Piece)));
             }
             return shorter < sum ? (shorter, band.Min(StretchOf), band) : (sum, stretch, band);
         }
@@ -204,7 +213,10 @@ public static class FitReport
         /// <summary>Edges from the top of the side seam along the waist to the centre (or the other side).</summary>
         private static List<int> TopEdges(EvaluatedPiece piece, (Walk Front, Walk Back) side)
         {
-            var part = side.Front.Parts.Concat(side.Back.Parts).First(x => x.Piece == piece);
+            var walk = side.Front.Pieces.Contains(piece) ? side.Front : side.Back;
+            var part = walk.Parts.First(x => x.Piece == piece);
+            // the front of a slanted pocket goes from the side up its opening to the waist
+            var pocket = !part.Cover && walk.Parts.Any(x => x.Cover);
             var top = part.Line[0];
             var n = piece.Edges.Count;
             var forward = Vec2.Distance(piece.Edges[part.Edge].Points[^1], top) < 0.01;
@@ -213,10 +225,18 @@ public static class FitReport
             {
                 var i = ((part.Edge + (forward ? k : -k)) % n + n) % n;
                 var d = piece.Edges[i].Points[^1] - piece.Edges[i].Points[0];
+                if (pocket && k == 1 && !piece.Edges[i].Source.IsFold && Math.Abs(d.Y) > Math.Abs(d.X) * 1.01) continue;
                 if (piece.Edges[i].Source.IsFold || Math.Abs(d.Y) > Math.Abs(d.X) * 1.01) break;
                 result.Add(i);
             }
             return result;
+        }
+
+        /// <summary>The edges along the top of a panel.</summary>
+        private static List<int> UpperEdges(EvaluatedPiece piece)
+        {
+            var top = piece.SeamLine.Min(q => q.Y);
+            return Enumerable.Range(0, piece.Edges.Count).Where(i => !piece.Edges[i].Source.IsFold && !Vertical(piece.Edges[i].Points) && piece.Edges[i].Points.Average(q => q.Y) < top + 5).ToList();
         }
 
         // ---------------------------------------------------------------- the neck opening
@@ -379,10 +399,15 @@ public static class FitReport
                 Missing(point, measurement);
                 return;
             }
+            depth = Clear(side, depth, pieces);
             double sum = 0, stretch = double.MaxValue;
             foreach (var walk in new[] { side.Front, side.Back })
             {
-                if (walk.At(Math.Min(depth, walk.Length - 0.2)) is not { } at) return;
+                if (walk.At(Math.Min(depth, walk.Length - 0.2)) is not { } at || walk.IsCover(at.Piece))
+                {
+                    Cannot(point, body, L("no side seam joins the front and the back at this height", "na tej wysokości żaden szew boczny nie łączy przodu z tyłem"));
+                    return;
+                }
                 var seen = new HashSet<EvaluatedPiece>();
                 if (Across(at.Piece, at.At, depth, pieces, seen, out var problem) is not { } width)
                 {
@@ -393,6 +418,30 @@ public static class FitReport
                 stretch = Math.Min(stretch, seen.Min(StretchOf));
             }
             Add(point, body, sum, null, Judge(point, sum, body, stretch, lower), Fabric(stretch, sum, body));
+        }
+
+        /// <summary>
+        /// The depth moved off places where the pieces cannot be cut across: a seam between two panels (the waist seam of a dress, where
+        /// the upper one is measured) and the piece behind a pocket (measured just below it).
+        /// </summary>
+        private double Clear((Walk Front, Walk Back) side, double depth, List<EvaluatedPiece> pieces)
+        {
+            var walks = new[] { side.Front, side.Back };
+            foreach (var at in walks.SelectMany(w => w.Joints()).Order())
+            {
+                if (depth <= at - 0.2 || depth >= at + 1.5) continue;
+                // the seam may be curved: go up until the cut runs across the whole panel
+                double? Width(double d) => walks.All(w => w.At(d) is not null)
+                    ? walks.Sum(w => Across(w.At(d)!.Value.Piece, w.At(d)!.Value.At, d, pieces, [], out _) ?? 0) : null;
+                var whole = Width(Math.Max(0.1, at - 4)) ?? 0;
+                depth = new[] { 0.2, 0.7, 1.2, 2, 3 }.Select(d => Math.Max(0.1, at - d)).FirstOrDefault(d => Width(d) >= 0.85 * whole, Math.Max(0.1, at - 4));
+                break;
+            }
+            var end = walks.Min(w => w.Length) - 0.5;
+            bool Behind(double d) => walks.Any(w => w.At(d) is { } q && w.IsCover(q.Piece));
+            if (!Behind(depth)) return depth;
+            while (depth < end && Behind(depth)) depth += 0.25;
+            return Math.Min(end, depth + 0.5);
         }
 
         private string Fabric(double stretch, double garment, double body) =>
@@ -496,23 +545,35 @@ public static class FitReport
             return sum;
         }
 
-        /// <summary>The seam between front and back that starts highest and runs down, seen from both of its panels.</summary>
+        /// <summary>
+        /// The side seam from its upper end down, seen from the front and from the back. A dress with a waist seam may have one seam
+        /// for the bodice and another for the skirt: they are followed one after the other.
+        /// </summary>
         private (Walk Front, Walk Back)? SideSeam(List<EvaluatedPiece> pieces)
         {
-            (Walk Front, Walk Back)? best = null;
+            var found = new List<(Walk Front, Walk Back)>();
             foreach (var seam in _project.Seams)
             {
                 var (a, b) = (Edges(seam.SideA()), Edges(seam.SideB()));
-                if (a.Concat(b).Any(e => !pieces.Contains(e.Piece)) || a.Count == 0 || b.Count == 0) continue;
-                bool Is(List<(EvaluatedPiece Piece, int Edge)> s, string region) => s.All(e => e.Piece.Source.Placement.Region.EndsWith(region, StringComparison.Ordinal));
+                // pocket pieces continue the side where the corner of the front is cut away
+                if (a.Concat(b).Any(e => !pieces.Contains(e.Piece) && !IsHidden(e.Piece)) || a.All(e => !pieces.Contains(e.Piece)) || b.All(e => !pieces.Contains(e.Piece))) continue;
+                bool Is(List<(EvaluatedPiece Piece, int Edge)> s, string region) => s.All(e => IsHidden(e.Piece) || e.Piece.Source.Placement.Region.EndsWith(region, StringComparison.Ordinal));
                 if (Is(a, "back") && Is(b, "front")) (a, b) = (b, a);
                 if (!Is(a, "front") || !Is(b, "back")) continue;
-                var (front, back) = (new Walk(a), new Walk(b));
-                if (!front.IsVertical || !back.IsVertical) continue;
-                if (best == null || front.Parts[0].Line[0].Y < best.Value.Front.Parts[0].Line[0].Y - 0.1) best = (front, back);
+                if (a.Concat(b).Any(e => LegOutline.Of(e.Piece) is { } leg && (leg.Centre.Contains(e.Edge) || leg.Inseam.Contains(e.Edge)))) continue;
+                var (front, back) = (new Walk(a, IsHidden), new Walk(b, IsHidden));
+                if (front.IsVertical && back.IsVertical) found.Add((front, back));
             }
+            if (found.Count == 0) return null;
+            var best = found.MinBy(s => s.Front.Top);
+            while (found.Where(s => s.Front.Top > best.Front.Top && s.Front.Top > best.Front.Bottom - 3 && s.Back.Top > best.Back.Bottom - 3)
+                       .OrderBy(s => s.Front.Top).FirstOrDefault() is { Front: not null } next)
+                best = (best.Front.Then(next.Front), best.Back.Then(next.Back));
             return best;
         }
+
+        /// <summary>Pieces that are part of a seam without being a panel of the garment: the backing of a pocket.</summary>
+        private static bool IsHidden(EvaluatedPiece p) => p.Source.Placement.Hidden || p.Source.Placement.Region is "pocket" or "flat";
 
         private string NoSides(List<EvaluatedPiece> pieces) =>
             pieces.All(p => p.Source.Placement.Region.EndsWith("front", StringComparison.Ordinal)) || pieces.All(p => p.Source.Placement.Region.EndsWith("back", StringComparison.Ordinal))
@@ -577,16 +638,23 @@ public static class FitReport
         }
 
         private static double Sewn(EvaluatedPiece piece, int edge) => Darts.SewnLength(piece, edge);
+        private static int Copies(EvaluatedPiece piece) => IsHalf(piece) || IsHidden(piece) && piece.Source.CutCount > 1 ? 2 : 1;
     }
+
+    /// <summary>A height in the coordinates of a piece as the distance below the neck base; <see cref="Placement.Top"/> is where its upper end sits.</summary>
+    private static double Height(EvaluatedPiece piece, double y) => y - piece.SeamLine.Min(q => q.Y) + piece.Source.Placement.Top;
 
     /// <summary>One side of a seam, walked from its upper end down; the openings of darts are stepped over.</summary>
     private sealed class Walk
     {
-        public List<(EvaluatedPiece Piece, int Edge, List<Vec2> Line, List<(double From, double To)> Darts)> Parts { get; } = [];
+        /// <summary>Cover: the piece shows in the opening of a pocket, where the corner of the panel is cut away.</summary>
+        public List<(EvaluatedPiece Piece, int Edge, List<Vec2> Line, List<(double From, double To)> Darts, bool Cover)> Parts { get; } = [];
 
-        public Walk(List<(EvaluatedPiece Piece, int Edge)> edges)
+        private Walk(IEnumerable<(EvaluatedPiece, int, List<Vec2>, List<(double, double)>, bool)> parts) => Parts.AddRange(parts);
+
+        /// <param name="isHidden">Pieces that are never a panel of the garment.</param>
+        public Walk(List<(EvaluatedPiece Piece, int Edge)> edges, Func<EvaluatedPiece, bool>? isHidden = null)
         {
-            // each piece in its own coordinates, so edges are ordered within a piece; the pieces keep the order of the seam
             var lines = edges.Select(e =>
             {
                 var line = e.Piece.Edges[e.Edge].Points;
@@ -596,13 +664,42 @@ public static class FitReport
                 return (e.Piece, e.Edge, Line: line);
             }).ToList();
             var groups = lines.GroupBy(l => l.Piece).Select(g => g.OrderBy(l => l.Line[0].Y).ToList()).ToList();
-            if (groups.Count > 1 && groups[0][0].Piece.Source.Placement.Top > groups[^1][0].Piece.Source.Placement.Top) groups.Reverse();
+            // a small piece at the same height as the panel it is sewn on to lies behind its pocket
+            bool IsCover(EvaluatedPiece p) => isHidden != null && (isHidden(p) || groups.Any(g => g[0].Piece is var q && q != p && !isHidden(q)
+                && Height(q, q.SeamLine.Min(v => v.Y)) < Height(p, p.SeamLine.Min(v => v.Y)) + 3 && p.Area < q.Area / 2 && g[0].Line[0].Y > q.SeamLine.Min(v => v.Y) + 3));
+            var covers = groups.Select(g => g[0].Piece).Where(IsCover).ToHashSet();
+            var panels = groups.Where(g => !covers.Contains(g[0].Piece)).OrderBy(g => Height(g[0].Piece, g[0].Line[0].Y)).ToList();
+            var behind = groups.Where(g => covers.Contains(g[0].Piece));
+            // a pocket at the waist comes before the panel, whose own edge starts lower
+            var first = panels.Count > 0 && panels[0][0] is var (panel, _, start) && start[0].Y > panel.SeamLine.Min(v => v.Y) + 3;
+            groups = first ? [.. behind, .. panels] : [.. panels, .. behind];
             foreach (var (piece, edge, line) in groups.SelectMany(g => g))
             {
                 var darts = Evaluation.Darts.Find(piece).Where(d => d.Edge == edge)
                     .Select(d => (A: Position(line, piece.Points[d.LegA]), B: Position(line, piece.Points[d.LegB])))
                     .Select(d => (Math.Min(d.A, d.B), Math.Max(d.A, d.B))).OrderBy(d => d.Item1).ToList();
-                Parts.Add((piece, edge, line, darts));
+                Parts.Add((piece, edge, line, darts, covers.Contains(piece)));
+            }
+        }
+
+        /// <summary>This walk and another one that begins where it ends.</summary>
+        public Walk Then(Walk next) => new(Parts.Concat(next.Parts));
+
+        public EvaluatedPiece First => Parts.FirstOrDefault(p => !p.Cover, Parts[0]).Piece;
+        public EvaluatedPiece Last => Parts.LastOrDefault(p => !p.Cover, Parts[^1]).Piece;
+        public bool IsCover(EvaluatedPiece piece) => Parts.Any(p => p.Piece == piece && p.Cover);
+        /// <summary>Heights below the neck base between which the panels are joined.</summary>
+        public double Top => Parts.Where(p => p.Piece == First).Min(p => Height(p.Piece, p.Line[0].Y));
+        public double Bottom => Parts.Where(p => p.Piece == Last).Max(p => Height(p.Piece, p.Line[^1].Y));
+
+        /// <summary>How far down the seam one panel ends and the next begins.</summary>
+        public IEnumerable<double> Joints()
+        {
+            double at = 0;
+            for (var i = 0; i + 1 < Parts.Count; i++)
+            {
+                at += Polygon.Length(Parts[i].Line, false) - Parts[i].Darts.Sum(d => d.To - d.From);
+                if (Parts[i].Piece != Parts[i + 1].Piece && !Parts[i].Cover && !Parts[i + 1].Cover) yield return at;
             }
         }
 
@@ -614,7 +711,7 @@ public static class FitReport
         /// <summary>The place <paramref name="depth"/> cm down the sewn seam.</summary>
         public (EvaluatedPiece Piece, Vec2 At)? At(double depth)
         {
-            foreach (var (piece, _, line, darts) in Parts)
+            foreach (var (piece, _, line, darts, _) in Parts)
             {
                 var sewn = Polygon.Length(line, false) - darts.Sum(d => d.To - d.From);
                 if (depth > sewn + 1e-6)
@@ -634,11 +731,11 @@ public static class FitReport
             return null;
         }
 
-        /// <summary>How far down the seam the height y is reached, null when the seam ends above it.</summary>
-        public double? DepthOf(double y)
+        /// <summary>How far down the seam a height (cm below the neck base) is reached, null when the seam ends above it.</summary>
+        public double? DepthOf(double height)
         {
             for (var d = 0.0; d <= Length; d += 0.1)
-                if (At(d) is { } q && q.At.Y >= y) return d;
+                if (At(d) is { } q && !IsCover(q.Piece) && Height(q.Piece, q.At.Y) >= height) return d;
             return null;
         }
 

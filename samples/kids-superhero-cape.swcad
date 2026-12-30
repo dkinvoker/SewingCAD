@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 1,
   "summary": "Dwustronna peleryna z b\u0142yskawic\u0105 i filcowa maska: str\u00F3j na bal w jedno popo\u0142udnie.",
-  "description": "# Peleryna superbohatera z mask\u0105\n\nDwustronna **peleryna** zapinana na rzep i **maska** z filcu. Projekt na jedno popo\u0142udnie, w kt\u00F3rym dziecko mo\u017Ce\nsamo wybra\u0107 kolory i znak na plecach. Rozmiary 104\u2013140.\n\n## Materia\u0142y\n- satyna w dw\u00F3ch kolorach (wierzch i podszewka),\n- filc 2 mm na mask\u0119 i b\u0142yskawic\u0119, gumka 1 cm \u00D7 30 cm, rzep 2 \u00D7 5 cm.\n\n## Bezpiecze\u0144stwo\nZapi\u0119cie na **rzep** puszcza samo, gdy peleryna o co\u015B zahaczy. Nie zast\u0119puj go sznurkiem ani wst\u0105\u017Ck\u0105\nwi\u0105zan\u0105 pod szyj\u0105.\n\n## Parametry\n\u0060d\u0142Peleryny\u0060 to d\u0142ugo\u015B\u0107 od szyi. Peleryna powinna ko\u0144czy\u0107 si\u0119 nad kolanem, \u017Ceby nie pl\u0105ta\u0142a si\u0119 przy bieganiu.\n\u0060poszerzeniePeleryny\u0060 poszerza d\u00F3\u0142.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | 104 | 116 | 128 | 140 |\n|---|---|---|---|---|\n| Satyna niebieska (150 cm) | 0,6 m | 0,7 m | 0,8 m | 0,8 m |\n| Satyna czerwona (150 cm) | 0,6 m | 0,7 m | 0,8 m | 0,8 m |\n| Filc \u017C\u00F3\u0142ty (45 cm) | 0,3 m | 0,3 m | 0,3 m | 0,3 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Peleryna superbohatera z mask\u0105\n\nDwustronna **peleryna** zapinana na rzep i **maska** z filcu. Projekt na jedno popo\u0142udnie, w kt\u00F3rym dziecko mo\u017Ce\nsamo wybra\u0107 kolory i znak na plecach. Rozmiary 104\u2013140.\n\n## Materia\u0142y\n- satyna w dw\u00F3ch kolorach (wierzch i podszewka),\n- filc 2 mm na mask\u0119 i b\u0142yskawic\u0119, gumka 1 cm \u00D7 30 cm, rzep 2 \u00D7 5 cm.\n\n## Bezpiecze\u0144stwo\nZapi\u0119cie na **rzep** puszcza samo, gdy peleryna o co\u015B zahaczy. Nie zast\u0119puj go sznurkiem ani wst\u0105\u017Ck\u0105\nwi\u0105zan\u0105 pod szyj\u0105.\n\n## Parametry\n\u0060d\u0142Peleryny\u0060 to d\u0142ugo\u015B\u0107 od szyi. Peleryna powinna ko\u0144czy\u0107 si\u0119 nad kolanem, \u017Ceby nie pl\u0105ta\u0142a si\u0119 przy bieganiu.\n\u0060poszerzeniePeleryny\u0060 poszerza d\u00F3\u0142.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | 104 | 116 | 128 | 140 |\n|---|---|---|---|---|\n| Satyna niebieska (150 cm) | 0,6 m | 0,7 m | 0,8 m | 0,8 m |\n| Satyna czerwona (150 cm) | 0,6 m | 0,7 m | 0,8 m | 0,8 m |\n| Filc \u017C\u00F3\u0142ty (45 cm) | 0,3 m | 0,3 m | 0,3 m | 0,3 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -1017,6 +1017,7 @@
       "pattern": "none",
       "gsm": 100,
       "width": 150,
+      "cutFolded": true,
       "notes": ""
     },
     {
@@ -1027,6 +1028,7 @@
       "pattern": "none",
       "gsm": 100,
       "width": 150,
+      "cutFolded": true,
       "notes": ""
     },
     {
@@ -1037,6 +1039,7 @@
       "pattern": "none",
       "gsm": 250,
       "width": 45,
+      "cutFolded": false,
       "notes": ""
     }
   ],
@@ -1052,6 +1055,7 @@
       "color": "#F5C400",
       "finish": "fabric",
       "count": 1,
+      "sets": 1,
       "text": "S"
     }
   ],

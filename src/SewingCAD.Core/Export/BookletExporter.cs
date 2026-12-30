@@ -60,7 +60,8 @@ public static partial class BookletExporter
         foreach (var (m, area, length) in bom.Fabrics)
         {
             var gsm = m.Gsm is { } g ? $", {g:0} g/m²" : "";
-            w.Swatch(m.Color, $"{m.Name} ({Word(m.Fabric, pl)}{gsm}) — {Number(length / 100, pl, "0.0#")} m × {m.Width:0} cm  ({Number(area, pl, "0.00")} m²)");
+            var shrink = m.Shrinkage > 0 ? T($", incl. {Number(m.Shrinkage, pl, "0.#")}% for shrinkage", $", w tym {Number(m.Shrinkage, pl, "0.#")}% na skurcz") : "";
+            w.Swatch(m.Color, $"{m.Name} ({Word(m.Fabric, pl)}{gsm}) — {Number(length / 100, pl, "0.0#")} m × {m.Width:0} cm  ({Number(area, pl, "0.00")} m²{shrink})");
         }
         foreach (var n in bom.Notions)
             w.Swatch(n.Color, NotionText(n.Type, n.Name, n.Finish, n.Size, n.Quantity, pl));
@@ -82,14 +83,20 @@ public static partial class BookletExporter
             w.Fit(fit.Rows, pl);
         }
 
+        // ---------------------------------------------------------------- before you start
+        w.NewPage();
+        w.BeforeYouStart(ev, pl);
+        var terms = HelpSheets.Glossary(project, options.Language);
+        if (terms.Count > 0) w.Glossary(terms, pl);
+
         // ---------------------------------------------------------------- cutting plan
         var layouts = CuttingLayout.Compute(ev);
         if (layouts.Count > 0)
         {
             w.Section(0.5);
             w.Heading(T("Cutting plan", "Plan krojenia"), 16);
-            w.Paragraph(T("Suggested placement of all pieces on the fabric (right side up, grain parallel to the selvedge). Pieces cut on the fold are shown opened up.",
-                "Proponowane ułożenie wszystkich elementów na tkaninie (prawą stroną do góry, nitka prosta równolegle do brzegu). Elementy krojone na złożeniu pokazano rozłożone."), Body, "#4B5563");
+            w.Paragraph(T("Suggested placement of all pieces on the fabric, grain parallel to the selvedge. Where the fabric is drawn in one layer (right side up), pieces cut on the fold are shown opened up.",
+                "Proponowane ułożenie wszystkich elementów na tkaninie, nitka prosta równolegle do brzegu. Przy pojedynczej warstwie (prawą stroną do góry) elementy krojone na złożeniu pokazano rozłożone."), Body, "#4B5563");
             foreach (var layout in layouts) w.Layout(layout, pl);
         }
 
@@ -243,6 +250,7 @@ public static partial class BookletExporter
     internal static string Number(double value, bool pl, string format = "0.#")
     {
         var text = value.ToString(format, CultureInfo.InvariantCulture);
+        if (text.StartsWith('-') && text.All(c => c is '-' or '0' or '.')) text = text[1..];
         return pl ? text.Replace('.', ',') : text;
     }
 
@@ -509,10 +517,45 @@ public static partial class BookletExporter
             }
         }
 
+        public void BeforeYouStart(EvaluatedProject ev, bool pl)
+        {
+            Heading(pl ? "Zanim zaczniesz" : "Before you start", 18);
+            var n = 1;
+            foreach (var step in HelpSheets.PrintSteps(pl)) Paragraph($"{n++}. {step}", Body, "#1F2937");
+            // the test square at its true size
+            const double side = 5 * PrintExporter.PtPerCm;
+            Ensure(side + 12);
+            Page.StrokeColor("#000000").LineWidth(0.8).Dash(null).Rect(M, Y - side, side, side).Stroke();
+            Page.Text(M + side / 2, Y - side / 2, 10, "5 cm × 5 cm", "#000000", TextAnchor.Middle);
+            Page.Text(M + side + 14, Y - side / 2, 9, pl ? "Po wydruku tej strony w skali 100% kwadrat ma dokładnie 5 cm." : "Printed at 100%, this square measures exactly 5 cm.", "#4B5563");
+            Y -= side + 6;
+            Heading(pl ? "Linie na wykroju" : "Lines on the pattern", 13);
+            Ensure(150);
+            Y -= HelpSheets.Legend(Page, M, Y, W - 2 * M, pl, 9.5, HelpSheets.Allowances(ev));
+        }
+
+        public void Glossary(IReadOnlyList<GlossaryTerm> terms, bool pl)
+        {
+            Ensure(90);
+            Heading(pl ? "Słowniczek" : "Glossary", 13);
+            const double pw = 3.1 * 22, ph = 1.6 * 22;
+            foreach (var t in terms)
+            {
+                var lines = Wrap(t.Meaning, 9, W - 2 * M - pw - 12);
+                var height = Math.Max(ph, 13 + lines.Count * 12) + 7;
+                Ensure(height);
+                DrawFigure(Page, HelpSheets.Picture(t.Key), M, Y - 2, pw, ph);
+                Page.Text(M + pw + 12, Y - 10, 10, t.Term, "#1F2430");
+                for (var i = 0; i < lines.Count; i++) Page.Text(M + pw + 12, Y - 22 - i * 12, 9, lines[i], "#374151");
+                Y -= height;
+            }
+        }
+
         public void Layout(MaterialLayout layout, bool pl)
         {
             var maxW = W - 2 * M;
             var scale = Math.Min(maxW / layout.FabricWidth, 2.2); // pt per cm
+            var folded = layout.Folded && layout.FoldedLength > 0;
             // shrink a little rather than leave a page half empty
             var room = Y - M - 60;
             if (layout.Length * scale > room)
@@ -528,8 +571,11 @@ public static partial class BookletExporter
             Y -= 22;
             Page.Text(M, Y, 11.5, $"{layout.Material.Name} — {Number(layout.BuyLength / 100, pl, "0.0#")} m × {layout.FabricWidth:0} cm", "#1F2430");
             Y -= 8;
+            if (folded)
+                Paragraph(pl ? "Tkanina złożona wzdłuż: po lewej złożenie (linia kreska–kropka), ×2 to dwie sztuki wycięte naraz. Elementy poniżej części złożonej wytnij z rozłożonej, pojedynczej warstwy."
+                    : "Fabric folded lengthwise: the fold is on the left (dash-dot line), ×2 means two pieces cut at once. Cut the pieces below the folded part from the opened, single layer.", 8.5, "#4B5563");
             var (labels, legend) = PlanLabels.Place(layout.Pieces.Select(p =>
-                (p.Piece.Source.Name + (p.Mirrored ? (pl ? " (lustro)" : " (mirror)") : ""), p.LabelPoint, p.Box)).ToList(), 7 / scale);
+                (MaterialLayout.Name(p, pl), p.LabelPoint, p.Box)).ToList(), 7 / scale);
             // split very long layouts over pages
             var startCm = 0.0;
             while (startCm < layout.Length - 0.01)
@@ -538,9 +584,15 @@ public static partial class BookletExporter
                 if (availPt < 80) { NewPage(); availPt = Y - M; }
                 var spanCm = Math.Min(layout.Length - startCm, availPt / scale);
                 var top = Y;
+                // the folded part is half as wide as the single layer that may follow it
+                var cut = layout.Folded ? Math.Clamp(layout.FoldedLength - startCm, 0, spanCm) : 0;
+                var zones = new List<(double From, double Height, double Width)>();
+                if (cut > 0) zones.Add((0, cut, layout.FabricWidth / 2));
+                if (spanCm - cut > 0.01) zones.Add((cut, spanCm - cut, layout.FabricWidth));
                 Page.Save();
                 Page.Rect(M, top - spanCm * scale, layout.FabricWidth * scale, spanCm * scale).Clip();
-                Page.FillColor(ColorUtil.Mix(ColorOr(layout.Material.Color), "#FFFFFF", 0.75)).Rect(M, top - spanCm * scale, layout.FabricWidth * scale, spanCm * scale).Fill();
+                foreach (var z in zones)
+                    Page.FillColor(ColorUtil.Mix(ColorOr(layout.Material.Color), "#FFFFFF", 0.75)).Rect(M, top - (z.From + z.Height) * scale, z.Width * scale, z.Height * scale).Fill();
                 foreach (var piece in layout.Pieces)
                 {
                     foreach (var outline in piece.Outlines())
@@ -559,7 +611,14 @@ public static partial class BookletExporter
                 foreach (var l in labels)
                     Page.Text(M + l.At.X * scale, top - (l.At.Y - startCm) * scale, l.Size * scale, l.Text, "#111827", TextAnchor.Middle, -l.Rotation);
                 Page.Restore();
-                Page.StrokeColor("#6B7280").LineWidth(0.8).Rect(M, top - spanCm * scale, layout.FabricWidth * scale, spanCm * scale).Stroke();
+                foreach (var z in zones)
+                    Page.StrokeColor("#6B7280").LineWidth(0.8).Dash(null).Rect(M, top - (z.From + z.Height) * scale, z.Width * scale, z.Height * scale).Stroke();
+                if (cut > 0)
+                {
+                    Page.StrokeColor("#111827").LineWidth(1.4).Dash([8, 2, 1, 2]).MoveTo(M, top).LineTo(M, top - cut * scale).Stroke().Dash(null);
+                    if (cut < spanCm - 0.01)
+                        Page.Text(M + layout.FabricWidth * scale, top - cut * scale + 4, 8, pl ? "rozłóż tkaninę: jedna warstwa" : "open the fabric: one layer", "#111827", TextAnchor.End);
+                }
                 Y = top - spanCm * scale - 6;
                 startCm += spanCm;
                 if (startCm < layout.Length - 0.01) NewPage();

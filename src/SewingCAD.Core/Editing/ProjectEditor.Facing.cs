@@ -10,8 +10,8 @@ public static partial class ProjectEditor
 {
     /// <summary>
     /// Makes a facing for neighbouring outline edges (a neckline, an armhole, a waist without a waistband). Its outer edges are those
-    /// of the piece, its ends follow the edges next to them, so that facings meet at the seams like the pieces do. Every point is a
-    /// formula of the piece, so the facing follows later changes and all sizes.
+    /// of the piece, its ends follow the edges next to them, so that facings meet at the seams like the pieces do; where the outline
+    /// goes on almost straight, the end is cut square instead. Every point is a formula of the piece, so the facing follows later changes and all sizes.
     /// </summary>
     /// <param name="width">Finished width, a formula in cm.</param>
     public static Piece FacingFromEdges(Project p, string pieceIdOrName, IReadOnlyCollection<int> edges, string width, string? name = null)
@@ -29,8 +29,21 @@ public static partial class ProjectEditor
         // the ends lie on the edges next to the run, which must be long enough
         var cm = ProjectEvaluator.EvaluateFormula(p, width, src);
         if (cm <= 0) throw new EditException(CoreText.F("{0} must be greater than zero", "width"));
-        foreach (var (next, at) in new[] { (before, run[0].From), (after, run[^1].To) })
+        bool SquareEnd(Segment next, Segment faced, bool atEnd) => !next.IsFold && EverySize(p).Any(size =>
         {
+            if (size.Piece(src.Id) is not { IsValid: true } piece) return false;
+            var side = EndDirection(piece.Edges.First(e => e.Source == next).Points, !atEnd);
+            // away from the corner along the faced edge, back over the strip
+            var back = EndDirection(piece.Edges.First(e => e.Source == faced).Points, atEnd);
+            var along = atEnd ? back * -1 : back;
+            var into = Vec2.Dot(side, along.Perp * Orientation(piece.SeamLine));
+            // less than 40° off the straight continuation, or outwards
+            return into < Math.Sin(40 * Math.PI / 180) && Vec2.Dot(side, back) < 0.3;
+        });
+        var (squareStart, squareEnd) = (SquareEnd(before, run[0], false), SquareEnd(after, run[^1], true));
+        foreach (var (next, square) in new[] { (before, squareStart), (after, squareEnd) })
+        {
+            if (square) continue;
             var line = ev.Edges.First(e => e.Source == next);
             // seen from the corner: how far along the next edge the strip ends
             if (line.Length < cm) throw new EditException(CoreText.F("The facing is wider than the edge next to it ({0:0.0} cm). Make it narrower", line.Length));
@@ -98,6 +111,13 @@ public static partial class ProjectEditor
                 // along the next edge until the strip is as wide as asked, square to the faced edge
                 var side = i == 0 ? Along(before, end: true, reverse: true) : Along(after, end: false);
                 var normal = Inner(i == 0 ? starts[0] : ends[^1]);
+                if (i == 0 ? squareStart : squareEnd)
+                {
+                    var end = NextPointName(facing, "F");
+                    SetPoint(p, facing.Id, end, $"{corner}.x + {w}.x*{Paren(normal.X)}", $"{corner}.y + {w}.x*{Paren(normal.Y)}");
+                    inner.Add(end);
+                    continue;
+                }
                 var across = $"max({side}.x*{Paren(normal.X)} + {side}.y*{Paren(normal.Y)}; 0.3)";
                 (x, y) = ($"{corner}.x + {side}.x*{w}.x/{across}", $"{corner}.y + {side}.y*{w}.x/{across}");
             }
@@ -126,7 +146,7 @@ public static partial class ProjectEditor
         var outline = new List<Segment>();
         foreach (var s in run)
             outline.Add(new Segment { From = s.From, To = s.To, Kind = s.Kind, Control1 = s.Control1, Control2 = s.Control2, SeamAllowance = s.SeamAllowance ?? src.SeamAllowance, Label = s.Label });
-        outline.Add(EndOf(after, run[^1].To, inner[^1]));
+        outline.Add(EndOf(squareEnd ? null : after, run[^1].To, inner[^1]));
         for (var i = run.Count - 1; i >= 0; i--)
         {
             var s = run[i];
@@ -171,17 +191,17 @@ public static partial class ProjectEditor
             }
             outline.Add(back);
         }
-        outline.Add(EndOf(before, inner[0], run[0].From));
+        outline.Add(EndOf(squareStart ? null : before, inner[0], run[0].From));
         facing.Outline = outline;
 
-        Segment EndOf(Segment next, string from, string to) =>
-            new() { From = from, To = to, IsFold = next.IsFold, SeamAllowance = next.IsFold ? null : next.SeamAllowance ?? src.SeamAllowance, Label = next.Label };
+        Segment EndOf(Segment? next, string from, string to) =>
+            next == null ? new() { From = from, To = to, SeamAllowance = "0.5", Label = CoreText.T("free edge") } : new() { From = from, To = to, IsFold = next.IsFold, SeamAllowance = next.IsFold ? null : next.SeamAllowance ?? src.SeamAllowance, Label = next.Label };
 
         facing.SeamAllowance = "1";
         facing.CutOnFold = outline.Any(s => s.IsFold);
-        facing.MirroredPair = src.MirroredPair;
-        // a yoke cut twice still needs one facing; a pair needs both
-        facing.CutCount = src.MirroredPair ? 2 : 1;
+        // a yoke cut twice still needs one facing; a pair needs both, and so does an edge that a piece on the fold has left and right
+        facing.MirroredPair = src.MirroredPair || !facing.CutOnFold && (src.CutOnFold || src.Outline.Any(s => s.IsFold));
+        facing.CutCount = facing.MirroredPair ? 2 : 1;
         facing.Placement.Region = "flat";
         facing.Notes = CoreText.F("Sew to {0} right sides together, turn and press. Interface the whole piece.", src.Name);
         if (Darts.Find(ev).Any(d => run.Contains(ev.Edges[d.Edge].Source)))
@@ -210,6 +230,12 @@ public static partial class ProjectEditor
         facing.LayoutY = src.LayoutY;
         return facing;
     }
+
+    /// <summary>The project in the shown measurements and in every size.</summary>
+    private static List<EvaluatedProject> EverySize(Project p) => [ProjectEvaluator.Evaluate(p), .. p.Profiles.Select(x => PatternCheck.EvaluateSize(p, x))];
+
+    /// <summary>Direction in which a line leaves one of its ends.</summary>
+    private static Vec2 EndDirection(List<Vec2> line, bool fromEnd) => fromEnd ? (line[^2] - line[^1]).Normalized : (line[1] - line[0]).Normalized;
 
     private static string Paren(string formula) => formula.StartsWith('-') ? $"({formula})" : formula;
 

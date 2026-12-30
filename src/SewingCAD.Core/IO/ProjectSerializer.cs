@@ -20,6 +20,7 @@ namespace SewingCAD.Core.IO;
 [JsonSerializable(typeof(InstructionStep))]
 [JsonSerializable(typeof(AppSettings))]
 [JsonSerializable(typeof(PeopleLibrary))]
+[JsonSerializable(typeof(SewingProgress))]
 [JsonSerializable(typeof(string))]
 public partial class SewingJsonContext : JsonSerializerContext;
 

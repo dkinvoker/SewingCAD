@@ -64,6 +64,13 @@ border; point at it to see why.
   shows the old and the new one.
 - Selecting an edge shows the **Selected edge** bar: its length (type another for a straight edge, such as `18.5` or `waist/4 + 2`), *Add point*, *Make curve* / *Make straight*, *Fold*, and *Facing…*, which makes a facing of the given width (neckline, armhole, waist) as a new piece that follows every size. Dragging an edge moves both its ends; Delete removes it and joins its neighbours. Orange squares
   are **curve handles** – drag them. New points and handles are formulas of existing points, so shapes follow size changes.
+- For a piece that starts at the waist the bar has three more buttons:
+  - *Waistband…* (waist edge) drafts a waistband as long as the whole waist with its darts closed, with an overlap for the button and
+    notches at the centres and sides, and sews it on. Sew the side seams first, so that it goes round the front and the back.
+  - *Pocket…* (waist or side of the front) cuts a slanted pocket opening and makes the facing and both bags. Its sizes are then
+    among the variables.
+  - *Fly…* (centre front of a pair) makes the facing and the shield, draws the topstitching and adds the zip. The centre seam
+    starts where the fly ends.
 - **Several points at once**: Shift+click, a frame drawn with Shift, or Ctrl+A. Drag the selected points together; *Same x*
   and *Same y* line them up with the one selected last.
 - **Dart** (D): click an edge to draw a dart of the given width and length. To **move** an existing one (a bust dart from
@@ -84,6 +91,9 @@ pattern, e.g. `ease`) and **profiles** – measurement sets for people or sizes.
 (*Measurements:*) and the pattern, 3D preview and print update instantly. *Save as person* creates a profile from the
 current values. Enter, or moving to another box, takes over what you typed. Zero, negative numbers and text are refused,
 and a value unusual for a human body (860 instead of 86) is marked in red.
+
+**Standard sizes** at the bottom of the tab add ready measurements: women 34–52, men XS–3XL and children 80–164. Tick the ones
+you need and click *Add sizes*; with none ticked you get the whole table. Sizes already in the project do not change.
 
 ## 4. Materials, notions, seams
 
@@ -117,6 +127,9 @@ same table for its size.
 
 For the report to recognise an opening, add the zip or the buttons as notions, or draw the slit as an internal line from
 the edge and call it *slit* or *opening*.
+
+Each material can have a **shrinkage %** (0 by default) that lengthens what to buy, and *Copy shopping list* under the
+fabric estimate copies fabrics, notions and threads as text.
 
 ## 5. 3D preview
 
@@ -152,6 +165,12 @@ blanket, a placemat) lies flat.
 
 ![Instructions](images/en-instructions.png)
 
+The tab opens **for reading**: all steps at full width. **Sew it** (also on every sample card and at the top of the
+editor) shows one step per screen in large print, with its figures and 3D view. ← → turn the page, Enter ticks the step
+and goes on, Space ticks, ↑ ↓ scroll, Esc closes; *All steps* lists them with their ticks. Progress and time sewn are
+shown at the top. Ticks and time are yours: they are kept in the app's settings, not in the project file. **Edit** opens
+the step editor. Just want to sew a sample? Pick it and a size or a person, print at 100% scale, then *Sew it*.
+
 Write steps in **Markdown** (headings, lists, bold, tables). Tick the pieces used in each step – the step's 3D view shows
 only those. In *Position in this step* every piece can be turned, tilted, pulled away from the body or shown wrong side
 out to illustrate how it is sewn. The **Description** tab holds a longer formatted project description.
@@ -172,6 +191,11 @@ plotter sheet are available.
 In the print settings (⚙), *All sizes nested on one pattern* prints every measurement profile (e.g. S–XL) at once,
 each in its own colour and line style – like a magazine pattern sheet.
 If turning the paper would save sheets, the status line says so (⚙ → *Landscape*).
+
+**Help at the machine.** The print cover and the booklet page *Before you start* explain the pattern lines, and a
+glossary explains the words used. *Export → Practice sheet A4* gives straight lines, curves and corners with a 1 cm
+allowance to try the machine on. For fabric that is cut folded, tick *Cut with the fabric folded* on the material and
+the cutting plan shows the fold. On a button or rivet, *parts that get these* multiplies the shopping list (2 cuffs).
 
 **Cutting with a projector.** *Export → Projector file* saves a PDF without tiling. Hang the projector straight above the
 table, open page 1 and change the zoom until every square measures 10 × 10 cm and both diagonals are equal. Then, at the

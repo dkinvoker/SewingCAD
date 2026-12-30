@@ -38,6 +38,17 @@ public partial class EditorViewModel
         _ => L["HintSelect"],
     };
 
+    /// <summary>The line on the drawing: short enough to be read whole; <see cref="ToolHint"/> is in the "?" tooltip.</summary>
+    public string ToolHintShort => L["Tool" + Tool] + ": " + L[Tool switch
+    {
+        EditorTool.Seam => _seamDraft.Count > 0 ? "ShortSeamSecond" : _lastPickedSeam != null ? "ShortSeamDone" : "ShortSeam",
+        EditorTool.Dart => PickedDart != null ? "ShortDartMove" : "ShortDart",
+        EditorTool.Slash => SlashStart != null ? "ShortSlashEnd" : "ShortSlash",
+        EditorTool.Shape => HasShapeDraft ? "ShortShapeSize" : "ShortShape",
+        EditorTool.Select when HasSelectedEdge => "ShortEdge",
+        _ => "Short" + Tool,
+    }];
+
     partial void OnToolChanged(EditorTool value)
     {
         ClearSeamDraft();

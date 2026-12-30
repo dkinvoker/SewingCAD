@@ -9,7 +9,16 @@ public static class PatternImage
 {
     public static RasterImage Render(EvaluatedProject ev, int width, int height)
     {
-        var drawing = PatternRenderer.Render(ev, new RenderOptions { ShowPointNames = true, ShowConstruction = true, Title = ev.Source.Name });
+        // rows as wide as the picture has room for: the width at which the pieces come out largest
+        var pieces = ev.Pieces.Where(p => p.SeamLine.Count >= 3).ToList();
+        double Scale(double packWidth)
+        {
+            var packed = PatternRenderer.Pack(pieces, new RenderOptions { PackWidth = packWidth });
+            var bounds = Rect.FromPoints(packed.SelectMany(x => new[] { new Vec2(x.Key.Bounds.X, x.Key.Bounds.Y) + x.Value, new Vec2(x.Key.Bounds.Right, x.Key.Bounds.Bottom) + x.Value }));
+            return Math.Min(width / Math.Max(1, bounds.Width + 4), height / Math.Max(1, bounds.Height + 8));
+        }
+        var room = Enumerable.Range(0, 20).Select(i => 60 * Math.Pow(1.15, i)).MaxBy(Scale);
+        var drawing = PatternRenderer.Render(ev, new RenderOptions { ShowPointNames = true, ShowConstruction = true, Title = ev.Source.Name, PackWidth = room });
         var img = new RasterImage(width, height);
         img.Clear(new Rgb(1, 1, 1));
         var b = drawing.Bounds.Inflate(2);
@@ -23,7 +32,7 @@ public static class PatternImage
             img.Line(0, (y - b.Y) * scale, width, (y - b.Y) * scale, 1, new Rgb(0.9f, 0.91f, 0.94f));
 
         // piece fills in material colour
-        var offsets = PatternRenderer.Pack(ev.Pieces.Where(p => p.SeamLine.Count >= 3).ToList(), new RenderOptions());
+        var offsets = PatternRenderer.Pack(ev.Pieces.Where(p => p.SeamLine.Count >= 3).ToList(), new RenderOptions { PackWidth = room });
         foreach (var (piece, off) in offsets)
         {
             var col = Rgb.FromHex(ev.Source.FindMaterial(piece.Source.MaterialId)?.Color ?? "#DDDDDD");

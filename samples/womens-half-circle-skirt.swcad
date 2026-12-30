@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 2,
   "summary": "Wiruj\u0105ca sp\u00F3dnica w groszki wyliczona z obwodu talii: bez zaszewek, z paskiem i krytym zamkiem.",
-  "description": "# Sp\u00F3dnica z p\u00F3\u0142kola\n\nLekko retro sp\u00F3dnica, kt\u00F3ra \u0142adnie faluje i nie ma ani jednej zaszewki. Ca\u0142y kr\u00F3j to dwa \u0142uki, a program\nliczy je sam: promie\u0144 talii to \u0060talia / pi\u0060.\n\n## Materia\u0142y\n- bawe\u0142na, wiskoza lub cienka we\u0142na 120\u2013200 g/m\u00B2. Sztywniejsza tkanina odstaje, lej\u0105ca opada mi\u0119kko,\n- kryty zamek 22 cm, haftka lub guzik, flizelina do paska.\n\n## Parametry\n- \u0060d\u0142Sp\u00F3dnicy\u0060 \u2013 d\u0142ugo\u015B\u0107 od talii do do\u0142u, bez paska.\n- \u0060promie\u0144Talii\u0060 \u2013 promie\u0144 \u0142uku talii. Dla sp\u00F3dnicy z pe\u0142nego ko\u0142a wpisz \u0060talia / (2 * pi)\u0060 i skr\u00F3j cztery takie cz\u0119\u015Bci.\n\n\u003E Wz\u00F3r musi pasowa\u0107 do ka\u017Cdego kierunku nitki. Du\u017Ce kraty i napisy u\u0142o\u017C\u0105 si\u0119 na bokach uko\u015Bnie.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | 36 | 38 | 40 | 42 |\n|---|---|---|---|---|\n| Bawe\u0142na w groszki (150 cm) | 1,6 m | 1,6 m | 1,6 m | 1,6 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Sp\u00F3dnica z p\u00F3\u0142kola\n\nLekko retro sp\u00F3dnica, kt\u00F3ra \u0142adnie faluje i nie ma ani jednej zaszewki. Ca\u0142y kr\u00F3j to dwa \u0142uki, a program\nliczy je sam: promie\u0144 talii to \u0060talia / pi\u0060.\n\n## Materia\u0142y\n- bawe\u0142na, wiskoza lub cienka we\u0142na 120\u2013200 g/m\u00B2. Sztywniejsza tkanina odstaje, lej\u0105ca opada mi\u0119kko,\n- kryty zamek 22 cm, haftka lub guzik, flizelina do paska.\n\n## Parametry\n- \u0060d\u0142Sp\u00F3dnicy\u0060 \u2013 d\u0142ugo\u015B\u0107 od talii do do\u0142u, bez paska.\n- \u0060promie\u0144Talii\u0060 \u2013 promie\u0144 \u0142uku talii. Dla sp\u00F3dnicy z pe\u0142nego ko\u0142a wpisz \u0060talia / (2 * pi)\u0060 i skr\u00F3j cztery takie cz\u0119\u015Bci.\n\n\u003E Wz\u00F3r musi pasowa\u0107 do ka\u017Cdego kierunku nitki. Du\u017Ce kraty i napisy u\u0142o\u017C\u0105 si\u0119 na bokach uko\u015Bnie.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | 36 | 38 | 40 | 42 |\n|---|---|---|---|---|\n| Bawe\u0142na w groszki (150 cm) | 1,6 m | 1,6 m | 1,6 m | 1,6 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -555,6 +555,7 @@
       "pattern": "dots",
       "gsm": 145,
       "width": 150,
+      "cutFolded": true,
       "notes": ""
     }
   ],
@@ -572,6 +573,7 @@
       "color": "#24365E",
       "finish": "plastic",
       "count": 1,
+      "sets": 1,
       "text": ""
     },
     {
@@ -585,6 +587,7 @@
       "color": "#F5F0E6",
       "finish": "pearl",
       "count": 1,
+      "sets": 1,
       "text": ""
     }
   ],
@@ -839,7 +842,7 @@
           "stitches": [],
           "marks": [],
           "pins": false,
-          "section": "band-folded"
+          "section": "band-waist"
         }
       ]
     },

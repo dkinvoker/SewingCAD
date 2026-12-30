@@ -228,7 +228,7 @@ public static partial class ProjectEditor
     }
 
     public static Segment AddSegment(Project p, string pieceIdOrName, string from, string to, SegmentKind kind = SegmentKind.Line,
-        string? control1 = null, string? control2 = null, bool isInternal = false, string? seamAllowance = null, bool fold = false, string? label = null)
+        string? control1 = null, string? control2 = null, bool isInternal = false, string? seamAllowance = null, bool fold = false, string? label = null, int? index = null)
     {
         var piece = GetPiece(p, pieceIdOrName);
         foreach (var n in new[] { from, to, control1, control2 }.Where(n => n != null))
@@ -241,11 +241,34 @@ public static partial class ProjectEditor
             Kind = kind, From = from, To = to, Control1 = control1, Control2 = control2,
             SeamAllowance = seamAllowance, IsFold = fold, Label = label ?? "",
         };
-        (isInternal ? piece.InternalLines : piece.Outline).Add(seg);
+        if (index is not { } at)
+        {
+            (isInternal ? piece.InternalLines : piece.Outline).Add(seg);
+            return seg;
+        }
+        // between two edges of the outline, which then meet its ends; seams and drawings keep their edges
+        if (isInternal) throw new EditException(CoreText.T("An index is only used for the outline"));
+        if (at < 0 || at > piece.Outline.Count) throw new EditException(CoreText.F("Edge index {0} out of range", at));
+        var writeLengths = RememberEdgeLengths(p, piece);
+        EditOutline(p, piece, () =>
+        {
+            var n = piece.Outline.Count;
+            if (n > 0)
+            {
+                piece.Outline[(at + n - 1) % n].To = from;
+                piece.Outline[at % n].From = to;
+            }
+            piece.Outline.Insert(at, seg);
+            return null;
+        });
+        writeLengths();
         return seg;
     }
 
-    /// <summary>Replaces the outline with a closed loop through the given points (straight lines).</summary>
+    /// <summary>
+    /// Replaces the outline with a closed loop through the given points. Edges between points that were neighbours before keep
+    /// their curve, allowance and label; new ones are straight.
+    /// </summary>
     public static void SetOutlineFromPoints(Project p, string pieceIdOrName, IReadOnlyList<string> pointNames)
     {
         var piece = GetPiece(p, pieceIdOrName);
@@ -257,9 +280,18 @@ public static partial class ProjectEditor
             var old = piece.Outline.ToList();
             piece.Outline.Clear();
             for (var i = 0; i < pointNames.Count; i++)
-                piece.Outline.Add(new Segment { From = pointNames[i], To = pointNames[(i + 1) % pointNames.Count] });
-            // seams follow edges between the same points; an edge that no longer exists keeps its number when it can
-            return old.Select((s, i) => (s, New: piece.Outline.FirstOrDefault(n => n.From == s.From && n.To == s.To) ?? piece.Outline.ElementAtOrDefault(i)))
+            {
+                var (from, to) = (pointNames[i], pointNames[(i + 1) % pointNames.Count]);
+                var kept = old.FirstOrDefault(s => !piece.Outline.Contains(s) && (s.From == from && s.To == to || s.From == to && s.To == from));
+                if (kept != null && kept.From != from)
+                {
+                    (kept.From, kept.To) = (from, to);
+                    if (kept.Kind == SegmentKind.Cubic) (kept.Control1, kept.Control2) = (kept.Control2, kept.Control1);
+                }
+                piece.Outline.Add(kept ?? new Segment { From = from, To = to });
+            }
+            // seams follow the edges that stay; one that no longer exists keeps its number when that edge is new
+            return old.Select((s, i) => (s, New: piece.Outline.Contains(s) ? s : piece.Outline.ElementAtOrDefault(i) is { } n && !old.Contains(n) ? n : null))
                 .ToDictionary(x => x.s, x => x.New == null ? Array.Empty<Segment>() : [x.New]);
         });
     }

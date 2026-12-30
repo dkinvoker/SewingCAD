@@ -3,6 +3,31 @@
 All notable changes to SewingCAD. Versions are `major.minor.build`; the build number is assigned by CI on every push to `main`.
 The newest section is used as the GitHub release notes.
 
+## [0.25] – 2026-12-30
+
+### Added
+- **Sew it.** A new mode for the sewing machine table: one step per screen in large print with drawings and 3D, turned with the
+  keyboard, with *Done* ticks, progress and time. The start page says how to sew a sample: pick a size or person, print, sew.
+- **Before you start.** Booklets begin with the 5 cm test square and the meaning of every line, and end with a small illustrated
+  glossary; printed patterns explain their lines on the cover. An A4 **practice sheet** is in the Export menu.
+- **Standard sizes** with ready measurements: women 34–52, men XS–3XL, children 80–164. MCP: `add_sizes`.
+- **Waistband, slanted pocket and fly** in one step for skirts and trousers; the pieces follow every size.
+  MCP: `add_waistband`, `add_slant_pocket`, `add_fly`, `cut_corner`.
+- Shrinkage of a fabric in %, added to the length to buy, and *Copy the shopping list* as text.
+
+### Improved
+- The *Instructions* tab opens as a clean full-width reading view; *Edit* switches to the step editor.
+- Cutting plans show the fabric **folded** where the instructions fold it, with the fold line and pieces cut two at a time.
+- Cross-section drawings name the right part (waistband, cuff, placket, strap), with a new picture for the trouser crotch.
+- Instructions: shirt cuffs and collar stand get their buttonholes, the pyjama seam is chosen before sewing, hoodie eyelets
+  sit in the right layer, and button counts in the text and the shopping list agree.
+
+### Fixed
+- The fit report measures dresses with a waist seam correctly, never takes the inseam for the side seam, and says when
+  something cannot be measured.
+- An armhole facing made from a piece on the fold is cut twice; facings beside a nearly straight edge end square; slits too
+  narrow for a seam allowance stay visible on the cutting line, with a warning.
+
 ## [0.24] – 2026-12-30
 
 ### Added

@@ -327,6 +327,15 @@ public static class PrintExporter
             Line(pl ? "Na złożeniu: krawędź z napisem NA ZŁOŻENIU połóż na zagięciu tkaniny i jej nie odcinaj."
                     : "On the fold: lay the edge marked PLACE ON FOLD on the fold of the fabric and do not cut along it.", 8, "#4B5563");
 
+        // how to read the sheets
+        if (y < m + 190) NextPage();
+        Heading(pl ? "Zanim zaczniesz" : "Before you start");
+        var step = 1;
+        foreach (var text in HelpSheets.PrintSteps(pl)) Line($"{step++}. {text}", 9, "#111827");
+        y -= 4;
+        if (y < m + 150) NextPage();
+        y -= HelpSheets.Legend(page, m, y, w - 2 * m, pl, 8.5, HelpSheets.Allowances(project)) + 8;
+
         DrawMap();
 
         void DrawMap()

@@ -1,0 +1,183 @@
+using SewingCAD.Core.Evaluation;
+using SewingCAD.Core.Geometry;
+using SewingCAD.Core.Localization;
+using SewingCAD.Core.Model;
+
+namespace SewingCAD.Core.Editing;
+
+/// <summary>Where a waistband opens. <see cref="None"/>: a closed ring, pulled on.</summary>
+public enum WaistbandOpening { Front, Back, Side, None }
+
+/// <param name="Height">Finished height (formula, cm); the band is cut twice as high and folded.</param>
+/// <param name="Overlap">How far one end reaches under the other for the button (formula, cm).</param>
+public sealed record WaistbandSpec(string Height = "4", string Overlap = "3")
+{
+    public WaistbandOpening Opening { get; init; }
+}
+
+public static partial class ProjectEditor
+{
+    /// <summary>
+    /// Drafts a straight, folded waistband for the given waist edges (one half of the garment, as drawn) and sews it on. Its length
+    /// follows the edges with their darts closed; notches mark the centres and the sides.
+    /// </summary>
+    public static Piece AddWaistband(Project p, IReadOnlyList<(string Piece, int Edge)> edges, WaistbandSpec spec, string? name = null, string? materialId = null)
+    {
+        if (edges.Count == 0) throw new EditException(CoreText.T("Choose the waist edges"));
+        var closed = spec.Opening == WaistbandOpening.None;
+        RequireFormula(spec.Height, "height");
+        if (!closed) RequireFormula(spec.Overlap, "overlap");
+        if (!(ProjectEvaluator.EvaluateFormula(p, spec.Height) > 0)) throw new EditException(CoreText.F("{0} must be greater than zero", CoreText.T("height")));
+        if (!closed && !(ProjectEvaluator.EvaluateFormula(p, spec.Overlap) >= 0)) throw new EditException(CoreText.F("{0} must be greater than zero", CoreText.T("overlap")));
+
+        // sewn length of each edge for the whole garment
+        var sums = new Dictionary<bool, List<string>> { [false] = [], [true] = [] };
+        var ev = ProjectEvaluator.Evaluate(p);
+        var back = false;
+        var top = double.MaxValue;
+        Piece? first = null;
+        foreach (var (id, edge) in edges.Distinct())
+        {
+            var piece = GetPiece(p, id);
+            RequireEdge(piece, edge);
+            var made = RequireEvaluated(p, piece);
+            if (piece.Outline[edge].IsFold) throw new EditException(CoreText.T("The fold is not a waist edge"));
+            // the backing of a pocket belongs to the panel named before it
+            if (piece.Placement.Region.EndsWith("back", StringComparison.Ordinal) || piece.Placement.Region.EndsWith("front", StringComparison.Ordinal))
+                back = piece.Placement.Region.EndsWith("back", StringComparison.Ordinal);
+            var of = NameInFormulas(piece);
+            var length = $"{of}.{piece.Outline[edge].From}.len" + string.Concat(Darts.Find(made).Where(d => d.Edge == edge)
+                .Select(d => $" - hypot({of}.{d.LegA}.x - {of}.{d.LegB}.x; {of}.{d.LegA}.y - {of}.{d.LegB}.y)"));
+            var copies = piece.MirroredPair || piece.CutOnFold || piece.Outline.Any(s => s.IsFold) ? 2 : Math.Max(1, piece.CutCount);
+            sums[back].Add(copies switch { 2 => length, 1 => $"({length})/2", _ => $"({length})*{copies}/2" });
+            top = Math.Min(top, piece.Placement.Top);
+            first ??= piece;
+        }
+
+        name = string.IsNullOrWhiteSpace(name) ? CoreText.T("Waistband") : name;
+        var band = AddPiece(p, name, materialId ?? (first!.MaterialId.Length > 0 ? first.MaterialId : null));
+        var polish = BlockLibrary.UsesPolishNames(p);
+        var height = Named(p, band, spec.Height, polish ? "_wys" : "_height", CoreText.T("Finished height of the waistband"));
+        var overlap = closed ? "0" : Named(p, band, spec.Overlap, polish ? "_zakładka" : "_overlap", CoreText.T("Overlap of the waistband for the button"));
+
+        // half of the front and half of the back; hidden points, so that the formulas below stay short
+        var all = string.Join(" + ", sums[false].Concat(sums[true]));
+        var known = sums.Values.All(s => s.Count > 0);
+        var half = AddHidden(band, "k", known ? string.Join(" + ", sums[false]) : $"({all})/2", known ? string.Join(" + ", sums[true]) : $"({all})/2");
+        var (f, b) = ($"{half}.x", $"{half}.y");
+        var parts = spec.Opening switch
+        {
+            WaistbandOpening.Front => new[] { f, b, b, f },
+            WaistbandOpening.Side => [f, f, b, b],
+            _ => [b, f, f, b],
+        };
+        void Point(string n, string x, string y, bool construction = false) => SetPoint(p, band.Id, n, x, y, construction ? true : null);
+        Point("A", "0", "0");
+        Point("B", $"{overlap} + 2*{half}.x + 2*{half}.y", "0");
+        if (closed) band.FindPoint("B")!.X = $"2*{half}.x + 2*{half}.y";
+        Point("C", "B.x", $"2*{height}");
+        Point("D", "0", "C.y");
+        foreach (var (from, to) in new[] { ("A", "B"), ("B", "C"), ("C", "D"), ("D", "A") }) AddSegment(p, band.Id, from, to);
+        band.Outline[2].Label = CoreText.T("waist");
+        // cut edges must match when the band is sewn on
+        var waist = GetPiece(p, edges[0].Piece);
+        band.Outline[2].SeamAllowance = ProjectEvaluator.EvaluateFormula(p, waist.Outline[edges[0].Edge].SeamAllowance ?? waist.SeamAllowance, waist).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+        Point("E", "0", $"C.y/2", true);
+        Point("F", "B.x", "E.y", true);
+        AddSegment(p, band.Id, "E", "F", isInternal: true, label: CoreText.T("fold line"));
+        // where the centres and side seams meet the band, on the edge that is sewn
+        var at = overlap;
+        if (!closed)
+        {
+            Point("N0", overlap, "C.y", true);
+            band.Notches.Add("N0");
+        }
+        for (var i = 0; i < 3; i++)
+        {
+            at = i == 0 && closed ? parts[0] : i == 0 ? $"N0.x + {parts[0]}" : $"N{i}.x + {parts[i]}";
+            Point($"N{i + 1}", at, "C.y", true);
+            band.Notches.Add($"N{i + 1}");
+        }
+        // cut along the selvedge: a waistband must not stretch
+        Point("G1", "B.x*0.35", "C.y*0.75", true);
+        Point("G2", "B.x*0.65", "C.y*0.75", true);
+        band.Grainline.AddRange(["G1", "G2"]);
+        band.Placement.Region = "waistband";
+        band.Placement.Folded = true;
+        band.Placement.Top = Math.Max(0, top - 1);
+        band.Notes = closed
+            ? CoreText.T("Sew the short ends together, then the band to the waist. Fold it in half.")
+            : CoreText.T("Interface the whole length, fold in half. The notches mark the overlap, the centres and the side seams.");
+
+        var seam = AddSeam(p, band.Id, 2, edges[0].Piece, edges[0].Edge, null, 1, name);
+        foreach (var (piece, edge) in edges.Distinct().Skip(1)) AddSeamEdge(p, seam.Id, false, piece, edge);
+        RequireUnsewnEdges(p, seam);
+        if (closed) AddSeam(p, band.Id, 1, band.Id, 3, name: CoreText.F("{0} – ends", name));
+        else
+        {
+            SetSeamEase(p, seam.Id, overlap);
+            AddAccessory(p, AccessoryTypes.Button, band.Id, $"{overlap}/2", $"{height}/2", size: 1.8, name: CoreText.T("Waistband button"));
+        }
+        RequireSound(p, band);
+        return band;
+    }
+
+    /// <summary>
+    /// The waist all the way round, starting from one of its edges: from panel to panel over the seams that end there. An edge
+    /// whose neighbours are not sewn yet is returned alone.
+    /// </summary>
+    public static List<(string Piece, int Edge)> EdgesAround(Project p, string pieceIdOrName, int edge)
+    {
+        var start = GetPiece(p, pieceIdOrName);
+        RequireEdge(start, edge);
+        var ev = ProjectEvaluator.Evaluate(p);
+        var result = new List<(string Piece, int Edge)> { (start.Id, edge) };
+        foreach (var forward in new[] { true, false })
+        {
+            var (at, onward) = (result[0], forward);
+            if (!forward) at = (start.Id, edge);
+            while (Next(at, onward) is var (next, direction) && !result.Contains(next))
+            {
+                if (forward) result.Add(next);
+                else result.Insert(0, next);
+                (at, onward) = (next, direction);
+            }
+        }
+        return result;
+
+        ((string Piece, int Edge) Edge, bool Forward)? Next((string Piece, int Edge) from, bool forward)
+        {
+            if (ev.Piece(from.Piece) is not { IsValid: true } piece) return null;
+            var n = piece.Edges.Count;
+            var line = piece.Edges[from.Edge].Points;
+            var corner = forward ? line[^1] : line[0];
+            var heading = (forward ? line[^1] - line[^2] : line[0] - line[1]).Normalized;
+            // behind a slanted pocket the waist goes on in a piece drawn in the same place
+            foreach (var other in ev.Pieces.Where(x => x != piece && x.IsValid && x.Source.Placement.Region == piece.Source.Placement.Region && x.Source.Placement.Region != "flat"))
+                for (var i = 0; i < other.Edges.Count; i++)
+                {
+                    var points = other.Edges[i].Points;
+                    if (Vec2.Distance(points[0], corner) < 0.05 && Vec2.Dot((points[1] - points[0]).Normalized, heading) > 0.9 && i != from.Edge) return ((other.Source.Id, i), true);
+                    if (Vec2.Distance(points[^1], corner) < 0.05 && Vec2.Dot((points[^2] - points[^1]).Normalized, heading) > 0.9 && i != from.Edge) return ((other.Source.Id, i), false);
+                }
+            var neighbour = ((from.Edge + (forward ? 1 : -1)) % n + n) % n;
+            if (piece.Edges[neighbour].Source.IsFold) return null;
+            if (p.Seams.FirstOrDefault(s => !s.IsSelfSeam() && s.AllEdges().Contains((from.Piece, neighbour))) is not { } seam) return null;
+            var (mine, others) = seam.SideA().Contains((from.Piece, neighbour)) ? (seam.SideA(), seam.SideB()) : (seam.SideB(), seam.SideA());
+            double Height((string Piece, int Edge) e, bool atEnd)
+            {
+                if (ev.Piece(e.Piece) is not { IsValid: true } x || e.Edge >= x.Edges.Count) return double.NaN;
+                return (atEnd ? x.Edges[e.Edge].Points[^1] : x.Edges[e.Edge].Points[0]).Y - x.SeamLine.Min(q => q.Y) + x.Source.Placement.Top;
+            }
+            // the same end of the seam on its other side
+            var ends = others.SelectMany(e => new[] { (Edge: e, AtEnd: false), (Edge: e, AtEnd: true) }).Where(e => !double.IsNaN(Height(e.Edge, e.AtEnd))).ToList();
+            if (ends.Count == 0) return null;
+            var here = Height((from.Piece, neighbour), !forward);
+            var upper = mine.SelectMany(e => new[] { Height(e, false), Height(e, true) }).Where(h => !double.IsNaN(h)).All(h => h > here - 0.5);
+            var end = upper ? ends.MinBy(e => Height(e.Edge, e.AtEnd)) : ends.MaxBy(e => Height(e.Edge, e.AtEnd));
+            var count = ev.Piece(end.Edge.Piece)!.Edges.Count;
+            var found = ((end.Edge.Edge + (end.AtEnd ? 1 : -1)) % count + count) % count;
+            return ev.Piece(end.Edge.Piece)!.Edges[found].Source.IsFold ? null : ((end.Edge.Piece, found), end.AtEnd);
+        }
+    }
+}

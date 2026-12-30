@@ -49,6 +49,7 @@ public sealed partial class EditorViewModel : ViewModelBase
 
     // the boxes of the old tab disappear together with what is typed in them
     partial void OnSelectedTabIndexChanging(int value) => CommitPendingEdits();
+    partial void OnSelectedTabIndexChanged(int value) => OnPropertyChanged(nameof(ShowToolbarSew));
     partial void OnSideTabIndexChanging(int value) => CommitPendingEdits();
 
     [RelayCommand]
@@ -93,6 +94,7 @@ public sealed partial class EditorViewModel : ViewModelBase
     {
         Main.RaiseTitle();
         Watch(value);
+        MoveProgress();
     }
 
     // ------------------------------------------------------------------ live reload (e.g. edits made by an AI agent through MCP)
@@ -584,6 +586,7 @@ public sealed partial class EditorViewModel : ViewModelBase
             SyncStrings(Errors, Evaluated.AllErrors.Select(e => e.ToString()).ToList());
             ScheduleCheck();
             OnPropertyChanged(nameof(ProfileChoices));
+            NotifySizes();
             OnPropertyChanged(nameof(MannequinChoices));
             OnPropertyChanged(nameof(MannequinIndex));
             OnPropertyChanged(nameof(ActiveProfile));
@@ -596,6 +599,7 @@ public sealed partial class EditorViewModel : ViewModelBase
             foreach (var r in Accessories) r.Refresh();
             foreach (var r in Seams) r.Refresh();
             foreach (var r in Steps) r.Refresh();
+            RaiseStepViews();
         }
         finally
         {
@@ -815,6 +819,16 @@ public sealed partial class EditorViewModel : ViewModelBase
         await TryExportAsync(path, file => BookletExporter.Save(ProjectEvaluator.Evaluate(project), file, options));
     }
 
+    [RelayCommand]
+    private async Task ExportPracticeSheet()
+    {
+        var path = await AskExportPath("ExportPractice", Loc.Instance.IsPolish ? "-cwiczenia" : "-practice", ".pdf", "PDF");
+        if (path == null) return;
+        ExportPracticeSheetTo(path);
+    }
+
+    public bool ExportPracticeSheetTo(string path) => TryExport(path, file => HelpSheets.PracticeSheet(Loc.Instance.Language).Save(file));
+
     /// <summary>Generates a temporary PDF and opens it in the system viewer for printing.</summary>
     [RelayCommand]
     private void Print()
@@ -848,7 +862,8 @@ public sealed partial class EditorViewModel : ViewModelBase
             var areas = Evaluated.FabricAreaByMaterial();
             foreach (var layout in CuttingLayout.Compute(Evaluated))
                 parts.Add(Loc.Numbers($"{layout.Material.Name}: {areas.GetValueOrDefault(layout.Material.Id) / 10000:0.00} m² → {layout.BuyLength / 100:0.0#} m × {layout.FabricWidth:0} cm") +
-                          $" ({Loc.Instance.Format("FabricEfficiency", Math.Round(layout.Efficiency * 100))})");
+                          $" ({Loc.Instance.Format("FabricEfficiency", Math.Round(layout.Efficiency * 100))}" +
+                          (layout.Material.Shrinkage > 0 ? ", " + Loc.Instance.Format("IncludesShrinkage", Loc.Numbers($"{layout.Material.Shrinkage:0.#}")) : "") + ")");
             return string.Join("\n", parts);
         }
     }
@@ -1149,6 +1164,8 @@ public sealed partial class EditorViewModel : ViewModelBase
         var index = SelectedStep == null ? Project.Instructions.Count : Steps.IndexOf(SelectedStep) + 1;
         Apply(p => ProjectEditor.AddInstruction(p, Loc.Instance.Format("StepN", p.Instructions.Count + 1), "", index: index));
         SelectedStep = Steps[Math.Min(index, Steps.Count - 1)];
+        // the first step of an empty project must not throw the author into the reading view
+        EditInstructions = true;
     }
 
     [RelayCommand]
@@ -1256,6 +1273,8 @@ public sealed partial class EditorViewModel : ViewModelBase
     {
         OnPropertyChanged(nameof(SelectedStepIndex));
         OnPropertyChanged(nameof(StepPosition));
+        OnPropertyChanged(nameof(SewStepText));
+        OnPropertyChanged(nameof(IsCurrentStepDone));
         RequestRedraw();
     }
 

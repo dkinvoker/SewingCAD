@@ -3,10 +3,46 @@
              xmlns:vm="using:SewingCAD.App.ViewModels"
              xmlns:c="using:SewingCAD.App.Controls"
              xmlns:l="using:SewingCAD.App.Localization"
+             xmlns:v="using:SewingCAD.App.Views"
              xmlns:m="using:SewingCAD.Core.Model"
              x:Class="SewingCAD.App.Views.InstructionsView"
              x:DataType="vm:EditorViewModel">
-  <Grid Margin="0,6">
+  <DockPanel Margin="0,6">
+    <!-- ================= reading or editing ================= -->
+    <Border DockPanel.Dock="Top" Classes="card" Padding="10,6" Margin="0,0,0,6" IsVisible="{Binding HasSteps}">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+          <Button Classes="secondary" Name="CopyShoppingTopButton" Padding="12,5" Content="{l:T CopyShopping}" ToolTip.Tip="{l:T CopyShoppingTip}" Command="{Binding CopyShoppingListCommand}" />
+          <ToggleButton Name="EditStepsToggle" Content="{l:T EditSteps}" IsChecked="{Binding EditInstructions, Mode=TwoWay}" />
+          <Button Classes="primary" Name="SewButton" Padding="14,5" Content="{l:T SewAlong}" ToolTip.Tip="{l:T SewAlongTip}" Command="{Binding StartSewingCommand}" />
+        </StackPanel>
+        <StackPanel VerticalAlignment="Center" Orientation="Horizontal" Spacing="8">
+          <ProgressBar Width="120" MinWidth="60" VerticalAlignment="Center" Minimum="0" Maximum="{Binding Steps.Count}" Value="{Binding DoneCount, Mode=OneWay}" />
+          <TextBlock VerticalAlignment="Center" Name="ProgressText" Text="{Binding ProgressText}" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- ================= reading view: the whole instruction down one page ================= -->
+    <Panel>
+    <ScrollViewer Name="ReadingScroll" Background="{DynamicResource PageBackdropBrush}" IsVisible="{Binding ShowReading}" HorizontalScrollBarVisibility="Disabled">
+      <ItemsControl Name="ReadingList" ItemsSource="{Binding ReadingSteps}" MaxWidth="860" Margin="14">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:StepRow">
+            <ThemeVariantScope RequestedThemeVariant="Light">
+              <Border Background="White" Margin="0,0,0,14" Padding="30,20" CornerRadius="4" BoxShadow="0 1 4 0 #22000000">
+                <StackPanel Spacing="8">
+                  <v:StepPage />
+                  <CheckBox Foreground="#1F2430" Content="{l:T StepDone}" IsChecked="{Binding IsDone, Mode=TwoWay}" HorizontalAlignment="Right" />
+                </StackPanel>
+              </Border>
+            </ThemeVariantScope>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+
+  <Grid Name="StepEditorGrid" IsVisible="{Binding ShowStepEditor}">
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="250" MinWidth="180" MaxWidth="420" />
       <ColumnDefinition Width="6" />
@@ -213,31 +249,13 @@
                          Angle="{Binding StepAngle, Mode=TwoWay}" Zoom="{Binding StepZoom, Mode=TwoWay}" />
         </Border>
         <ScrollViewer Background="{DynamicResource PageBackdropBrush}">
-          <!-- the step page is printed paper: it stays light in the dark theme -->
-          <ThemeVariantScope RequestedThemeVariant="Light">
           <Border Background="White" Margin="14" Padding="22,18" CornerRadius="4" BoxShadow="0 1 4 0 #22000000">
-            <StackPanel Spacing="10">
-              <TextBlock Classes="h2" FontSize="20" Text="{Binding SelectedStep.Header}" TextWrapping="Wrap" />
-              <c:MarkdownView Markdown="{Binding SelectedStep.Body}" />
-              <ItemsControl ItemsSource="{Binding SelectedStep.Figures}" Name="FigurePreview">
-                <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:FigureRow">
-                    <StackPanel Spacing="4" Margin="0,8,0,4">
-                      <c:DrawingView Drawing="{Binding Drawing}" IsVisible="{Binding IsVector}" HorizontalAlignment="Center" MaxDrawingHeight="460" />
-                      <Image Source="{Binding Bitmap}" IsVisible="{Binding IsImage}" MaxHeight="420" Stretch="Uniform" HorizontalAlignment="Center" />
-                      <TextBlock HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" FontSize="12" FontStyle="Italic" Foreground="#4B5563">
-                        <Run FontWeight="SemiBold" Text="{Binding FigureLabel}" />
-                        <Run Text="{Binding Caption}" />
-                      </TextBlock>
-                    </StackPanel>
-                  </DataTemplate>
-                </ItemsControl.ItemTemplate>
-              </ItemsControl>
-            </StackPanel>
+            <v:StepPage DataContext="{Binding SelectedStep}" />
           </Border>
-          </ThemeVariantScope>
         </ScrollViewer>
       </DockPanel>
     </Border>
   </Grid>
+    </Panel>
+  </DockPanel>
 </UserControl>

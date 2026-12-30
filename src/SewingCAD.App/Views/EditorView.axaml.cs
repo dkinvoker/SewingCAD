@@ -64,6 +64,7 @@ public partial class EditorView : UserControl
     private void OnEditorPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(EditorViewModel.ShowPieceProperties)) ShowPropertiesColumn();
+        if (e.PropertyName == nameof(EditorViewModel.IsSewing)) ShowSewing();
         // the panel follows what is selected on the canvas
         if (e.PropertyName == nameof(EditorViewModel.SelectedEdgeIndex) && _editor is { HasSelectedEdge: true } edges) Reveal(EdgesList, edges.SelectedEdgeIndex);
         if (e.PropertyName == nameof(EditorViewModel.SelectedPointName) && _editor is { SelectedPointName: { } name } points && Canvas.IsFocused)
@@ -139,6 +140,9 @@ public partial class EditorView : UserControl
     private void OnZoomIn(object? sender, RoutedEventArgs e) => Canvas.ZoomBy(1.25);
     private void OnZoomOut(object? sender, RoutedEventArgs e) => Canvas.ZoomBy(0.8);
 
+    private void OnWaistbandMade(object? sender, RoutedEventArgs e) => WaistbandButton.Flyout?.Hide();
+    private void OnPocketMade(object? sender, RoutedEventArgs e) => PocketButton.Flyout?.Hide();
+    private void OnFlyMade(object? sender, RoutedEventArgs e) => FlyButton.Flyout?.Hide();
     private void OnFacingMade(object? sender, RoutedEventArgs e) => FacingButton.Flyout?.Hide();
 
     private void OnIssueClick(object? sender, RoutedEventArgs e) => IssuesButton.Flyout?.Hide();
@@ -160,9 +164,17 @@ public partial class EditorView : UserControl
         _editor.CommitRequested += OnCommitRequested;
         _editor.PropertyChanged += OnEditorPropertyChanged;
         ShowPropertiesColumn();
+        ShowSewing();
     }
 
     private EditorViewModel? _editor;
+
+    /// <summary>The step-by-step view (with its own 3D view) exists only while somebody is sewing.</summary>
+    private void ShowSewing()
+    {
+        if (_editor?.IsSewing != true) SewHost.Children.Clear();
+        else if (SewHost.Children.Count == 0) SewHost.Children.Add(new SewView());
+    }
 
     // ---- text boxes write to the model when they lose focus, on Enter, and when the view model asks for it
 

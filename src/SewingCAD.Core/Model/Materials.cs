@@ -17,6 +17,11 @@ public sealed class Material
     public double? Gsm { get; set; }
     /// <summary>Fabric width in cm (used for yardage estimate).</summary>
     public double Width { get; set; } = 150;
+    /// <summary>The fabric is cut folded lengthwise, two layers at once; the cutting plan shows it folded.</summary>
+    public bool CutFolded { get; set; }
+    /// <summary>How much the fabric shrinks in the first wash, %; the length to buy grows by it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double Shrinkage { get; set; }
     public string Notes { get; set; } = "";
 }
 
@@ -102,6 +107,11 @@ public sealed class Accessory
     public string Finish { get; set; } = "plastic";
     /// <summary>Repeat count along the line from (X,Y) to (X2,Y2) — e.g. 7 buttons on a placket.</summary>
     public int Count { get; set; } = 1;
+    /// <summary>
+    /// How many finished parts get these (2 for a button on each of two cuffs): the shopping list counts
+    /// <see cref="Count"/> × this. Not the cut count: a cuff or flap may be cut in two layers.
+    /// </summary>
+    public int Sets { get; set; } = 1;
     /// <summary>Optional text (patch label).</summary>
     public string Text { get; set; } = "";
 }
@@ -285,11 +295,20 @@ public static class SectionTypes
     public const string Facing = "facing-understitched";
     public const string Binding = "binding";
     public const string Enclosed = "enclosed-edge";
+    /// <summary>An enclosed edge with interfacing on the upper side (collar, stand, cuff, flap).</summary>
+    public const string EnclosedInterfaced = "enclosed-interfaced";
+    public const string WaistBand = "band-waist";
+    public const string CuffBand = "band-cuff";
+    public const string PlacketBand = "band-placket";
+    public const string Strap = "strap";
+    /// <summary>Crotch seam of trousers: one leg turned right side out inside the other.</summary>
+    public const string LegInLeg = "leg-in-leg";
 
     public static readonly string[] All =
     [
         PlainSeamOpen, PlainSeamSide, OverlockedSeam, FrenchSeam, FlatFelledSeam, TopstitchedSeam,
         DoubleFoldHem, SingleFoldHem, FoldedBand, Facing, Binding, Enclosed,
+        EnclosedInterfaced, WaistBand, CuffBand, PlacketBand, Strap, LegInLeg,
     ];
 }
 

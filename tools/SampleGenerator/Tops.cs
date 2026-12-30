@@ -33,7 +33,7 @@ public static partial class Samples
 
             > Wskazówka: przy cienkiej dzianinie zwiększ luz (`ease`) do 3 cm.
             """);
-        Mat(p, "jersey", "Jersey bawełniany", FabricTypes.Jersey, "#2F4858", 170);
+        Mat(p, "jersey", "Jersey bawełniany", FabricTypes.Jersey, "#2F4858", 170, folded: true);
         Mat(p, "rib", "Ściągacz", FabricTypes.Knit, "#2F4858", 220, notes: "Rozciągliwość min. 50%");
         p.ThreadColor = "#2F4858";
         Sizes(p, "S", "M", "L", "XL");
@@ -224,7 +224,7 @@ public static partial class Samples
             ## Materiały
             - oxford bawełniany 120–140 g/m²,
             - flizelina klejowa średnia (kołnierz, stójka, mankiety),
-            - guziki 11 mm – 11 szt. (7 na listwie, 1 w stójce, 2 w mankietach, 1 zapasowy).
+            - guziki 11 mm – 10 szt. (7 na listwie, 1 w stójce, po 1 w każdym mankiecie) i 1 zapasowy.
 
             ## Parametry
             - `ease` – luz (domyślnie 4 cm na ćwiartkę, czyli 16 cm w obwodzie: *regular fit*),
@@ -233,7 +233,7 @@ public static partial class Samples
 
             Wymiary dobierzesz z listy rozmiarów S–XL albo wpiszesz własne.
             """);
-        Mat(p, "oxford", "Oxford błękitny", FabricTypes.Oxford, "#A9C3E0", 130);
+        Mat(p, "oxford", "Oxford błękitny", FabricTypes.Oxford, "#A9C3E0", 130, folded: true);
         Mat(p, "fuse", "Flizelina", FabricTypes.Cotton, "#FFFFFF", 40, notes: "Klejowa, do kołnierza i mankietów");
         p.ThreadColor = "#A9C3E0";
         Sizes(p, "S", "M", "L", "XL");
@@ -262,7 +262,8 @@ public static partial class Samples
 
         var cs = ProjectEditor.AddAccessory(p, AccessoryTypes.Button, front.Id, "0", "CN.y + 6", "0", "length - 6", count: 7, size: 1.1,
             color: "#F4F4F0", finish: "pearl", name: "Guziki listwy");
-        ProjectEditor.AddAccessory(p, AccessoryTypes.Button, cuff.Id, "2", "cuffH/2", size: 1.1, color: "#F4F4F0", finish: "pearl", name: "Guzik mankietu");
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Button, cuff.Id, "2", "cuffH/2", size: 1.1, color: "#F4F4F0", finish: "pearl", name: "Guzik mankietu").Sets = 2;
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Button, stand.Id, "1.2", "1.75", size: 1.1, color: "#F4F4F0", finish: "pearl", name: "Guzik stójki");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Label, yoke.Id, "0.5", "3.5", size: 3, color: "#1E3A5F", finish: "fabric", name: "Metka", text: "SC");
 
         var w = "#A9C3E0";
@@ -279,7 +280,8 @@ public static partial class Samples
         Step(p, "Przygotowanie i krojenie", """
             1. Wypierz i wyprasuj oxford – bawełna koszulowa kurczy się 2–3%.
             2. Złóż tkaninę wzdłuż prawą stroną do środka. Tył i karczek przyłóż **do złożenia**, przody i rękawy
-               wytnij w parze. Kołnierz, stójkę i mankiety tnij z pojedynczej warstwy.
+               wytnij w parze. Kołnierz, stójkę i mankiety też tnij przez dwie warstwy – od razu wychodzą po dwie sztuki.
+               Kieszeń wytnij na końcu, z rozłożonej, pojedynczej warstwy.
             3. Flizelinę tnij **bez naddatków** – szwy będą cieńsze. Naprasuj ją na wierzchnie części kołnierza i stójki
                oraz na jedną połowę każdego mankietu: żelazko na „wełna”, bez pary,
                docisk 10–12 s w każdym miejscu, nie przesuwaj żelazka.
@@ -333,7 +335,7 @@ public static partial class Samples
             4. Zaprasuj tak, żeby szew był lekko schowany pod spód. Przestebnuj 6 mm od brzegu.
             """, [collar])
             .Stitched("Kołnierz – stebnowanie 6 mm od brzegu", collar, "right", StitchStyles.Topstitch, "D", "A", "B")
-            .Section(SectionTypes.Enclosed, "Kołnierz wywrócony i przestebnowany");
+            .Section(SectionTypes.EnclosedInterfaced, "Kołnierz wywrócony i przestebnowany");
         Step(p, "Stójka i wszycie w dekolt", """
             1. Włóż kołnierz między dwie części stójki (prawe strony stójki do kołnierza) i zszyj górny brzeg stójki.
             2. Wywróć stójkę, zaprasuj.
@@ -352,7 +354,7 @@ public static partial class Samples
             4. Przestebnuj 2 mm od zawiniętego brzegu. Od prawej strony widać dwa równoległe szwy.
             """, [sleeve, front, back], [sCap1, sCap2])
             .Seams(p, "Rękaw do podkroju pachy", sCap1)
-            .Section(SectionTypes.FlatFelledSeam, "Szew zakładkowy (flat-felled)")
+            .Section(SectionTypes.FlatFelledSeam, "Szew zakładkowy")
             .Pose(sleeve, rotY: 15, lift: 5);
         Step(p, "Boki szwem francuskim", """
             1. Złóż koszulę **lewymi stronami** do siebie. Zszyj bok i rękaw jednym szwem 5 mm od brzegu.
@@ -370,13 +372,16 @@ public static partial class Samples
             5. Wierzchnią część przełóż na prawą stronę, zakryj szew i przestebnuj dookoła 2 mm od brzegu.
             """, [cuff, sleeve], [sCuff])
             .Seam(p, sCuff, "Mankiet do dołu rękawa")
-            .Section(SectionTypes.FoldedBand, "Mankiet złożony, zakrywa szew");
+            .Section(SectionTypes.CuffBand, "Mankiet złożony, zakrywa szew");
         Step(p, "Dół, dziurki i guziki", """
             1. Podłóż dół koszuli wąskim podwinięciem **2 × 6 mm**; na zaokrągleniach zaprasuj ostrożnie parą.
-            2. Na lewej listwie zaznacz dziurki co 9–10 cm (pierwsza w stójce, pozioma). Wykonaj dziurki programem
-               maszyny, rozetnij przecinakiem od końców do środka.
-            3. Przyszyj guziki na prawej listwie w miejscach odpowiadających dziurkom.
-            4. Zaprasuj gotową koszulę: najpierw kołnierz i mankiety, potem rękawy, na końcu korpus.
+            2. Na lewej listwie zaznacz 7 pionowych dziurek co 9–10 cm. Wykonaj je programem maszyny
+               i rozetnij przecinakiem od końców do środka.
+            3. W stójce (lewa strona przodu) zrób jedną **poziomą** dziurkę, 1,2 cm od końca.
+            4. W każdym mankiecie zrób po jednej poziomej dziurce 1,5 cm od końca, po stronie bliżej rozporka od strony przodu.
+            5. Przyszyj guziki: 7 na prawej listwie, 1 na prawym końcu stójki i po 1 na drugim końcu każdego mankietu.
+               Miejsce zaznacz przez gotową dziurkę.
+            6. Zaprasuj gotową koszulę: najpierw kołnierz i mankiety, potem rękawy, na końcu korpus.
             """, [cuff, sleeve, front, back])
             .Section(SectionTypes.DoubleFoldHem, "Wąskie podwinięcie dołu 2 × 6 mm")
             .Machine("buttonhole", 0.4, 4, "80/12", "do dziurek", "Długość dziurki = średnica guzika + 2 mm");
@@ -400,7 +405,7 @@ public static partial class Samples
             - gotowy kołnierz dziany lub ściągacz 10 × 50 cm,
             - 3 guziki 11 mm, flizelina do listwy.
             """);
-        Mat(p, "pique", "Pique granatowe", FabricTypes.Knit, "#1F2F4F", 200);
+        Mat(p, "pique", "Pique granatowe", FabricTypes.Knit, "#1F2F4F", 200, folded: true);
         Mat(p, "rib", "Ściągacz biały", FabricTypes.Knit, "#F4F4F4", 240, "stripes", "#1F2F4F");
         p.ThreadColor = "#1F2F4F";
         Sizes(p, "S", "M", "L", "XL");
@@ -453,7 +458,7 @@ public static partial class Samples
                pod przód i przeszyj w prostokąt z krzyżykiem.
             """, [front, placket])
             .Flat("Listwa przyłożona do linii rozcięcia", (front, "right"), (placket, "wrong"))
-            .Section(SectionTypes.FoldedBand, "Listwa złożona, zakrywa szew")
+            .Section(SectionTypes.PlacketBand, "Listwa złożona, zakrywa szew")
             .Pose(placket, lift: 4);
         Step(p, "Haft logo", """
             Logo wyhaftuj **przed zszyciem boków**, na płasko. Pod pique podłóż flizelinę zrywalną, na wierzch
@@ -507,7 +512,7 @@ public static partial class Samples
             ## Wskazówki
             Dresówka ma ograniczoną rozciągliwość, dlatego luz jest większy niż w T-shircie (`ease = 6`).
             """);
-        Mat(p, "fleece", "Dresówka szara melanż", FabricTypes.Fleece, "#8C9096", 300);
+        Mat(p, "fleece", "Dresówka szara melanż", FabricTypes.Fleece, "#8C9096", 300, folded: true);
         Mat(p, "rib", "Ściągacz", FabricTypes.Knit, "#7E8288", 260);
         p.ThreadColor = "#55595F";
         Sizes(p, "S", "M", "L", "XL");
@@ -546,7 +551,7 @@ public static partial class Samples
         band.Piece.Placement.Folded = true;
         band.Place("waistband", top: 0);
         ProjectEditor.AddAccessory(p, AccessoryTypes.Drawstring, hood.Id, "1.5", "hoodH - 2", "1.5", "hoodH + 18", size: 0.8, color: "#F2F2F2", finish: "fabric", name: "Sznurek");
-        ProjectEditor.AddAccessory(p, AccessoryTypes.Rivet, hood.Id, "2", "hoodH - 4", size: 0.9, color: "#C8C8C8", finish: "metal", name: "Przelotki");
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Rivet, hood.Id, "1.5", "hoodH - 4", size: 0.9, color: "#C8C8C8", finish: "metal", name: "Przelotki").Sets = 2;
         Text(p, front, "TATRY", 2, 16, 3.2, "#F2F2F2", "satin", 2);
         Stroke(p, front, "Góry", "#F2F2F2", "running", 1.2, false, 2, 14, 5, 10, 7, 12, 10, 7.5, 13, 11, 15.5, 9, 18, 14);
 
@@ -603,11 +608,13 @@ public static partial class Samples
         Step(p, "Kaptur", """
             1. Złóż obie części kaptura prawymi stronami do siebie i zszyj szew środkowy.
             2. Rozprasuj naddatki, przestebnuj po obu stronach szwu podwójną igłą.
-            3. Wybij **przelotki** na przodzie kaptura (2 cm od brzegu, 3 cm nad dekoltem) – podklej je od lewej flizeliną.
-            4. Podwiń brzeg przodu kaptura 1 cm, potem 3 cm (tunel) i przestebnuj.
-            5. Ramiona bluzy są już zszyte, więc dekolt tworzy pełny obwód. Przypnij kaptur do dekoltu prawymi stronami – szew środkowy kaptura na środku tyłu,
+            3. Zaprasuj brzeg przodu kaptura 4 cm do lewej strony i rozłóż – to linia zagięcia tunelu.
+            4. Wybij **przelotki** w wierzchniej części tunelu: 1,5 cm za linią zagięcia (5,5 cm od surowego brzegu) i 4 cm
+               nad dolnym brzegiem kaptura. Od lewej strony podklej je wcześniej flizeliną.
+            5. Podwiń brzeg 1 cm, potem złóż po zaprasowanej linii (tunel) i przestebnuj. Przelotki zostają na wierzchu.
+            6. Ramiona bluzy są już zszyte, więc dekolt tworzy pełny obwód. Przypnij kaptur do dekoltu prawymi stronami – szew środkowy kaptura na środku tyłu,
                krawędzie przodu kaptura zachodzą na siebie 1 cm na środku przodu. Zszyj owerlokiem.
-            6. Przeciągnij sznurek przez tunel agrafką.
+            7. Przeciągnij sznurek przez przelotki i tunel agrafką.
             """, [hood, front, back], [hc, hn])
             .Seams(p, "Dwie części kaptura – szew środkowy", hc)
             .Seam(p, hn, "Kaptur do dekoltu")
@@ -788,7 +795,7 @@ public static partial class Samples
             .Pt("A", "0", "0").Pt("B", "15", "0").Pt("C", "15", "4").Pt("M", "7.5", "6").Pt("D", "0", "4")
             .Outline("A", "B", "C", "M", "D").Grain("7.5", "1", "5").Cut(4, pair: true).Place("pocket", top: 17.5, offset: 3.5).Allowance("1");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Button, front.Id, "0", "CN.y + 5", "0", "length - 8", count: 7, size: 1.5, color: "#3B2A1E", finish: "horn", name: "Guziki z rogu");
-        ProjectEditor.AddAccessory(p, AccessoryTypes.Button, flap.Id, "7.5", "4", size: 1.3, color: "#3B2A1E", finish: "horn", name: "Guzik patki");
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Button, flap.Id, "7.5", "4", size: 1.3, color: "#3B2A1E", finish: "horn", name: "Guzik patki").Sets = 2;
 
         var slit = SleevePlacket(p, sleeve, "flannel");
         var s1 = Sew(p, yoke, "YA", back, "YC", "Karczek", 1);
@@ -975,7 +982,7 @@ public static partial class Samples
             - jersey lub dzianina wiskozowa,
             - lamówka z tej samej dzianiny (pas 4 cm wycięty w poprzek).
             """);
-        Mat(p, "jersey", "Jersey melanż", FabricTypes.Jersey, "#D9D4CB", 150);
+        Mat(p, "jersey", "Jersey melanż", FabricTypes.Jersey, "#D9D4CB", 150, folded: true);
         p.ThreadColor = "#BDB6AA";
         Sizes(p, "S", "M", "L", "XL");
         Vars(p,

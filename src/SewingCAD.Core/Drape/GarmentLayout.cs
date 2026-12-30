@@ -636,6 +636,8 @@ public sealed class GarmentLayout
                 var garmentCrotch = _body.NeckBaseY - Depth(crotchPt.Y);
                 // pieces that end above the hips (yokes, waistband extensions) never split into legs
                 var crotch = garmentCrotch < _body.HipY ? garmentCrotch : _body.CrotchY - 1000;
+                // a part that does not reach the centre (the facing in a pocket opening) stands Offset cm away from it
+                double? aside = src.Placement.Offset > 0 ? piece.SeamLine.Min(q => q.X) - src.Placement.Offset : null;
                 return (x, y) =>
                 {
                     var depth = Depth(Level(x, y));
@@ -646,7 +648,7 @@ public sealed class GarmentLayout
                         var perim = BodyModel.EllipsePerimeter(a, bb);
                         var c = GroupCirc("legs", depth) * 2;
                         var s = Math.Clamp(c <= 0 ? 1.04 : c / perim, 1.035, by < crotch + 8 ? 1.25 : 1.8);
-                        var ang = _body.ArcToAngle(by, x - Math.Max(0, extent(y).Min), s);
+                        var ang = _body.ArcToAngle(by, x - (aside ?? Math.Max(0, extent(y).Min)), s);
                         if (isBack) ang = 180 - ang;
                         return _body.TorsoPoint(by, ang * side, s, 0.35);
                     }

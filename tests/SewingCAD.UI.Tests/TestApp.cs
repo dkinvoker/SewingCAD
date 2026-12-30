@@ -28,6 +28,12 @@ public sealed class FakeDialogs : IDialogs
     /// <summary>Files handed to other programs and folders shown.</summary>
     public List<string> Opened { get; } = [];
     public bool HasViewer { get; set; } = true;
+    public string Clipboard { get; private set; } = "";
+    public Task<bool> CopyTextAsync(string text)
+    {
+        Clipboard = text;
+        return Task.FromResult(true);
+    }
     public List<string> Errors { get; } = [];
     public bool OpenExternally(string path)
     {

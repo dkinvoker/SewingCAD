@@ -1,0 +1,28 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SewingCAD.App.ViewModels"
+             xmlns:c="using:SewingCAD.App.Controls"
+             x:Class="SewingCAD.App.Views.StepPage"
+             x:DataType="vm:StepRow">
+  <!-- one instruction step as printed in a sewing book; printed paper stays light in the dark theme -->
+  <ThemeVariantScope RequestedThemeVariant="Light">
+    <StackPanel Spacing="10" TextElement.Foreground="#1F2430">
+      <TextBlock Classes="h2" FontSize="20" Text="{Binding Header}" TextWrapping="Wrap" />
+      <c:MarkdownView Markdown="{Binding Body}" />
+      <ItemsControl ItemsSource="{Binding Figures}" Name="FigurePreview">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:FigureRow">
+            <StackPanel Spacing="4" Margin="0,8,0,4">
+              <c:DrawingView Drawing="{Binding Drawing}" IsVisible="{Binding IsVector}" HorizontalAlignment="Center" MaxDrawingHeight="460" />
+              <Image Source="{Binding Bitmap}" IsVisible="{Binding IsImage}" MaxHeight="420" Stretch="Uniform" HorizontalAlignment="Center" />
+              <TextBlock HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" FontSize="12" FontStyle="Italic" Foreground="#4B5563">
+                <Run FontWeight="SemiBold" Text="{Binding FigureLabel}" />
+                <Run Text="{Binding Caption}" />
+              </TextBlock>
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ThemeVariantScope>
+</UserControl>

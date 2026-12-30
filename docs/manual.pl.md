@@ -12,7 +12,8 @@ trudność). Przykłady zawęzisz kategorią, trudnością albo wyszukiwarką (p
 znajdzie spódnice). **Uszyj dla mnie** na karcie przykładu otwiera go od razu w Twoich wymiarach (przy kilku osobach
 pyta, dla kogo). Przycisk ⚙ otwiera *Ustawienia*: język (polski/angielski), **wygląd** (systemowy, jasny lub ciemny –
 przełącza go też przycisk ◐), aktualizacje, skojarzenie plików `.swcad` (w wersji przenośnej) i konfigurację **MCP**
-dla agentów AI. Jeśli program zamknął się przed zapisaniem projektu (awaria, brak prądu), na górze strony pojawi się
+dla agentów AI. Chcesz po prostu uszyć któryś wzór? Wybierz go i rozmiar (lista *Wymiary*) albo osobę, wydrukuj w skali
+100% i kliknij **Szyję to** – na karcie przykładu albo u góry edytora. Jeśli program zamknął się przed zapisaniem projektu (awaria, brak prądu), na górze strony pojawi się
 *Odnaleziona niezapisana praca* – kopia robiona co minutę – z przyciskami *Przywróć* i *Odrzuć*.
 
 ### Moje wymiary
@@ -64,6 +65,13 @@ i ostatnich projektów łączą się, a niezapisana praca działającego okna ni
   `talia/4 + 2`), *Dodaj punkt* (podział w połowie), *Zamień na
   krzywą* / *Wyprostuj*, *Na złożeniu* oraz *Odszycie…*, które tworzy odszycie o podanej szerokości (dekoltu, pachy, talii) jako nowy element zmieniający się z rozmiarem. Przeciągnięcie krawędzi przesuwa oba jej końce, a Delete ją usuwa i łączy sąsiednie. Pomarańczowe kwadraty to **uchwyty krzywej** – przeciągnij je, aby zmienić kształt.
   Nowe punkty i uchwyty są formułami istniejących punktów, więc kształt podąża za zmianą rozmiaru.
+- Na pasku krawędzi elementu, który zaczyna się w talii, są jeszcze trzy przyciski:
+  - *Pasek…* (krawędź talii) rysuje pasek o długości całej talii po zszyciu zaszewek, z zakładką na guzik i nacięciami przy środkach
+    i bokach, i od razu go przyszywa. Najpierw połącz szwem boki, wtedy pasek obejmie przód i tył.
+  - *Kieszeń…* (talia lub bok przodu) wycina skośne wejście kieszeni i tworzy obłożenie oraz oba worki. Jej wymiary znajdziesz potem
+    w zmiennych.
+  - *Rozporek…* (środek przodu krojonego w parze) tworzy obłożenie i listewkę, rysuje stębnowanie i dodaje zamek. Szew środkowy
+    zaczyna się tam, gdzie rozporek się kończy.
 - **Kilka punktów naraz**: Shift+klik, ramka z Shiftem albo Ctrl+A. Zaznaczone punkty przeciągasz razem, a przyciski
   *W pionie* i *W poziomie* ustawiają je w linii z zaznaczonym jako ostatni.
 - **Zaszewka** (D): kliknij krawędź, aby narysować zaszewkę o podanej szerokości i długości. Aby **przenieść** istniejącą
@@ -95,12 +103,16 @@ np. `ease` – luz) i **profile** – zestawy wymiarów osób lub rozmiarów. Pr
 z bieżących wartości. Wpisaną wartość zatwierdza Enter albo przejście do innego pola. Zero, liczba ujemna i tekst nie są
 przyjmowane, a wartość nietypowa dla ludzkiego ciała (np. 860 zamiast 86) jest zaznaczona na czerwono.
 
+**Rozmiary standardowe** na dole zakładki dodają gotowe wymiary: damskie 34–52, męskie XS–3XL i dziecięce 80–164. Zaznacz
+potrzebne i kliknij *Dodaj rozmiary*; bez zaznaczenia dodasz całą tabelę. Rozmiary, które są już w projekcie, nie zmieniają się.
+
 ## 4. Materiały, dodatki, szwy
 
 ![Materiały](images/pl-materials.png)
 
 - **Materiały**: rodzaj tkaniny (bawełna, denim, len, wełna, tweed, jedwab, dzianina…), kolor, wzór (paski, krata,
-  groszki, jodełka) i gramatura g/m². Na dole panelu widać szacunkowe zużycie tkaniny.
+  groszki, jodełka) i gramatura g/m². Na dole panelu widać szacunkowe zużycie tkaniny, a *Kopiuj listę zakupów* kopiuje tkaniny, dodatki i nici jako
+  tekst. *Skurcz %* (domyślnie 0) wydłuża odpowiednio długość do kupienia.
 - **Dodatki**: guziki, zamki, wstążki, naszywki, napy, nity, klamry, sznurki, koronki, frędzle, metki – z kolorem
   i wykończeniem (plastik, metal, drewno, róg, masa perłowa…). Pozycje też mogą być formułami; guziki rozkładasz
   równomiernie podając drugi punkt i liczbę. Wstążka narysowana poza krawędź elementu staje się w podglądzie 3D paskiem:
@@ -162,6 +174,12 @@ od środka, w cm) – staną łukiem nad górnym brzegiem. Element niezszyty z n
 
 ![Instrukcja](images/pl-instructions.png)
 
+Zakładka otwiera się **do czytania**: wszystkie kroki na całej szerokości. **Szyję to** pokazuje po jednym kroku na
+ekran, dużym drukiem, z rysunkami i widokiem 3D. Strzałki ← → zmieniają krok, Enter odhacza go i przechodzi dalej,
+spacja odhacza, ↑ ↓ przewijają, Esc kończy; *Wszystkie kroki* pokazuje listę z odhaczeniami. U góry widać postęp i czas
+szycia. Odhaczenia i czas są Twoje: zapisują się w ustawieniach programu, nie w pliku projektu. **Edytuj** otwiera
+edytor kroków.
+
 Kroki instrukcji piszesz w **Markdown** (nagłówki, listy, pogrubienia, tabele). Dla każdego kroku zaznaczasz elementy,
 które biorą w nim udział – podgląd 3D kroku pokazuje tylko je. W sekcji *Ułożenie w tym kroku* możesz każdy element
 obrócić, pochylić, odsunąć od ciała albo pokazać lewą stroną, żeby zilustrować sposób zszycia.
@@ -188,6 +206,11 @@ jak je skleić. Nazwa elementu mieści się na jednej kartce, jeśli tylko eleme
 W ustawieniach wydruku (⚙) opcja *Wszystkie rozmiary na jednym wykroju* drukuje wszystkie zestawy wymiarów (np. S–XL)
 naraz, każdy inną linią i kolorem – jak arkusz z wykrojami w gazecie.
 Jeśli po obróceniu papieru wyjdzie mniej arkuszy, pasek stanu o tym powie (⚙ → *Poziomo*).
+
+**Pomoc przy szyciu.** Okładka wydruku i strona *Zanim zaczniesz* w książeczce objaśniają linie wykroju, a słowniczek
+tłumaczy użyte słowa. *Eksport → Kartka do ćwiczeń A4* daje proste, łuki i narożniki z naddatkiem 1 cm na próbę maszyny.
+Jeśli tkaninę kroi się złożoną, zaznacz przy materiale *Krojona złożona na pół* – plan krojenia pokaże złożenie.
+Przy guziku lub nicie pole *na ilu częściach* mnoży liczbę na liście zakupów (np. 2 mankiety).
 
 **Krojenie z projektorem.** *Eksport → Plik do projektora* zapisuje PDF bez dzielenia na kartki. Zawieś projektor prosto
 nad stołem, otwórz stronę 1 i zmieniaj powiększenie, aż każda kratka będzie miała 10 × 10 cm, a obie przekątne będą równe.

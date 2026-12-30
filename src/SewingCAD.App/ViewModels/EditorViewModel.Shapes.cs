@@ -83,6 +83,7 @@ public partial class EditorViewModel
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
+        if (e.PropertyName == nameof(ToolHint)) base.OnPropertyChanged(new PropertyChangedEventArgs(nameof(ToolHintShort)));
         if (_shapeOrigin != null && e.PropertyName is nameof(ShapeWidth) or nameof(ShapeHeight) or nameof(ShapeBottomIndex) or nameof(ShapeBottomSize) or nameof(ShapeOnFold))
             RequestRedraw();
     }
