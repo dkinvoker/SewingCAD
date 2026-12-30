@@ -85,6 +85,45 @@ internal static class SectionRenderer
                 Label(d, new(0, 1.45), T("edge overlocked, turned once, twin-needle stitched", "brzeg obrzucony, podwinięty raz, przeszyty podwójną igłą"), Muted, TextAnchor.Middle);
                 break;
             }
+            case SectionTypes.BlindHem:
+            {
+                Layer(d, [new(-3.2, 0), new(2.3, 0), .. Arc(2.3, 0.16, 0.16, -90, 90), new(2.3, 0.32), new(0.7, 0.32)], color, up: true);
+                // bites into the wrong side of the garment only: nothing comes out on the right side
+                d.Line([new(0.2, 0.2), new(0.32, 0.01), new(0.44, 0.2), new(0.95, 0.47), new(1.12, 0.32)], false, Stitch, 0.45);
+                Label(d, new(-2.4, -0.45), T("right side: no stitches show", "prawa strona: ściegu nie widać"));
+                Label(d, new(-2.4, 0.6), T("wrong side", "lewa strona"), Muted);
+                Label(d, new(0, 1.45), T("turned up once; the stitch catches 1–2 threads of the garment", "podwinięte raz; ścieg łapie 1–2 nitki wierzchu"), Muted, TextAnchor.Middle);
+                break;
+            }
+            case SectionTypes.InvisibleZip:
+            {
+                foreach (var s in new[] { -1.0, 1.0 })
+                {
+                    Layer(d, [new(3 * s, 0), new(0.14 * s, 0), .. Arc(0.14 * s, 0.13, 0.13, -90, s < 0 ? 90 : -270), new(1.4 * s, 0.26)], color, up: s < 0);
+                    Tape(d, new(0.12 * s, 0.45), new(1.1 * s, 0.45));
+                    d.Circle(new(0.09 * s, 0.38), 0.085, Ink, 0.25, "#D1D5DB");
+                    // through the allowance and the tape, not through the garment
+                    StitchV(d, 0.3 * s, 0.17, 0.56);
+                }
+                Label(d, new(-2.4, -0.45), T("right side: looks like a seam", "prawa strona: wygląda jak szew"));
+                Label(d, new(0.5, 0.85), T("zip tape", "taśma zamka"), Muted);
+                Label(d, new(0, 1.45), T("teeth on the seam line, tape sewn to the allowances close to them", "ząbki na linii szwu, taśma przyszyta do naddatków tuż przy nich"), Muted, TextAnchor.Middle);
+                break;
+            }
+            case SectionTypes.TopstitchedZip:
+            {
+                foreach (var s in new[] { -1.0, 1.0 })
+                {
+                    Layer(d, [new(3 * s, 0), new(0.35 * s, 0), .. Arc(0.35 * s, 0.13, 0.13, -90, s < 0 ? 90 : -270), new(1.4 * s, 0.26)], color, up: s < 0);
+                    Tape(d, new(0.1 * s, 0.45), new(1.1 * s, 0.45));
+                    d.Line([new(0.02 * s, 0.33), new(0.16 * s, 0.33), new(0.16 * s, 0.53), new(0.02 * s, 0.53)], true, Ink, 0.25, null, "#D1D5DB");
+                    StitchV(d, 0.75 * s, -0.15, 0.56);
+                }
+                Label(d, new(-2.4, -0.45), T("right side", "prawa strona"));
+                Label(d, new(1.0, 0.85), T("zip tape", "taśma zamka"), Muted);
+                Label(d, new(0, 1.45), T("folded edges beside the teeth, stitched from the right side", "zagięte brzegi przy ząbkach, przeszyte z prawej strony"), Muted, TextAnchor.Middle);
+                break;
+            }
             case SectionTypes.FoldedBand:
             case SectionTypes.WaistBand:
             case SectionTypes.CuffBand:
@@ -174,7 +213,7 @@ internal static class SectionRenderer
                 Layer(d, [new(3, 0), new(0.24, 0), .. Arc(0.24, 0.18, 0.18, -90, -270), new(1.3, 0.36)], color, up: false);
                 StitchV(d, 0, 0.0, 0.36);
                 Label(d, new(-2.2, -0.45), T("right side", "prawa strona"));
-                Label(d, new(-2.2, 0.75), T("wrong side", "lewa strona"), Muted);
+                Label(d, new(-2.9, 0.75), T("wrong side", "lewa strona"), Muted);
                 Label(d, new(0, 1.45), T("allowances pressed open", "naddatki rozprasowane"), Muted, TextAnchor.Middle);
                 PressArrows(d);
                 break;
@@ -235,6 +274,12 @@ internal static class SectionRenderer
             result.Add(pts[i] + n * dist);
         }
         return result;
+    }
+
+    private static void Tape(Drawing d, Vec2 a, Vec2 b)
+    {
+        d.Line([a, b], false, "#374151", 1.0);
+        d.Line([a, b], false, "#9CA3AF", 0.6);
     }
 
     private static void StitchV(Drawing d, double x, double y0, double y1)

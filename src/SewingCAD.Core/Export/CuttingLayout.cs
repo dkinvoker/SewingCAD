@@ -407,7 +407,7 @@ public static class CuttingLayout
 
 /// <summary>
 /// A shopping list: fabrics (from the cutting layout), notions, threads. The size of a zip is its length as it is sold
-/// (<see cref="ShopZipLength"/>), not the width of its teeth.
+/// (<see cref="ShopZipLength"/>), not the width of its teeth; the size of an elastic is the length to cut (its width is in its name).
 /// </summary>
 public sealed record BillOfMaterials(
     IReadOnlyList<(Material Material, double AreaM2, double LengthCm)> Fabrics,
@@ -421,7 +421,8 @@ public sealed record BillOfMaterials(
             .Select(l => (l.Material, areas.GetValueOrDefault(l.Material.Id) / 10000, l.BuyLength))
             .ToList();
         var notions = project.Source.Accessories
-            .GroupBy(a => (a.Type, a.Name, a.Color, a.Finish, Size: a.Type == AccessoryTypes.Zipper && Length(project, a) is { } length ? ShopZipLength(length) : a.Size))
+            .GroupBy(a => (a.Type, a.Name, a.Color, a.Finish, Size: a.Type == AccessoryTypes.Zipper && Length(project, a) is { } length ? ShopZipLength(length)
+                : a.Type == AccessoryTypes.Elastic && Length(project, a) is { } cut ? Math.Round(cut) : a.Size))
             .Select(g => (g.Key.Type, g.Key.Name, g.Key.Color, g.Key.Finish, g.Key.Size, g.Sum(a => Math.Max(1, a.Count) * Math.Max(1, a.Sets))))
             .ToList();
         var threads = new[] { project.Source.ThreadColor }

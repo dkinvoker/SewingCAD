@@ -164,16 +164,18 @@ public static partial class Samples
             .Section(SectionTypes.LegInLeg, "Jedna nogawka wsunięta w drugą")
             .Seams(p, "Krok – nogawka w nogawce", s3, s3b);
         Step(p, "Pasek, szlufki i podłożenie", """
-            1. Ze szlufkowego pasa zrób rurkę 1 cm, przestebnuj obie krawędzie, potnij na 6 szlufek po 8 cm.
+            1. Z paska na szlufki zrób rurkę 1 cm, przestebnuj obie krawędzie, potnij na 6 szlufek po 8 cm.
             2. Fastryguj szlufki do góry spodni: przy szwach bocznych, po 2 z przodu i 2 z tyłu.
             3. Pasek z flizeliną przyszyj prawą stroną do lewej strony spodni (szlufki w szwie), złóż na pół,
                zakryj szew od prawej strony i przestebnuj 2 mm.
             4. Szlufki odegnij do góry, podwiń końce i przyszyj ryglem do paska.
-            5. Wykonaj dziurkę na pasku, przyszyj guzik. Podłóż nogawki 1 + 3 cm ściegiem krytym.
+            5. Wykonaj dziurkę na pasku, przyszyj guzik. Podwiń nogawki 1 + 3 cm ściegiem krytym.
             """, [wb, front, back, loop], [s4])
             .Seam(p, s4, "Pasek do góry spodni")
             .Section(SectionTypes.WaistBand, "Pasek złożony, zakrywa szew")
             .Pose(wb, lift: 4);
+        Interfacing(p, FuseStrip(p, "bandFuse", "Flizelina paska", $"{wb.Id}.B.x", "8"), FuseStrip(p, "weltFuse", "Flizelina wypustek", "16", "5", 4),
+            FuseCopy(p, "flyFuse", flyFacing, "Flizelina obłożenia rozporka"));
         return p;
     }
 
@@ -269,7 +271,7 @@ public static partial class Samples
         var s6 = Sew(p, yoke, "YS", back, "YC", "Karczek", 2, t);
         var s6b = Sew(p, yoke, "YC", yoke, "YC", "Środek karczka", 2, t);
         Step(p, "Krojenie", """
-            1. Denim **zdekatyzuj** dwukrotnie (pranie 40°C) – surowy denim kurczy się nawet 8%.
+            1. Denim **upierz dwukrotnie** w 40°C – surowy denim kurczy się nawet 8%.
             2. Złóż wzdłuż prawą stroną do środka. Nogawki tnij w jednym kierunku, nitka prosta równolegle do brzegu.
             3. Karczek, kieszenie i pasek z denimu, worki kieszeni z mocnej bawełny.
             4. Zaznacz kredą wzór ozdobnego stebnowania na kieszeniach tylnych i położenie kieszeni na tyle.
@@ -329,15 +331,16 @@ public static partial class Samples
             .Seams(p, "Boki prawymi stronami", s4)
             .Section(SectionTypes.OverlockedSeam, "Szew boczny obrzucony");
         Step(p, "Pasek, nity, guzik", """
-            1. Ze szlufkowego pasa zrób rurkę 1 cm, przestebnuj po obu stronach i potnij na 5 szlufek.
+            1. Z paska na szlufki zrób rurkę 1 cm, przestebnuj po obu stronach i potnij na 5 szlufek.
             2. Pasek przyszyj prawą stroną do lewej strony spodni, złóż, zakryj szew od prawej i przestebnuj dookoła.
             3. Szlufki (5 szt.) przyszyj ryglem u dołu i u góry paska.
             4. Wybij dziurkę z oczkiem i zamocuj guzik jeansowy (młotkiem przez podkładkę).
             5. Wbij nity, przyszyj naszywkę skórzaną na tyle paska.
-            6. Podłóż nogawki **2 × 1,5 cm** i przestebnuj nicią ozdobną.
+            6. Podwiń nogawki **2 × 1,5 cm** i przestebnuj nicią ozdobną.
             """, [wb, front, back, yoke, loops], [s5])
             .Seam(p, s5, "Pasek do spodni")
             .Section(SectionTypes.DoubleFoldHem, "Podłożenie nogawki 2 × 1,5 cm");
+        Interfacing(p, FuseCopy(p, "flyFuse", flyFacing, "Flizelina obłożenia rozporka"));
         return p;
     }
 
@@ -353,7 +356,7 @@ public static partial class Samples
             Przewiewne szorty z **lnu**, z paskiem na gumie i ozdobnym sznurkiem. Kieszenie ukryte w szwach bocznych.
 
             ## Materiały
-            - len 180 g/m², guma 3,5 cm × obwód talii, sznurek 120 cm.
+            - len 180 g/m², guma 3 cm (obwód talii minus 5 cm), sznurek 120 cm, skrawek flizeliny pod dziurki.
             """);
         Mat(p, "linen", "Len granatowy", FabricTypes.Linen, "#2E4A62", 180, folded: true);
         p.ThreadColor = "#2E4A62";
@@ -372,7 +375,7 @@ public static partial class Samples
         var s3 = Sew(p, front, "CX", front, "CX", "Krok przodu");
         var s3b = Sew(p, back, "CX", back, "CX", "Krok tyłu");
         Step(p, "Krojenie i obrzucanie", """
-            1. Len zdekatyzuj (pranie 40°C) – kurczy się do 5% i po praniu jest przyjemnie miękki.
+            1. Len wypierz w 40°C – kurczy się do 5% i po praniu jest przyjemnie miękki.
             2. Złóż wzdłuż, tnij przód, tył i 4 worki kieszeni (dwie pary).
             3. Len mocno się strzępi: **obrzuć wszystkie brzegi** owerlokiem lub zygzakiem od razu po wykrojeniu.
             """, [front, back, pocket])
@@ -406,6 +409,8 @@ public static partial class Samples
             """, [front, back])
             .Section(SectionTypes.DoubleFoldHem, "Tunel z gumą")
             .Stitched("Tunel – stebnowanie", front, "right", StitchStyles.Topstitch, "W0");
+        Interfacing(p, FuseStrip(p, "holeFuse", "Flizelina pod dziurki", "8", "3"));
+        Elastic(p, front, "Guma 3 cm", 3, "0", "2", "waist - 5", "2");
         return p;
     }
 
@@ -421,7 +426,7 @@ public static partial class Samples
             Spodnie dresowe zwężane ku dołowi, zakończone **ściągaczami**. Pasek z gumą i sznurkiem, kieszenie boczne.
 
             ## Materiały
-            - dresówka 280 g/m², ściągacz, guma 4 cm (obwód talii minus 5 cm), sznurek 130 cm.
+            - dresówka 280 g/m², ściągacz, guma 3 cm (obwód talii minus 5 cm), sznurek 130 cm, skrawek flizeliny pod dziurki.
             """);
         Mat(p, "fleece", "Dresówka grafitowa", FabricTypes.Fleece, "#3C3F44", 280, folded: true);
         Mat(p, "rib", "Ściągacz", FabricTypes.Knit, "#35383C", 260);
@@ -479,6 +484,8 @@ public static partial class Samples
             """, [wb, cuff, front, back], [s4])
             .Seam(p, s4, "Pasek złożony na pół do góry spodni")
             .Section(SectionTypes.WaistBand, "Pasek z gumą – przekrój");
+        Interfacing(p, FuseStrip(p, "holeFuse", "Flizelina pod dziurki", "8", "3"));
+        Elastic(p, wb, "Guma 3 cm", 3, "0", "2.5", "waist - 5", "2.5");
         return p;
     }
 
@@ -542,6 +549,7 @@ public static partial class Samples
             """, [front, back])
             .Section(SectionTypes.DoubleFoldHem, "Tunel z gumą")
             .Stitched("Stebnowanie tunelu", front, "right", StitchStyles.Topstitch, "W0");
+        Elastic(p, front, "Guma 2,5 cm", 2.5, "0", "2", "waist - 4", "2");
         return p;
     }
 
@@ -567,10 +575,10 @@ public static partial class Samples
         Sizes(p, "S", "M", "L", "XL");
         p.ThreadColor = "#E8DCC0";
         Vars(p,
-            ("bibW", "26", "Szerokość śliniaka"),
+            ("bibW", "26", "Szerokość napierśnika"),
             ("skirtW", "hip*0.6", "Szerokość dołu"),
             ("apronL", "height*0.5", "Długość"),
-            ("bibH", "26", "Wysokość śliniaka"));
+            ("bibH", "26", "Wysokość napierśnika"));
         var apron = Piece(p, "apron", "Fartuch", "canvas")
             .Pt("TL", "-bibW/2", "0").Pt("TR", "bibW/2", "0").Pt("SR", "skirtW/2", "bibH + 8").Pt("BR", "skirtW/2", "apronL")
             .Pt("BL", "-skirtW/2", "apronL").Pt("SL", "-skirtW/2", "bibH + 8")
@@ -617,7 +625,7 @@ public static partial class Samples
             .Stitched("Kieszeń – przyszycie i przegródki", pocket, "right", StitchStyles.Topstitch, "B", "C", "D")
             .Pose(pocket, lift: 4).Pose(chest, lift: 4);
         Step(p, "Paski skórzane", """
-            1. Końce pasków na szyję przyłóż od lewej strony śliniaka, 2 cm od rogów.
+            1. Końce pasków na szyję przyłóż od lewej strony napierśnika, 2 cm od rogów.
             2. Przebij otwory dziurkaczem i zamocuj nity (2 na każdy pasek).
             3. Dwa paski do wiązania (po 80 cm) przynituj do boków fartucha tuż pod łukiem, 1 cm od brzegu.
                Zawiąż je z tyłu na kokardę. Końce pasków zetnij ukośnie, a krawędzie skóry możesz wygładzić woskiem.

@@ -1059,6 +1059,22 @@
       "count": 1,
       "sets": 1,
       "text": "S"
+    },
+    {
+      "id": "acc2",
+      "type": "elastic",
+      "name": "Gumka 1 cm do maski",
+      "pieceId": "mask",
+      "x": "0",
+      "y": "0",
+      "x2": "30",
+      "y2": "0",
+      "size": 1,
+      "color": "#F4F4F4",
+      "finish": "fabric",
+      "count": 1,
+      "sets": 1,
+      "text": ""
     }
   ],
   "embroideries": [

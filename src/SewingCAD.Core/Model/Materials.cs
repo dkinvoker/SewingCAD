@@ -56,10 +56,12 @@ public static class FabricTypes
     public const string Flannel = "flannel";
     public const string Satin = "satin";
     public const string Knit = "knit";
+    /// <summary>Fusible interfacing: bought by the metre, ironed to the wrong side.</summary>
+    public const string Interfacing = "interfacing";
 
     public static readonly string[] All =
     [
-        Cotton, Denim, Linen, Wool, Tweed, Silk, Jersey, Fleece, Leather, Corduroy, Canvas, Oxford, Flannel, Satin, Knit,
+        Cotton, Denim, Linen, Wool, Tweed, Silk, Jersey, Fleece, Leather, Corduroy, Canvas, Oxford, Flannel, Satin, Knit, Interfacing,
     ];
 }
 
@@ -111,7 +113,7 @@ public sealed class Accessory
     /// <summary>Position on the piece (cm, piece coordinates) — formulas.</summary>
     public string X { get; set; } = "0";
     public string Y { get; set; } = "0";
-    /// <summary>For linear accessories (zipper, ribbon, fringe): end position.</summary>
+    /// <summary>For linear accessories (zipper, ribbon, fringe, elastic): end position.</summary>
     public string? X2 { get; set; }
     public string? Y2 { get; set; }
     /// <summary>Size in cm (button diameter, ribbon width, patch size).</summary>
@@ -144,8 +146,10 @@ public static class AccessoryTypes
     public const string Drawstring = "drawstring";
     public const string Lace = "lace";
     public const string Label = "label";
+    /// <summary>Elastic: placed from (X,Y) to (X2,Y2); that distance is the length to cut, <see cref="Accessory.Size"/> its width.</summary>
+    public const string Elastic = "elastic";
 
-    public static readonly string[] All = [Button, Zipper, Ribbon, Patch, Snap, Clip, Fringe, Rivet, Buckle, Drawstring, Lace, Label];
+    public static readonly string[] All = [Button, Zipper, Ribbon, Patch, Snap, Clip, Fringe, Rivet, Buckle, Drawstring, Lace, Label, Elastic];
 }
 
 /// <summary>Free-hand embroidery on a piece. Strokes are in piece coordinates (cm).</summary>
@@ -184,6 +188,27 @@ public sealed class InstructionStep
     public Dictionary<string, PieceTransform> Poses { get; set; } = [];
     /// <summary>Illustrations of the step (drawn from the pattern, cross-sections, machine settings, pictures).</summary>
     public List<StepFigure> Figures { get; set; } = [];
+    /// <summary>What the step was written for, see <see cref="StepRoles"/>; null for a step of the author.</summary>
+    public string? Role { get; set; }
+}
+
+/// <summary>What a step written by the program is about. It finds the step again to complete it, also when it was renamed.</summary>
+public static class StepRoles
+{
+    public const string Cutting = "cutting";
+    public const string Interfacing = "interfacing";
+    public const string Darts = "darts";
+    public const string Pocket = "pocket";
+    public const string Zip = "zip";
+    public const string Fly = "fly";
+    public const string Waistband = "waistband";
+    public const string Seam = "seam";
+    public const string OtherPieces = "pieces";
+    public const string Notions = "notions";
+    public const string Finishing = "finishing";
+
+    /// <summary>Written by an assistant that made the pieces: a new draft cannot replace what it says.</summary>
+    public static bool IsAssistant(string? role) => role is Pocket or Zip or Fly or Waistband;
 }
 
 /// <summary>Kinds of <see cref="StepFigure"/>.</summary>
@@ -305,6 +330,8 @@ public static class SectionTypes
     public const string TopstitchedSeam = "seam-topstitched";
     public const string DoubleFoldHem = "hem-double";
     public const string SingleFoldHem = "hem-single";
+    /// <summary>Hem turned up once and held by a stitch that does not show on the right side.</summary>
+    public const string BlindHem = "hem-blind";
     public const string FoldedBand = "band-folded";
     public const string Facing = "facing-understitched";
     public const string Binding = "binding";
@@ -317,12 +344,14 @@ public static class SectionTypes
     public const string Strap = "strap";
     /// <summary>Crotch seam of trousers: one leg turned right side out inside the other.</summary>
     public const string LegInLeg = "leg-in-leg";
+    public const string InvisibleZip = "zip-invisible";
+    public const string TopstitchedZip = "zip-topstitched";
 
     public static readonly string[] All =
     [
         PlainSeamOpen, PlainSeamSide, OverlockedSeam, FrenchSeam, FlatFelledSeam, TopstitchedSeam,
-        DoubleFoldHem, SingleFoldHem, FoldedBand, Facing, Binding, Enclosed,
-        EnclosedInterfaced, WaistBand, CuffBand, PlacketBand, Strap, LegInLeg,
+        DoubleFoldHem, SingleFoldHem, BlindHem, FoldedBand, Facing, Binding, Enclosed,
+        EnclosedInterfaced, WaistBand, CuffBand, PlacketBand, Strap, LegInLeg, InvisibleZip, TopstitchedZip,
     ];
 }
 

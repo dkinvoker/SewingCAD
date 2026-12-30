@@ -52,6 +52,49 @@ public static class Kit
         foreach (var (n, f, d) in vars) ProjectEditor.SetVariable(p, n, f, d);
     }
 
+    /// <summary>Elastic that runs from (x, y) to (x2, y2) on a piece; that distance is the length to cut, for the shopping list.</summary>
+    public static Accessory Elastic(Project p, PieceBuilder on, string name, double width, string x, string y, string x2, string y2) =>
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Elastic, on.Id, x, y, x2, y2, size: width, color: "#F4F4F4", finish: "fabric", name: name);
+
+    private static void FuseMaterial(Project p)
+    {
+        if (p.FindMaterial("fuse") == null) Mat(p, "fuse", "Flizelina", FabricTypes.Interfacing, "#FFFFFF", 40, width: 150, notes: "Klejowa");
+    }
+
+    /// <summary>A rectangle of interfacing, without allowances.</summary>
+    public static PieceBuilder FuseStrip(Project p, string id, string name, string w, string h, int cut = 1)
+    {
+        FuseMaterial(p);
+        return Blocks.Rect(p, id, name, "fuse", w, h).Cut(cut).Allowance("0");
+    }
+
+    /// <summary>Interfacing of the shape of a whole piece: a copy of it without allowances, lines and notions.</summary>
+    public static PieceBuilder FuseCopy(Project p, string id, PieceBuilder of, string name)
+    {
+        FuseMaterial(p);
+        var copy = ProjectEditor.DuplicatePiece(p, of.Id, name);
+        p.Accessories.RemoveAll(a => a.PieceId == copy.Id);
+        p.Embroideries.RemoveAll(e => e.PieceId == copy.Id);
+        copy.Id = id;
+        copy.MaterialId = "fuse";
+        copy.Notes = "";
+        copy.SeamAllowance = "0";
+        foreach (var edge in copy.Outline) edge.SeamAllowance = null;
+        copy.InternalLines.Clear();
+        copy.Notches.Clear();
+        copy.Placement.Region = "flat";
+        copy.Placement.Folded = false;
+        return new PieceBuilder(p, copy);
+    }
+
+    /// <summary>Puts the interfacing pieces into the cutting step, with their cutting plan.</summary>
+    public static void Interfacing(Project p, params PieceBuilder[] pieces)
+    {
+        var step = p.Instructions.First(s => s.Title.Contains("kroj", StringComparison.OrdinalIgnoreCase));
+        step.Pieces.AddRange(pieces.Select(x => x.Id));
+        step.Cutting("fuse", "Flizelina – bez naddatków");
+    }
+
     /// <summary>Adds sizes from the standard tables of the program (women, men or children, by the audience of the project).</summary>
     public static void Sizes(Project p, params string[] sizes) => SizeTables.Add(p, SizeTables.For(p), sizes);
 

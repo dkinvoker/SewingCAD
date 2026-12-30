@@ -113,9 +113,11 @@ public sealed partial class SewingTools(McpSession session)
         [Description("Project name")] string name,
         [Description("men, women, unisex or kids")] string audience = "men",
         [Description("pl or en: language of names (chest / klatka), descriptions, block names and exports")] string language = "en",
-        [Description("Replace an existing file")] bool overwrite = false)
+        [Description("Replace an existing file")] bool overwrite = false,
+        [Description("Size to draft for: women 34-52, men and unisex XS-3XL, kids 80-164 (height). Its body measurements become the defaults and it is the active size. Default: average values without a size")] string? size = null)
     {
-        var p = ProjectTemplates.Blank(OneOf(language, "language", ["pl", "en"]) == "pl", OneOf(audience, "audience", Audiences));
+        var (pl, whom) = (OneOf(language, "language", ["pl", "en"]) == "pl", OneOf(audience, "audience", Audiences));
+        var p = string.IsNullOrWhiteSpace(size) ? ProjectTemplates.Blank(pl, whom) : ProjectTemplates.ForSize(pl, whom, size);
         p.Name = name;
         p.Description = "";
         session.Start(p, path, overwrite);
@@ -737,7 +739,7 @@ public sealed partial class SewingTools(McpSession session)
     }
 
     [McpServerTool(Name = "add_accessory")]
-    [Description("Adds a notion on a piece. type: button, zipper, ribbon, patch, snap, clip, fringe, rivet, buckle, drawstring, lace, label. x,y are formulas in piece coordinates; zipper, ribbon, fringe, lace and drawstring also need x2,y2; count>1 repeats evenly from (x,y) to (x2,y2). finish: plastic, metal, wood, horn, pearl, fabric, leather.")]
+    [Description("Adds a notion on a piece. type: button, zipper, ribbon, patch, snap, clip, fringe, rivet, buckle, drawstring, lace, label, elastic. x,y are formulas in piece coordinates; zipper, ribbon, fringe, lace, drawstring and elastic also need x2,y2 (for elastic the distance is the length to cut and size its width; put the width in the name); count>1 repeats evenly from (x,y) to (x2,y2). finish: plastic, metal, wood, horn, pearl, fabric, leather.")]
     public string AddAccessory(string type, string piece, string x, string y, string? x2 = null, string? y2 = null, int count = 1,
         [Description("Diameter / width in cm")] double size = 1.2, string color = "#F2F2F2", string finish = "plastic", string? name = null, string? text = null,
         [Description("How many finished parts get these (2 for one button on each of two cuffs); the shopping list counts count × sets")] int sets = 1) =>
@@ -816,11 +818,16 @@ public sealed partial class SewingTools(McpSession session)
         });
 
     [McpServerTool(Name = "draft_instructions")]
-    [Description("Writes a first draft of the sewing instructions from the project: cutting, interfacing, darts, one illustrated step per seam in the order of the seams, notions, hems. Edit the steps afterwards (order, wording). Refused when there are steps already, unless replace=true.")]
-    public string DraftInstructions(bool replace = false, [Description("pl or en (default: the project's)")] string? language = null)
+    [Description("Writes a first draft of the sewing instructions from the project: cutting, interfacing, darts, one illustrated step per seam in the order of the seams, notions, hems. Edit the steps afterwards (order, wording). When there are steps already, complete=true keeps them and adds only what is missing, in the order of work (darts, pockets, fly or zip, seams, waistband, hem); replace=true writes them anew but keeps the steps of the assistants (pocket, fly, zip, waistband). Refused without either.")]
+    public string DraftInstructions(bool replace = false, [Description("pl or en (default: the project's)")] string? language = null, bool complete = false)
     {
         var pl = ExportLanguage(language) == "pl";
-        return Mutate(p => InstructionDraft.Apply(p, pl, replace));
+        if (complete && replace) throw new EditException("Use either complete or replace");
+        return Mutate(p =>
+        {
+            if (complete) InstructionDraft.Complete(p, pl);
+            else InstructionDraft.Apply(p, pl, replace);
+        });
     }
 
     [McpServerTool(Name = "update_instruction_step")]
@@ -836,7 +843,7 @@ public sealed partial class SewingTools(McpSession session)
         });
 
     [McpServerTool(Name = "add_step_figure")]
-    [Description("Adds an illustration to instruction step `index` (0-based), like in sewing books. kind: auto (drawings of the step's seams), seam (seamId: the two pieces right sides together with stitching and pins), pieces (pieceIds laid flat, side 'right'/'wrong'), section (sectionType: seam-open, seam-side, seam-overlock, seam-french, seam-flat-felled, seam-topstitched, hem-double, hem-single, band-folded (rib band), band-waist, band-cuff, band-placket, strap, facing-understitched, binding, enclosed-edge, enclosed-interfaced, leg-in-leg), machine (stitch: straight, zigzag, stretch, overlock, coverstitch, twin-needle, blind-hem, buttonhole, bartack; length/width mm, needle, foot, notes), cutting (materialId optional). caption is printed under the figure.")]
+    [Description("Adds an illustration to instruction step `index` (0-based), like in sewing books. kind: auto (drawings of the step's seams), seam (seamId: the two pieces right sides together with stitching and pins), pieces (pieceIds laid flat, side 'right'/'wrong'), section (sectionType: seam-open, seam-side, seam-overlock, seam-french, seam-flat-felled, seam-topstitched, hem-double, hem-single (twin needle), hem-blind, zip-invisible, zip-topstitched, band-folded (rib band), band-waist, band-cuff, band-placket, strap, facing-understitched, binding, enclosed-edge, enclosed-interfaced, leg-in-leg), machine (stitch: straight, zigzag, stretch, overlock, coverstitch, twin-needle, blind-hem, buttonhole, bartack; length/width mm, needle, foot, notes), cutting (materialId optional). caption is printed under the figure.")]
     public string AddStepFigure(int index, string kind, string? caption = null, string? seamId = null, List<string>? pieceIds = null, string side = "right",
         string? sectionType = null, string? stitch = null, double length = 2.5, double width = 0, string? needle = null, string? foot = null,
         string? notes = null, string? materialId = null) =>
@@ -1051,7 +1058,7 @@ public sealed partial class SewingTools(McpSession session)
     }
 
     [McpServerTool(Name = "get_shopping_list", ReadOnly = true)]
-    [Description("Bill of materials: fabric needed per material (length to buy from a cutting layout on the fabric width, how the fabric is laid and what it takes opened flat when that is less, area), notions (sizeCm of a zip = the length to buy) with quantities and thread colours.")]
+    [Description("Bill of materials: fabric needed per material (length to buy from a cutting layout on the fabric width, how the fabric is laid and what it takes opened flat when that is less, area), notions (sizeCm of a zip = the length to buy, of an elastic = the length to cut) with quantities and thread colours.")]
     public string GetShoppingList(string? profile = null)
     {
         var p = session.Require();

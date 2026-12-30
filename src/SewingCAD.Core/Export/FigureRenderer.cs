@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using SewingCAD.Core.Evaluation;
 using SewingCAD.Core.Geometry;
 using SewingCAD.Core.Model;
@@ -14,6 +15,8 @@ public sealed class FigureStyle
     public string Language { get; set; } = "pl";
     /// <summary>Draw the right side / wrong side legend under diagrams.</summary>
     public bool Legend { get; set; } = true;
+    /// <summary>Draw every notion on the pieces of a diagram, not only the zips from the step on that sews them in.</summary>
+    public bool Notions { get; set; }
 }
 
 /// <summary>
@@ -21,7 +24,7 @@ public sealed class FigureStyle
 /// and the wrong side white, stitching lines, pins, arrows, schematic seam cross-sections and machine setting cards.
 /// The result is a vector <see cref="Drawing"/> (shown by the app, embedded in the booklet PDF).
 /// </summary>
-public static class FigureRenderer
+public static partial class FigureRenderer
 {
     private const string Ink = "#1F2430";
     private const string StitchInk = "#B4232A";
@@ -33,7 +36,7 @@ public static class FigureRenderer
         style ??= new FigureStyle();
         var d = figure.Kind switch
         {
-            FigureKinds.Section => SectionRenderer.Render(ev.Source, figure.Section ?? SectionTypes.PlainSeamOpen, style),
+            FigureKinds.Section => SectionRenderer.Render(ev.Source, SectionOf(figure), style),
             FigureKinds.Machine => MachineCard(figure.Machine ?? new MachineSettings(), style),
             FigureKinds.Cutting => Cutting(ev, figure.MaterialId, style),
             FigureKinds.Diagram => Diagram(ev, figure, style),
@@ -41,6 +44,17 @@ public static class FigureRenderer
         };
         if (d.Bounds.Width <= 0 || d.Bounds.Height <= 0) d.Bounds = d.ComputeBounds().Inflate(0.5);
         return d;
+    }
+
+    /// <summary>
+    /// The section to draw. A single-fold hem captioned as a blind one is shown as a blind hem: before that section existed there
+    /// was no other way to draw it, and twin-needle stitching contradicts the caption.
+    /// </summary>
+    private static string SectionOf(StepFigure figure)
+    {
+        bool Caption(string text) => figure.Caption.Contains(text, StringComparison.OrdinalIgnoreCase);
+        return figure.Section == SectionTypes.SingleFoldHem && (Caption("kryty") || Caption("blind")) ? SectionTypes.BlindHem
+            : figure.Section ?? SectionTypes.PlainSeamOpen;
     }
 
     private static string T(FigureStyle s, string en, string pl) => s.Language == "pl" ? pl : en;
@@ -193,6 +207,11 @@ public static class FigureRenderer
             }
         }
 
+        var step = ev.Source.Instructions.FindIndex(s => s.Figures.Contains(fig));
+        var zipStep = ZipStep(ev.Source);
+        foreach (var a in ev.Source.Accessories.Where(a => style.Notions || a.Type == AccessoryTypes.Zipper && zipStep >= 0 && step >= zipStep))
+            if (placed.LastOrDefault(x => x.Piece.Source.Id == a.PieceId) is { } host) DrawNotion(d, ev, host, a, P);
+
         // ---- stitching lines
         foreach (var st in fig.Stitches)
         {
@@ -288,6 +307,65 @@ public static class FigureRenderer
         }
         d.Bounds = d.ComputeBounds().Inflate(P(0.3));
         return d;
+    }
+
+    /// <summary>The step that sews the zip in: the first one named after it, else the first one after the cutting that tells of it; -1 = none.</summary>
+    private static int ZipStep(Project project)
+    {
+        bool Tells(string text) => ZipWords().IsMatch(text);
+        var named = project.Instructions.FindIndex(s => Tells(s.Title));
+        return named >= 0 ? named : project.Instructions.FindIndex(s => Tells(s.Body) && s.Figures.All(f => f.Kind != FigureKinds.Cutting));
+    }
+
+    [GeneratedRegex(@"\b(zip(s|per|pers)?|zam(ek|ka|kiem|ku|ki|ków))\b", RegexOptions.IgnoreCase)]
+    private static partial Regex ZipWords();
+
+    /// <summary>A zip as a band with teeth and a slider, buttons and rivets as dots, trims as a line with a name.</summary>
+    private static void DrawNotion(Drawing d, EvaluatedProject ev, Placed pl, Accessory a, Func<double, double> P)
+    {
+        Vec2 At(Vec2 p) => pl.Xf.Apply(p);
+        double Eval(string? formula)
+        {
+            try { return string.IsNullOrWhiteSpace(formula) ? double.NaN : ProjectEvaluator.EvaluateFormula(ev.Source, formula, pl.Piece.Source, ev.Overrides); }
+            catch (Expressions.ExpressionException) { return double.NaN; }
+        }
+        var from = new Vec2(Eval(a.X), Eval(a.Y));
+        var to = new Vec2(Eval(a.X2), Eval(a.Y2));
+        if (!double.IsFinite(from.X + from.Y)) return;
+        var line = double.IsFinite(to.X + to.Y) && Vec2.Distance(from, to) > 0.1;
+        var color = ColorUtil.IsValid(a.Color) ? a.Color : "#9CA3AF";
+        if (a.Type == AccessoryTypes.Zipper && line)
+        {
+            var (p, q) = (At(from), At(to));
+            var dir = (q - p).Normalized;
+            var side = dir.Perp;
+            var w = P(0.11);
+            d.Line([p - side * w, q - side * w, q + side * w, p + side * w], true, Ink, 0.25, null, "#F3F4F6");
+            var n = Math.Clamp((int)(Vec2.Distance(p, q) / P(0.13)), 2, 400);
+            for (var i = 1; i < n; i++)
+            {
+                var c = Vec2.Lerp(p, q, i / (double)n);
+                d.Line([c, c + side * (i % 2 == 0 ? w : -w) * 0.75], false, Ink, 0.25);
+            }
+            d.Line([p - side * w * 1.6, p + side * w * 1.6, p + dir * P(0.34)], true, Ink, 0.25, null, color);
+            return;
+        }
+        if (a.Type is AccessoryTypes.Ribbon or AccessoryTypes.Lace or AccessoryTypes.Fringe or AccessoryTypes.Drawstring && line)
+        {
+            var (p, q) = (At(from), At(to));
+            var side = (q - p).Normalized.Perp * Math.Max(a.Size / 2, P(0.05));
+            d.Line([p - side, q - side, q + side, p + side], true, Ink, 0.25, null, color);
+            return;
+        }
+        var count = line ? Math.Max(1, a.Count) : 1;
+        for (var i = 0; i < count; i++)
+        {
+            var c = At(count == 1 ? from : Vec2.Lerp(from, to, i / (double)(count - 1)));
+            var r = Math.Max(a.Size / 2, P(0.08));
+            if (a.Type is AccessoryTypes.Patch or AccessoryTypes.Label or AccessoryTypes.Buckle or AccessoryTypes.Clip)
+                d.Line([c + new Vec2(-r, -r * 0.6), c + new Vec2(r, -r * 0.6), c + new Vec2(r, r * 0.6), c + new Vec2(-r, r * 0.6)], true, Ink, 0.25, null, color);
+            else d.Circle(c, r, Ink, 0.25, color);
+        }
     }
 
     /// <summary>Embroidery as thin coloured lines; a motif across the fold shows the half that lies on the drawn half.</summary>

@@ -6,6 +6,9 @@
 
 ![Start page](images/en-start.png)
 
+**New project** asks for whom you sew: a woman, a man or a child and a standard size, or somebody from *My measurements*.
+The pattern starts with that body; other sizes can be added at any time.
+
 The top of the start page has **New project**, **Open project…** and **My measurements**. Below are your *Recent
 projects* with small pictures of their pieces, and the **29 sample projects** shown in 3D (dots show the difficulty).
 Narrow the samples down by category, difficulty or the search box (Polish letters need no accents). The samples follow the language of the program: names, descriptions, instructions
@@ -37,7 +40,7 @@ merged, and unsaved work of a running copy is not offered as lost.
 ![Pattern editor](images/en-pattern.png)
 
 - **Left panel** – tabs *Pieces, Measurements, Materials, Notions, Seams*.
-- **Centre** – the drafting canvas. Mouse wheel zooms, middle or right button (or Alt + drag) pans, *Fit* shows everything.
+- **Centre** – the drafting canvas. Mouse wheel zooms, middle or right button (or Alt + drag away from curve handles) pans, *Fit* shows everything.
   Tools: **Select** (drag points and pieces), **Pen** (draw an outline), **Point**, **Line**, **Curve**, **Embroidery** (draw stitches with the mouse).
 - **Right panel** – properties of the selected piece: material, cut count (*Cut ×*), cut on fold / mirrored pair, seam allowance,
   **points** and **edges**, 3D placement. An edge card opens when you click it, and points made by the tools (pocket,
@@ -98,6 +101,7 @@ border; point at it to see why.
   - *Waistband…* (waist edge) drafts a waistband as long as the whole waist with its darts closed, with an overlap for the button and
     notches at the centres and sides, and sews it on. Sew the side seams first, so that it goes round the front and the back.
     It opens where the zip is; a warning says when the garment does not open there.
+    A waistband that opens also gets a piece of interfacing for its outer half, so interfacing is on the shopping list.
   - *Pocket…* (waist or side of the front) cuts a slanted pocket opening and makes the facing and both bags. Its sizes are then
     among the variables.
   - *Fly…* (centre front of a pair) makes the facing and the shield, draws the topstitching and adds the zip. The centre seam
@@ -144,10 +148,12 @@ you need and click *Add sizes*; with none ticked you get the whole table. Sizes 
 
 - **Materials**: fabric type (cotton, denim, linen, wool, tweed, silk, jersey…), colour, print (stripes, checks, dots,
   herringbone) and weight in g/m². The panel footer estimates fabric usage.
-- **Notions**: buttons, zippers, ribbons, patches, snaps, rivets, buckles, drawstrings, lace, fringe, labels – with colour
+- **Notions**: buttons, zippers, ribbons, patches, snaps, rivets, buckles, drawstrings, lace, fringe, labels, elastic – with colour
   and finish (plastic, metal, wood, horn, pearl…). Positions can be formulas; give a second point and a count to space
   buttons evenly. A ribbon drawn past the edge of its piece becomes a strap in the 3D preview: a pair pointing up joins
   behind the neck, a pair pointing sideways is tied at the back.
+  **Elastic** runs from one point to another: that distance is the length to cut (a formula such as `waist - 5`); put
+  its width in the name – both go to the shopping list.
 - **Seams**: choose the *Seam* tool (S) and click the two edges to sew together on the pattern. Before the second click
   the lengths are compared at the pointer. When a seam runs over several edges (a waistband sewn to the front and the
   back) add them with Shift+click; clicking one edge twice sews it to its mirror image. The list sets thread colour and
@@ -221,12 +227,17 @@ A project of your own has no instructions yet. **Draft the instructions from the
 holds: cutting with its plan, interfacing, darts, one illustrated step for every seam (in the order of the *Seams* tab), notions
 and hems. It is a draft: fix the order and the wording. An agent does the same with `draft_instructions`.
 
+Instructions that are there already are completed with **Complete the instructions** (in the step editor): your steps stay, and
+missing ones are put in the order of work – darts, pockets, fly or zip, seams, waistband, hems. New pieces also get into the list
+for cutting. The steps that the pocket, fly, zip and waistband assistants write are not repeated. An agent uses
+`draft_instructions` with `complete`.
+
 Write steps in **Markdown** (headings, lists, bold, tables). Tick the pieces used in each step – the step's 3D view shows
 only those. In *Position in this step* every piece can be turned, tilted, pulled away from the body or shown wrong side
 out to illustrate how it is sewn. The **Description** tab holds a longer formatted project description.
 
 Steps can be illustrated like a sewing book: drawings of pieces right sides together with stitching lines and pins,
-18 seam and hem cross-sections, machine settings cards, the cutting plan and your own photos (JPEG/PNG). The right
+21 seam and hem cross-sections, machine settings cards, the cutting plan and your own photos (JPEG/PNG). The right
 column previews the page as it prints in the sewing booklet.
 
 ## 7. Printing

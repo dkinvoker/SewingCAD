@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 2,
   "summary": "Wiruj\u0105ca sp\u00F3dnica w groszki wyliczona z obwodu talii: bez zaszewek, z paskiem i krytym zamkiem.",
-  "description": "# Sp\u00F3dnica z p\u00F3\u0142kola\n\nLekko retro sp\u00F3dnica, kt\u00F3ra \u0142adnie faluje i nie ma ani jednej zaszewki. Ca\u0142y kr\u00F3j to dwa \u0142uki, a program\nliczy je sam: promie\u0144 talii to \u0060talia / pi\u0060.\n\n## Materia\u0142y\n- bawe\u0142na, wiskoza lub cienka we\u0142na 120\u2013200 g/m\u00B2. Sztywniejsza tkanina odstaje, lej\u0105ca opada mi\u0119kko,\n- kryty zamek 20 cm, haftka lub guzik, flizelina do paska.\n\n## Parametry\n- \u0060d\u0142Sp\u00F3dnicy\u0060 \u2013 d\u0142ugo\u015B\u0107 od talii do do\u0142u, bez paska.\n- \u0060promie\u0144Talii\u0060 \u2013 promie\u0144 \u0142uku talii. Dla sp\u00F3dnicy z pe\u0142nego ko\u0142a wpisz \u0060talia / (2 * pi)\u0060 i skr\u00F3j cztery takie cz\u0119\u015Bci.\n\n\u003E Wz\u00F3r musi pasowa\u0107 do ka\u017Cdego kierunku nitki. Du\u017Ce kraty i napisy u\u0142o\u017C\u0105 si\u0119 na bokach uko\u015Bnie.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | 36 | 38 | 40 | 42 |\n|---|---|---|---|---|\n| Bawe\u0142na w groszki (150 cm) | 1,6 m | 1,6 m | 1,6 m | 1,6 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Sp\u00F3dnica z p\u00F3\u0142kola\n\nLekko retro sp\u00F3dnica, kt\u00F3ra \u0142adnie faluje i nie ma ani jednej zaszewki. Ca\u0142y kr\u00F3j to dwa \u0142uki, a program\nliczy je sam: promie\u0144 talii to \u0060talia / pi\u0060.\n\n## Materia\u0142y\n- bawe\u0142na, wiskoza lub cienka we\u0142na 120\u2013200 g/m\u00B2. Sztywniejsza tkanina odstaje, lej\u0105ca opada mi\u0119kko,\n- kryty zamek 20 cm, haftka lub guzik, flizelina do paska.\n\n## Parametry\n- \u0060d\u0142Sp\u00F3dnicy\u0060 \u2013 d\u0142ugo\u015B\u0107 od talii do do\u0142u, bez paska.\n- \u0060promie\u0144Talii\u0060 \u2013 promie\u0144 \u0142uku talii. Dla sp\u00F3dnicy z pe\u0142nego ko\u0142a wpisz \u0060talia / (2 * pi)\u0060 i skr\u00F3j cztery takie cz\u0119\u015Bci.\n\n\u003E Wz\u00F3r musi pasowa\u0107 do ka\u017Cdego kierunku nitki. Du\u017Ce kraty i napisy u\u0142o\u017C\u0105 si\u0119 na bokach uko\u015Bnie.\n\n## Ile materia\u0142u kupi\u0107\n| Rozmiar | Bawe\u0142na w groszki (150 cm) | Flizelina (150 cm) |\n|---|---|---|\n| 34 | 1,6 m | 0,1 m |\n| 36 | 1,6 m | 0,1 m |\n| 38 | 1,6 m | 0,1 m |\n| 40 | 1,6 m | 0,1 m |\n| 42 | 1,6 m | 0,1 m |\n| 44 | 1,6 m | 0,1 m |\n| 46 | 1,6 m | 0,1 m |\n| 48 | 1,6 m | 0,1 m |\n| 50 | 1,6 m | 0,1 m |\n| 52 | 1,6 m | 0,1 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -104,6 +104,26 @@
   ],
   "profiles": [
     {
+      "name": "34",
+      "values": {
+        "wzrost": 162,
+        "klatka": 80,
+        "talia": 64,
+        "biodra": 88,
+        "szyja": 33,
+        "rami\u0119": 12.4,
+        "szeroko\u015B\u0107Plec\u00F3w": 33.3,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 40.1,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 56.5,
+        "obw\u00F3dRamienia": 25,
+        "nadgarstek": 15.1,
+        "d\u0142ugo\u015B\u0107Nogi": 75,
+        "udo": 50,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 24.8,
+        "g\u0142owa": 54.2
+      }
+    },
+    {
       "name": "36",
       "values": {
         "wzrost": 164,
@@ -181,6 +201,106 @@
         "udo": 58,
         "g\u0142\u0119boko\u015B\u0107Siedzenia": 26.4,
         "g\u0142owa": 55.3
+      }
+    },
+    {
+      "name": "44",
+      "values": {
+        "wzrost": 171,
+        "klatka": 100,
+        "talia": 84,
+        "biodra": 108,
+        "szyja": 38,
+        "rami\u0119": 13.4,
+        "szeroko\u015B\u0107Plec\u00F3w": 37,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 41.6,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 58.8,
+        "obw\u00F3dRamienia": 30.2,
+        "nadgarstek": 16.6,
+        "d\u0142ugo\u015B\u0107Nogi": 77.2,
+        "udo": 60,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 26.9,
+        "g\u0142owa": 55.6
+      }
+    },
+    {
+      "name": "46",
+      "values": {
+        "wzrost": 171.5,
+        "klatka": 104,
+        "talia": 88.5,
+        "biodra": 112,
+        "szyja": 39,
+        "rami\u0119": 13.6,
+        "szeroko\u015B\u0107Plec\u00F3w": 38,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 41.9,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 59,
+        "obw\u00F3dRamienia": 31.5,
+        "nadgarstek": 17,
+        "d\u0142ugo\u015B\u0107Nogi": 77.3,
+        "udo": 62,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 27.5,
+        "g\u0142owa": 55.9
+      }
+    },
+    {
+      "name": "48",
+      "values": {
+        "wzrost": 172,
+        "klatka": 110,
+        "talia": 94.5,
+        "biodra": 117,
+        "szyja": 40.3,
+        "rami\u0119": 13.8,
+        "szeroko\u015B\u0107Plec\u00F3w": 39.5,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 42.2,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 59.2,
+        "obw\u00F3dRamienia": 33.4,
+        "nadgarstek": 17.5,
+        "d\u0142ugo\u015B\u0107Nogi": 77.3,
+        "udo": 64.8,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 28.3,
+        "g\u0142owa": 56.2
+      }
+    },
+    {
+      "name": "50",
+      "values": {
+        "wzrost": 172,
+        "klatka": 116,
+        "talia": 101,
+        "biodra": 122,
+        "szyja": 41.6,
+        "rami\u0119": 14,
+        "szeroko\u015B\u0107Plec\u00F3w": 41,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 42.5,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 59.4,
+        "obw\u00F3dRamienia": 35.3,
+        "nadgarstek": 18,
+        "d\u0142ugo\u015B\u0107Nogi": 77.2,
+        "udo": 67.5,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 29.1,
+        "g\u0142owa": 56.5
+      }
+    },
+    {
+      "name": "52",
+      "values": {
+        "wzrost": 172,
+        "klatka": 122,
+        "talia": 107.5,
+        "biodra": 127,
+        "szyja": 43,
+        "rami\u0119": 14.2,
+        "szeroko\u015B\u0107Plec\u00F3w": 42.5,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 42.8,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 59.5,
+        "obw\u00F3dRamienia": 37.2,
+        "nadgarstek": 18.5,
+        "d\u0142ugo\u015B\u0107Nogi": 77,
+        "udo": 70,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 30,
+        "g\u0142owa": 56.8
       }
     }
   ],
@@ -572,6 +692,100 @@
         "hidden": false,
         "folded": true
       }
+    },
+    {
+      "id": "bandFuse",
+      "name": "Flizelina paska",
+      "materialId": "fuse",
+      "cutCount": 1,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "0",
+      "notes": "",
+      "layoutX": 87,
+      "layoutY": 78.2,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "waistband.B.x",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "B.x",
+          "y": "8",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "B.x/2",
+          "y": "C.y*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "B.x/2",
+          "y": "C.y*0.8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
     }
   ],
   "materials": [
@@ -587,6 +801,17 @@
       "cutFolded": true,
       "foldLayout": "half",
       "notes": ""
+    },
+    {
+      "id": "fuse",
+      "name": "Flizelina",
+      "fabric": "interfacing",
+      "color": "#FFFFFF",
+      "pattern": "none",
+      "gsm": 40,
+      "width": 150,
+      "cutFolded": false,
+      "notes": "Klejowa"
     }
   ],
   "accessories": [
@@ -665,7 +890,8 @@
       "pieces": [
         "front",
         "back",
-        "waistband"
+        "waistband",
+        "bandFuse"
       ],
       "seams": [],
       "poses": {},
@@ -723,6 +949,15 @@
             "thread": "",
             "notes": "Do zamka krytego \u2013 stopka do zamk\u00F3w krytych"
           }
+        },
+        {
+          "kind": "cutting",
+          "caption": "Flizelina \u2013 bez naddatk\u00F3w",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "materialId": "fuse"
         }
       ]
     },

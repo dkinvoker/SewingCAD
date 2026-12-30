@@ -28,7 +28,7 @@ public static partial class Samples
             """);
         Mat(p, "wool", "Wełna butelkowa zieleń", FabricTypes.Wool, "#2F5D50", 260);
         p.ThreadColor = "#2F5D50";
-        Sizes(p, "36", "38", "40", "42");
+        Sizes(p, "34", "36", "38", "40", "42", "44", "46", "48", "50", "52");
         Vars(p,
             ("skirtLen", "58", "Długość od talii"),
             ("flare", "8.5", "Poszerzenie dołu (na bok)"),
@@ -58,8 +58,8 @@ public static partial class Samples
             1. Wełnę **zdekatyzuj parą**: rozłóż na desce, przyłóż mokrą zaparzaczkę i paruj centymetr po centymetrze,
                nie dociskając żelazka. Zostaw do wyschnięcia na płasko.
             2. Rozłóż wełnę **w jednej warstwie**, prawą stroną do góry. Przód i tył odrysuj w całości: najpierw jedną połowę,
-               potem odwróć wykrój wzdłuż linii środka i dorysuj drugą. Obie części mieszczą się obok siebie.
-            3. Zaznacz zaszewki fastrygą odznaczającą (*tailor's tacks*) – kreda na wełnie łatwo się ściera.
+               potem odbij wykrój lustrzanie względem linii środka i dorysuj drugą. Do rozmiaru 44 obie części mieszczą się obok siebie, od 46 ułóż je jedna pod drugą.
+            3. Zaznacz zaszewki fastrygą odznaczającą – kreda na wełnie łatwo się ściera.
             4. Obrzuć boki i dół owerlokiem.
             """, [front, back, wb])
             .Cutting("wool", "Układ na wełnie w jednej warstwie")
@@ -85,9 +85,8 @@ public static partial class Samples
         Step(p, "Pasek", """
             1. Na połowę paska naprasuj flizelinę.
             2. Przyszyj pasek do talii prawymi stronami, z zakładką 3 cm na guzik na końcu przy zamku.
-            3. Złóż pasek wzdłuż prawymi stronami, zszyj krótkie końce, przytnij rogi, wywróć.
-            4. Podwiń wolny brzeg paska, zakryj szew i przyszyj ręcznie ściegiem krytym lub od prawej „w szew”
-               (*stitch in the ditch*).
+            3. Złóż pasek na pół wzdłuż, prawymi stronami do siebie, zszyj krótkie końce, przytnij rogi, wywróć.
+            4. Podwiń wolny brzeg paska, zakryj szew i przyszyj ręcznie ściegiem krytym lub od prawej „w szew”.
             5. Wykonaj dziurkę w zakładce, przyszyj guzik z rogu.
             """, [wb, front, back], [s2])
             .Seam(p, s2, "Pasek do talii spódnicy")
@@ -100,6 +99,7 @@ public static partial class Samples
             """, [front, back])
             .Section(SectionTypes.SingleFoldHem, "Dół podłożony ściegiem krytym")
             .Machine("blind-hem", 2.5, 2, "80/12", "do ściegu krytego", "Ustaw prowadnik na zagięciu");
+        Interfacing(p, FuseStrip(p, "bandFuse", "Flizelina paska", $"{wb.Id}.B.x", "3.5"));
         return p;
     }
 
@@ -124,7 +124,7 @@ public static partial class Samples
             """);
         Mat(p, "silk", "Jedwab pudrowy róż", FabricTypes.Silk, "#E9C9C3", 75);
         p.ThreadColor = "#E9C9C3";
-        Sizes(p, "36", "38", "40", "42");
+        Sizes(p, "34", "36", "38", "40", "42", "44", "46", "48", "50", "52");
         Vars(p,
             ("q", "chest/4 + 2.5", "Ćwiartka obwodu"),
             ("length", "backLength + 20", "Długość"),
@@ -142,7 +142,8 @@ public static partial class Samples
             .Pt("O1", "0", "CN.y").Pt("O2", "0", "CN.y + 12").Line("O1", "O2", "rozcięcie");
         var slitFacing = Rect(p, "slitFacing", "Odszycie rozcięcia", "silk", "8", "15").Allowance("0").Note("Obrzuć trzy boki – góra wchodzi w szew dekoltu.");
         var sleeve = Sleeve(p, "sleeve", "Rękaw", "silk").Allowance("1");
-        ArmholeNotches(p, front, back, sleeve);
+        // closer to the underarm than usual: over sizes 34–52 the notches then still meet
+        ArmholeNotches(p, front, back, sleeve, fromUnderarm: 5);
         var tie = Rect(p, "tie", "Wiązanie", "silk", $"{Len(("front", "CN"), ("back", "CN"))}*2 + 90", "8").Allowance("0.7").Note("Obwód dekoltu i 2 × 45 cm na kokardę. Skos 45° wygląda najlepiej.");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Ribbon, front.Id, "-1", "CN.y - 1", "-6", "CN.y + 18", size: 2.5, color: "#E9C9C3", finish: "fabric", name: "Kokarda");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Button, back.Id, "0.5", "4", size: 1, color: "#F7F1EA", finish: "pearl", name: "Guzik z pętelką");
@@ -177,7 +178,7 @@ public static partial class Samples
         Step(p, "Ramiona szwem francuskim", """
             1. Złóż przód z tyłem **lewymi stronami**, zszyj ramiona 5 mm od brzegu.
             2. Przytnij do 3 mm, wywróć, zaprasuj na szwie.
-            3. Zszyj drugi raz 6 mm – surowe brzegi zamknięte w środku.
+            3. Zszyj drugi raz, 6 mm od brzegu – surowe brzegi zostaną zamknięte w środku.
             """, [front, back], [s1])
             .Seam(p, s1, "Ramiona – najpierw lewymi stronami")
             .Section(SectionTypes.FrenchSeam, "Szew francuski");
@@ -200,7 +201,7 @@ public static partial class Samples
         Step(p, "Boki i wąskie podwinięcia", """
             1. Zszyj boki i rękawy jednym **szwem francuskim**.
             2. Dół i rękawy: przeszyj 6 mm od brzegu, zaprasuj na tym szwie do lewej strony, przytnij blisko szwu,
-               podwiń drugi raz i przestebnuj – podwinięcie 2 × 4 mm (*baby hem*).
+               podwiń drugi raz i przestebnuj – podwinięcie 2 × 4 mm.
             3. Zaprasuj gotową bluzkę przez organzę.
             """, [front, back, sleeve], [s3])
             .Seams(p, "Boki – szew francuski", s3)
@@ -226,7 +227,7 @@ public static partial class Samples
             """);
         Mat(p, "linen", "Len musztardowy", FabricTypes.Linen, "#C99A2E", 200, folded: true);
         p.ThreadColor = "#C99A2E";
-        Sizes(p, "36", "38", "40", "42");
+        Sizes(p, "34", "36", "38", "40", "42", "44", "46", "48", "50", "52");
         Vars(p,
             ("q", "chest/4 + 2", "Ćwiartka obwodu w biuście z luzem"),
             ("hipQ", "hip/4 + 1.5", "Ćwiartka obwodu w biodrach z luzem"),
@@ -303,6 +304,7 @@ public static partial class Samples
             """, [front, back], [s2])
             .Seams(p, "Boki razem z odszyciami", s2)
             .Section(SectionTypes.SingleFoldHem, "Dół podłożony ściegiem krytym");
+        Interfacing(p, FuseCopy(p, "facingFuse", facing, "Flizelina odszycia przodu"), FuseCopy(p, "backFacingFuse", backFacing, "Flizelina odszycia tyłu"));
         return p;
     }
 

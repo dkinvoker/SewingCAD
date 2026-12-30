@@ -42,26 +42,35 @@ public static partial class BookletExporter
         w.Page.Text(M, H - M - 40, 11, sub, "#6B7280");
         w.Y = H - M - 60;
         if (!string.IsNullOrEmpty(project.Summary)) w.Paragraph(Times(project.Summary), 11, "#374151");
+        var bom = BillOfMaterials.Compute(ev);
+        // only the measurements the pattern is made from
+        var used = PatternCheck.UsedMeasurements(project).ToHashSet();
+        var measurements = project.Measurements.Where(m => used.Count == 0 || used.Contains(m.Name)).Select(m =>
+            $"{(string.IsNullOrEmpty(m.Description) ? m.Name : m.Description)}: {Number(ev.Values.GetValueOrDefault(m.Name, m.Value), pl)} cm").ToList();
+        var fit = FitReport.Measure(ev, options.ProfileName ?? "", options.Language);
         if (options.Illustrations)
         {
-            var imgW = (W - 2 * M - 12) / 2;
-            var imgH = imgW * 1.25;
+            // the pictures give way, within reason, to what has to be read with them
+            var lists = 34 + 16 * (bom.Fabrics.Count + bom.Notions.Count + 1) + 34 + 13 * ((measurements.Count + 1) / 2) + (fit.Rows.Count > 0 ? 62 + 14 * fit.Rows.Count : 0);
+            const double ratio = 1.25;
+            var full = (W - 2 * M - 12) / 2;
+            var imgW = Math.Clamp((w.Y - 26 - M - lists) / ratio, full * 0.62, full);
+            var imgH = imgW * ratio;
             var top = w.Y - 8;
             var front = GarmentRenderer.Render(project, new GarmentRenderOptions { Width = 520, Height = 650, Angle = 20, Cancel = options.Cancel });
             var back = GarmentRenderer.Render(project, new GarmentRenderOptions { Width = 520, Height = 650, Angle = 200, Cancel = options.Cancel });
-            w.Page.Image(PdfImage.FromRaster(front), M, top - imgH, imgW, imgH);
-            w.Page.Image(PdfImage.FromRaster(back), M + imgW + 12, top - imgH, imgW, imgH);
+            var x = (W - 2 * imgW - 12) / 2;
+            w.Page.Image(PdfImage.FromRaster(front), x, top - imgH, imgW, imgH);
+            w.Page.Image(PdfImage.FromRaster(back), x + imgW + 12, top - imgH, imgW, imgH);
             w.Y = top - imgH - 18;
         }
 
         // shopping list
-        var bom = BillOfMaterials.Compute(ev);
         w.Heading(T("What you need", "Potrzebne materiały"), 14);
         foreach (var (m, area, length) in bom.Fabrics)
         {
-            var gsm = m.Gsm is { } g ? $", {g:0} g/m²" : "";
             var shrink = m.Shrinkage > 0 ? T($", incl. {Number(m.Shrinkage, pl, "0.#")}% for shrinkage", $", w tym {Number(m.Shrinkage, pl, "0.#")}% na skurcz") : "";
-            w.Swatch(m.Color, $"{m.Name} ({Word(m.Fabric, pl)}{gsm}) — {Number(length / 100, pl, "0.0#")} m × {m.Width:0} cm  ({Number(area, pl, "0.00")} m²{shrink})");
+            w.Swatch(m.Color, $"{FabricText(m, pl)} — {Number(length / 100, pl, "0.0#")} m × {m.Width:0} cm  ({Number(area, pl, "0.00")} m²{shrink})");
         }
         foreach (var n in bom.Notions)
             w.Swatch(n.Color, NotionText(n.Type, n.Name, n.Finish, n.Size, n.Quantity, pl));
@@ -70,12 +79,7 @@ public static partial class BookletExporter
 
         // measurements
         w.Heading(T("Measurements", "Wymiary"), 14);
-        // only the measurements the pattern is made from
-        var used = PatternCheck.UsedMeasurements(project).ToHashSet();
-        var measurements = project.Measurements.Where(m => used.Count == 0 || used.Contains(m.Name)).Select(m =>
-            $"{(string.IsNullOrEmpty(m.Description) ? m.Name : m.Description)}: {Number(ev.Values.GetValueOrDefault(m.Name, m.Value), pl)} cm").ToList();
         w.Columns(measurements, 2);
-        var fit = FitReport.Measure(ev, options.ProfileName ?? "", options.Language);
         if (fit.Rows.Count > 0)
         {
             w.Ensure(60 + 13 * fit.Rows.Count);
@@ -84,17 +88,19 @@ public static partial class BookletExporter
         }
 
         // ---------------------------------------------------------------- before you start
-        w.NewPage();
+        w.Section(0.5);
         w.BeforeYouStart(ev, pl);
         var terms = HelpSheets.Glossary(project, options.Language);
         if (terms.Count > 0) w.Glossary(terms, pl);
 
         // ---------------------------------------------------------------- cutting plan
         var layouts = CuttingLayout.Compute(ev);
+        var planPage = 0;
         if (layouts.Count > 0)
         {
             w.Section(0.5);
             w.Heading(T("Cutting plan", "Plan krojenia"), 16);
+            planPage = doc.Pages.Count;
             w.Paragraph(T("Suggested placement of all pieces on the fabric, grain parallel to the selvedge. Where the fabric is drawn in one layer (right side up), pieces cut on the fold are shown opened up.",
                 "Proponowane ułożenie wszystkich elementów na tkaninie, nitka prosta równolegle do brzegu. Przy pojedynczej warstwie (prawą stroną do góry) elementy krojone na złożeniu pokazano rozłożone."), Body, "#4B5563");
             foreach (var layout in layouts) w.Layout(layout, pl);
@@ -110,52 +116,53 @@ public static partial class BookletExporter
         // ---------------------------------------------------------------- steps
         if (project.Instructions.Count > 0)
         {
-            // a new page before a step that does not fit; the part's heading goes with the first step
-            void Room(int step, double height)
-            {
-                if (step == 0)
-                {
-                    if (w.Y - height - 50 < M) w.NewPage();
-                    else w.Y -= 18;
-                    w.Heading(T("Sewing instructions", "Instrukcja szycia"), 18);
-                }
-                else if (w.Y - height < M && w.Y < H - M - 60) w.NewPage();
-            }
+            // the space left on the page when a step is started: the part's heading goes with the first step
+            const double heading = 50;
             for (var i = 0; i < project.Instructions.Count; i++)
             {
                 var step = project.Instructions[i];
                 var lines = MarkdownLines(step.Body);
-                var figures = step.Figures.Select((f, k) => FigureBlock(ev, f, $"{T("Fig.", "Rys.")} {i + 1}.{k + 1}", options.Language)).OfType<FigBlock>().ToList();
-                var use3D = figures.Count == 0 && options.Illustrations;
-                if (use3D)
+                // the cutting plan has its own page: the step names the page instead of drawing the plan again
+                var shown = step.Figures.Where(f => f.Kind != FigureKinds.Cutting || layouts.Count == 0).ToList();
+                if (shown.Count < step.Figures.Count)
+                    lines.Add(new Line(T($"Layout of the pieces on the fabric: cutting plan, page {planPage}.", $"Układ elementów na tkaninie: plan krojenia, strona {planPage}."), Body, "#4B5563", 10, 6, "|"));
+                if (step.Figures.Count == 0 && PartsOf(project, step) is { } parts) shown.Add(parts);
+                List<FigBlock> Figures(double height) => shown.Select((f, k) => FigureBlock(ev, f, $"{T("Fig.", "Rys.")} {i + 1}.{k + 1}", options.Language, height, step.Figures.Count == 0)).OfType<FigBlock>().ToList();
+                var figures = Figures(8.5);
+                var textX = M;
+                PdfImage? view = null;
+                double imgW = 170, imgH = 170 * 1.25;
+                if (step.Figures.Count == 0 && figures.Count == 0 && options.Illustrations)
                 {
                     // no drawings: fall back to the 3D view of the step next to the text
-                    var imgW = 170.0;
-                    var imgH = imgW * 1.25;
-                    var textX = M + imgW + 16;
-                    var textH = Writer.MeasureLines(lines, W - M - textX) + 26;
-                    var blockH = Math.Max(imgH, textH) + 18;
-                    Room(i, blockH);
-                    var top = w.Y;
-                    w.StepTitle(i + 1, step.Title, top);
-                    top -= 30;
-                    var img = GarmentRenderer.Render(project, new GarmentRenderOptions { Width = 340, Height = 425, Angle = 20, Step = i, Cancel = options.Cancel });
-                    w.Page.Image(PdfImage.FromRaster(img), M, top - imgH, imgW, imgH);
-                    w.Page.StrokeColor("#E5E7EB").LineWidth(0.6).Rect(M, top - imgH, imgW, imgH).Stroke();
-                    w.Y = top;
-                    w.DrawLines(lines, textX, W - M - textX);
-                    w.Y = Math.Min(w.Y, top - imgH) - 18;
-                    continue;
+                    textX = M + imgW + 16;
+                    view = PdfImage.FromRaster(GarmentRenderer.Render(project, new GarmentRenderOptions { Width = 340, Height = 425, Angle = 20, Step = i, Cancel = options.Cancel }));
                 }
-                // heading + text, then the illustrations in rows (small ones side by side)
-                var firstH = figures.Count > 0 ? Math.Min(figures[0].Height + 30, 260) : 0;
-                var textHeight = Writer.MeasureLines(lines, W - 2 * M) + 34;
-                Room(i, Math.Min(textHeight + firstH, H - 2 * M - 90));
+                var textHeight = Math.Max(Writer.MeasureLines(lines, W - M - textX), view == null ? 0 : imgH) + 36;
+                var rows = Writer.Rows(figures);
+                var left = w.Y - M - (i == 0 ? heading : 0);
+                var here = Writer.StartsHere(left, textHeight, rows);
+                // smaller drawings, with texts of the usual size, rather than an empty half of the page
+                if (!here && left > 200 && new[] { 7.0, 6, 5 }.Select(h => Writer.Rows(Figures(h))).FirstOrDefault(r => r.Count > 0 && Writer.FitsWhole(left, textHeight, r)) is { } compact)
+                {
+                    rows = compact;
+                    here = true;
+                }
+                if (!here) w.NewPage();
+                else if (i == 0) w.Y -= 18;
+                if (i == 0) w.Heading(T("Sewing instructions", "Instrukcja szycia"), 18);
                 w.StepTitle(i + 1, step.Title, w.Y);
                 w.Y -= 30;
-                w.DrawLines(lines, M, W - 2 * M);
+                var top = w.Y;
+                if (view != null)
+                {
+                    w.Page.Image(view, M, top - imgH, imgW, imgH);
+                    w.Page.StrokeColor("#E5E7EB").LineWidth(0.6).Rect(M, top - imgH, imgW, imgH).Stroke();
+                }
+                w.DrawLines(lines, textX, W - M - textX);
+                if (view != null) w.Y = Math.Min(w.Y, top - imgH);
                 w.Y -= 6;
-                w.Figures(figures);
+                w.Figures(rows);
                 w.Y -= 14;
             }
         }
@@ -168,10 +175,21 @@ public static partial class BookletExporter
 
     private const double PtPerCm = 72 / 2.54;
 
-    private static FigBlock? FigureBlock(EvaluatedProject ev, StepFigure f, string label, string language)
+    /// <summary>
+    /// The picture of a step without figures that sews no seam but works on some of the pieces (sewing on notions, a loose
+    /// patch): these pieces laid flat. On the mannequin they would be a garment with holes, or no garment at all.
+    /// </summary>
+    private static StepFigure? PartsOf(Project project, InstructionStep step)
+    {
+        var pieces = step.Pieces.Where(id => project.FindPiece(id) != null).Distinct().ToList();
+        if (pieces.Count == 0 || step.Seams.Count > 0 || step.Poses.Count > 0 || pieces.Count == project.Pieces.Count) return null;
+        return new StepFigure { Kind = FigureKinds.Diagram, Caption = string.Join(", ", pieces.Select(id => project.FindPiece(id)!.Name)), Pieces = [.. pieces.Select(id => new FigurePiece { PieceId = id })] };
+    }
+
+    private static FigBlock? FigureBlock(EvaluatedProject ev, StepFigure f, string label, string language, double heightCm, bool notions = false)
     {
         var maxW = W - 2 * M;
-        const double maxH = 330;
+        const double maxH = 250;
         if (f.Kind == FigureKinds.Image)
         {
             var img = ev.Source.FindImage(f.ImageId);
@@ -186,7 +204,7 @@ public static partial class BookletExporter
             }
             return new FigBlock(null, pdf, iw, ih, label, Times(f.Caption));
         }
-        var style = new FigureStyle { Language = language, PaperWidthCm = f.Kind == FigureKinds.Section ? 8 : 14, MaxPaperHeightCm = 11 };
+        var style = new FigureStyle { Language = language, PaperWidthCm = f.Kind == FigureKinds.Section ? 8 : Math.Min(14, heightCm * 1.7), MaxPaperHeightCm = heightCm, Notions = notions };
         var d = FigureRenderer.Render(ev, f, style);
         if (d.Bounds.Width <= 0 || d.Bounds.Height <= 0) return null;
         var w = d.Bounds.Width * d.PaperScale * PtPerCm;
@@ -268,18 +286,47 @@ public static partial class BookletExporter
         if (name.Length > 1 && !char.IsUpper(name[1])) name = char.ToLowerInvariant(name[0]) + name[1..];
         if (name.Length == 0) name = word;
         else if (!Says(type, word[..Math.Min(4, word.Length)]) && !(NameStems.TryGetValue(type, out var stems) && Says(stems))) parts.Add(word);
-        var textile = type is AccessoryTypes.Ribbon or AccessoryTypes.Fringe or AccessoryTypes.Lace or AccessoryTypes.Drawstring or AccessoryTypes.Label;
+        var textile = type is AccessoryTypes.Ribbon or AccessoryTypes.Fringe or AccessoryTypes.Lace or AccessoryTypes.Drawstring or AccessoryTypes.Label or AccessoryTypes.Elastic;
         if (!(textile && finish == "fabric") && !Says(finish) && !(NameStems.TryGetValue(finish, out var made) && Says(made))) parts.Add(Word(finish, pl));
-        parts.Add(type == AccessoryTypes.Zipper && size >= BillOfMaterials.ShopZipLength(0) ? pl ? $"długość {Number(size, pl)} cm" : $"{Number(size, pl)} cm long" : $"{Number(size, pl)} cm");
+        parts.Add(type == AccessoryTypes.Elastic || type == AccessoryTypes.Zipper && size >= BillOfMaterials.ShopZipLength(0) ? pl ? $"długość {Number(size, pl)} cm" : $"{Number(size, pl)} cm long" : $"{Number(size, pl)} cm");
         // a plural does not go with "7 ×" in Polish
         var plural = pl && quantity > 1 && PolishPlurals.Contains(name.Split(' ')[0]);
         return (plural ? $"{name} ({quantity} szt.), " : $"{quantity} × {name}, ") + string.Join(", ", parts);
     }
 
+    /// <summary>
+    /// "Oxford błękitny (130 g/m²)", "Podszewka (bawełna, 120 g/m²)": the type of a fabric is added only when its name does not
+    /// say it. Interfacing says what it is, whatever fabric it is stored as.
+    /// </summary>
+    internal static string FabricText(Material m, bool pl)
+    {
+        var name = m.Name.ToLowerInvariant();
+        var type = Word(m.Fabric, pl);
+        bool Says(string stem) => WordStarts().Matches(name).Any(w => w.Value.StartsWith(stem, StringComparison.Ordinal));
+        var said = Says(m.Fabric) || Says(type[..Math.Min(4, type.Length)]) || FabricStems.TryGetValue(m.Fabric, out var stems) && stems.Any(Says)
+            || Says("flizelin") || Says("fizelin") || Says("interfac");
+        var notes = new List<string>();
+        if (!said) notes.Add(type);
+        if (m.Gsm is { } gsm) notes.Add($"{gsm:0} g/m²");
+        return m.Name + (notes.Count > 0 ? $" ({string.Join(", ", notes)})" : "");
+    }
+
+    [GeneratedRegex(@"[\p{L}]+")]
+    private static partial Regex WordStarts();
+
+    /// <summary>Other beginnings of words that name a fabric type, in either language.</summary>
+    private static readonly Dictionary<string, string[]> FabricStems = new(StringComparer.Ordinal)
+    {
+        ["cotton"] = ["bawełn", "popelin", "batyst", "poplin"], ["linen"] = ["len", "lnian", "lnu"], ["wool"] = ["wełn", "woollen"], ["silk"] = ["jedwab"],
+        ["jersey"] = ["dżers", "jersey"], ["fleece"] = ["polar", "dres", "sweatshirt"], ["leather"] = ["skór"], ["corduroy"] = ["sztruks"],
+        ["canvas"] = ["płótn"], ["flannel"] = ["flanel"], ["satin"] = ["satyn", "atłas"], ["knit"] = ["dzianin", "ściągacz", "rib"], ["denim"] = ["dżins", "jeans"],
+        ["interfacing"] = ["wkład"],
+    };
+
     /// <summary>Beginnings of Polish words that name a type or a finish.</summary>
     private static readonly Dictionary<string, string[]> NameStems = new(StringComparer.Ordinal)
     {
-        ["zipper"] = ["zam"], ["ribbon"] = ["taśm", "wstążk", "paska", "pasek", "kokard", "gum", "elastic"], ["snap"] = ["nap", "zatrzask"], ["clip"] = ["zapin", "zapięc"],
+        ["zipper"] = ["zam"], ["elastic"] = ["gum", "elastic"], ["ribbon"] = ["taśm", "wstążk", "paska", "pasek", "kokard", "gum", "elastic"], ["snap"] = ["nap", "zatrzask"], ["clip"] = ["zapin", "zapięc"],
         ["rivet"] = ["nit", "przelot", "oczk"], ["buckle"] = ["klamr", "sprzącz"], ["patch"] = ["naszyw", "łat"], ["label"] = ["metk", "wszyw"],
         ["metal"] = ["metal"], ["wood"] = ["drew"], ["horn"] = ["róg", "rog"], ["pearl"] = ["perł"], ["leather"] = ["skór"], ["plastic"] = ["plast"],
         ["fabric"] = ["materiał", "tkanin"],
@@ -294,7 +341,7 @@ public static partial class BookletExporter
     {
         ["cotton"] = "bawełna", ["linen"] = "len", ["wool"] = "wełna", ["silk"] = "jedwab", ["jersey"] = "dżersej",
         ["fleece"] = "polar", ["leather"] = "skóra", ["corduroy"] = "sztruks", ["canvas"] = "płótno żaglowe",
-        ["flannel"] = "flanela", ["satin"] = "satyna", ["knit"] = "dzianina",
+        ["flannel"] = "flanela", ["satin"] = "satyna", ["knit"] = "dzianina", ["interfacing"] = "flizelina", ["elastic"] = "guma",
         ["button"] = "guzik", ["zipper"] = "zamek błyskawiczny", ["ribbon"] = "taśma", ["patch"] = "naszywka",
         ["snap"] = "napa", ["clip"] = "zapięcie", ["fringe"] = "frędzle", ["rivet"] = "nit", ["buckle"] = "sprzączka",
         ["drawstring"] = "sznurek", ["lace"] = "koronka", ["label"] = "metka",
@@ -732,46 +779,104 @@ public static partial class BookletExporter
             Page.Text(M + 28, top - 16.5, 14, title, "#1F2430");
         }
 
-        /// <summary>Places figures in rows; captions under each.</summary>
-        public void Figures(IReadOnlyList<FigBlock> figures)
+        /// <summary>Figures side by side, with captions under each; <paramref name="Fit"/> is the scale at which they fit the width.</summary>
+        public sealed record FigRow(List<FigBlock> Figures, double Fit)
+        {
+            /// <summary>Drawn smaller than this a figure cannot be read.</summary>
+            public const double Smallest = 0.7;
+
+            /// <summary>Room across for a figure and its caption.</summary>
+            public static double Cell(FigBlock f, double scale) => Math.Max(f.Width * scale, 135);
+
+            public double Drawing(double scale) => Figures.Max(f => f.Height) * Fit * scale;
+            public List<string> Caption(FigBlock f, double scale) =>
+                Wrap(f.Label + (string.IsNullOrWhiteSpace(f.Caption) ? "" : "  " + f.Caption), 8.5, Cell(f, Fit * scale));
+            public double Height(double scale) => Drawing(scale) + Figures.Max(f => Caption(f, scale).Count) * 11 + 14;
+        }
+
+        /// <summary>As many figures in a row as fit when they are drawn a little smaller.</summary>
+        public static List<FigRow> Rows(IReadOnlyList<FigBlock> figures)
+        {
+            const double maxW = W - 2 * M;
+            var rows = new List<FigRow>();
+            for (var i = 0; i < figures.Count;)
+            {
+                static double FitOf(IReadOnlyCollection<FigBlock> r)
+                {
+                    for (var k = 1.0; k > 0.79; k -= 0.01)
+                        if (r.Sum(f => FigRow.Cell(f, k)) + 16 * (r.Count - 1) <= maxW) return k;
+                    return r.Count == 1 ? 1 : 0;
+                }
+                var row = new List<FigBlock> { figures[i] };
+                while (i + row.Count < figures.Count && FitOf([.. row, figures[i + row.Count]]) >= 0.8) row.Add(figures[i + row.Count]);
+                rows.Add(new FigRow(row, FitOf(row)));
+                i += row.Count;
+            }
+            return rows;
+        }
+
+        /// <summary>The largest scale at which the rows fit in the height, null when even the smallest is too large.</summary>
+        private static double? ScaleFor(IReadOnlyList<FigRow> rows, double height)
+        {
+            for (var s = 1.0; s * rows.Min(r => r.Fit) > FigRow.Smallest; s -= 0.02)
+                if (rows.Sum(r => r.Height(s)) <= height) return s;
+            return null;
+        }
+
+        /// <summary>
+        /// Whether a step begins on what is left of the page: its text and first row of figures must fit, and a step that a new
+        /// page would hold in one piece is only split when a large part of this page would stay empty.
+        /// </summary>
+        public static bool StartsHere(double left, double text, IReadOnlyList<FigRow> rows)
+        {
+            const double page = H - 2 * M;
+            if (rows.Count == 0) return left >= Math.Min(text, page * 0.35);
+            if (ScaleFor(rows, left - text) != null) return true;
+            if (ScaleFor([rows[0]], left - text) == null) return left >= page - 1;
+            return left > page * 0.45 || ScaleFor(rows, page - text) == null;
+        }
+
+        public static bool FitsWhole(double left, double text, IReadOnlyList<FigRow> rows) => ScaleFor(rows, left - text) >= 0.8;
+
+        /// <summary>Places the rows; drawn smaller when they then fit on the page.</summary>
+        public void Figures(IReadOnlyList<FigRow> rows)
         {
             var maxW = W - 2 * M;
-            var i = 0;
-            while (i < figures.Count)
+            for (var i = 0; i < rows.Count; i++)
             {
-                // take as many as fit in the row
-                var row = new List<FigBlock> { figures[i] };
-                var width = figures[i].Width;
-                while (i + row.Count < figures.Count && width + 16 + figures[i + row.Count].Width <= maxW)
+                var row = rows[i];
+                // all that are left, or as many as possible of them
+                var scale = Enumerable.Range(1, rows.Count - i).Reverse().Select(n => ScaleFor([.. rows.Skip(i).Take(n)], Y - M)).FirstOrDefault(s => s != null) ?? 0;
+                if (scale == 0)
                 {
-                    width += 16 + figures[i + row.Count].Width;
-                    row.Add(figures[i + row.Count]);
+                    if (Y < H - M - 1) NewPage();
+                    scale = Enumerable.Range(1, rows.Count - i).Reverse().Select(n => ScaleFor([.. rows.Skip(i).Take(n)], Y - M)).FirstOrDefault(s => s != null) ?? 1;
                 }
-                var captionLines = row.Select(f => Wrap(f.Label + (string.IsNullOrWhiteSpace(f.Caption) ? "" : "  " + f.Caption), 8.5, Math.Max(f.Width, 140))).ToList();
-                var rowH = row.Max(f => f.Height) + captionLines.Max(c => c.Count) * 11 + 12;
-                Ensure(rowH);
-                var x = M + (maxW - width) / 2;
+                var k = row.Fit * scale;
+                var height = row.Drawing(scale);
+                var x = M + (maxW - row.Figures.Sum(f => FigRow.Cell(f, k)) - 16 * (row.Figures.Count - 1)) / 2;
                 var top = Y - 4;
-                for (var k = 0; k < row.Count; k++)
+                foreach (var f in row.Figures)
                 {
-                    var f = row[k];
-                    var ftop = top - (row.Max(r => r.Height) - f.Height) / 2;
-                    if (f.Drawing != null) DrawFigure(Page, f.Drawing, x, ftop, f.Width, f.Height);
+                    var (fw, fh) = (f.Width * k, f.Height * k);
+                    var cell = FigRow.Cell(f, k);
+                    var fx = x + (cell - fw) / 2;
+                    var ftop = top - (height - fh) / 2;
+                    if (f.Drawing != null) DrawFigure(Page, f.Drawing, fx, ftop, fw, fh);
                     else if (f.Image != null)
                     {
-                        Page.Image(f.Image, x, ftop - f.Height, f.Width, f.Height);
-                        Page.StrokeColor("#E5E7EB").LineWidth(0.5).Rect(x, ftop - f.Height, f.Width, f.Height).Stroke();
+                        Page.Image(f.Image, fx, ftop - fh, fw, fh);
+                        Page.StrokeColor("#E5E7EB").LineWidth(0.5).Rect(fx, ftop - fh, fw, fh).Stroke();
                     }
-                    var cy = top - row.Max(r => r.Height) - 12;
-                    foreach (var line in captionLines[k])
+                    var cy = top - height - 12;
+                    foreach (var line in row.Caption(f, scale))
                     {
-                        Page.Text(x + f.Width / 2, cy, 8.5, line, "#4B5563", TextAnchor.Middle);
+                        Page.Text(x + cell / 2, cy, 8.5, line, "#4B5563", TextAnchor.Middle);
                         cy -= 11;
                     }
-                    x += f.Width + 16;
+                    x += cell + 16;
                 }
-                Y -= rowH;
-                i += row.Count;
+                Y -= row.Height(scale);
             }
         }
 

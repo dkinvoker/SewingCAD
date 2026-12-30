@@ -85,7 +85,12 @@ public static partial class ProjectEditor
             }
             else
             {
-                if (segment.IsFold) OpenFold(p, piece);
+                if (segment.IsFold)
+                {
+                    var cut = InstructionDraft.CuttingLines(p, piece);
+                    OpenFold(p, piece);
+                    InstructionDraft.ReplaceCutting(p, cut, InstructionDraft.CuttingLines(p, piece));
+                }
                 end = DivideFrom(p, piece, segment, length, atEnd, out var upper);
                 upper.Label = CoreText.T("zip");
                 if (!p.Seams.Any(s => s.AllEdges().Contains((piece.Id, piece.Outline.IndexOf(segment)))))

@@ -28,6 +28,8 @@ public static class FabricLibrary
         [FabricTypes.Oxford] = (3, 0.85f, 0.2f, 0.04f, 0.9f, 0.6f),
         [FabricTypes.Flannel] = (6, 1.0f, 0.6f, 0.03f, 0.8f, 0.6f),
         [FabricTypes.Knit] = (5, 0.95f, 0.5f, 0.03f, 1.2f, 1.0f),
+        // a flat, matt non-woven; it is inside the garment and only shows when a material is given this type
+        [FabricTypes.Interfacing] = (3, 0.95f, 0.15f, 0.03f, 0.5f, 0.5f),
     };
 
     public const float WeaveScale = 2.5f;

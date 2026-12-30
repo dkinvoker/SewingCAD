@@ -1,0 +1,44 @@
+=== Klejowa
+--- Fusible
+=== Taśma z flizeliny na ramiona
+--- Interfacing tape for the shoulders
+=== Flizelina listwy
+--- Placket interfacing
+=== Flizelina pod rozcięcie
+--- Interfacing for the slit
+=== Flizelina pod przelotki
+--- Interfacing for the eyelets
+=== Flizelina pod kieszonkę
+--- Interfacing for the welt pocket
+=== Flizelina odszycia przodu
+--- Front facing interfacing
+=== Flizelina odszycia tyłu
+--- Back facing interfacing
+=== Flizelina przodu
+--- Front interfacing
+=== Flizelina paska
+--- Waistband interfacing
+=== Flizelina stójki
+--- Collar stand interfacing
+=== Flizelina wypustek
+--- Welt interfacing
+=== Flizelina obłożenia rozporka
+--- Fly facing interfacing
+=== Flizelina pod dziurki
+--- Interfacing for the buttonholes
+=== Flizelina pod haft
+--- Interfacing behind the embroidery
+=== Flizelina – bez naddatków
+--- Interfacing – no seam allowances
+=== Guma 3 cm
+--- 3 cm elastic
+=== Guma 2,5 cm
+--- 2.5 cm elastic
+=== Guma 3 cm do pasa
+--- 3 cm waistband elastic
+=== Guma przezroczysta 6 mm – talia
+--- 6 mm clear elastic – waist
+=== Guma przezroczysta 6 mm – ramiona
+--- 6 mm clear elastic – shoulders
+=== Gumka 1 cm do maski
+--- 1 cm elastic for the mask

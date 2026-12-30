@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 4,
   "summary": "Klasyczne chinosy z diagonalu bawe\u0142nianego z kieszeniami sko\u015Bnymi, rozporkiem na zamek i paskiem.",
-  "description": "# Spodnie chinosy\n\nSpodnie o prostym, lekko zw\u0119\u017Canym kroju z **bawe\u0142nianego diagonalu**. Kieszenie sko\u015Bne z przodu,\nkieszenie wpuszczane z ty\u0142u, rozporek na zamek i pasek ze szlufkami.\n\n## Materia\u0142y\n- diagonal (twill) 240 g/m\u00B2,\n- podszewka kieszeniowa, zamek spodniowy 18 cm, 3 guziki 15 mm (pasek i kieszenie tylne),\n- flizelina do paska.\n\n## Parametry\nD\u0142ugo\u015B\u0107 nogawki to \u0060d\u0142ugo\u015B\u0107Nogi \u002B g\u0142\u0119boko\u015B\u0107Siedzenia\u0060. Szeroko\u015B\u0107 w kolanie (\u0060po\u0142Kolana\u0060) i u do\u0142u (\u0060po\u0142Do\u0142u\u0060) ro\u015Bnie razem z obwodem uda;\nobie liczby to po\u0142owa szeroko\u015Bci przodu, a ty\u0142 jest o 1,5 cm szerszy. Dla kroju *slim* dopisz w obu wzorach \u0060- 1\u0060.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Diagonal be\u017Cowy (150 cm) | 1,8 m | 1,8 m | 2,2 m | 2,4 m |\n| Podszewka kieszeni (150 cm) | 0,4 m | 0,4 m | 0,4 m | 0,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Spodnie chinosy\n\nSpodnie o prostym, lekko zw\u0119\u017Canym kroju z **bawe\u0142nianego diagonalu**. Kieszenie sko\u015Bne z przodu,\nkieszenie wpuszczane z ty\u0142u, rozporek na zamek i pasek ze szlufkami.\n\n## Materia\u0142y\n- diagonal (twill) 240 g/m\u00B2,\n- podszewka kieszeniowa, zamek spodniowy 18 cm, 3 guziki 15 mm (pasek i kieszenie tylne),\n- flizelina do paska.\n\n## Parametry\nD\u0142ugo\u015B\u0107 nogawki to \u0060d\u0142ugo\u015B\u0107Nogi \u002B g\u0142\u0119boko\u015B\u0107Siedzenia\u0060. Szeroko\u015B\u0107 w kolanie (\u0060po\u0142Kolana\u0060) i u do\u0142u (\u0060po\u0142Do\u0142u\u0060) ro\u015Bnie razem z obwodem uda;\nobie liczby to po\u0142owa szeroko\u015Bci przodu, a ty\u0142 jest o 1,5 cm szerszy. Dla kroju *slim* dopisz w obu wzorach \u0060- 1\u0060.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Diagonal be\u017Cowy (150 cm) | 1,8 m | 1,8 m | 2,2 m | 2,4 m |\n| Podszewka kieszeni (150 cm) | 0,4 m | 0,4 m | 0,4 m | 0,4 m |\n| Flizelina (150 cm) | 0,3 m | 0,3 m | 0,3 m | 0,3 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -373,7 +373,7 @@
           "from": "HI",
           "to": "KI",
           "isFold": false,
-          "label": "szew wewn."
+          "label": "szew wewn\u0119trzny"
         },
         {
           "kind": "Cubic",
@@ -382,7 +382,7 @@
           "control1": "ki",
           "control2": "kc",
           "isFold": false,
-          "label": "szew wewn."
+          "label": "szew wewn\u0119trzny"
         },
         {
           "kind": "Quadratic",
@@ -615,7 +615,7 @@
           "from": "HI",
           "to": "KI",
           "isFold": false,
-          "label": "szew wewn."
+          "label": "szew wewn\u0119trzny"
         },
         {
           "kind": "Cubic",
@@ -624,7 +624,7 @@
           "control1": "ki",
           "control2": "kc",
           "isFold": false,
-          "label": "szew wewn."
+          "label": "szew wewn\u0119trzny"
         },
         {
           "kind": "Quadratic",
@@ -1478,6 +1478,295 @@
         "hidden": false,
         "folded": false
       }
+    },
+    {
+      "id": "bandFuse",
+      "name": "Flizelina paska",
+      "materialId": "fuse",
+      "cutCount": 1,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "0",
+      "notes": "",
+      "layoutX": 73.2,
+      "layoutY": 167.6,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "waistband.B.x",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "B.x",
+          "y": "8",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "B.x/2",
+          "y": "C.y*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "B.x/2",
+          "y": "C.y*0.8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "weltFuse",
+      "name": "Flizelina wypustek",
+      "materialId": "fuse",
+      "cutCount": 4,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "0",
+      "notes": "",
+      "layoutX": 0,
+      "layoutY": 226.6,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "16",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "B.x",
+          "y": "5",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "B.x/2",
+          "y": "C.y*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "B.x/2",
+          "y": "C.y*0.8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "flyFuse",
+      "name": "Flizelina ob\u0142o\u017Cenia rozporka",
+      "materialId": "fuse",
+      "cutCount": 1,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "0",
+      "notes": "",
+      "layoutX": 24,
+      "layoutY": 226.6,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "4.5",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "4.5",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia - 13",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia - 7",
+          "isConstruction": false
+        },
+        {
+          "name": "c",
+          "x": "4.5",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia - 8",
+          "isConstruction": true
+        },
+        {
+          "name": "G1",
+          "x": "2.2",
+          "y": "2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "2.2",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia - 12",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Quadratic",
+          "from": "C",
+          "to": "D",
+          "control1": "c",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
     }
   ],
   "materials": [
@@ -1503,6 +1792,17 @@
       "width": 150,
       "cutFolded": false,
       "notes": ""
+    },
+    {
+      "id": "fuse",
+      "name": "Flizelina",
+      "fabric": "interfacing",
+      "color": "#FFFFFF",
+      "pattern": "none",
+      "gsm": 40,
+      "width": 150,
+      "cutFolded": false,
+      "notes": "Klejowa"
     }
   ],
   "accessories": [
@@ -1672,7 +1972,10 @@
         "flyFacing",
         "flyShield",
         "welt",
-        "pocketFacing"
+        "pocketFacing",
+        "bandFuse",
+        "weltFuse",
+        "flyFuse"
       ],
       "seams": [],
       "poses": {},
@@ -1694,6 +1997,15 @@
           "marks": [],
           "pins": false,
           "materialId": "pocketing"
+        },
+        {
+          "kind": "cutting",
+          "caption": "Flizelina \u2013 bez naddatk\u00F3w",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "materialId": "fuse"
         }
       ]
     },
@@ -2203,7 +2515,7 @@
     },
     {
       "title": "Pasek, szlufki i pod\u0142o\u017Cenie",
-      "body": "1. Ze szlufkowego pasa zr\u00F3b rurk\u0119 1 cm, przestebnuj obie kraw\u0119dzie, potnij na 6 szlufek po 8 cm.\n2. Fastryguj szlufki do g\u00F3ry spodni: przy szwach bocznych, po 2 z przodu i 2 z ty\u0142u.\n3. Pasek z flizelin\u0105 przyszyj praw\u0105 stron\u0105 do lewej strony spodni (szlufki w szwie), z\u0142\u00F3\u017C na p\u00F3\u0142,\n   zakryj szew od prawej strony i przestebnuj 2 mm.\n4. Szlufki odegnij do g\u00F3ry, podwi\u0144 ko\u0144ce i przyszyj ryglem do paska.\n5. Wykonaj dziurk\u0119 na pasku, przyszyj guzik. Pod\u0142\u00F3\u017C nogawki 1 \u002B 3 cm \u015Bciegiem krytym.",
+      "body": "1. Z paska na szlufki zr\u00F3b rurk\u0119 1 cm, przestebnuj obie kraw\u0119dzie, potnij na 6 szlufek po 8 cm.\n2. Fastryguj szlufki do g\u00F3ry spodni: przy szwach bocznych, po 2 z przodu i 2 z ty\u0142u.\n3. Pasek z flizelin\u0105 przyszyj praw\u0105 stron\u0105 do lewej strony spodni (szlufki w szwie), z\u0142\u00F3\u017C na p\u00F3\u0142,\n   zakryj szew od prawej strony i przestebnuj 2 mm.\n4. Szlufki odegnij do g\u00F3ry, podwi\u0144 ko\u0144ce i przyszyj ryglem do paska.\n5. Wykonaj dziurk\u0119 na pasku, przyszyj guzik. Podwi\u0144 nogawki 1 \u002B 3 cm \u015Bciegiem krytym.",
       "pieces": [
         "waistband",
         "front",

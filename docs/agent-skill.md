@@ -60,7 +60,7 @@ configuration into the agent's settings (`SewingCAD.exe --mcp`) and restart the 
 4. **Materials & notions**: `add_material` (fabric type, colour, print, g/m², width, `cutFolded` when the instructions fold the fabric; `foldLayout`
    `half` or `middle` = both selvedges to the middle – the text of the cutting step must say the same; `get_shopping_list` tells how
    the fabric is laid and when it is shorter opened flat), `set_piece_properties(materialId)`;
-   `add_accessory` for buttons (use `count` with x2/y2 to space them), zippers, rivets, patches, drawstrings, labels…
+   `add_accessory` for buttons (use `count` with x2/y2 to space them), zippers, rivets, patches, drawstrings, elastic, labels…
 5. **Seams**: `add_seam` for every seam with thread colour and topstitching rows; `moreA` / `moreB` continue a side on
    further edges (waistband to front + back), `ease` is an intended difference (cm or `-15%`). Draft bands and sleeve
    caps from edge lengths (`front.SH.len`). The answer compares the two lengths; correct a wrong seam with `update_seam`
@@ -69,7 +69,8 @@ configuration into the agent's settings (`SewingCAD.exe --mcp`) and restart the 
    `fits: "unknown"` means that something could not be measured (the notes say what is missing, usually a side seam or a zip).
 6. **Embroidery**: `add_text_embroidery` for lettering/monograms, `add_embroidery_stroke` for shapes (satin, chain,
    stem, running, cross, french-knot, fill). Coordinates are piece cm.
-7. **Instructions**: `draft_instructions` writes a first version from the seams (reorder and rewrite it), or `add_instruction_step` in sewing order (cutting & interfacing → darts/pockets → shoulders →
+7. **Instructions**: `draft_instructions` writes a first version from the seams (reorder and rewrite it; `complete: true` keeps
+   existing steps and adds only what is missing), or `add_instruction_step` in sewing order (cutting & interfacing → darts/pockets → shoulders →
    collar/neckline → sleeves → side seams → closures → hems → finishing). Write Markdown with concrete measurements,
    list the pieces of each step and use `set_step_pose` to turn or pull pieces away when it clarifies the step.
    Fill the project description (`set_project_info`) with materials, quantities and fitting notes.

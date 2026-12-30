@@ -16,6 +16,8 @@ public sealed record WaistbandSpec(string Height = "4", string Overlap = "3")
     public WaistbandOpening? Opening { get; init; }
     /// <summary>Add a step to the instructions.</summary>
     public bool Step { get; init; } = true;
+    /// <summary>Add a piece of interfacing for a band that opens. Null = together with the step, which asks for it.</summary>
+    public bool? Interfacing { get; init; }
 }
 
 public static partial class ProjectEditor
@@ -123,8 +125,55 @@ public static partial class ProjectEditor
             AddAccessory(p, AccessoryTypes.Button, band.Id, $"{overlap}/2", $"{height}/2", size: 1.8, name: CoreText.T("Waistband button"));
         }
         RequireSound(p, band);
+        if (!closed && (spec.Interfacing ?? spec.Step)) AddWaistbandInterfacing(p, band);
         if (spec.Step) AddWaistbandStep(p, band, seam, opening, height, overlap);
         return band;
+    }
+
+    /// <summary>Interfacing for the outer half of a folded waistband, with its fabric, so that it is on the shopping list.</summary>
+    private static Piece AddWaistbandInterfacing(Project p, Piece band)
+    {
+        var material = p.Materials.FirstOrDefault(m => InstructionDraft.NamesInterfacing(m.Name));
+        if (material == null)
+        {
+            material = AddMaterial(p, CoreText.T("Interfacing"), FabricTypes.Cotton, "#FFFFFF", 40);
+            material.Notes = CoreText.T("Fusible, for the waistband");
+        }
+        var piece = AddPiece(p, CoreText.F("{0} – interfacing", band.Name), material.Id);
+        var of = NameInFormulas(band);
+        foreach (var (name, x, y) in new[] { ("A", "0", "0"), ("B", $"{of}.B.x", "0"), ("C", "B.x", $"{of}.C.y/2"), ("D", "0", "C.y") }) SetPoint(p, piece.Id, name, x, y);
+        SetOutlineFromPoints(p, piece.Id, ["A", "B", "C", "D"]);
+        // it stretches as little as the band: along the selvedge as well
+        SetPoint(p, piece.Id, "G1", "B.x*0.4", "C.y/2", true);
+        SetPoint(p, piece.Id, "G2", "B.x*0.6", "C.y/2", true);
+        piece.Grainline = ["G1", "G2"];
+        piece.SeamAllowance = "0";
+        piece.Placement.Region = "flat";
+        piece.Placement.Hidden = true;
+        piece.Notes = CoreText.T("Fuse it to the outer half of the waistband, up to the fold line. It has no seam allowance.");
+        (piece.LayoutX, piece.LayoutY) = (band.LayoutX, band.LayoutY + ProjectEvaluator.Evaluate(p).Piece(band.Id)!.Bounds.Height + 5);
+        RequireSound(p, piece);
+        return piece;
+    }
+
+    /// <summary>
+    /// The waist of the whole garment for a waistband: the given edges and what follows them over the sewn sides (see <see cref="EdgesAround"/>).
+    /// <paramref name="missing"/> names panels with a waist that is not joined to them, for which the band would be too short.
+    /// </summary>
+    public static List<(string Piece, int Edge)> WholeWaist(Project p, IReadOnlyList<(string Piece, int Edge)> edges, out IReadOnlyList<string> missing)
+    {
+        var result = edges.Distinct().ToList();
+        foreach (var (piece, edge) in edges)
+            foreach (var next in EdgesAround(p, piece, edge))
+                if (!result.Contains(next)) result.Add(next);
+        // the way round is the order for the seam
+        if (edges.Count > 0 && EdgesAround(p, edges[0].Piece, edges[0].Edge) is var around && result.All(around.Contains)) result = around;
+        var ev = ProjectEvaluator.Evaluate(p);
+        // another garment, or a lining, has a waist of its own; a front without a back (or the other way round) has not
+        bool Has(string side) => result.Any(e => GetPiece(p, e.Piece).Placement.Region.EndsWith(side, StringComparison.Ordinal));
+        missing = [.. ev.Pieces.Where(x => result.All(e => e.Piece != x.Source.Id) && WaistEdge.Of(x).Count > 0)
+            .Where(x => !Has(x.Source.Placement.Region.EndsWith("back", StringComparison.Ordinal) ? "back" : "front")).Select(x => x.Source.Name)];
+        return result;
     }
 
     /// <summary>Where the zip or fly of the panels below a waistband is; null when they have none.</summary>

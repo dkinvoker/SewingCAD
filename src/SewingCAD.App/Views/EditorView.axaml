@@ -14,7 +14,7 @@
     <KeyBinding Gesture="Ctrl+Z" Command="{Binding UndoCommand}" />
     <KeyBinding Gesture="Ctrl+Y" Command="{Binding RedoCommand}" />
     <KeyBinding Gesture="Ctrl+Shift+Z" Command="{Binding RedoCommand}" />
-    <KeyBinding Gesture="Ctrl+N" Command="{Binding Main.NewProjectCommand}" />
+    <KeyBinding Gesture="Ctrl+N" Command="{Binding Main.AskNewProjectCommand}" />
     <KeyBinding Gesture="Ctrl+O" Command="{Binding Main.OpenProjectCommand}" />
     <KeyBinding Gesture="Ctrl+D1" Command="{Binding SelectTabCommand}" CommandParameter="0" />
     <KeyBinding Gesture="Ctrl+D2" Command="{Binding SelectTabCommand}" CommandParameter="1" />
@@ -183,7 +183,7 @@
           <Button Classes="toolbar" Name="HomeButton" AutomationProperties.Name="{l:T Home}" Command="{Binding GoHomeCommand}" ToolTip.Tip="{l:T Home}">
             <Image Source="avares://SewingCAD/Assets/logo256.png" Width="20" Height="20" />
           </Button>
-          <Button Classes="toolbar icon" Command="{Binding Main.NewProjectCommand}" ToolTip.Tip="{l:T New}" AutomationProperties.Name="{l:T New}"><c:Icon Data="{StaticResource IconNew}" /></Button>
+          <Button Classes="toolbar icon" Command="{Binding Main.AskNewProjectCommand}" ToolTip.Tip="{l:T New}" AutomationProperties.Name="{l:T New}"><c:Icon Data="{StaticResource IconNew}" /></Button>
           <Button Classes="toolbar icon" Command="{Binding Main.OpenProjectCommand}" ToolTip.Tip="{l:T Open}" AutomationProperties.Name="{l:T Open}"><c:Icon Data="{StaticResource IconOpen}" /></Button>
           <Button Classes="toolbar icon" Name="SaveButton" Command="{Binding SaveCommand}" ToolTip.Tip="{l:T Save}" AutomationProperties.Name="{l:T Save}"><c:Icon Data="{StaticResource IconSave}" /></Button>
           <Button Classes="toolbar icon" Command="{Binding SaveAsCommand}" ToolTip.Tip="{l:T SaveAs}" AutomationProperties.Name="{l:T SaveAs}"><c:Icon Data="{StaticResource IconSaveAs}" /></Button>

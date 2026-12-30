@@ -63,7 +63,7 @@ public class CuttingPlanTests
     }
 
     [Theory]
-    [InlineData("womens-a-line-skirt", 80)]
+    [InlineData("womens-a-line-skirt", 140)] // 80 up to size 44, checked below; above it the two halves no longer fit side by side
     [InlineData("mens-hoodie", 170)]
     [InlineData("mens-linen-kurta", 230)]
     [InlineData("wizard-robe", 330)]
@@ -75,6 +75,9 @@ public class CuttingPlanTests
         Assert.Contains("w jednej warstwie", p.Instructions.First(s => s.Figures.Any(f => f.MaterialId == main.Id)).Body);
         foreach (var size in p.Profiles)
             Assert.InRange(CuttingLayout.Compute(PatternCheck.EvaluateSize(p, size)).First(l => l.Material == main).BuyLength, 40, most);
+        if (id == "womens-a-line-skirt")
+            foreach (var size in p.Profiles.Where(x => int.Parse(x.Name) <= 44))
+                Assert.InRange(CuttingLayout.Compute(PatternCheck.EvaluateSize(p, size)).First(l => l.Material == main).BuyLength, 40, 80);
         // folded anyway, without saying how: never a "fold" on which nothing lies
         main.CutFolded = true;
         foreach (var size in p.Profiles)

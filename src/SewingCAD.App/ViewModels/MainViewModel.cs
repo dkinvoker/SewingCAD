@@ -115,7 +115,9 @@ public sealed partial class MainViewModel : ViewModelBase
     /// <summary>"My measurements" shown over the start page or the editor.</summary>
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(HasOverlay))] private PeopleViewModel? _peoplePage;
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(HasOverlay))] private bool _showShortcuts;
-    public bool HasOverlay => PeoplePage != null || ShowShortcuts;
+    /// <summary>"For whom?" asked before a new project.</summary>
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(HasOverlay))] private NewProjectViewModel? _newProjectPage;
+    public bool HasOverlay => PeoplePage != null || ShowShortcuts || NewProjectPage != null;
 
     partial void OnPeoplePageChanged(PeopleViewModel? oldValue, PeopleViewModel? newValue)
     {
@@ -127,6 +129,7 @@ public sealed partial class MainViewModel : ViewModelBase
     public void ShowPeople()
     {
         ShowShortcuts = false;
+        NewProjectPage = null;
         Editor?.CommitPendingEdits();
         var editor = Editor;
         PeoplePage = new PeopleViewModel(this, editor is { CanFitPeople: true } ? editor.ApplyPerson : null, editor?.Project);
@@ -148,7 +151,7 @@ public sealed partial class MainViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    public void ToggleShortcuts() => ShowShortcuts = !ShowShortcuts && PeoplePage == null;
+    public void ToggleShortcuts() => ShowShortcuts = !ShowShortcuts && PeoplePage == null && NewProjectPage == null;
     public AppSettings Settings { get; }
     public StartViewModel Start { get; }
     public UpdateService Updates { get; }
@@ -170,6 +173,7 @@ public sealed partial class MainViewModel : ViewModelBase
         }
         // e.g. a file dropped on the window while "My measurements" is shown
         PeoplePage?.Close();
+        NewProjectPage = null;
         OnPropertyChanged(nameof(Editor));
         OnPropertyChanged(nameof(Title));
     }
@@ -255,7 +259,24 @@ public sealed partial class MainViewModel : ViewModelBase
         }
     }
 
+    /// <summary>Asks for whom the new project is; the open one stays until the answer.</summary>
     [RelayCommand]
+    public void AskNewProject()
+    {
+        if (HasOverlay) return;
+        Editor?.CommitPendingEdits();
+        People.Refresh();
+        NewProjectPage = new NewProjectViewModel(this);
+    }
+
+    /// <summary>Opens a project made for somebody.</summary>
+    internal async Task StartProject(Func<Project> make)
+    {
+        if (!await ConfirmLeaveEditorAsync()) return;
+        NewProjectPage = null;
+        Content = new EditorViewModel(this, make(), null);
+    }
+
     public async Task NewProject()
     {
         if (!await ConfirmLeaveEditorAsync()) return;

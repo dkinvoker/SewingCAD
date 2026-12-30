@@ -42,7 +42,7 @@ both numbers are half the front width, and the back is 1.5 cm wider. For a *slim
 --- Front leg
 === talia
 --- waist
-=== szew wewn.
+=== szew wewnętrzny
 --- inside leg seam
 === krok przód
 --- front crotch
@@ -237,12 +237,12 @@ o grubości 40 (*topstitch*) w kolorze kontrastowym, a w szpulce zwykłej nici.
 --- Crotch – leg within leg
 === Pasek, szlufki i podłożenie
 --- Waistband, belt loops and hems
-=== 1. Ze szlufkowego pasa zrób rurkę 1 cm, przestebnuj obie krawędzie, potnij na 6 szlufek po 8 cm.
+=== 1. Z paska na szlufki zrób rurkę 1 cm, przestebnuj obie krawędzie, potnij na 6 szlufek po 8 cm.
 2. Fastryguj szlufki do góry spodni: przy szwach bocznych, po 2 z przodu i 2 z tyłu.
 3. Pasek z flizeliną przyszyj prawą stroną do lewej strony spodni (szlufki w szwie), złóż na pół,
    zakryj szew od prawej strony i przestebnuj 2 mm.
 4. Szlufki odegnij do góry, podwiń końce i przyszyj ryglem do paska.
-5. Wykonaj dziurkę na pasku, przyszyj guzik. Podłóż nogawki 1 + 3 cm ściegiem krytym.
+5. Wykonaj dziurkę na pasku, przyszyj guzik. Podwiń nogawki 1 + 3 cm ściegiem krytym.
 --- 1. Make the belt loop strip into a 1 cm tube, topstitch both edges and cut into 6 loops of 8 cm.
 2. Baste the loops to the top of the trousers: at the side seams, 2 at the front and 2 at the back.
 3. Sew the interfaced waistband, right side to the wrong side of the trousers (loops caught in the seam), fold it in half,
@@ -327,7 +327,7 @@ the crotch and only at the end the sides – so that the seams can be topstitche
 --- Decorative stitching 2
 === Środek karczka
 --- Yoke centre
-=== 1. Denim **zdekatyzuj** dwukrotnie (pranie 40°C) – surowy denim kurczy się nawet 8%.
+=== 1. Denim **upierz dwukrotnie** w 40°C – surowy denim kurczy się nawet 8%.
 2. Złóż wzdłuż prawą stroną do środka. Nogawki tnij w jednym kierunku, nitka prosta równolegle do brzegu.
 3. Karczek, kieszenie i pasek z denimu, worki kieszeni z mocnej bawełny.
 4. Zaznacz kredą wzór ozdobnego stebnowania na kieszeniach tylnych i położenie kieszeni na tyle.
@@ -421,12 +421,12 @@ scrap of denim under the back of the foot. Sew slowly, turning the handwheel by 
 --- Neatened side seam
 === Pasek, nity, guzik
 --- Waistband, rivets, button
-=== 1. Ze szlufkowego pasa zrób rurkę 1 cm, przestebnuj po obu stronach i potnij na 5 szlufek.
+=== 1. Z paska na szlufki zrób rurkę 1 cm, przestebnuj po obu stronach i potnij na 5 szlufek.
 2. Pasek przyszyj prawą stroną do lewej strony spodni, złóż, zakryj szew od prawej i przestebnuj dookoła.
 3. Szlufki (5 szt.) przyszyj ryglem u dołu i u góry paska.
 4. Wybij dziurkę z oczkiem i zamocuj guzik jeansowy (młotkiem przez podkładkę).
 5. Wbij nity, przyszyj naszywkę skórzaną na tyle paska.
-6. Podłóż nogawki **2 × 1,5 cm** i przestebnuj nicią ozdobną.
+6. Podwiń nogawki **2 × 1,5 cm** i przestebnuj nicią ozdobną.
 --- 1. Make the belt loop strip into a 1 cm tube, topstitch both sides and cut into 5 loops.
 2. Sew the waistband, right side to the wrong side of the jeans, fold, cover the seam on the right side and topstitch all round.
 3. Bar tack the 5 loops at the bottom and top of the waistband.
@@ -446,13 +446,13 @@ scrap of denim under the back of the foot. Sew slowly, turning the handwheel by 
 Przewiewne szorty z **lnu**, z paskiem na gumie i ozdobnym sznurkiem. Kieszenie ukryte w szwach bocznych.
 
 ## Materiały
-- len 180 g/m², guma 3,5 cm × obwód talii, sznurek 120 cm.
+- len 180 g/m², guma 3 cm (obwód talii minus 5 cm), sznurek 120 cm, skrawek flizeliny pod dziurki.
 --- # Linen shorts
 
 Airy shorts in **linen**, with an elasticated waist and a decorative cord. Pockets hidden in the side seams.
 
 ## Materials
-- linen, 180 g/m², 3.5 cm elastic the length of your waist, 120 cm cord.
+- linen, 180 g/m², 3 cm elastic (waist minus 5 cm), 120 cm cord, a scrap of interfacing for the buttonholes.
 === tunel na gumę
 --- elastic casing
 === Kieszeń w szwie
@@ -463,7 +463,7 @@ Airy shorts in **linen**, with an elasticated waist and a decorative cord. Pocke
 --- Side seams with pockets
 === Krojenie i obrzucanie
 --- Cutting and neatening
-=== 1. Len zdekatyzuj (pranie 40°C) – kurczy się do 5% i po praniu jest przyjemnie miękki.
+=== 1. Len wypierz w 40°C – kurczy się do 5% i po praniu jest przyjemnie miękki.
 2. Złóż wzdłuż, tnij przód, tył i 4 worki kieszeni (dwie pary).
 3. Len mocno się strzępi: **obrzuć wszystkie brzegi** owerlokiem lub zygzakiem od razu po wykrojeniu.
 --- 1. Pre-shrink the linen (40°C wash) – it shrinks up to 5% and comes out pleasantly soft.
@@ -526,13 +526,13 @@ Airy shorts in **linen**, with an elasticated waist and a decorative cord. Pocke
 Spodnie dresowe zwężane ku dołowi, zakończone **ściągaczami**. Pasek z gumą i sznurkiem, kieszenie boczne.
 
 ## Materiały
-- dresówka 280 g/m², ściągacz, guma 4 cm (obwód talii minus 5 cm), sznurek 130 cm.
+- dresówka 280 g/m², ściągacz, guma 3 cm (obwód talii minus 5 cm), sznurek 130 cm, skrawek flizeliny pod dziurki.
 --- # Joggers
 
 Tapered sweatpants finished with **ribbed cuffs**. An elasticated drawstring waistband and side pockets.
 
 ## Materials
-- sweatshirt fleece, 280 g/m², ribbing, 4 cm elastic (waist minus 5 cm), 130 cm cord.
+- sweatshirt fleece, 280 g/m², ribbing, 3 cm elastic (waist minus 5 cm), 130 cm cord, a scrap of interfacing for the buttonholes.
 === ściągacz
 --- ribbing
 === Ściągacz nogawki
@@ -687,11 +687,11 @@ A sturdy apron for the workshop, kitchen or barbecue. **Canvas**, leather straps
 
 ## Parameters
 The width and length follow your height and hip measurement – the apron grows with its owner.
-=== Szerokość śliniaka
+=== Szerokość napierśnika
 --- Bib width
 === Szerokość dołu
 --- Width at the bottom
-=== Wysokość śliniaka
+=== Wysokość napierśnika
 --- Bib height
 === Fartuch
 --- Apron
@@ -761,7 +761,7 @@ The width and length follow your height and hip measurement – the apron grows 
 --- Pocket – attaching and dividers
 === Paski skórzane
 --- Leather straps
-=== 1. Końce pasków na szyję przyłóż od lewej strony śliniaka, 2 cm od rogów.
+=== 1. Końce pasków na szyję przyłóż od lewej strony napierśnika, 2 cm od rogów.
 2. Przebij otwory dziurkaczem i zamocuj nity (2 na każdy pasek).
 3. Dwa paski do wiązania (po 80 cm) przynituj do boków fartucha tuż pod łukiem, 1 cm od brzegu.
    Zawiąż je z tyłu na kokardę. Końce pasków zetnij ukośnie, a krawędzie skóry możesz wygładzić woskiem.

@@ -6,6 +6,9 @@
 
 ![Strona startowa](images/pl-start.png)
 
+**Nowy projekt** najpierw pyta, dla kogo szyjesz: dla kobiety, mężczyzny albo dziecka w wybranym rozmiarze lub dla osoby
+z *Moich wymiarów*. Od tych wymiarów zaczyna się wykrój, a inne rozmiary dodasz w każdej chwili.
+
 U góry strony startowej utworzysz **nowy projekt**, otworzysz plik `.swcad` i **Moje wymiary**. Niżej są *Ostatnie
 projekty* z miniaturami wykrojów, a pod nimi **29 przykładowych projektów** pokazanych w 3D (kropki oznaczają
 trudność). Przykłady zawęzisz kategorią, trudnością albo wyszukiwarką (polskich znaków nie trzeba pisać: „spodnica”
@@ -38,7 +41,7 @@ i ostatnich projektów łączą się, a niezapisana praca działającego okna ni
 ![Edytor wykroju](images/pl-pattern.png)
 
 - **Lewy panel** – zakładki *Elementy, Wymiary, Materiały, Dodatki, Szwy*.
-- **Środek** – kanwa. Kółko myszy: zoom, środkowy lub prawy przycisk, Spacja albo Alt + przeciąganie: przesuwanie,
+- **Środek** – kanwa. Kółko myszy: zoom, środkowy lub prawy przycisk, Spacja albo Alt + przeciąganie (poza uchwytami krzywych): przesuwanie,
   przycisk dopasowania (F): cały wykrój. Na dole kanwy jednowierszowa podpowiedź mówi, co robi wybrane narzędzie;
   przycisk **?** obok ją chowa i pokazuje (program to zapamiętuje), a po najechaniu na niego widać całą treść.
   Narzędzia i przyciski mają ikony – nazwa i skrót pojawiają się po najechaniu. W menu **Widok** włączysz nazwy
@@ -89,6 +92,7 @@ i ostatnich projektów łączą się, a niezapisana praca działającego okna ni
   - *Pasek…* (krawędź talii) rysuje pasek o długości całej talii po zszyciu zaszewek, z zakładką na guzik i nacięciami przy środkach
     i bokach, i od razu go przyszywa. Najpierw połącz szwem boki, wtedy pasek obejmie przód i tył. Zapięcie wypada tam, gdzie jest
     zamek; program ostrzeże, jeśli ubranie w tym miejscu się nie otwiera.
+    Pasek z zapięciem dostaje też flizelinę na zewnętrzną połowę, dzięki czemu trafia ona na listę zakupów.
   - *Kieszeń…* (talia lub bok przodu) wycina skośne wejście kieszeni i tworzy obłożenie oraz oba worki. Jej wymiary znajdziesz potem
     w zmiennych.
   - *Rozporek…* (środek przodu krojonego w parze) tworzy obłożenie i listewkę, rysuje stębnowanie i dodaje zamek. Szew środkowy
@@ -121,10 +125,10 @@ w pionie lub poziomie. Zdjęcie przesuwasz myszą, a za narożnik obracasz. Gdy 
 piórem (P). Zdjęcie zapisuje się w projekcie, ale się nie drukuje; ukryjesz je w menu *Widok*.
 
 ### Formuły
-Każda współrzędna punktu to formuła, np. `waist/4 + 2`, `NS.x + shoulder`, `max(chest, hip)/4`, `back.A.y`
+Każda współrzędna punktu to formuła, np. `talia/4 + 2`, `NS.x + ramię`, `max(klatka; biodra)/4`, `Tył.A.y`
 (punkt z innego elementu), `front.SH.len` (długość krawędzi, która zaczyna się w punkcie SH – np. do dopasowania
 rękawa albo kołnierza). Przeciągnięcie punktu myszą **poprawia formułę** (dodaje przesunięcie), nie zamienia jej
-na liczbę. Krawędź może być linią, krzywą Béziera (punkty kontrolne) lub **złożeniem**; może mieć własny naddatek
+na liczbę. Krawędź może być linią, krzywą z uchwytami (krzywa Béziera) lub **złożeniem**; może mieć własny naddatek
 (np. 3 cm na podwinięcie dołu). Punkty pomocnicze (kontrolne) nie są drukowane.
 Ułamki możesz pisać z przecinkiem (`2,5`). Argumenty funkcji rozdzielaj średnikiem: `max(2,5; 3)` – bez średnika
 `max(2,5)` oznacza dwie liczby, 2 i 5, a `min(talia; 2,5)` albo `min(talia, 2,5)` – talię i 2,5. Pole z formułą, której nie da się obliczyć, ma czerwoną ramkę; po najechaniu
@@ -152,12 +156,14 @@ potrzebne i kliknij *Dodaj rozmiary*; bez zaznaczenia dodasz całą tabelę. Roz
 ![Materiały](images/pl-materials.png)
 
 - **Materiały**: rodzaj tkaniny (bawełna, denim, len, wełna, tweed, jedwab, dzianina…), kolor, wzór (paski, krata,
-  groszki, jodełka) i gramatura g/m². Na dole panelu widać szacunkowe zużycie tkaniny, a *Kopiuj listę zakupów* kopiuje tkaniny, dodatki i nici jako
+  kropki, jodełka) i gramatura g/m². Rodzaj **Flizelina** służy do flizeliny: jej elementy trafiają na osobny plan krojenia i na listę zakupów. Na dole panelu widać szacunkowe zużycie tkaniny, a *Kopiuj listę zakupów* kopiuje tkaniny, dodatki i nici jako
   tekst. *Skurcz %* (domyślnie 0) wydłuża odpowiednio długość do kupienia.
-- **Dodatki**: guziki, zamki, wstążki, naszywki, napy, nity, klamry, sznurki, koronki, frędzle, metki – z kolorem
+- **Dodatki**: guziki, zamki, wstążki, naszywki, napy, nity, klamry, sznurki, koronki, frędzle, metki, guma – z kolorem
   i wykończeniem (plastik, metal, drewno, róg, masa perłowa…). Pozycje też mogą być formułami; guziki rozkładasz
   równomiernie podając drugi punkt i liczbę. Wstążka narysowana poza krawędź elementu staje się w podglądzie 3D paskiem:
   para skierowana w górę łączy się za szyją, para skierowana na boki jest zawiązana z tyłu.
+  **Guma** biegnie od punktu do punktu: ta odległość to długość do ucięcia (formuła, np. `talia - 5`), a szerokość
+  wpisz w nazwie – obie trafią na listę zakupów.
 - **Szwy**: wybierz narzędzie *Szew* (S) i kliknij na wykroju dwie krawędzie, które mają być zszyte. Przed drugim
   kliknięciem widać przy kursorze, czy długości pasują. Jeśli szew biegnie po kilku krawędziach (pasek wszyty do przodu
   i tyłu), dołóż je klikając z Shiftem. Dwa kliknięcia w tę samą krawędź zszywają ją z lustrzanym odbiciem. Na liście
@@ -211,7 +217,7 @@ Jeśli szyjesz coś, czego się nie nosi, w karcie *Opis* ustaw **Co szyjesz →
 rzecz samodzielnie, bez manekina: element krojony 2× staje się przodem i tyłem, program zszywa **dokładnie szwy
 z listy** (górny brzeg torby zostaje otwarty), wypełnia kształt jak torbę z papierem w środku albo poduszkę z wkładem
 i stawia go na podłodze. Szew między tą samą krawędzią łączy przód z tyłem; szew między dwiema krawędziami jednego
-elementu zamyka go (np. narożniki dna torby). Uchwytom ustaw region 3D **Uchwyt** i *Przesunięcie* (odległość końców
+elementu zamyka go (np. narożniki dna torby). Uchwytom ustaw w *Położeniu na manekinie (3D)* część ciała **Uchwyt / pasek** i *Przesunięcie* (odległość końców
 od środka, w cm) – staną łukiem nad górnym brzegiem. Element niezszyty z niczym (koc, podkładka) leży płasko.
 
 ## 6. Instrukcja szycia
@@ -228,6 +234,11 @@ Własny projekt nie ma jeszcze instrukcji. **Utwórz szkic instrukcji ze szwów*
 z planem, flizelinę, zaszewki, po jednym ilustrowanym kroku na każdy szew (w kolejności z zakładki *Szwy*), dodatki
 i podwinięcia. To szkic: popraw kolejność i treść. Agent robi to samo narzędziem `draft_instructions`.
 
+Gotową instrukcję uzupełnisz przyciskiem **Uzupełnij instrukcję** (w edytorze kroków): Twoje kroki zostają, a brakujące trafiają
+na swoje miejsce w kolejności szycia – zaszewki, kieszenie, rozporek lub zamek, szwy, pasek, podwinięcia. Nowe elementy pojawią
+się też na liście do wykrojenia. Kroki, które dopisały asystenty kieszeni, rozporka, zamka i paska, nie powtórzą się. Agent
+używa do tego `draft_instructions` z parametrem `complete`.
+
 Kroki instrukcji piszesz w **Markdown** (nagłówki, listy, pogrubienia, tabele). Dla każdego kroku zaznaczasz elementy,
 które biorą w nim udział – podgląd 3D kroku pokazuje tylko je. W sekcji *Ułożenie w tym kroku* możesz każdy element
 obrócić, pochylić, odsunąć od ciała albo pokazać lewą stroną, żeby zilustrować sposób zszycia.
@@ -236,9 +247,9 @@ Zakładka **Opis** to dłuższy, sformatowany opis projektu.
 **Ilustracje jak w książce do szycia.** Do każdego kroku dodasz rysunki (sekcja *Ilustracje*):
 - *Rysunek kroku* – elementy prawą stroną (kolor) lub lewą (białe, kreskowane), złożone prawymi stronami do siebie,
   z linią szycia, kierunkiem szycia i szpilkami; każdy element możesz obrócić, odwrócić, oznaczyć flizeliną,
-- *Przekrój* – 18 przekrojów szwów i wykończeń (szew francuski, zakładkowy, podwinięcie podwójne, lamówka…),
+- *Przekrój* – 21 przekrojów szwów i wykończeń (szew francuski, zakładkowy, podwinięcie podwójne, zamek kryty, lamówka…),
 - *Ustawienia maszyny* – ścieg, długość, szerokość, igła, stopka, uwagi,
-- *Układ krojenia* i *Zdjęcie / obrazek* (JPEG, PNG – np. zdjęcie zszywania).
+- *Plan krojenia* i *Zdjęcie / obrazek* (JPEG, PNG – np. zdjęcie zszywania).
 Prawa kolumna pokazuje krok tak, jak wydrukuje się w książeczce (*Eksport → Książeczka PDF*). Wszystkie przykładowe
 projekty mają takie instrukcje.
 
