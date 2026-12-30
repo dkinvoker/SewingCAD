@@ -951,7 +951,8 @@ public sealed partial class SewingTools(McpSession session)
     [Description("Exports the pattern as a printable 1:1 PDF (tiled on A4/A3/Letter sheets with an assembly map and a 5 cm test square, or one large Plotter page). Uses the active profile unless `profile` is given; with `nested` every measurement profile (size) is drawn on one nested pattern, each in its own colour and line style.")]
     public string ExportPdf(string path, [Description("A4, A3, Letter or Plotter")] string paper = "A4", [Description("Default: whichever way needs fewer sheets")] bool? landscape = null,
         string? profile = null, [Description("pl or en (default: the project's)")] string? language = null,
-        [Description("Print all sizes (measurement profiles) nested on one pattern")] bool nested = false)
+        [Description("Print all sizes (measurement profiles) nested on one pattern")] bool nested = false,
+        [Description("Ids or names of the pieces to print, e.g. only a changed one; default: all")] List<string>? pieces = null)
     {
         var p = session.Require();
         var clone = ProjectSerializer.Clone(p);
@@ -962,6 +963,7 @@ public sealed partial class SewingTools(McpSession session)
             Paper = Enum.Parse<PaperSize>(OneOf(paper, "paper", Enum.GetNames<PaperSize>())),
             Landscape = landscape ?? false, Language = ExportLanguage(language),
             ProfileName = nested ? string.Join(", ", clone.Profiles.Select(x => x.Name)) : string.IsNullOrEmpty(clone.ActiveProfile) ? null : clone.ActiveProfile,
+            Render = new RenderOptions { PieceIds = pieces is { Count: > 0 } ? pieces.Select(x => ProjectEditor.GetPiece(clone, x).Id).ToHashSet() : null },
             NestedSizes = nested ? (clone.Profiles.Count >= 2 ? NestedSizes.Evaluate(clone) : throw new EditException("Nested printing needs at least two measurement profiles.")) : null,
         };
         var sheets = PrintExporter.SheetCounts(ev, options);

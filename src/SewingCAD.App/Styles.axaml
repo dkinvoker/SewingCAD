@@ -494,6 +494,29 @@
     <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
   </Style>
+  <!-- shows more of a list: looks like a link, pressed or not -->
+  <Style Selector="ToggleButton.link">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Padding" Value="4,2" />
+  </Style>
+  <Style Selector="ToggleButton.link:checked /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+  </Style>
+  <Style Selector="ToggleButton.link:pointerover /template/ ContentPresenter, ToggleButton.link:checked:pointerover /template/ ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource AccentTextBrush}" />
+  </Style>
+  <!-- the one line of a closed edge card -->
+  <Style Selector="Button.edgeHead">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Padding" Value="6,2" />
+    <Setter Property="FontSize" Value="12" />
+  </Style>
   <Style Selector="Button.small, TextBox.small, ComboBox.small">
     <Setter Property="FontSize" Value="12" />
     <Setter Property="MinHeight" Value="28" />

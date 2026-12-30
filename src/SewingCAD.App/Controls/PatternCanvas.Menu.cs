@@ -31,6 +31,13 @@ public sealed partial class PatternCanvas
             items.Add(item);
         }
         void Line() => items.Add(new Separator());
+        // pocket, waistband, fly…
+        void Parts()
+        {
+            var add = new MenuItem { Header = Loc.Instance["AddPart"] };
+            foreach (var part in ed.AddParts) add.Items.Add(new MenuItem { Header = part.Title, Command = ed.StartAddPartCommand, CommandParameter = part });
+            items.Add(add);
+        }
         ICommand Do(Action action) => new RelayCommand(action);
         var delete = new KeyGesture(Key.Delete);
 
@@ -63,6 +70,7 @@ public sealed partial class PatternCanvas
                 else Add("StraightenEdge", ed.StraightenSelectedEdgeCommand);
             }
             Add("Menu_Fold", ed.ToggleFoldSelectedEdgeCommand, ticked: source.IsFold);
+            Parts();
             Line();
             Add(ed.HasEdgeGroup ? "Menu_DeleteEdges" : "Menu_DeleteEdge", Do(() => ed.RemoveSelection()), key: delete);
             return items;
@@ -85,6 +93,8 @@ public sealed partial class PatternCanvas
             Add("Menu_Duplicate", ed.DuplicatePieceCommand, key: new KeyGesture(Key.D, KeyModifiers.Control));
             Line();
             foreach (var turn in Enum.GetValues<PieceTurn>()) Add("Menu_" + turn, ed.TurnPieceCommand, turn);
+            Line();
+            Parts();
             Line();
             Add("Menu_DeletePiece", Do(() => ed.RemoveSelection()), key: delete);
             return items;

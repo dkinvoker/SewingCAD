@@ -114,7 +114,7 @@ public partial class EditorViewModel
         if (!HasSelectedEdge) return;
         var (piece, edges) = (CurrentPiece!.Id, SelectedEdgeIndexes);
         Piece? facing = null;
-        if (!Apply(p => facing = ProjectEditor.FacingFromEdges(p, piece, edges, FacingWidth))) return;
+        if (!Apply(p => facing = ProjectEditor.WithNewPiecesPlaced(p, () => ProjectEditor.FacingFromEdges(p, piece, edges, FacingWidth)))) return;
         SelectedPiece = Pieces.FirstOrDefault(r => r.Model.Id == facing!.Id);
         RequestFit();
         Status = Loc.Instance.Format("FacingMade", facing!.Name);

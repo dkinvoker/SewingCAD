@@ -1,4 +1,6 @@
+using CommunityToolkit.Mvvm.ComponentModel;
 using SewingCAD.App.Localization;
+using SewingCAD.Core.Evaluation;
 using SewingCAD.Core.IO;
 
 namespace SewingCAD.App.ViewModels;
@@ -8,7 +10,31 @@ public partial class EditorViewModel
 {
     public bool CanFitPeople => PeopleLibrary.Fits(Project);
 
-    public IReadOnlyList<string> PeopleNames => Main.People.People.Where(p => p.Values.Count > 0).Select(p => p.Name).ToList();
+    private IReadOnlyList<string> _peopleNames = [];
+    public IReadOnlyList<string> PeopleNames => Keep(ref _peopleNames, [.. Main.People.People.Where(p => p.Values.Count > 0).Select(p => p.Name)]);
+
+    // ---- of the fifteen standard measurements a skirt needs three: the others stay out of the way
+
+    private HashSet<string> _usedMeasurements = [];
+    /// <summary>With no formulas yet every measurement may be the one looked for.</summary>
+    internal bool IsMeasurementUsed(string name) => _usedMeasurements.Count == 0 || _usedMeasurements.Contains(name);
+
+    [ObservableProperty] private bool _showAllMeasurements;
+    public bool HasUnusedMeasurements => Measurements.Any(m => m.HasLabel && !m.IsUsed);
+    public string UnusedMeasurementsText => Loc.Instance.Format("ShowUnusedMeasurements", Measurements.Count(m => m.HasLabel && !m.IsUsed));
+
+    partial void OnShowAllMeasurementsChanged(bool value)
+    {
+        foreach (var m in Measurements) m.ShownChanged();
+    }
+
+    private void FindUsedMeasurements() => _usedMeasurements = [.. PatternCheck.UsedMeasurements(Project)];
+
+    private void NotifyMeasurements()
+    {
+        OnPropertyChanged(nameof(HasUnusedMeasurements));
+        OnPropertyChanged(nameof(UnusedMeasurementsText));
+    }
 
     /// <summary>The person the project is drafted for, as long as the values still agree; choosing one applies them.</summary>
     public string? SewingFor

@@ -44,11 +44,13 @@ public partial class EditorViewModel
 
     private ProjectProgress? _progress;
 
-    private string ProgressPath => Path.Combine(
-        Path.GetDirectoryName(Path.GetFullPath(Main.SettingsPath ?? AppSettings.DefaultPath))!, "sewing-progress.json");
+    private string ProgressPath => ProgressFile(Main);
+
+    internal static string ProgressFile(MainViewModel main) => Path.Combine(
+        Path.GetDirectoryName(Path.GetFullPath(main.SettingsPath ?? AppSettings.DefaultPath))!, "sewing-progress.json");
 
     private string ProgressKey => FilePath != null ? "file:" + Path.GetFullPath(FilePath)
-        : SampleId != null ? "sample:" + SampleId : "name:" + Project.Name;
+        : SampleId != null ? "sample:" + SampleId : SewingProgress.UnsavedKey(RecoveryId);
 
     private ProjectProgress Progress => _progress ??= SewingProgress.Load(ProgressPath, ProgressKey) ?? new ProjectProgress();
 
@@ -67,9 +69,75 @@ public partial class EditorViewModel
     /// <summary>The project got a file (or another one): the ticks go with it.</summary>
     private void MoveProgress()
     {
-        if (_progress is { } p && (p.Done.Count > 0 || p.Minutes > 0) && SewingProgress.Load(ProgressPath, ProgressKey) == null) SaveProgress();
+        if (_progress is { } p && (p.Done.Count > 0 || p.Minutes > 0))
+        {
+            SaveProgress();
+            ForgetUnsavedProgress();
+        }
         else _progress = null;
         RaiseProgress();
+    }
+
+    /// <summary>A project that was never saved and is closed now, or that has a file now, leaves nothing behind.</summary>
+    internal void ForgetUnsavedProgress() => ForgetUnsavedProgress(ProgressPath, RecoveryId);
+
+    internal static void ForgetUnsavedProgress(string progressPath, string recoveryId)
+    {
+        try
+        {
+            var key = SewingProgress.UnsavedKey(recoveryId);
+            if (SewingProgress.Load(progressPath, key) != null) SewingProgress.Save(progressPath, key, new ProjectProgress());
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // a leftover entry harms nobody
+        }
+    }
+
+    // ---- ticks go by the title of the step; an edit that changes titles or their order takes them along
+
+    private List<(InstructionStep Step, string Key, bool Done)> Ticks()
+    {
+        var progress = Progress;
+        return progress.Done.Count == 0 ? [] : [.. Project.Instructions.Select(s => (s, StepKey(s))).Select(s => (s.s, s.Item2, progress.Done.Contains(s.Item2)))];
+    }
+
+    /// <summary>
+    /// Finds the steps again after an edit (the same objects), or after undo and reloading (new objects: by title, and a renamed
+    /// one by its place), and ticks those that were ticked.
+    /// </summary>
+    private void CarryTicks(List<(InstructionStep Step, string Key, bool Done)> before)
+    {
+        if (before.Count == 0) return;
+        var now = Project.Instructions.Select(s => (Step: s, Key: StepKey(s))).ToList();
+        if (now.Select(n => n.Key).SequenceEqual(before.Select(b => b.Key)) && now.Select(n => n.Step).SequenceEqual(before.Select(b => b.Step))) return;
+        var left = before.ToList();
+        var done = new HashSet<string>();
+        var open = new List<(InstructionStep Step, string Key)>();
+        void Take((InstructionStep Step, string Key) step, int from)
+        {
+            if (left[from].Done) done.Add(step.Key);
+            left.RemoveAt(from);
+        }
+        foreach (var step in now)
+            if (left.FindIndex(b => ReferenceEquals(b.Step, step.Step)) is >= 0 and var same) Take(step, same);
+            else open.Add(step);
+        foreach (var step in open.ToList())
+            if (left.FindIndex(b => b.Key == step.Key) is >= 0 and var titled)
+            {
+                Take(step, titled);
+                open.Remove(step);
+            }
+        // as many new titles as lost ones: steps renamed in place
+        if (open.Count == left.Count)
+            foreach (var step in open) Take(step, 0);
+
+        var known = before.Select(b => b.Key).Concat(now.Select(n => n.Key)).ToHashSet();
+        // the tick of a removed step stays for the case that undo brings it back
+        var wanted = Progress.Done.Where(k => !known.Contains(k)).Concat(left.Where(b => b.Done && now.All(n => n.Key != b.Key)).Select(b => b.Key)).Concat(done).Distinct().ToList();
+        if (wanted.ToHashSet().SetEquals(Progress.Done)) return;
+        Progress.Done = wanted;
+        SaveProgress();
     }
 
     private string StepKey(InstructionStep step)

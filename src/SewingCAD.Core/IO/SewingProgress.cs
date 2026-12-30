@@ -19,8 +19,11 @@ public sealed class SewingProgress
 {
     public Dictionary<string, ProjectProgress> Projects { get; set; } = [];
 
-    public static ProjectProgress? Load(string path, string key) =>
-        Read(path)?.Projects.GetValueOrDefault(key) ?? Read(path + ".bak")?.Projects.GetValueOrDefault(key);
+    /// <summary>The backup is only for a file that is missing or damaged: a project that is not in a good file has no progress (any more).</summary>
+    public static ProjectProgress? Load(string path, string key) => (Read(path) ?? Read(path + ".bak"))?.Projects.GetValueOrDefault(key);
+
+    /// <summary>The key of a project that has neither a file nor a sample behind it yet, by the id of its recovery copy.</summary>
+    public static string UnsavedKey(string recoveryId) => "new:" + recoveryId;
 
     /// <summary>Stores one project's progress and keeps what other running copies have stored for the others.</summary>
     public static void Save(string path, string key, ProjectProgress progress)

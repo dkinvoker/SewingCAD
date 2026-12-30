@@ -746,6 +746,14 @@ public class UiTests
         window.Close();
     }
 
+    /// <summary>The form the "Add…" menu opened for a part.</summary>
+    internal static Flyout OpenForm(Window window, string id)
+    {
+        Dispatcher.UIThread.RunJobs();
+        Find<Button>(window, "AddPartButton").TryFindResource($"Add{id}Form", out var form);
+        return Assert.IsType<Flyout>(form);
+    }
+
     [AvaloniaFact]
     public void FacingButtonMakesAPieceFromTheSelectedEdge()
     {
@@ -755,7 +763,9 @@ public class UiTests
         ed.SelectedPiece = ed.Pieces.Single(p => p.Model.Id == "front");
         ed.SelectedEdgeIndex = 0;
         Dispatcher.UIThread.RunJobs();
-        Assert.True(Find<Button>(window, "FacingButton").IsEffectivelyVisible);
+        Assert.True(Find<Button>(window, "AddPartButton").IsEffectivelyVisible);
+        ed.StartAddPartCommand.Execute(ed.AddParts.Single(p => p.Id == "Facing"));
+        Assert.True(OpenForm(window, "Facing").IsOpen);
         var before = ed.Pieces.Count;
         ed.FacingWidth = "40";
         ed.MakeFacingCommand.Execute(null);
@@ -813,15 +823,21 @@ public class UiTests
             ed.SelectedEdgeIndex = ed.CurrentPiece!.Outline.FindIndex(s => s.From == from);
             Dispatcher.UIThread.RunJobs();
         }
-        bool Shows(string name) => Find<Button>(window, name).IsEffectivelyVisible;
+        bool Fits(string id) => ed.AddParts.Single(p => p.Id == id).Fits();
+        void Form(string id, string shot)
+        {
+            ed.StartAddPartCommand.Execute(ed.AddParts.Single(p => p.Id == id));
+            var form = OpenForm(window, id);
+            Assert.True(form.IsOpen);
+            ScreenshotTo(window, shot);
+            form.Hide();
+        }
         Select("front", "HI");
-        Assert.False(Shows("PocketButton") || Shows("FlyButton") || Shows("WaistbandButton"));
+        Assert.False(Fits("Pocket") || Fits("Fly") || Fits("Waistband"));
         Select("front", "WS");
-        Assert.True(Shows("PocketButton"));
-        Assert.False(Shows("WaistbandButton"));
-        Find<Button>(window, "PocketButton").Flyout!.ShowAt(Find<Button>(window, "PocketButton"));
-        ScreenshotTo(window, "pocket");
-        Find<Button>(window, "PocketButton").Flyout!.Hide();
+        Assert.True(Fits("Pocket"));
+        Assert.False(Fits("Waistband"));
+        Form("Pocket", "pocket");
         ed.PocketDown = "15,5";
         ed.MakeSlantPocketCommand.Execute(null);
         Assert.False(ed.StatusIsError, ed.Status);
@@ -830,17 +846,15 @@ public class UiTests
 
         Select("front", "P3");
         Select("front", "C0");
-        Assert.True(Shows("FlyButton"));
+        Assert.True(Fits("Fly"));
         ed.MakeFlyCommand.Execute(null);
         Assert.False(ed.StatusIsError, ed.Status);
         Assert.Contains(ed.Project.Pieces, p => p.Name == "Obłożenie rozporka");
 
         Select("front", "W0");
-        Assert.True(Shows("WaistbandButton"));
-        Assert.False(Shows("PocketButton")); // it has one
-        Find<Button>(window, "WaistbandButton").Flyout!.ShowAt(Find<Button>(window, "WaistbandButton"));
-        ScreenshotTo(window, "waistband");
-        Find<Button>(window, "WaistbandButton").Flyout!.Hide();
+        Assert.True(Fits("Waistband"));
+        Assert.False(Fits("Pocket")); // it has one
+        Form("Waistband", "waistband");
         ed.MakeWaistbandCommand.Execute(null);
         Assert.False(ed.StatusIsError, ed.Status);
         Assert.Equal("Pasek", ed.SelectedPiece!.Model.Name);

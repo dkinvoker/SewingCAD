@@ -334,7 +334,7 @@ public static class PrintExporter
         foreach (var text in HelpSheets.PrintSteps(pl)) Line($"{step++}. {text}", 9, "#111827");
         y -= 4;
         if (y < m + 150) NextPage();
-        y -= HelpSheets.Legend(page, m, y, w - 2 * m, pl, 8.5, HelpSheets.Allowances(project)) + 8;
+        y -= HelpSheets.Legend(page, m, y, w - 2 * m, pl, 8.5, HelpSheets.Allowances(project, options.Render.PieceIds)) + 8;
 
         DrawMap();
 
