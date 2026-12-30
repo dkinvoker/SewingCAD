@@ -3,6 +3,31 @@
 All notable changes to SewingCAD. Versions are `major.minor.build`; the build number is assigned by CI on every push to `main`.
 The newest section is used as the GitHub release notes.
 
+## [0.29] – 2026-12-30
+
+### Added
+- **Complete the instructions.** Adds the missing steps in sewing order and keeps yours; pockets, flies, zips and waistbands made
+  with *Add…* fit into it.
+- *New project* asks for whom you sew (woman, man, child or a saved person) and in which size.
+- *Elastic* as a notion and *Interfacing* as a fabric type. **Shopping lists now include both**, with the length of elastic to cut in
+  your size.
+- New cross-sections: blind hem, invisible zip, topstitched zip. Zips show in the step drawings.
+
+### Improved
+- **Sewing booklets are up to 45% shorter** (the shirt: 10 pages instead of 18). Steps stay with their pictures and the cutting
+  plan appears once.
+- The A-line skirt, half-circle skirt, shift dress and silk blouse come in sizes 34–52.
+- Steps that sew on buttons and other notions show the piece laid flat with their places marked.
+- *Style* shows the skirt length and full hem widths; the waistband assistant adds the interfacing it asks for.
+- Clearer Polish wording in the application, the manual and the samples; real „Polish” and “English” quotation marks in print.
+- 3D preview: shirt collars have clean points, and jeans and leggings waistbands follow the back.
+
+### Fixed
+- Drafted instructions no longer tell you to ease in the button overlap of a waistband.
+- Joggers and shorts named two different widths of elastic.
+- AI agents: `add_waistband` needs only one waist edge and warns when the band would be too short; pattern pictures have
+  readable labels.
+
 ## [0.28] – 2026-12-30
 
 ### Added
