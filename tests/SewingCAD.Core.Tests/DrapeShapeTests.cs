@@ -104,6 +104,35 @@ public class DrapeShapeTests
     }
 
     [Fact]
+    public void PocketButtonsSitOnBothTrouserLegsAndFlyButtonsOnOne()
+    {
+        var p = SampleLibrary.Load("mens-chinos");
+        p.Accessories.Clear();
+        Accessory On(string piece, string name, Func<Vector3, bool> where)
+        {
+            var d = GarmentDrape.Simulate(p, new DrapeOptions { Frames = 0 }).Pieces.First(x => x.Instance.Piece.Source.Id == piece && x.Instance.Primary);
+            var at = d.Mesh.Uv[Enumerable.Range(0, d.Positions.Length).Where(i => where(d.Positions[i])).MaxBy(i => d.Positions[i].Y)];
+            return new Accessory { Name = name, PieceId = piece, X = FormattableString.Invariant($"{at.X:0.##}"), Y = FormattableString.Invariant($"{at.Y + 4:0.##}") };
+        }
+        p.Accessories.Add(On("back", "tył", q => MathF.Abs(q.X) is > 7 and < 10));
+        p.Accessories.Add(On("front", "bok", q => MathF.Abs(q.X) is > 9 and < 12));
+        p.Accessories.Add(On("front", "rozporek", q => MathF.Abs(q.X) is > 1 and < 3));
+        var scene = GarmentScene.Build(p, GarmentDrape.Simulate(p, new DrapeOptions { Frames = 2 }));
+        List<float> X(string name) => scene.Objects.Where(o => o.Name == name).Select(o => o.Mesh.Positions.Average(q => q.X)).ToList();
+        foreach (var pocket in new[] { "tył", "bok" })
+            Assert.True(X(pocket) is [var a, var b] && a * b < 0, $"{pocket}: {string.Join(", ", X(pocket))}");
+        Assert.Single(X("rozporek"));
+    }
+
+    [Fact]
+    public void BackPocketsStayApartAtTheCentreBack()
+    {
+        var pockets = Drape("mens-jeans").Pieces.Where(x => x.Instance.Piece.Source.Id == "backPocket").ToList();
+        Assert.Equal(2, pockets.Count);
+        foreach (var p in pockets) Assert.True(p.Positions.Min(q => q.X * p.Instance.Side) > 0.5f);
+    }
+
+    [Fact]
     public void TextReadsTheRightWayOnMirroredPieces()
     {
         var p = SampleLibrary.Load("mens-bomber");

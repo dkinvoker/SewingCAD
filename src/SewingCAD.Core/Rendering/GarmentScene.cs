@@ -499,14 +499,21 @@ public static class GarmentScene
         return result;
     }
 
+    /// <summary>How far from the centre front the buttons of a fly lie at most, cm.</summary>
+    private const float FlyWidth = 5;
+
     private static void AddAccessories(Scene scene, Project project, DrapedPiece dp, TriMesh pieceMesh)
     {
         foreach (var acc in project.Accessories.Where(a => a.PieceId == dp.Instance.Piece.Source.Id))
         {
             if (acc.Type is not (AccessoryTypes.Button or AccessoryTypes.Snap or AccessoryTypes.Rivet or AccessoryTypes.Buckle or AccessoryTypes.Clip)) continue;
             // fastenings of a front opening sit on one copy; rivets, and buttons of cuffs or pockets, on both
-            if (!dp.Instance.Primary && !(dp.Instance.Piece.Source.MirroredPair && (acc.Type == AccessoryTypes.Rivet || dp.Instance.Region is not ("front" or "back" or "leg-front" or "leg-back"))) &&
-                !(dp.Instance.Region.StartsWith("cuff", StringComparison.Ordinal) || dp.Instance.Region == "hood")) continue;
+            var region = dp.Instance.Region;
+            var drawAll = dp.Instance.Primary || region == "hood" || region.StartsWith("cuff", StringComparison.Ordinal) ||
+                            (dp.Instance.Piece.Source.MirroredPair && (acc.Type == AccessoryTypes.Rivet || region is not ("front" or "back" or "leg-front")));
+            // on trouser fronts only the fly is an opening, a button further out belongs to a pocket
+            var awayFromFly = region == "leg-front" && dp.Instance.Piece.Source.MirroredPair;
+            if (!drawAll && !awayFromFly) continue;
             var color = ColorSpace.HexToLinear(acc.Color);
             var metal = acc.Finish == "metal" || acc.Type is AccessoryTypes.Snap or AccessoryTypes.Rivet;
             var mat = new SceneMaterial
@@ -521,6 +528,7 @@ public static class GarmentScene
             foreach (var pos in AccessoryGeometry.Positions(project, acc))
             {
                 if (Surface(pieceMesh, V(pos)) is not var (p, n, u)) continue;
+                if (!drawAll && MathF.Abs(p.X) < FlyWidth) continue;
                 var size = (float)acc.Size;
                 meshes.Add(acc.Type switch
                 {
