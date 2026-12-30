@@ -85,6 +85,10 @@ public sealed partial class GarmentDrape
     private float[] _thickness = [];
     /// <summary>Lowest height a particle may sink to (elastic waists, apron straps), NaN = free.</summary>
     private float[] _holdY = [];
+    private bool _heldAtWaist;
+    /// <summary>Particles of a waist that is pulled against the body all round, and how far off its surface they lie.</summary>
+    private bool[] _snug = [];
+    private const float WaistLift = 0.2f;
 
     // constraints
     private (int I, int J, float L, float Compliance)[] _stretch = [];
@@ -286,6 +290,7 @@ public sealed partial class GarmentDrape
             _p[i] = _x[i];
         }
         HoldTops();
+        FitWaist();
         var pockets = _object ? [] : BindPockets();
         _phase.Add(("pockets", sw.Elapsed.TotalMilliseconds));
         result.Particles = _x.Length;
@@ -297,6 +302,7 @@ public sealed partial class GarmentDrape
         {
             // close the remaining gaps along seams
             for (var it = 0; it < 12; it++) SolveSeams(0);
+            if (!_object) PressFoldedSeams();
             if (!_object) SmoothSeamLines();
             if (_object) SetOnFloor();
             LayPlackets();
@@ -1373,12 +1379,15 @@ public sealed partial class GarmentDrape
 
     /// <summary>+1 or -1 for the pieces of the left and the right trouser leg, 0 for all others.</summary>
     private int[] _leg = [];
+    /// <summary>+1 for sleeves, -1 for fronts and backs, 0 for all others.</summary>
+    private int[] _part = [];
     /// <summary>Height below which the two legs of trousers are apart.</summary>
     private float _legsApart = float.MinValue;
 
     private void BuildCollisionFlags()
     {
         _leg = _pieces.Select(p => p.Instance.Region.StartsWith("leg", StringComparison.Ordinal) ? p.Instance.Side : 0).ToArray();
+        _part = _pieces.Select(p => _object ? 0 : p.Instance.Region is "sleeve-left" or "sleeve-right" ? 1 : p.Instance.Region is "front" or "back" ? -1 : 0).ToArray();
         _legsApart = _object ? float.MinValue : (float)_body.CrotchY - 1;
         _nearSeam = new bool[_x.Length];
         _particlePiece = new int[_x.Length];
@@ -1466,8 +1475,9 @@ public sealed partial class GarmentDrape
                 if (d.LengthSquared() > radius * radius) continue;
                 var n = Vector3.Cross(_x[ib] - _x[ia], _x[ic] - _x[ia]);
                 if (n.LengthSquared() < 1e-12f) continue;
-                // layered pieces keep their order; pieces of the same layer keep the side they are on now
-                float sign = ownLayer > p.Layer ? 1 : ownLayer < p.Layer ? -1 : Vector3.Dot(d, n) >= 0 ? 1 : -1;
+                // layered pieces keep their order; a sleeve and the body of the garment lie outside each other (they may
+                // start crossed under the arm); other pieces of the same layer keep the side they are on now
+                float sign = ownLayer > p.Layer ? 1 : ownLayer < p.Layer ? -1 : _part[own] * _part[k] < 0 || Vector3.Dot(d, n) >= 0 ? 1 : -1;
                 _contactSlots[i * maxPer + found] = new Contact { P = i, Piece = k, Tri = t, Sign = sign };
                 if (++found >= maxPer) break;
             }
@@ -1823,7 +1833,67 @@ public sealed partial class GarmentDrape
                     _w[p.Offset + i] = 0;
             }
         }
+        _heldAtWaist = lower && !frontOnly;
         _log.Add(lower ? "held at the waist" : "held at the top");
+    }
+
+    /// <summary>
+    /// The top of trousers and skirts is worn against the body: elastic gathers it to the waist, a fitted band lies on it
+    /// (its underlap is part of the drawn length). The rows at the waist are shortened round the body, the fullness
+    /// returns below; a waist cut smaller than the body keeps its size.
+    /// </summary>
+    private void FitWaist()
+    {
+        const float casing = 3;
+        if (!_heldAtWaist || _overlapping.Count > 0) return;
+        var sim = _pieces.Where(p => p.Simulated).ToList();
+        var top = sim.Max(p => Enumerable.Range(p.Offset, p.Mesh.VertexCount).Max(i => _x[i].Y));
+        float ring = 0;
+        foreach (var p in sim)
+            for (var e = 0; e < p.Mesh.EdgeVertices.Length; e++)
+            {
+                var y = p.Mesh.EdgeVertices[e].Select(v => _x[p.Offset + v].Y).ToList();
+                if (y.Min() > top - 2.5f && MathF.Abs(y[0] - y[^1]) < 0.5f * p.Mesh.EdgeArc[e][^1]) ring += p.Mesh.EdgeArc[e][^1];
+            }
+        var bands = sim.Where(p => p.Instance.Region == "waistband").ToList();
+        var band = bands.Count == 0 ? casing : top - bands.Min(p => Enumerable.Range(p.Offset, p.Mesh.VertexCount).Min(i => _x[i].Y));
+        if (ring < 20 || band > 25) return;
+        // one entry per centimetre below the top edge
+        var fit = new float[60];
+        for (var k = 0; k < fit.Length; k++)
+            fit[k] = k <= band + 1 ? Math.Clamp(_man.Girth(top - k, WaistLift + 0.1f) / ring, 0.55f, 1) : fit[k - 1];
+        var gather = fit[(int)band];
+        if (gather > 0.995f) return;
+        _snug = new bool[_x.Length];
+        for (var i = 0; i < _x.Length; i++)
+            if (_x[i].Y > top - band - 0.5f && _w[i] > 0)
+            {
+                _snug[i] = true;
+                _thickness[i] = WaistLift;
+            }
+        var fade = 7 + 40 * (1 - gather);
+        float Around(float depth)
+        {
+            var k = Math.Clamp((int)MathF.Round(depth), 0, fit.Length - 1);
+            var t = Math.Clamp((depth - band) / fade, 0, 1);
+            return fit[k] + (1 - fit[k]) * t * t * (3 - 2 * t);
+        }
+        void Shorten((int I, int J, float L, float Compliance)[] list)
+        {
+            for (var k = 0; k < list.Length; k++)
+            {
+                var (i, j, l, c) = list[k];
+                var depth = top - (_x[i].Y + _x[j].Y) / 2;
+                var d = _x[j] - _x[i];
+                if (depth > band + fade || d.LengthSquared() < 1e-8f) continue;
+                var up = d.Y * d.Y / d.LengthSquared();
+                var a = Around(depth);
+                list[k] = (i, j, l * MathF.Sqrt(up + (1 - up) * a * a), c);
+            }
+        }
+        Shorten(_stretch);
+        Shorten(_bend);
+        _log.Add($"waist fitted: {ring:0.0} -> {ring * gather:0.0} cm");
     }
 
     private void SolveCollisions()
@@ -1857,7 +1927,12 @@ public sealed partial class GarmentDrape
             // the trouser legs hang side by side: between the thighs neither gets caught inside the other
             if (_x[i].Y < _legsApart && _leg[_particlePiece[i]] is var side && side != 0 && _x[i].X * side < 0.12f) _x[i].X = 0.12f * side;
             var d = _man.Sample(_x[i], out var nrm);
-            if (d >= th) return;
+            if (d >= th)
+            {
+                // the band is held from all sides: it neither sags at the back nor stands off the small of the back
+                if (_snug.Length > 0 && _snug[i] && d > th + 0.1f && d < 8) _x[i] -= nrm * ((d - th - 0.1f) * 0.2f);
+                return;
+            }
             var depth = th - d;
             _x[i] += nrm * depth;
             // Coulomb friction: small tangential motion sticks, larger motion is slowed down

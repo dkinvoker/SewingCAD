@@ -10,6 +10,7 @@ namespace SewingCAD.Core.Rendering;
 public static class FabricLibrary
 {
     /// <summary>Real size of one tile of each fabric scan (cm) and shading parameters.</summary>
+    /// <remarks>Roughness is multiplied by the map (relative to 0.8): the satin scan is smooth itself, a lower value looks like wet vinyl.</remarks>
     private static readonly Dictionary<string, (float TileCm, float Roughness, float Sheen, float F0, float Normal, float Detail)> Params = new()
     {
         [FabricTypes.Cotton] = (5, 0.85f, 0.25f, 0.04f, 1.4f, 1.0f),
@@ -18,7 +19,7 @@ public static class FabricLibrary
         [FabricTypes.Wool] = (10, 1.0f, 0.55f, 0.03f, 0.9f, 1.0f),
         [FabricTypes.Tweed] = (8, 1.0f, 0.45f, 0.03f, 1.1f, 1.0f),
         [FabricTypes.Silk] = (5, 0.5f, 0.4f, 0.045f, 0.4f, 0.6f),
-        [FabricTypes.Satin] = (6, 0.55f, 0.35f, 0.045f, 0.35f, 0.5f),
+        [FabricTypes.Satin] = (6, 0.88f, 0.35f, 0.045f, 0.35f, 0.5f),
         [FabricTypes.Jersey] = (4, 0.9f, 0.35f, 0.04f, 1.8f, 1.0f),
         [FabricTypes.Fleece] = (8, 1.0f, 0.7f, 0.03f, 0.7f, 1.0f),
         [FabricTypes.Leather] = (14, 0.55f, 0.0f, 0.05f, 1.0f, 0.7f),

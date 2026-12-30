@@ -155,23 +155,16 @@ if (mode == "probe")
 {
     var project = LoadProject(args[2]);
     var ev = ProjectEvaluator.Evaluate(project);
-    foreach (var k in new[] { "waist", "hip", "chest", "rise", "inseam", "height" }) Console.WriteLine($"{k} = {(ev.Values.TryGetValue(k, out var v) ? v : double.NaN)}");
+    foreach (var k in new[] { "waist", "hip", "chest", "talia", "biodra", "klatka" }) Console.WriteLine($"{k} = {(ev.Values.TryGetValue(k, out var v) ? v : double.NaN)}");
     var body = new BodyModel(ev.Values, project.Audience == "women");
     var man = Mannequin.For(body);
     Console.WriteLine($"WaistY {body.WaistY:0.0} HipY {body.HipY:0.0} CrotchY {body.CrotchY:0.0}");
-    for (var y = 120; y >= 60; y -= 4)
+    for (var y = 124; y >= 60; y -= 4)
     {
-        var pts = new List<Vector2>();
-        for (var a = 0; a < 360; a += 3)
-        {
-            var dir = new Vector2(MathF.Sin(a * MathF.PI / 180), MathF.Cos(a * MathF.PI / 180));
-            float r = 40;
-            while (r > 0 && man.Distance(new Vector3(dir.X * r, y, dir.Y * r)) > 0) r -= 0.25f;
-            pts.Add(dir * r);
-        }
-        double per = 0;
-        for (var i = 0; i < pts.Count; i++) per += Vector2.Distance(pts[i], pts[(i + 1) % pts.Count]);
-        Console.WriteLine($"y {y}: perimeter {per:0.0}");
+        float front = 0, back = 0;
+        while (man.Distance(new Vector3(3, y, front)) < 0) front += 0.1f;
+        while (man.Distance(new Vector3(3, y, back)) < 0) back -= 0.1f;
+        Console.WriteLine($"y {y}: girth {man.Girth(y):0.0}, front {front:0.0}, back {back:0.0}");
     }
     foreach (var p in ev.Pieces) Console.WriteLine($"{p.Source.Name}: " + string.Join(", ", p.Edges.Select((e, i) => $"[{i}] {e.Length:0.0}")));
 }

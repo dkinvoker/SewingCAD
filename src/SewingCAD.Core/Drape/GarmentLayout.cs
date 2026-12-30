@@ -168,6 +168,23 @@ public sealed class GarmentLayout
         }
     }
 
+    /// <summary>Depth below the neck of the corner between armhole and side seam (mean of front and back), null without one.</summary>
+    private double? ArmholeBottom()
+    {
+        var least = (_body.NeckBaseY - _body.WaistY) * 0.25;
+        var found = new List<double>();
+        foreach (var p in _ev.Pieces.Where(p => p.IsValid && !p.Source.Placement.Hidden && Group(p.Source.Placement.Region) == "torso"))
+        {
+            double centre = CentreLine(p), top = p.Source.Placement.Top - p.Bounds.Y;
+            var corners = p.Edges.Select(e => (Depth: top + e.Points[0].Y, Out: Math.Abs(e.Points[0].X - centre)))
+                .Where(c => c.Depth > least && c.Depth < 2.6 * least).ToList();
+            if (corners.Count == 0) continue;
+            var widest = corners.Max(c => c.Out);
+            found.Add(corners.Where(c => c.Out > 0.9 * widest).Min(c => c.Depth));
+        }
+        return found.Count == 0 ? null : found.Average();
+    }
+
     /// <summary>x of the body's centre line in the coordinates of a front or back piece.</summary>
     private static double CentreLine(EvaluatedPiece piece)
     {
@@ -493,12 +510,21 @@ public sealed class GarmentLayout
             }
             case "pocket":
             {
+                // a pair of back pockets keeps apart at the centre back, also on a smaller seat than the pattern was placed for
+                var offset = src.Placement.Offset;
+                if (src.MirroredPair && offset > 0)
+                {
+                    var depth = Depth(b.Y + b.Height / 2);
+                    var (a, d, _) = _body.TorsoSection(_body.NeckBaseY - depth);
+                    var half = BodyModel.EllipsePerimeter(a, d) * TorsoScale(depth) / 2;
+                    if (offset < half) offset = Math.Max(Math.Min(offset, half - 2.5 - b.Width), 0);
+                }
                 return (x, y) =>
                 {
                     var depth = Depth(y);
                     var by = _body.NeckBaseY - depth;
                     var s = TorsoScale(depth);
-                    var ang = _body.ArcToAngle(by, src.Placement.Offset + (x - b.X), s) * side;
+                    var ang = _body.ArcToAngle(by, offset + (x - b.X), s) * side;
                     return TorsoWrap(by, ang, s, 0.75);
                 };
             }
@@ -517,12 +543,20 @@ public sealed class GarmentLayout
                         capRow = yy;
                     }
                 }
+                // the underarm of the sleeve starts level with the bottom of the armhole it is sewn into
+                var underarm = -2.0;
+                if (ArmholeBottom() is { } hole)
+                {
+                    var lower = (_body.ShoulderJoint(side).Y - (_body.NeckBaseY - hole)) / Math.Cos(_body.ArmAngle * Math.PI / 180)
+                                - _body.UpperArmRadius * Math.Tan(_body.ArmAngle * Math.PI / 180);
+                    underarm = Math.Max(underarm, Math.Min(lower, capRow - b.Y));
+                }
                 return (x, y) =>
                 {
                     var (mn, mx) = extent(y);
                     var w = Math.Max(1, mx - mn);
                     var t = (x - mn) / w;
-                    var s = y - capRow - 2;
+                    var s = y - capRow + underarm;
                     var armC = 2 * Math.PI * _body.ArmRadius(Math.Max(0, s));
                     var scale = Math.Clamp(w / armC, 1.05, 2.2);
                     var ang = (t - 0.5) * 360 * side;
@@ -626,7 +660,9 @@ public sealed class GarmentLayout
                         var legC = 2 * Math.PI * _body.LegRadius(Math.Max(0, sLeg));
                         var scale = Math.Clamp(c <= 0 ? 1.1 : c / legC, 1.05, 2.4);
                         var ang = isBack ? -90 - t * 180 : -90 + t * 180;
-                        return _body.LegPoint(side, sLeg, ang, scale, 0.35);
+                        var (p, n) = _body.LegPoint(side, sLeg, ang, scale, 0.35);
+                        // the legs start side by side, not one inside the other
+                        return (p with { X = side * Math.Max(0.3, p.X * side) }, n);
                     }
                     if (by > crotch + 6) return Upper();
                     if (by < crotch - 3) return Lower();
