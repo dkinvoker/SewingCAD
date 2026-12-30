@@ -18,13 +18,14 @@ public partial class EditorViewModel
     // ------------------------------------------------------------------ reading / editing
 
     /// <summary>The instruction tab shows the author's editor instead of the reading view.</summary>
-    [ObservableProperty] [NotifyPropertyChangedFor(nameof(ShowStepEditor), nameof(ShowReading), nameof(ReadingSteps))]
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(ShowStepEditor), nameof(ShowReading), nameof(ReadingSteps), nameof(ShowNoSteps))]
     private bool _editInstructions;
 
     public bool HasSteps => Project.Instructions.Count > 0;
-    /// <summary>With nothing to read yet the editor is the only thing that makes sense.</summary>
-    public bool ShowStepEditor => EditInstructions || !HasSteps;
-    public bool ShowReading => !ShowStepEditor;
+    /// <summary>With nothing to read or edit yet the tab offers a draft.</summary>
+    public bool ShowNoSteps => !HasSteps;
+    public bool ShowStepEditor => EditInstructions && HasSteps;
+    public bool ShowReading => HasSteps && !EditInstructions;
     /// <summary>Filled only while the reading view is shown: it draws every figure of every step.</summary>
     public IEnumerable<StepRow>? ReadingSteps => ShowReading ? Steps : null;
 
@@ -35,6 +36,7 @@ public partial class EditorViewModel
     {
         OnPropertyChanged(nameof(ShowToolbarSew));
         OnPropertyChanged(nameof(HasSteps));
+        OnPropertyChanged(nameof(ShowNoSteps));
         OnPropertyChanged(nameof(ShowStepEditor));
         OnPropertyChanged(nameof(ShowReading));
         OnPropertyChanged(nameof(ReadingSteps));

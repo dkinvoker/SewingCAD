@@ -482,6 +482,12 @@ internal static class Strings
 
         // instructions & description
         ["AddStep"] = ("+ Step", "+ Krok"),
+        ["NoStepsTitle"] = ("No sewing instructions yet", "Nie ma jeszcze instrukcji szycia"),
+        ["NoStepsText"] = ("A draft can be made from the pattern: cutting, then one illustrated step for every seam, notions and hems. Change the order and the wording as you like.", "Szkic można utworzyć z wykroju: krojenie, potem jeden ilustrowany krok na każdy szew, dodatki i podwinięcia. Kolejność i treść zmienisz, jak zechcesz."),
+        ["DraftSteps"] = ("Draft the instructions from the seams", "Utwórz szkic instrukcji ze szwów"),
+        ["AddFirstStep"] = ("Write it myself", "Napiszę sam"),
+        ["DraftNeedsPiece"] = ("Draw or add a piece first – there is nothing to write about yet.", "Najpierw narysuj lub dodaj element – nie ma jeszcze o czym pisać."),
+        ["DraftMade"] = ("Draft ready: {0} steps. Check their order and wording.", "Szkic gotowy, liczba kroków: {0}. Sprawdź ich kolejność i treść."),
         ["StepN"] = ("Step {0}", "Krok {0}"),
         ["PiecesInStep"] = ("Pieces used in this step", "Elementy w tym kroku"),
         ["StepTextMarkdown"] = ("Text (Markdown)", "Treść (Markdown)"),

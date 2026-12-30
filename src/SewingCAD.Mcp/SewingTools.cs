@@ -802,6 +802,14 @@ public sealed partial class SewingTools(McpSession session)
             ProjectEditor.AddInstruction(p, title, body, pieces, seams == null ? null : SeamIds(p, seams), index);
         });
 
+    [McpServerTool(Name = "draft_instructions")]
+    [Description("Writes a first draft of the sewing instructions from the project: cutting, interfacing, darts, one illustrated step per seam in the order of the seams, notions, hems. Edit the steps afterwards (order, wording). Refused when there are steps already, unless replace=true.")]
+    public string DraftInstructions(bool replace = false, [Description("pl or en (default: the project's)")] string? language = null)
+    {
+        var pl = ExportLanguage(language) == "pl";
+        return Mutate(p => InstructionDraft.Apply(p, pl, replace));
+    }
+
     [McpServerTool(Name = "update_instruction_step")]
     [Description("Edits instruction step `index` (0-based). Only given values change.")]
     public string UpdateInstructionStep(int index, string? title = null, string? body = null, List<string>? pieces = null, List<string>? seams = null) =>

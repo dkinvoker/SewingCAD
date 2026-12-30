@@ -340,6 +340,16 @@ public sealed class McpTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task InstructionsAreDraftedFromTheSeams()
+    {
+        await Ok("open_sample", new { id = "mens-tshirt" });
+        await Fails("draft_instructions", new { });
+        await Ok("draft_instructions", new { replace = true, language = "en" });
+        var json = await Ok("get_project", new { });
+        Assert.Contains("Cutting", json.ToJsonString());
+    }
+
+    [Fact]
     public async Task OnlyTheChosenPiecesArePrinted()
     {
         await Ok("open_sample", new { id = "mens-jeans" });

@@ -190,6 +190,10 @@ and goes on, Space ticks, ↑ ↓ scroll, Esc closes; *All steps* lists them wit
 shown at the top. Ticks and time are yours: they are kept in the app's settings, not in the project file. **Edit** opens
 the step editor. Just want to sew a sample? Pick it and a size or a person, print at 100% scale, then *Sew it*.
 
+A project of your own has no instructions yet. **Draft the instructions from the seams** writes them from what the pattern
+holds: cutting with its plan, interfacing, darts, one illustrated step for every seam (in the order of the *Seams* tab), notions
+and hems. It is a draft: fix the order and the wording. An agent does the same with `draft_instructions`.
+
 Write steps in **Markdown** (headings, lists, bold, tables). Tick the pieces used in each step – the step's 3D view shows
 only those. In *Position in this step* every piece can be turned, tilted, pulled away from the body or shown wrong side
 out to illustrate how it is sewn. The **Description** tab holds a longer formatted project description.

@@ -25,6 +25,16 @@
 
     <!-- ================= reading view: the whole instruction down one page ================= -->
     <Panel>
+    <Border Name="NoSteps" Classes="card" IsVisible="{Binding ShowNoSteps}" Padding="24">
+      <StackPanel MaxWidth="520" Spacing="12" VerticalAlignment="Center" HorizontalAlignment="Center">
+        <TextBlock Classes="h2" TextAlignment="Center" TextWrapping="Wrap" Text="{l:T NoStepsTitle}" />
+        <TextBlock TextAlignment="Center" TextWrapping="Wrap" Text="{l:T NoStepsText}" />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+          <Button Classes="primary" Name="DraftStepsButton" Content="{l:T DraftSteps}" Command="{Binding DraftStepsCommand}" />
+          <Button Classes="secondary" Name="FirstStepButton" Content="{l:T AddFirstStep}" Command="{Binding AddStepCommand}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
     <ScrollViewer Name="ReadingScroll" Background="{DynamicResource PageBackdropBrush}" IsVisible="{Binding ShowReading}" HorizontalScrollBarVisibility="Disabled">
       <ItemsControl Name="ReadingList" ItemsSource="{Binding ReadingSteps}" MaxWidth="860" Margin="14">
         <ItemsControl.ItemTemplate>

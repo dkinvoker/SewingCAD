@@ -200,6 +200,10 @@ spacja odhacza, ↑ ↓ przewijają, Esc kończy; *Wszystkie kroki* pokazuje lis
 szycia. Odhaczenia i czas są Twoje: zapisują się w ustawieniach programu, nie w pliku projektu. **Edytuj** otwiera
 edytor kroków.
 
+Własny projekt nie ma jeszcze instrukcji. **Utwórz szkic instrukcji ze szwów** pisze ją z tego, co jest w wykroju: krojenie
+z planem, flizelinę, zaszewki, po jednym ilustrowanym kroku na każdy szew (w kolejności z zakładki *Szwy*), dodatki
+i podwinięcia. To szkic: popraw kolejność i treść. Agent robi to samo narzędziem `draft_instructions`.
+
 Kroki instrukcji piszesz w **Markdown** (nagłówki, listy, pogrubienia, tabele). Dla każdego kroku zaznaczasz elementy,
 które biorą w nim udział – podgląd 3D kroku pokazuje tylko je. W sekcji *Ułożenie w tym kroku* możesz każdy element
 obrócić, pochylić, odsunąć od ciała albo pokazać lewą stroną, żeby zilustrować sposób zszycia.

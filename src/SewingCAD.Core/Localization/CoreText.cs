@@ -157,6 +157,8 @@ public static class CoreText
         ["No image '{0}'"] = "Brak obrazka „{0}”",
         ["Only JPEG and PNG pictures are supported"] = "Obsługiwane są tylko obrazy JPEG i PNG",
         ["No step {0}"] = "Brak kroku {0}",
+        ["The project already has instructions"] = "Projekt ma już instrukcję",
+        ["Draw or add a piece first"] = "Najpierw narysuj lub dodaj element",
         ["Unknown figure kind '{0}'"] = "Nieznany rodzaj ilustracji „{0}”",
         ["The point is used by an edge – delete the edge first"] = "Punkt jest używany przez krawędź – najpierw usuń krawędź",
 

@@ -1279,6 +1279,22 @@ public sealed partial class EditorViewModel : ViewModelBase
 
     // ------------------------------------------------------------------ instructions
 
+    /// <summary>Writes the steps from the pieces and seams, for a project that has none.</summary>
+    [RelayCommand]
+    private void DraftSteps()
+    {
+        CommitPendingEdits();
+        if (Project.Pieces.Count == 0)
+        {
+            ShowError(L["DraftNeedsPiece"]);
+            return;
+        }
+        if (!Apply(p => InstructionDraft.Apply(p, Loc.Instance.IsPolish))) return;
+        SelectedStep = Steps.FirstOrDefault();
+        EditInstructions = true;
+        Status = Loc.Instance.Format("DraftMade", Steps.Count);
+    }
+
     [RelayCommand]
     private void AddStep()
     {
