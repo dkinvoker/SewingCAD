@@ -299,7 +299,7 @@ public sealed partial class PatternCanvas
         FormattedText Text(string text, double height, FontWeight weight, IBrush brush) =>
             new(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(UiFont.FontFamily, FontStyle.Normal, weight), height, brush);
         var name = Text(piece.Source.Name, size, FontWeight.SemiBold, P.Ink);
-        var cut = Text($"{piece.Source.CutCount}×" + (piece.Source.CutOnFold ? " ⟂" : ""), size * 0.7, FontWeight.Normal, P.InkMuted);
+        var cut = Text($"{piece.Source.CutCount}×" + (piece.Source.CutOnFold ? " ⟂" : ""), size * 0.7, FontWeight.Normal, P.Ink);
         var (width, height) = (Math.Max(name.Width, cut.Width), name.Height + cut.Height);
         var centre = PatternRenderer.LabelPoint(piece);
         // BesideGrain counts from the first line of writing, a third of the height above the middle

@@ -66,7 +66,7 @@ public sealed class CanvasPalette
             MajorGrid = new Pen(B(dark ? "#323844" : "#DDE1E8"), 1),
             CutPen = new Pen(B(ink), 1.4),
             SelectedCutPen = new Pen(B(accent), 2.4),
-            SeamPen = new Pen(B(dark ? "#8B93A1" : "#6B7280"), 1, new DashStyle([5, 3], 0)),
+            SeamPen = new Pen(B(dark ? "#E5E7EB" : muted), 1, new DashStyle([5, 3], 0)),
             InternalPen = new Pen(B(dark ? "#60A5FA" : "#1E5AA8"), 1.2),
             ControlPen = new Pen(B(orange), 1, new DashStyle([3, 3], 0)),
             EdgeHighlightPen = new Pen(B("#F59E0B"), 4),
