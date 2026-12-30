@@ -50,4 +50,43 @@ public sealed partial class SampleShoppingTests
             Assert.Equal(Math.Round(ev.Values["talia"] - 5), elastic.Size);
         }
     }
+
+    [Fact]
+    public void ABiggerSizeNeverNeedsLessFabric()
+    {
+        var wrong = new List<string>();
+        foreach (var info in SampleLibrary.List())
+        {
+            var p = SampleLibrary.Load(info.Id);
+            var sizes = p.Profiles.Select(s => CuttingLayout.Compute(PatternCheck.EvaluateSize(p, s))).ToList();
+            for (var i = 1; i < sizes.Count; i++)
+                foreach (var (small, big) in sizes[i - 1].Zip(sizes[i]))
+                    if (big.BuyLength < small.BuyLength - 0.1) wrong.Add($"{info.Id} {p.Profiles[i].Name} {big.Material.Name}: {small.BuyLength} > {big.BuyLength}");
+        }
+        Assert.Empty(wrong);
+    }
+
+    [Fact]
+    public void StepsWithABlindHemOrAnInvisibleZipShowIt()
+    {
+        var missing = new List<string>();
+        foreach (var info in SampleLibrary.List())
+            foreach (var step in SampleLibrary.Load(info.Id).Instructions)
+            {
+                bool Shows(string section) => step.Figures.Any(f => f.Section == section);
+                if (step.Title.Contains("kryty zamek", StringComparison.OrdinalIgnoreCase) && !Shows(SectionTypes.InvisibleZip)) missing.Add($"{info.Id}: {step.Title}");
+                if (step.Figures.Any(f => f.Caption.Contains("ściegiem krytym")) && !Shows(SectionTypes.BlindHem)) missing.Add($"{info.Id}: {step.Title}");
+            }
+        Assert.Empty(missing);
+    }
+
+    [Fact]
+    public void ShirtCuffsHaveAButtonEach()
+    {
+        foreach (var id in new[] { "mens-shirt", "mens-flannel-overshirt" })
+        {
+            var p = SampleLibrary.Load(id);
+            Assert.Equal(2, p.Accessories.Single(a => a.PieceId == "cuff" && a.Type == AccessoryTypes.Button).Sets);
+        }
+    }
 }

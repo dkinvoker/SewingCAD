@@ -293,7 +293,7 @@ Wymiary dobierzesz z listy rozmiarów S–XL albo wpiszesz własne.
 --- # Men's classic shirt
 
 A timeless shirt in **cotton Oxford**. The project covers a yoke, a button placket,
-a collar with stand, cuffs with sleeve openings and a patch pocket.
+a collar with stand, cuffs with sleeve plackets and a patch pocket.
 
 ## Materials
 - cotton Oxford, 120–140 g/m²,
@@ -333,7 +333,7 @@ Choose your measurements from the sizes S–XL or enter your own.
 === szew karczka
 --- yoke seam
 === rozporek mankietu
---- sleeve opening
+--- sleeve placket
 === Mankiet
 --- Cuff
 === Złożony na pół, flizelina na połowę wierzchnią.
@@ -363,7 +363,7 @@ Choose your measurements from the sizes S–XL or enter your own.
 === obłożenie
 --- facing
 === Lamówka rozporka
---- Sleeve opening binding
+--- Sleeve placket binding
 === Pasek na obie krawędzie rozcięcia długości 12 cm.
 --- One strip binds both edges of the 12 cm slit.
 === Flizelina kołnierza
@@ -515,7 +515,7 @@ For stitching close to an edge (2 mm), use a foot with a guide or an edgestitchi
 === Stójka do dekoltu – środki dopasowane
 --- Stand to neckline – centres matched
 === Rozporek rękawa
---- Sleeve opening
+--- Sleeve placket
 === Rozporek szyje się **na płasko, zanim rękaw trafi do podkroju** – potem trudno się do niego dostać.
 
 1. Przeszyj wąskie „V” wokół linii rozporka: 5 mm od niej przy dole, zbiegając do zera na czubku. Rozetnij do czubka.
@@ -524,7 +524,7 @@ For stitching close to an edge (2 mm), use a foot with a guide or an edgestitchi
 3. Podwiń drugi brzeg lamówki 7 mm, przełóż na prawą stronę, zakryj szew i przestebnuj 1 mm od brzegu.
 4. Złóż rękaw przy rozcięciu i przeszyj czubek lamówki skośnie – nie będzie się wywijać na wierzch.
 5. Lamówkę od strony przodu rękawa podwiń do środka, tylną zostaw wystawioną pod guzik.
---- The sleeve opening is sewn **flat, before the sleeve goes into the armhole** – it is hard to reach later.
+--- The sleeve placket is sewn **flat, before the sleeve goes into the armhole** – it is hard to reach later.
 
 1. Stitch a narrow “V” round the slit line: 5 mm from it at the hem, tapering to nothing at the tip. Cut up to the tip.
 2. Spread the slit into a straight line and lay the binding right side to the **wrong** side of the sleeve. Stitch 5 mm in,
@@ -594,7 +594,7 @@ For stitching close to an edge (2 mm), use a foot with a guide or an edgestitchi
 2. Mark 7 vertical buttonholes on the left placket, 9–10 cm apart. Stitch them with the machine's buttonhole programme
    and cut them open with a buttonhole cutter from the ends towards the middle.
 3. Make one **horizontal** buttonhole in the stand (left front side) on the centre front line, 1.75 cm from the end.
-4. Make one horizontal buttonhole in each cuff, 1.5 cm from the end, on the end towards the front of the sleeve opening.
+4. Make one horizontal buttonhole in each cuff, 1.5 cm from the end, on the end towards the front of the sleeve placket.
 5. Sew on the buttons: 7 on the right placket, 1 at the right end of the stand and 1 at the other end of each cuff.
    Mark each position through the finished buttonhole.
 6. Press the finished shirt: collar and cuffs first, then the sleeves, and the body last.
@@ -1156,6 +1156,7 @@ The table below gives the length without that reserve. The yoke and pockets can 
    strony rękawa, wierzchnią zakryj szew i przestebnuj.
 7. Podłóż dół razem z odszyciem wąskim podwinięciem 2 × 7 mm.
 8. Przestebnuj krawędzie przodów 6 mm od brzegu, wykonaj pionowe dziurki na lewym przodzie i przyszyj guziki z rogu.
+9. W każdym mankiecie zrób jedną poziomą dziurkę, 1,5 cm od końca po stronie przodu rozporka. Guzik przyszyj na drugim końcu.
 --- 1. *Camp* collar (no stand): sew the two layers on three sides, turn through, topstitch at 6 mm.
 2. Pin the collar to the right side of the neckline: centre at centre back, ends **on the centre front line**, that is 2.5 cm from
    the edge. Between the shoulder seams pin only the under collar and fold the upper one out of the way.
@@ -1168,6 +1169,7 @@ The table below gives the length without that reserve. The yoke and pockets can 
    side of the sleeve, cover the seam with the outer half and topstitch.
 7. Hem together with the facing with a narrow 2 × 7 mm double turn.
 8. Topstitch the front edges 6 mm in, work vertical buttonholes on the left front and sew on the horn buttons.
+9. Work one horizontal buttonhole in each cuff, 1.5 cm from the end on the front side of the placket. Sew the button to the other end.
 === Przód i jego odszycie
 --- Front and its facing
 === Krawędź przodu z odszyciem

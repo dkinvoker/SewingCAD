@@ -80,7 +80,8 @@ public static partial class Samples
             5. Zszyj prawy bok, rozprasuj oba szwy.
             """, [front, back], [s1])
             .Seams(p, "Boki – przód na tyle", s1)
-            .Section(SectionTypes.PlainSeamOpen, "Szew rozprasowany")
+            .Section(SectionTypes.InvisibleZip, "Kryty zamek wszyty w bok")
+            .Section(SectionTypes.PlainSeamOpen, "Szew boczny pod zamkiem, rozprasowany")
             .Pose(front, rotY: -45, lift: 4);
         Step(p, "Pasek", """
             1. Na połowę paska naprasuj flizelinę.
@@ -97,7 +98,7 @@ public static partial class Samples
             3. Przyszyj ręcznie **ściegiem krytym** (podszywanie) – łapiąc tylko 1–2 nitki wierzchu,
                albo maszynowo ściegiem krytym z odpowiednią stopką.
             """, [front, back])
-            .Section(SectionTypes.SingleFoldHem, "Dół podłożony ściegiem krytym")
+            .Section(SectionTypes.BlindHem, "Dół podłożony ściegiem krytym")
             .Machine("blind-hem", 2.5, 2, "80/12", "do ściegu krytego", "Ustaw prowadnik na zagięciu");
         Interfacing(p, FuseStrip(p, "bandFuse", "Flizelina paska", $"{wb.Id}.B.x", "3.5"));
         return p;
@@ -282,6 +283,7 @@ public static partial class Samples
             3. Zszyj resztę szwu środkowego tyłu poniżej zamka zwykłą stopką do zamków. Rozprasuj.
             """, [back])
             .Flat("Tył – linia zamka w szwie środkowym", (back, "right"))
+            .Section(SectionTypes.InvisibleZip, "Kryty zamek w szwie środkowym tyłu")
             .Pose(back, rotY: 180);
         Step(p, "Ramiona i odszycia", """
             1. Zszyj ramiona sukienki prawymi stronami, rozprasuj.
@@ -303,7 +305,7 @@ public static partial class Samples
             3. Podłóż dół 1 + 3 cm i przyszyj ręcznie ściegiem krytym.
             """, [front, back], [s2])
             .Seams(p, "Boki razem z odszyciami", s2)
-            .Section(SectionTypes.SingleFoldHem, "Dół podłożony ściegiem krytym");
+            .Section(SectionTypes.BlindHem, "Dół podłożony ściegiem krytym");
         Interfacing(p, FuseCopy(p, "facingFuse", facing, "Flizelina odszycia przodu"), FuseCopy(p, "backFacingFuse", backFacing, "Flizelina odszycia tyłu"));
         return p;
     }
@@ -474,7 +476,9 @@ public static partial class Samples
             ("capH", Blocks.CapHeight("back.SH.len"), "Wysokość główki dopasowana do podkroju"),
             ("sleeveLen", "capH + 5", "Długość rękawa"),
             ("hemW", "sw - 3", "Dół rękawa"));
-        var front = Bodice(p, "front", "Przód", "jersey", new BodiceOptions { NeckDepth = "neckW + 3", ShoulderLen = "shoulder - 0.5", HemFlare = "0.5" }).Allowance("1").Sa("CN", "0.7").Sa("HS", "2");
+        var front = Bodice(p, "front", "Przód", "jersey", new BodiceOptions { NeckDepth = "neckW + 3", ShoulderLen = "shoulder - 0.5", HemFlare = "0.5" }).Allowance("1").Sa("CN", "0.7").Sa("HS", "2")
+            // a rounder neckline than usual: this one is deep, and with long handles its sides would run almost straight, like a V
+            .Pt("nc", "NS.x*0.78", "CN.y", true).Pt("ns", $"NS.x - CN.y*0.4*tan({FrontShoulderAngle})", "CN.y*0.4", true);
         var back = Bodice(p, "back", "Tył", "jersey", new BodiceOptions { NeckDepth = "1.5", ShoulderLen = "shoulder - 0.5", HemFlare = "0.5", Back = true }).Allowance("1").Sa("CN", "0.7").Sa("HS", "2");
         var sleeve = Sleeve(p, "sleeve", "Rękaw", "jersey").Allowance("1").Sa("WR", "2");
         ArmholeNotches(p, front, back, sleeve);

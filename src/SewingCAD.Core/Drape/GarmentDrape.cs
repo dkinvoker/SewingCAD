@@ -314,6 +314,8 @@ public sealed partial class GarmentDrape
                 EvenHoodEdges();
                 KeepNecklines();
                 for (var it = 0; it < 30; it++) SolveSeams(0);
+                LayOpenEdges();
+                EvenAnkles();
             }
             if (_object) SetOnFloor();
             LayPlackets();
@@ -679,6 +681,7 @@ public sealed partial class GarmentDrape
             var roll = onStand ? 0.9f : 2.6f;
             var rest = ids.Select(i => piece.Mesh.Rest[i - piece.Offset]).ToList();
             var shape = piece.Instance.Region == "collar" && !piece.Instance.Piece.Source.Placement.Folded ? new CollarPlace[piece.Mesh.VertexCount] : null;
+            var below = new Vector3[piece.Mesh.VertexCount];
             for (var v = 0; v < piece.Mesh.VertexCount; v++)
             {
                 var q = piece.Mesh.Rest[v];
@@ -719,6 +722,7 @@ public sealed partial class GarmentDrape
                     if (MathF.Abs(step) > 0.5f) step = -step; // round the start of a closed neckline
                     shape[v] = new CollarPlace(ub * lb, bestD, Math.Min(bestS, la - bestS), MathF.Sign(step), past);
                 }
+                below[v] = normals[b0] * (1 - tt) + normals[b1] * tt;
                 var basePos = Vector3.Lerp(_x[b0], _x[b1], tt);
                 var tangent = _x[b1] - _x[b0];
                 var dir = Outward(b0, adj) * (1 - tt) + Outward(b1, adj) * tt;
@@ -736,6 +740,7 @@ public sealed partial class GarmentDrape
                 }
                 else _x[piece.Offset + v] = basePos + dir * bestD;
             }
+            if (!rolls) FaceLike(piece, below);
             if (shape != null) AddCollar(new CollarShape(piece, oIds, oArc, shape, rolls, onStand));
             placed.Add(piece);
             _log.Add($"placed {Name(piece)} along its seam");
@@ -747,6 +752,24 @@ public sealed partial class GarmentDrape
             at.Initial = Vector3.Distance(_x[at.A], Vector3.Lerp(_x[at.B0], _x[at.B1], at.T));
             _attach[k] = at;
         }
+    }
+
+    /// <summary>
+    /// A band or cuff put on along its seam can run the other way round than in its first place: its right side has to face the way
+    /// the piece below it does. Otherwise buttons and stitching on it would lie inside.
+    /// </summary>
+    private void FaceLike(DrapedPiece piece, Vector3[] below)
+    {
+        var idx = piece.Indices;
+        var agree = 0f;
+        for (var t = 0; t < idx.Length; t += 3)
+        {
+            var (a, b, c) = (piece.Offset + idx[t], piece.Offset + idx[t + 1], piece.Offset + idx[t + 2]);
+            agree += Vector3.Dot(Vector3.Cross(_x[b] - _x[a], _x[c] - _x[a]), below[idx[t]] + below[idx[t + 1]] + below[idx[t + 2]]);
+        }
+        if (agree >= 0) return;
+        for (var t = 0; t < idx.Length; t += 3) (idx[t + 1], idx[t + 2]) = (idx[t + 2], idx[t + 1]);
+        _log.Add($"turned {Name(piece)} right side out");
     }
 
     /// <summary>Direction in which the surface continues beyond a boundary vertex.</summary>

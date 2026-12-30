@@ -104,7 +104,7 @@ with a concealed zip in the left side seam and a buttoned waistband.
 3. Przyszyj ręcznie **ściegiem krytym** (podszywanie) – łapiąc tylko 1–2 nitki wierzchu,
    albo maszynowo ściegiem krytym z odpowiednią stopką.
 --- 1. Try the skirt on and pin the length.
-2. Turn up the hem by 3 cm and press. On a flared hem the allowance is too full – ease it with a gathering baste and steam it in.
+2. Turn up the hem by 3 cm and press. On a flared hem the allowance is too full: run an ease stitch along its edge, draw it up slightly and shrink the fullness with steam.
 3. Hem by hand with a **blind hemming stitch**, catching only 1–2 threads of the outer fabric,
    or by machine with a blind stitch and the matching foot.
 === Dół podłożony ściegiem krytym
@@ -351,3 +351,9 @@ and back waist darts give it its shape.
 3. Turn up the hem 1 + 3 cm and blind hem by hand.
 === Boki razem z odszyciami
 --- Sides together with facings
+=== Kryty zamek wszyty w bok
+--- Invisible zip set into the side seam
+=== Szew boczny pod zamkiem, rozprasowany
+--- Side seam below the zip, pressed open
+=== Kryty zamek w szwie środkowym tyłu
+--- Invisible zip in the centre back seam

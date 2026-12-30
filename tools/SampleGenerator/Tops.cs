@@ -842,6 +842,7 @@ public static partial class Samples
             .Outline("A", "B", "C", "M", "D").Grain("7.5", "1", "5").Cut(4, pair: true).Place("pocket", top: 17.5, offset: 3.5).Allowance("1");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Button, front.Id, "0", "CN.y + 5", "0", "length - 8", count: 7, size: 1.5, color: "#3B2A1E", finish: "horn", name: "Guziki z rogu");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Button, flap.Id, "7.5", "4", size: 1.3, color: "#3B2A1E", finish: "horn", name: "Guzik patki").Sets = 2;
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Button, cuff.Id, "2", "cuffH/2", size: 1.3, color: "#3B2A1E", finish: "horn", name: "Guzik mankietu").Sets = 2;
 
         var slit = SleevePlacket(p, sleeve, "flannel");
         var s1 = Sew(p, yoke, "YA", back, "YC", "Karczek", 1);
@@ -898,6 +899,7 @@ public static partial class Samples
                strony rękawa, wierzchnią zakryj szew i przestebnuj.
             7. Podłóż dół razem z odszyciem wąskim podwinięciem 2 × 7 mm.
             8. Przestebnuj krawędzie przodów 6 mm od brzegu, wykonaj pionowe dziurki na lewym przodzie i przyszyj guziki z rogu.
+            9. W każdym mankiecie zrób jedną poziomą dziurkę, 1,5 cm od końca po stronie przodu rozporka. Guzik przyszyj na drugim końcu.
             """, [collar, facing, cuff, front, back, sleeve], [s5])
             .Flat("Przód i jego odszycie", (front, "right"), (facing, "wrong"))
             .Section(SectionTypes.Facing, "Krawędź przodu z odszyciem")

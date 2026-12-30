@@ -418,7 +418,8 @@ public static partial class Samples
             4. Zszyj prawy bok i rozprasuj oba szwy.
             """, [front, back], [s1])
             .Seams(p, "Boki – przód na tyle", s1)
-            .Section(SectionTypes.PlainSeamOpen, "Szew rozprasowany");
+            .Section(SectionTypes.InvisibleZip, "Kryty zamek wszyty w bok")
+            .Section(SectionTypes.PlainSeamOpen, "Szew boczny pod zamkiem, rozprasowany");
         Step(p, "Pasek", """
             1. Zaprasuj jeden długi brzeg paska na 1 cm, potem złóż pasek wzdłuż na pół i zaprasuj zagięcie.
             2. Natnij naddatek talii spódnicy co 2 cm, do szwu podtrzymującego – łuk ułoży się w linię prostą.

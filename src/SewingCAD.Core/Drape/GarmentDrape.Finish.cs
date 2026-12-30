@@ -368,6 +368,79 @@ public sealed partial class GarmentDrape
         }
     }
 
+    /// <summary>
+    /// Open armholes and necklines are faced or bound: the edge hugs the shoulder. In the simulation the cloth keeps clear of the
+    /// body, and at an open edge that clearance would be seen as a dark gap, so the edge is laid down on the skin.
+    /// </summary>
+    private void LayOpenEdges()
+    {
+        const float reach = 4;
+        const float far = 4;
+        const float skin = 0; // the visible body lies 0.4 cm inside the collision surface
+        bool Trunk(DrapedPiece p) => p.Simulated && p.Layer == 0 && p.Instance.Region is "front" or "back";
+        var (full, none) = ((float)_body.ShoulderY - 4, (float)_body.ChestY - 2);
+        var edge = _pieces.Where(Trunk)
+            .SelectMany(p => Enumerable.Range(0, p.Mesh.EdgeVertices.Length).Select(e => new EdgeRef(p, e)))
+            .Where(e => !e.IsFold && !_sewn.Contains(e))
+            .SelectMany(e => e.P.Mesh.EdgeVertices[e.E].Select(v => _x[e.P.Offset + v]))
+            .Where(q => q.Y > none).ToArray();
+        if (edge.Length == 0) return;
+        foreach (var p in _pieces.Where(Trunk))
+            Parallel.For(p.Offset, p.Offset + p.Mesh.VertexCount, i =>
+            {
+                if (_w[i] == 0 || _x[i].Y <= none) return;
+                var near = reach * reach;
+                foreach (var q in edge) near = Math.Min(near, Vector3.DistanceSquared(_x[i], q));
+                var drop = _man.Sample(_x[i], out var n) - skin;
+                if (near >= reach * reach || drop <= 0 || drop >= far) return;
+                // nothing at the underarm, where the edge hangs free; what stands far off is meant to
+                var (beside, height, close) = (1 - MathF.Sqrt(near) / reach, Math.Min(1, (_x[i].Y - none) / (full - none)), Math.Min(1, 2 - 2 * drop / far));
+                _x[i] -= n * (drop * Smooth(beside) * Smooth(height) * close);
+            });
+
+        static float Smooth(float t) => t * t * (3 - 2 * t);
+    }
+
+    /// <summary>
+    /// Tight legs (leggings) end above the foot: the last bit of length is spread up the shin, as one does when putting them on,
+    /// instead of lying crumpled on the instep and under the heel.
+    /// </summary>
+    private void EvenAnkles()
+    {
+        const float ankle = 8.5f; // where the leg of the mannequin starts to widen into the foot
+        const float reach = 20;
+        foreach (var leg in _pieces.Where(p => p.Simulated && p.Layer == 0 && p.Instance.Region is "leg-front" or "leg-back").GroupBy(p => p.Instance.Side))
+        {
+            // the hem of every piece: its free edge near the floor
+            var hems = leg.Select(p => (Piece: p, Ids: Enumerable.Range(0, p.Mesh.EdgeVertices.Length).Select(e => new EdgeRef(p, e))
+                .Where(e => !e.IsFold && !_sewn.Contains(e)).SelectMany(e => p.Mesh.EdgeVertices[e.E]).Distinct().ToArray())).ToList();
+            var ring = hems.SelectMany(h => h.Ids.Select(v => _x[h.Piece.Offset + v])).ToList();
+            if (hems.Any(h => h.Ids.Length == 0) || ring.Min(q => q.Y) > ankle - 1 || ring.Max(q => q.Y) > ankle + 6 || ring.Any(q => _man.Distance(q) > 1)) continue;
+
+            // every place by its distance from the hem in the flat piece
+            var places = hems.SelectMany(h =>
+            {
+                var hem = h.Ids.Average(v => h.Piece.Mesh.Rest[v].Y);
+                return Enumerable.Range(0, h.Piece.Mesh.VertexCount).Select(v => (Id: h.Piece.Offset + v, Up: Math.Max(0, hem - h.Piece.Mesh.Rest[v].Y)));
+            }).Where(q => q.Up < reach + 1 && _w[q.Id] > 0).ToList();
+            var above = places.Where(q => q.Up > reach - 1).Select(q => _x[q.Id].Y).DefaultIfEmpty(0).Average();
+            if (above < ankle + reach / 2) continue;
+            foreach (var (id, up) in places)
+            {
+                var t = Math.Clamp((reach - up) / (reach / 2), 0, 1);
+                var q = _x[id];
+                q.Y += (ankle + (above - ankle) * up / reach - q.Y) * (t * t * (3 - 2 * t));
+                for (var it = 0; it < 3; it++)
+                {
+                    var d = _man.Sample(q, out var n);
+                    var side = new Vector3(n.X, 0, n.Z);
+                    q -= side * ((d - _thickness[id]) * t);
+                }
+                _x[id] = q;
+            }
+        }
+    }
+
     /// <summary>The face opening of a hood has a facing or a tunnel: it runs in an even line, over the top seam as well.</summary>
     private void EvenHoodEdges()
     {

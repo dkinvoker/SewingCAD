@@ -138,6 +138,7 @@ public static partial class Samples
             6. Łuk kroku przeszyj drugi raz 2 mm obok i przytnij w nim naddatki do 7 mm. Prosty odcinek z tyłu rozprasuj.
             """, [front, back], [s3, s3b])
             .Flat("Tył – nacięcie na końcu zamka", (back, "right"))
+            .Section(SectionTypes.InvisibleZip, "Kryty zamek w szwie środkowym tyłu")
             .Section(SectionTypes.LegInLeg, "Jedna nogawka wsunięta w drugą")
             .Seams(p, "Krok", s3, s3b)
             .Pose(back, rotY: 180);
@@ -161,7 +162,7 @@ public static partial class Samples
                albo maszyną ze stopką do ściegu krytego.
             4. Zaprasuj kanty: złóż nogawkę szwami do siebie i prasuj przez zaparzaczkę od dołu do czubka zaszewki.
             """, [front, back])
-            .Section(SectionTypes.SingleFoldHem, "Dół podłożony ściegiem krytym")
+            .Section(SectionTypes.BlindHem, "Dół podłożony ściegiem krytym")
             .Machine("blind-hem", 2.5, 2, "80/12", "do ściegu krytego", "Ustaw prowadnik na zagięciu");
         return p;
     }

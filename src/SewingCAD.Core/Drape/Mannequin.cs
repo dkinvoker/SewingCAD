@@ -52,6 +52,12 @@ public sealed class Mannequin
     /// <summary>Half the gap between the trunk and the arm just below the armpit, cm.</summary>
     private const float ArmGap = 1f;
 
+    /// <summary>
+    /// Blend of the two halves of a limb at the elbow or knee, cm. They meet in one sphere, so a wide blend would only swell the joint
+    /// (by a quarter of its size) into a ball that shows through tight sleeves and leggings.
+    /// </summary>
+    private const float JointBlend = 0.8f;
+
     // limb key points
     private readonly Vector3[] _shoulder = new Vector3[2], _elbow = new Vector3[2], _wrist = new Vector3[2], _hand = new Vector3[2];
     private readonly Vector3[] _hip = new Vector3[2], _knee = new Vector3[2], _ankle = new Vector3[2], _foot = new Vector3[2];
@@ -208,7 +214,7 @@ public sealed class Mannequin
         {
             // arms
             var arm = RoundCone(p, _shoulder[i], _elbow[i], _rUpper, _rElbow);
-            arm = SmoothMin(arm, RoundCone(p, _elbow[i], _wrist[i], _rElbow, _rWrist), 3f);
+            arm = SmoothMin(arm, RoundCone(p, _elbow[i], _wrist[i], _rElbow, _rWrist), JointBlend);
             var side = i == 0 ? -1f : 1f;
             if (Vector3.DistanceSquared(p, _hand[i]) < 24 * 24) arm = SmoothMin(arm, Hand(p, i, side), 1.6f);
             var deltoid = Ellipsoid(p, _shoulder[i] + new Vector3(side * 0.6f, 0.3f, 0), new Vector3(_rUpper * 1.12f, _rUpper * 1.08f, _rUpper * 1.12f));
@@ -218,7 +224,7 @@ public sealed class Mannequin
 
             // legs
             var leg = RoundCone(p, _hip[i], _knee[i], _rThigh * 0.94f, _rKnee);
-            leg = SmoothMin(leg, RoundCone(p, _knee[i], _ankle[i], _rKnee, _rAnkle), 5);
+            leg = SmoothMin(leg, RoundCone(p, _knee[i], _ankle[i], _rKnee, _rAnkle), JointBlend);
             var foot = Ellipsoid(p, _foot[i], new Vector3(4.2f, 3.4f, 11.5f));
             leg = SmoothMin(leg, foot, 3);
             // the legs part at the crotch: without a gap between the thighs trousers could not close under the body

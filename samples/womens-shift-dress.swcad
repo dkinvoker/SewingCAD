@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 3,
   "summary": "Prosta sukienka bez r\u0119kaw\u00F3w z lnu, z zamkiem na plecach i podkrojem wyko\u0144czonym odszyciem.",
-  "description": "# Sukienka prosta\n\nPonadczasowa sukienka **shift** z lnu \u2013 bez wci\u0119cia w talii, z delikatnym poszerzeniem do\u0142u.\nZapi\u0119cie na kryty zamek na \u015Brodku ty\u0142u, dekolt i pachy wyko\u0144czone jednym, wsp\u00F3lnym odszyciem. Zaszewki piersiowe z boku\ni zaszewki talii z ty\u0142u nadaj\u0105 jej kszta\u0142t.\n\n## Materia\u0142y\n- len 200 g/m\u00B2, kryty zamek 55 cm, flizelina do odszy\u0107.\n\n## Ile materia\u0142u kupi\u0107\n| Rozmiar | Len musztardowy (150 cm) | Flizelina (150 cm) |\n|---|---|---|\n| 34 | 1,3 m | 0,3 m |\n| 36 | 1,3 m | 0,3 m |\n| 38 | 1,3 m | 0,3 m |\n| 40 | 1,3 m | 0,3 m |\n| 42 | 1,3 m | 0,3 m |\n| 44 | 1,3 m | 0,3 m |\n| 46 | 1,3 m | 0,3 m |\n| 48 | 1,4 m | 0,4 m |\n| 50 | 1,4 m | 0,4 m |\n| 52 | 1,4 m | 0,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Sukienka prosta\n\nPonadczasowa sukienka **shift** z lnu \u2013 bez wci\u0119cia w talii, z delikatnym poszerzeniem do\u0142u.\nZapi\u0119cie na kryty zamek na \u015Brodku ty\u0142u, dekolt i pachy wyko\u0144czone jednym, wsp\u00F3lnym odszyciem. Zaszewki piersiowe z boku\ni zaszewki talii z ty\u0142u nadaj\u0105 jej kszta\u0142t.\n\n## Materia\u0142y\n- len 200 g/m\u00B2, kryty zamek 55 cm, flizelina do odszy\u0107.\n\n## Ile materia\u0142u kupi\u0107\n| Rozmiar | Len musztardowy (150 cm) | Flizelina (150 cm) |\n|---|---|---|\n| 34 | 1,2 m | 0,3 m |\n| 36 | 1,3 m | 0,3 m |\n| 38 | 1,3 m | 0,3 m |\n| 40 | 1,3 m | 0,3 m |\n| 42 | 1,3 m | 0,3 m |\n| 44 | 1,3 m | 0,3 m |\n| 46 | 1,3 m | 0,3 m |\n| 48 | 1,3 m | 0,4 m |\n| 50 | 1,3 m | 0,4 m |\n| 52 | 1,3 m | 0,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -1718,6 +1718,15 @@
           "stitches": [],
           "marks": [],
           "pins": false
+        },
+        {
+          "kind": "section",
+          "caption": "Kryty zamek w szwie \u015Brodkowym ty\u0142u",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "section": "zip-invisible"
         }
       ]
     },
@@ -1920,7 +1929,7 @@
           "stitches": [],
           "marks": [],
           "pins": false,
-          "section": "hem-single"
+          "section": "hem-blind"
         }
       ]
     }
