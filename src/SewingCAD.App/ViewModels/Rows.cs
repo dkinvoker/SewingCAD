@@ -623,8 +623,17 @@ public sealed partial class AccessoryRow(EditorViewModel editor, Accessory model
     public string Type
     {
         get => Model.Type;
-        set => Editor.Apply(_ => Model.Type = value ?? AccessoryTypes.Button);
+        set => Editor.Apply(_ =>
+        {
+            Model.Type = value ?? AccessoryTypes.Button;
+            // a button made into an elastic has no end yet
+            if (AccessoryTypes.IsLinear(Model.Type) && (Model.X2 == null || Model.Y2 == null))
+                (Model.X2, Model.Y2) = (Model.X, FormulaMath.Shift(Model.Y, 15));
+        });
     }
+
+    public bool IsCutToLength => AccessoryTypes.IsCutToLength(Model.Type);
+    public string CutLength { get => Model.CutLength ?? ""; set => SetOptionalFormula(value, v => Model.CutLength = v); }
 
     public string Name
     {

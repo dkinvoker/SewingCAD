@@ -351,4 +351,67 @@ public class PatternCheckTests
         Assert.Equal([("front", 7), ("back", 7)], p.Seams.TakeLast(2).Select(s => (s.PieceA, s.EdgeA)));
         Assert.All(p.Seams.TakeLast(2), s => Assert.True(s.IsSelfSeam()));
     }
+
+    /// <summary>A seam that was forgotten between the main parts is named, though both pieces are sewn somewhere else.</summary>
+    [Theory]
+    [InlineData("mens-pajama-pants", "front", "krok", "krawędź 8, 9|krawędzie 8, 9")]
+    [InlineData("mens-tshirt", "back", "ramię", "")]
+    [InlineData("mens-tshirt", "front", "bok", "")]
+    [InlineData("mens-tshirt", "front", "pachy", "")]
+    [InlineData("mens-shirt", "yoke", "pachy", "")]
+    [InlineData("womens-half-circle-skirt", "back", "bok", "")]
+    public void AForgottenSeamOfTheBodyIsReported(string sample, string piece, string word, string edges)
+    {
+        using var _ = Localization.CoreText.Use("pl");
+        var p = IO.SampleLibrary.Load(sample);
+        Assert.DoesNotContain(PatternCheck.Run(p), i => i.Kind == IssueKind.Unsewn);
+        var reported = new List<string>();
+        foreach (var seam in p.Seams.Where(s => s.AllEdges().Any(e => e.Piece == piece)).ToList())
+        {
+            var at = p.Seams.IndexOf(seam);
+            p.Seams.RemoveAt(at);
+            reported.AddRange(PatternCheck.Run(p).Where(i => i.Kind == IssueKind.Unsewn && i.PieceId == piece && !i.IsError).Select(i => i.Message));
+            p.Seams.Insert(at, seam);
+        }
+        var message = Assert.Single(reported, m => m.Contains(word));
+        if (edges.Length > 0) Assert.Contains(edges.Split('|'), message.Contains);
+    }
+
+    [Fact]
+    public void AVentAndAnOpenCentreFrontAreNoMistake()
+    {
+        var p = ProjectTemplates.Blank(false, "women");
+        var front = BlockLibrary.Insert(p, "skirt");
+        var back = BlockLibrary.Insert(p, "skirt-back");
+        ProjectEditor.AddSeam(p, front.Id, 1, back.Id, 1);
+        List<string> Free() => PatternCheck.Run(p).Where(i => i.Kind == IssueKind.Unsewn).Select(i => i.Message).ToList();
+        // the side below the hips was forgotten on both
+        Assert.Equal(["Skirt front: the side (edge 3) is not sewn", "Skirt back: the side (edge 3) is not sewn"], Free());
+        front.Outline[2].Label = back.Outline[2].Label = "side vent";
+        Assert.Empty(Free());
+
+        // a back cut in two halves needs its centre seam, or a zip all the way down; a front may stay open
+        foreach (var x in p.Pieces)
+        {
+            foreach (var s in x.Outline) s.IsFold = false;
+            (x.CutOnFold, x.MirroredPair, x.CutCount) = (false, true, 2);
+        }
+        Assert.Contains("Skirt back: the centre back", Assert.Single(Free()));
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Zipper, back.Id, "0", "W0.y", "0", "C0.y");
+        Assert.Empty(Free());
+    }
+
+    [Fact]
+    public void ANotionThatHasToEndSomewhereIsReportedWithoutItsEnd()
+    {
+        var p = new Project();
+        p.Materials.Add(new Material { Id = "m" });
+        Blocks.Rect(p, "a", "A", "m", "30", "12");
+        foreach (var type in AccessoryTypes.All) ProjectEditor.AddAccessory(p, type, "a", "1", "1");
+        List<PatternIssue> Endless() => PatternCheck.Run(p).Where(i => i.Kind == IssueKind.Notion).ToList();
+        Assert.Equal(["zipper", "ribbon", "fringe", "drawstring", "lace", "elastic"], Endless().Select(i => i.Message.Split(' ')[0]));
+        Assert.All(Endless(), i => Assert.Equal("a", i.PieceId));
+        foreach (var a in p.Accessories) (a.X2, a.Y2) = ("20", "1");
+        Assert.Empty(Endless());
+    }
 }

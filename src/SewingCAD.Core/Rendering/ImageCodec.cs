@@ -40,8 +40,20 @@ public static class ImageCodec
         return (ReadInt(data, 16), ReadInt(data, 20));
     }
 
-    /// <summary>Decodes an 8-bit non-interlaced PNG to RGB, compositing transparency over white.</summary>
+    /// <summary>Decodes an 8-bit non-interlaced PNG to RGB, compositing transparency over white; null when it is another kind or damaged.</summary>
     public static (int Width, int Height, byte[] Rgb)? DecodePng(byte[] data)
+    {
+        try
+        {
+            return Decode(data);
+        }
+        catch (Exception ex) when (ex is InvalidDataException or ArgumentException or IndexOutOfRangeException or OverflowException)
+        {
+            return null;
+        }
+    }
+
+    private static (int Width, int Height, byte[] Rgb)? Decode(byte[] data)
     {
         if (!IsPng(data)) return null;
         int width = 0, height = 0, bitDepth = 0, colorType = 0, interlace = 0;
@@ -54,7 +66,7 @@ public static class ImageCodec
             var len = ReadInt(data, pos);
             var type = System.Text.Encoding.ASCII.GetString(data, pos + 4, 4);
             var body = pos + 8;
-            if (body + len > data.Length) break;
+            if (len < 0 || len > data.Length - body) break;
             switch (type)
             {
                 case "IHDR":

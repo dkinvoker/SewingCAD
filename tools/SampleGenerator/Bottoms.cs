@@ -173,6 +173,7 @@ public static partial class Samples
             """, [wb, front, back, loop], [s4])
             .Seam(p, s4, "Pasek do góry spodni")
             .Section(SectionTypes.WaistBand, "Pasek złożony, zakrywa szew")
+            .Section(SectionTypes.BlindHem, "Dół podłożony ściegiem krytym")
             .Pose(wb, lift: 4);
         Interfacing(p, FuseStrip(p, "bandFuse", "Flizelina paska", $"{wb.Id}.B.x", "8"), FuseStrip(p, "weltFuse", "Flizelina wypustek", "16", "5", 4),
             FuseCopy(p, "flyFuse", flyFacing, "Flizelina obłożenia rozporka"));
@@ -278,12 +279,12 @@ public static partial class Samples
             """, [front, back, yoke, bpocket, coinFacing, coin, wb, bag, flyFacing, flyShield, loops])
             .Cutting("denim", "Układ na denimie złożonym wzdłuż");
         Step(p, "Maszyna i nici", """
-            Jeansy to gruby materiał i wiele warstw. Klasyczny wygląd daje **gruba nić miodowa (30–40)** w stebnowaniach,
+            Jeansy to gruby materiał i wiele warstw. Klasyczny wygląd daje **gruba pomarańczowa nić (30–40)** w stebnowaniach,
             zwykła nić w szpulce. Przed grubymi przejściami (szwy zakładkowe w kroku) podłóż pod tył stopki
             wyrównywacz lub złożony kawałek denimu. Szyj powoli, ręcznie pokrętłem przez najgrubsze miejsca.
             """, [front])
             .Machine("straight", 2.5, 0, "100/16 jeans", "standardowa", "Szwy konstrukcyjne")
-            .Machine("straight", 3.5, 0, "100/16 topstitch", "jeans", "Nić 30–40 miodowa; napięcie górnej nici większe o 1")
+            .Machine("straight", 3.5, 0, "100/16 topstitch", "jeans", "Nić 30–40 pomarańczowa; napięcie górnej nici większe o 1")
             .Machine("bartack", 0.4, 3.5, "100/16 jeans", "standardowa", "Rygle na kieszeniach i rozporku");
         Step(p, "Kieszenie przednie", """
             1. Kieszonkę na monety podwiń u góry 1 + 1 cm i przestebnuj, boki zaprasuj na 1 cm.
@@ -369,7 +370,7 @@ public static partial class Samples
             .Outline("A", "B", "C", "D").Q("C", "c1").Grain("7", "5", "17").Cut(4, pair: true).Place("flat").Allowance("1");
         front.Place("leg-front", top: 41);
         back.Place("leg-back", top: 41);
-        ProjectEditor.AddAccessory(p, AccessoryTypes.Drawstring, front.Id, "0.8", "2", "0.8", "13", size: 0.6, color: "#F0EBDD", finish: "fabric", name: "Sznurek");
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Drawstring, front.Id, "0.8", "2", "0.8", "13", size: 0.6, color: "#F0EBDD", finish: "fabric", name: "Sznurek").CutLength = "120";
         var s1 = SewMany(p, "Boki z kieszeniami", [(front, "WS"), (front, "H")], [(back, "WS"), (back, "H")]);
         var s2 = Sew(p, front, "HI", back, "HI", "Szew wewnętrzny");
         var s3 = Sew(p, front, "CX", front, "CX", "Krok przodu");
@@ -410,7 +411,7 @@ public static partial class Samples
             .Section(SectionTypes.DoubleFoldHem, "Tunel z gumą")
             .Stitched("Tunel – stebnowanie", front, "right", StitchStyles.Topstitch, "W0");
         Interfacing(p, FuseStrip(p, "holeFuse", "Flizelina pod dziurki", "8", "3"));
-        Elastic(p, front, "Guma 3 cm", 3, "0", "2", "waist - 5", "2");
+        Elastic(p, front, "Guma 3 cm", 3, "0", "2", "WS.x", "2").CutLength = "waist - 5";
         return p;
     }
 
@@ -444,7 +445,7 @@ public static partial class Samples
             .Pt("A", "0", "0").Pt("B", "0", "17").Pt("C", "11", "22").Pt("D", "16", "10").Pt("c1", "16", "22", true)
             .Outline("A", "B", "C", "D").Q("C", "c1").Grain("7", "6", "18").Cut(4, pair: true).Place("flat").Allowance("1")
             .Sa("A", "1", "wejście").Note("Wejście 15 cm w szwie bocznym, 6 cm pod paskiem.");
-        ProjectEditor.AddAccessory(p, AccessoryTypes.Drawstring, wb.Id, "B.x/2 - 2", "2", "B.x/2 - 5", "16", size: 0.7, color: "#E6E6E6", finish: "fabric", name: "Sznurek");
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Drawstring, wb.Id, "B.x/2 - 2", "2", "B.x/2 - 5", "16", size: 0.7, color: "#E6E6E6", finish: "fabric", name: "Sznurek").CutLength = "130";
         var s1 = SewMany(p, "Boki", [(front, "WS"), (front, "H"), (front, "KO")], [(back, "WS"), (back, "H"), (back, "KO")]);
         var s2 = SewMany(p, "Szew wewnętrzny", [(front, "HI"), (front, "KI")], [(back, "HI"), (back, "KI")]);
         var s3 = Sew(p, front, "CX", front, "CX", "Krok przodu");
@@ -543,13 +544,14 @@ public static partial class Samples
             .Seams(p, "Krok", s3, s3b);
         Step(p, "Tunel i podwinięcie", """
             1. Podwiń górę 1 cm, potem 3 cm (tunel), zaprasuj.
+               Rozłóż zagięcie i przyszyj metkę na prawej stronie tyłu, przy szwie środkowym, 2 cm poniżej górnego zagięcia. Złóż tunel z powrotem.
             2. Przestebnuj dolny brzeg tunelu, zostawiając 5 cm otworu na tyle.
             3. Wciągnij gumę 2,5 cm agrafką, nałóż końce na siebie 2 cm i zszyj zygzakiem, zamknij otwór.
             4. Podwiń nogawki 1 + 3 cm i przestebnuj.
             """, [front, back])
             .Section(SectionTypes.DoubleFoldHem, "Tunel z gumą")
             .Stitched("Stebnowanie tunelu", front, "right", StitchStyles.Topstitch, "W0");
-        Elastic(p, front, "Guma 2,5 cm", 2.5, "0", "2", "waist - 4", "2");
+        Elastic(p, front, "Guma 2,5 cm", 2.5, "0", "2", "WS.x", "2").CutLength = "waist - 4";
         return p;
     }
 
@@ -593,10 +595,10 @@ public static partial class Samples
             .Pt("Q3", "B.x*2/3", "0").Pt("Q4", "B.x*2/3", "C.y").Line("Q3", "Q4", "przeszycie przegródki");
         var chest = Rect(p, "chestPocket", "Kieszonka na piersi", "canvas", "13", "14").Allowance("1.5").Sa("A", "4.5");
         chest.Place("pocket", top: 18, offset: -6.5);
-        ProjectEditor.AddAccessory(p, AccessoryTypes.Ribbon, apron.Id, "-bibW/2 + 2", "0", "-bibW/2 + 2", "-30", size: 2.5, color: "#5A3A22", finish: "leather", name: "Pasek na szyję");
-        ProjectEditor.AddAccessory(p, AccessoryTypes.Ribbon, apron.Id, "bibW/2 - 2", "0", "bibW/2 - 2", "-30", size: 2.5, color: "#5A3A22", finish: "leather", name: "Pasek na szyję 2");
-        ProjectEditor.AddAccessory(p, AccessoryTypes.Ribbon, apron.Id, "SL.x + 1", "SL.y + 2", "SL.x - 80", "SL.y + 2", size: 2.5, color: "#5A3A22", finish: "leather", name: "Pasek do wiązania w talii");
-        ProjectEditor.AddAccessory(p, AccessoryTypes.Ribbon, apron.Id, "SR.x - 1", "SR.y + 2", "SR.x + 80", "SR.y + 2", size: 2.5, color: "#5A3A22", finish: "leather", name: "Pasek do wiązania w talii 2");
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Ribbon, apron.Id, "-bibW/2 + 2", "0", "-bibW/2 + 2", "-30", size: 2.5, color: "#5A3A22", finish: "leather", name: "Pasek na szyję").CutLength = "45";
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Ribbon, apron.Id, "bibW/2 - 2", "0", "bibW/2 - 2", "-30", size: 2.5, color: "#5A3A22", finish: "leather", name: "Pasek na szyję 2").CutLength = "45";
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Ribbon, apron.Id, "SL.x + 1", "SL.y + 2", "SL.x - 80", "SL.y + 2", size: 2.5, color: "#5A3A22", finish: "leather", name: "Pasek do wiązania w talii").CutLength = "80";
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Ribbon, apron.Id, "SR.x - 1", "SR.y + 2", "SR.x + 80", "SR.y + 2", size: 2.5, color: "#5A3A22", finish: "leather", name: "Pasek do wiązania w talii 2").CutLength = "80";
         ProjectEditor.AddAccessory(p, AccessoryTypes.Rivet, apron.Id, "-bibW/2 + 2", "2", "bibW/2 - 2", "2", count: 2, size: 1, color: "#B87333", finish: "metal", name: "Nity pasków").Sets = 4; // two rivets at each end of the neck strap and of the ties
         ProjectEditor.AddAccessory(p, AccessoryTypes.Rivet, pocket.Id, "1", "1", "B.x - 1", "1", count: 4, size: 0.9, color: "#B87333", finish: "metal", name: "Nity kieszeni");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Patch, chest.Id, "6.5", "8", size: 5, color: "#2B2B2B", finish: "leather", name: "Naszywka", text: "SC");

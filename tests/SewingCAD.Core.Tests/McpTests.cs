@@ -380,7 +380,12 @@ public sealed class McpTests : IAsyncLifetime
         await Ok("open_sample", new { id = "mens-tshirt" });
         await Fails("draft_instructions", new { });
         await Ok("draft_instructions", new { complete = true, language = "en" });
-        await Ok("draft_instructions", new { replace = true, language = "en" });
+        var drafted = (await Ok("draft_instructions", new { replace = true, language = "en" }))["result"]!;
+        Assert.Equal("Cutting", drafted["added"]![0]!["title"]!.GetValue<string>());
+        Assert.Equal(_session.Project!.Instructions.Count, drafted["added"]!.AsArray().Count);
+        var again = (await Ok("draft_instructions", new { complete = true, language = "en" }))["result"]!;
+        Assert.Empty(again["added"]!.AsArray());
+        Assert.Empty(again["updated"]!.AsArray());
         var json = await Ok("get_project", new { });
         Assert.Contains("Cutting", json.ToJsonString());
     }
@@ -454,6 +459,8 @@ public sealed class McpTests : IAsyncLifetime
         foreach (var blockId in new[] { "bodice-front", "bodice-back" }) await Ok("insert_block", new { blockId });
         Assert.Contains("Unsewn", (await Raw("check_pattern")).Text);
         await Ok("add_seam", new { pieceA = "bodicefront", edgeA = 1, pieceB = "bodiceback", edgeB = 1 });
+        Assert.Contains("the side (edge 4) is not sewn", (await Raw("check_pattern")).Text);
+        await Ok("add_seam", new { pieceA = "bodicefront", edgeA = 3, pieceB = "bodiceback", edgeB = 3 });
         Assert.DoesNotContain("Unsewn", (await Raw("check_pattern")).Text);
     }
 
@@ -736,5 +743,79 @@ public sealed class McpTests : IAsyncLifetime
         Assert.Equal(["skirt:0", "skirtback:0"], made["waist"]!.AsArray().Select(e => e!.GetValue<string>()).Order());
         Assert.DoesNotContain("too short", made["warning"]!.GetValue<string>());
         Assert.NotNull(made["interfacing"]);
+    }
+
+    [Fact]
+    public async Task BadFilesAreExplainedAndChangeNothing()
+    {
+        await New();
+        string At(string name, string text) { var f = Path.Combine(_dir, name); File.WriteAllText(f, text); return f; }
+        Assert.Contains("Check the absolute path", await Fails("open_project", new { path = Path.Combine(_dir, "missing.swcad") }));
+        Assert.Contains("not a SewingCAD project", await Fails("open_project", new { path = At("package.json", "{\"name\":\"x\"}") }));
+        Assert.Contains("Not a valid project JSON", await Fails("open_project", new { path = At("empty.swcad", "") }));
+        Assert.Contains("choose another path", await Fails("open_project", new { path = _dir }));
+        Assert.Contains("JPEG and PNG", await Fails("set_underlay", new { path = At("photo.jpg", "") }));
+        await Ok("add_instruction_step", new { title = "One", body = "Sew." });
+        var png = new SewingCAD.Core.Rendering.RasterImage(200, 200).ToPng();
+        for (var i = 60; i < png.Length - 20; i++) png[i] = 0x55;
+        var damaged = Path.Combine(_dir, "damaged.png");
+        File.WriteAllBytes(damaged, png);
+        Assert.Contains("damaged", await Fails("add_step_image", new { index = 0, path = damaged }));
+        Assert.Equal(File1, _session.Path);
+
+        // a save that fails leaves the session with its file
+        Directory.CreateDirectory(Path.Combine(_dir, "folder.swcad"));
+        await Fails("save_project", new { path = Path.Combine(_dir, "folder.swcad") });
+        Assert.Equal(File1, _session.Path);
+        await Ok("set_project_info", new { name = "Still here" });
+        Assert.Equal("Still here", ProjectSerializer.Load(File1).Name);
+    }
+
+    [Fact]
+    public async Task TheAgentHearsWhenTheEarlierVersionIsNotKept()
+    {
+        await New();
+        // a file where the folder should be
+        var blocked = Path.Combine(_dir, "blocked");
+        File.WriteAllText(blocked, "");
+        _session.History = new VersionHistory(blocked);
+        await Ok("open_project", new { path = File1 });
+        Assert.Contains("could not be kept", (await Raw("set_project_info", new { name = "A" })).Note);
+        Assert.Null((await Raw("set_project_info", new { name = "B" })).Note);
+        Assert.Equal("B", ProjectSerializer.Load(File1).Name);
+    }
+
+    [Fact]
+    public async Task TheIdOfTheFileOutlivesUndoAndReplacing()
+    {
+        _session.History = new VersionHistory(Path.Combine(_dir, "history"));
+        await New();
+        await Ok("open_project", new { path = File1 });
+        await Ok("set_project_info", new { name = "A" });
+        var id = ProjectSerializer.ReadId(File1);
+        Assert.NotNull(id);
+        await Ok("undo");
+        Assert.Equal(id, ProjectSerializer.ReadId(File1));
+        var moved = Path.Combine(_dir, "moved.swcad");
+        File.Move(File1, moved);
+        await Ok("open_project", new { path = moved });
+        Assert.Single(JsonNode.Parse((await Raw("list_versions")).Text)!.AsArray());
+    }
+
+    [Fact]
+    public async Task ACordHasALengthOfItsOwn()
+    {
+        await New();
+        await Ok("add_rectangle_piece", new { name = "Hood", id = "h", width = "30", height = "40" });
+        var id = (await Ok("add_accessory", new { type = "drawstring", piece = "h", x = "1", y = "1", x2 = "1", y2 = "21", size = 0.8, length = "100 + 40" }))["result"]!["id"]!.GetValue<string>();
+        async Task<(double Width, double Length)> Listed()
+        {
+            var n = (await Ok("get_shopping_list", new { }))["notions"]![0]!;
+            return (n["widthCm"]!.GetValue<double>(), n["lengthCm"]!.GetValue<double>());
+        }
+        Assert.Equal((0.8, 140), await Listed());
+        await Ok("update_accessory", new { id, length = "" });
+        Assert.Equal((0.8, 20), await Listed());
+        Assert.Contains("length is only for", await Fails("update_accessory", new { id, type = "zipper", length = "20" }));
     }
 }

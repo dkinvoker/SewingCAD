@@ -21,7 +21,8 @@ dla agentów AI. Chcesz po prostu uszyć któryś wzór? Wybierz go i rozmiar (l
 *Odnaleziona niezapisana praca* – kopia robiona co minutę – z przyciskami *Przywróć* i *Odrzuć*.
 
 **Historia** (zegar na pasku edytora) pokazuje 20 ostatnich zapisów projektu z miniaturą i godziną. *Przywróć* wczytuje
-wybraną wersję, a Ctrl+Z wraca do tej sprzed przywrócenia. Wersje leżą na tym komputerze, nie w pliku projektu.
+wybraną wersję, a Ctrl+Z wraca do tej sprzed przywrócenia. Wersje leżą na tym komputerze, nie w pliku projektu. Zostają przy
+projekcie także po zmianie nazwy lub przeniesieniu pliku, a kopia zrobiona przez *Zapisz jako…* dostaje też wersje oryginału.
 
 ### Moje wymiary
 
@@ -54,6 +55,7 @@ i ostatnich projektów łączą się, a niezapisana praca działającego okna ni
 
 ### Najszybszy start: bloki i pióro
 - **Nowy element z bloku** wstawia gotowy, parametryczny element wyliczony z Twoich wymiarów: przód i tył korpusu,
+  korpus damski z zaszewką piersiową i zaszewkami w talii (do talii; zszyty z panelami spódnicy daje sukienkę),
   przód koszuli z listwą, rękaw, przód i tył spodni, panel spódnicy, spódnica z pełnego koła, ¾ koła, półkola lub ćwiartki (przód i tył ze szwem bocznym), prostokąt, koło. Brakujące wymiary i zmienne
   (luz, długości) dodają się same – zmień je, a element przerysuje się.
 - **Narysuj nowy element** tworzy pusty element i włącza **pióro**: kliknięcie stawia narożnik, *kliknij i przeciągnij*
@@ -62,7 +64,7 @@ i ostatnich projektów łączą się, a niezapisana praca działającego okna ni
   Krawędź za gładkim punktem wychodzi z niego gładko, nawet gdy tylko klikniesz; z **Altem** podczas wyciągania uchwytu powstaje
   załamanie. **Backspace** (lub Delete) cofa ostatni punkt. Niedokończony obrys możesz dorysować później: pióro zacznie od jego końca.
 - **Własny element od zera**: po zamknięciu konturu program sam rozpoznaje, co to jest (przód, tył, rękaw…), kładzie połowę
-  na złożeniu i rysuje nitkę prostą. Jeśli się pomyli, popraw to nad rysunkiem w polu *To jest*, widocznym po kliknięciu elementu. Dalej:
+  na złożeniu (środek odchylony od pionu najwyżej o 1,5° przy tym wyprostuje) i rysuje nitkę prostą. Jeśli się pomyli, popraw to nad rysunkiem w polu *To jest*, widocznym po kliknięciu elementu. Dalej:
   - *Powiąż z wymiarami…* zamienia narysowane liczby na formuły (np. `klatka/4 + 2`). W bieżącym rozmiarze kształt się nie
     zmienia, a w innych rośnie razem z ciałem. Pojedynczą prostą krawędź powiążesz przyciskiem *Z wymiaru…*.
   - *Zrób tył* tworzy z przodu tył z wyższym dekoltem, zszyty na ramionach i bokach. Tył zmienia się razem z przodem.
@@ -93,9 +95,9 @@ i ostatnich projektów łączą się, a niezapisana praca działającego okna ni
     i bokach, i od razu go przyszywa. Najpierw połącz szwem boki, wtedy pasek obejmie przód i tył. Zapięcie wypada tam, gdzie jest
     zamek; program ostrzeże, jeśli ubranie w tym miejscu się nie otwiera.
     Pasek z zapięciem dostaje też flizelinę na zewnętrzną połowę, dzięki czemu trafia ona na listę zakupów.
-  - *Kieszeń…* (talia lub bok przodu) wycina skośne wejście kieszeni i tworzy obłożenie oraz oba worki. Jej wymiary znajdziesz potem
+  - *Kieszeń…* (talia lub bok przodu) wycina skośne wejście kieszeni i tworzy obłożenie, oba worki i pasek flizeliny do wejścia. Jej wymiary znajdziesz potem
     w zmiennych.
-  - *Rozporek…* (środek przodu krojonego w parze) tworzy obłożenie i listewkę, rysuje stębnowanie i dodaje zamek. Szew środkowy
+  - *Rozporek…* (środek przodu krojonego w parze) tworzy obłożenie i listewkę razem z flizeliną, rysuje stębnowanie i dodaje zamek. Szew środkowy
     zaczyna się tam, gdzie rozporek się kończy.
   - *Zamek…* (bok albo środek przodu lub tyłu) wszywa kryty zamek i zaznacza nacięciem jego koniec. Element krojony na złożeniu
     zmienia się wtedy w parę ze szwem na środku. Z boku zamek jest tylko w lewym szwie.
@@ -156,14 +158,15 @@ potrzebne i kliknij *Dodaj rozmiary*; bez zaznaczenia dodasz całą tabelę. Roz
 ![Materiały](images/pl-materials.png)
 
 - **Materiały**: rodzaj tkaniny (bawełna, denim, len, wełna, tweed, jedwab, dzianina…), kolor, wzór (paski, krata,
-  kropki, jodełka) i gramatura g/m². Rodzaj **Flizelina** służy do flizeliny: jej elementy trafiają na osobny plan krojenia i na listę zakupów. Na dole panelu widać szacunkowe zużycie tkaniny, a *Kopiuj listę zakupów* kopiuje tkaniny, dodatki i nici jako
+  kropki, jodełka) i gramatura g/m². Rodzaj **Flizelina** służy do flizeliny: jej elementy trafiają na osobny plan krojenia i na listę zakupów. Na dole panelu widać szacunkowe zużycie tkaniny, a *Kopiuj listę zakupów* kopiuje tkaniny, dodatki, nici i flizelinę pod haft, o której mówi instrukcja, jako
   tekst. *Skurcz %* (domyślnie 0) wydłuża odpowiednio długość do kupienia.
 - **Dodatki**: guziki, zamki, wstążki, naszywki, napy, nity, klamry, sznurki, koronki, frędzle, metki, guma – z kolorem
   i wykończeniem (plastik, metal, drewno, róg, masa perłowa…). Pozycje też mogą być formułami; guziki rozkładasz
   równomiernie podając drugi punkt i liczbę. Wstążka narysowana poza krawędź elementu staje się w podglądzie 3D paskiem:
   para skierowana w górę łączy się za szyją, para skierowana na boki jest zawiązana z tyłu.
-  **Guma** biegnie od punktu do punktu: ta odległość to długość do ucięcia (formuła, np. `talia - 5`), a szerokość
-  wpisz w nazwie – obie trafią na listę zakupów.
+  **Guma, sznurki, wstążki i koronki** biegną od punktu do punktu, a ta odległość trafia wraz z szerokością na listę zakupów.
+  Gdy potrzeba więcej, niż widać na wykroju (sznurek idzie dalej tunelem, guma obejmuje całą talię), wypełnij pole *długość do ucięcia*:
+  `140` albo `talia - 5`. `0` oznacza, że nic nie kupujesz, np. gdy kokardę szyjesz z tkaniny.
 - **Szwy**: wybierz narzędzie *Szew* (S) i kliknij na wykroju dwie krawędzie, które mają być zszyte. Przed drugim
   kliknięciem widać przy kursorze, czy długości pasują. Jeśli szew biegnie po kilku krawędziach (pasek wszyty do przodu
   i tyłu), dołóż je klikając z Shiftem. Dwa kliknięcia w tę samą krawędź zszywają ją z lustrzanym odbiciem. Na liście
@@ -171,13 +174,16 @@ potrzebne i kliknij *Dodaj rozmiary*; bez zaznaczenia dodasz całą tabelę. Roz
   naciągnięcie: `3` (cm), formuła lub `-15%` dla ściągacza.
 - **Przyłóż krawędzie…** (na karcie szwu i w menu zszytej krawędzi) kładzie drugi element przy pierwszym, jak papierowy wykrój.
   Przeciągaj wzdłuż krawędzi: widać różnicę na końcu i to, czy nacięcia się spotykają. Enter robi pasujące nacięcia na obu
-  elementach – spotkają się w każdym rozmiarze.
+  elementach – spotkają się w każdym rozmiarze. Gdy po jednej stronie szwu jest kilka elementów (pasek wokół przodu i tyłu, rękaw
+  w pasze), przesuwają się one po kolei wzdłuż pojedynczego, a miejsca ich styku też są znacznikami. Pasek przykładasz wokół
+  całego ubrania i jego nacięcie powstaje też dla drugiej połowy. *Odwróć* zaczyna wtedy po przeciwnej stronie.
 
 ### Kontrola wykroju
 Na dole okna widać, czy wykrój pasuje **we wszystkich rozmiarach**. Program porównuje długości zszywanych krawędzi
 (po zszyciu zaszewek i z obu stron złożenia), sprawdza kontury, szerokość tkaniny, nitkę prostą, naddatki, które nachodzą na siebie przy wąskim rozcięciu, i to, czy rozmiary mają
 wszystkie potrzebne wymiary, a wymiary są prawdopodobne. Jeden błąd w formule to jedna pozycja, nawet gdy korzysta
-z niej wiele punktów. Lista pokazuje też różne naddatki na krawędziach zszywanych ze sobą. Kliknij *Uwagi do wykroju*, a potem pozycję z listy, aby przejść do miejsca z problemem.
+z niej wiele punktów. Lista pokazuje też różne naddatki na krawędziach zszywanych ze sobą oraz krok, bok, ramię, podkrój
+pachy i środek tyłu, których nie łączy żaden szew. Jeśli krawędź celowo zostaje otwarta, wpisz w jej etykiecie *rozcięcie*, *otwarte* lub *zamek*. Kliknij *Uwagi do wykroju*, a potem pozycję z listy, aby przejść do miejsca z problemem.
 
 ### Dopasowanie
 *Dopasowanie* obok kontroli wykroju porównuje uszyte ubranie z ciałem w wybranym rozmiarze: obwód w klatce, talii
@@ -236,8 +242,12 @@ i podwinięcia. To szkic: popraw kolejność i treść. Agent robi to samo narz�
 
 Gotową instrukcję uzupełnisz przyciskiem **Uzupełnij instrukcję** (w edytorze kroków): Twoje kroki zostają, a brakujące trafiają
 na swoje miejsce w kolejności szycia – zaszewki, kieszenie, rozporek lub zamek, szwy, pasek, podwinięcia. Nowe elementy pojawią
-się też na liście do wykrojenia. Kroki, które dopisały asystenty kieszeni, rozporka, zamka i paska, nie powtórzą się. Agent
-używa do tego `draft_instructions` z parametrem `complete`.
+się też na liście do wykrojenia. Kroki, które dopisały asystenty kieszeni, rozporka, zamka i paska, nie powtórzą się. Kroki
+napisane przez program, których nie poprawiano, nadążają za wykrojem: listy luźnych elementów, dodatków i podwinięć oraz wysokość
+i zakładka w kroku o pasku. Agent używa do tego `draft_instructions` z parametrem `complete`; w odpowiedzi dostaje listę kroków
+dodanych, zmienionych i usuniętych.
+
+Usunięcie paska usuwa też jego flizelinę, krok instrukcji i pozycję na liście do wykrojenia.
 
 Kroki instrukcji piszesz w **Markdown** (nagłówki, listy, pogrubienia, tabele). Dla każdego kroku zaznaczasz elementy,
 które biorą w nim udział – podgląd 3D kroku pokazuje tylko je. W sekcji *Ułożenie w tym kroku* możesz każdy element

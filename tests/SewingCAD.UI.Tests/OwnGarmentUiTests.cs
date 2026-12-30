@@ -212,4 +212,39 @@ public class OwnGarmentUiTests
         d.Editor.Apply(p => p.Seams.Clear());
         Assert.Equal(EditorTool.Select, d.Editor.Tool);
     }
+
+    /// <summary>A waistband goes round the front and the back: the piece that touches changes at the side seam.</summary>
+    [AvaloniaFact]
+    public void AWaistbandIsWalkedRoundFrontAndBack()
+    {
+        using var d = new Desk(sample: "mens-chinos");
+        var ed = d.Editor;
+        ed.StartWalk(ed.Project.Seams.Single(s => s.Name == "Pasek").Id);
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(ed.StatusIsError, ed.Status);
+        Assert.Equal((EditorTool.Walk, "waistband"), (ed.Tool, ed.SelectedPiece!.Model.Id));
+        ed.WalkAt = 15;
+        Screenshots.Save(d.Window, "walk-band-front");
+        // the pointer catches on the side seam
+        var walk = ed.Walk!;
+        var off = walk.TouchA(walk.Joints[0] + 0.1).At;
+        d.Drag(d.On(walk.TouchA(15).At), d.On(off));
+        Assert.Equal(walk.Joints[0], ed.WalkAt, 0.2);
+        ed.WalkAt = 40;
+        Assert.Equal("back", walk.TouchingB(ed.WalkAt).Source.Id);
+        var (before, onBack) = (walk.A.Source.Notches.Count, walk.TouchingB(40).Source.Notches.Count);
+        d.Key(Key.Enter);
+        Screenshots.Save(d.Window, "walk-band-back");
+        Assert.False(ed.StatusIsError, ed.Status);
+        // one on the back, two on the band: left and right
+        Assert.Equal((before + 2, onBack + 1), (ed.Project.FindPiece("waistband")!.Notches.Count, ed.Project.FindPiece("back")!.Notches.Count));
+        Assert.All(ed.Walk!.NotchesB, n => Assert.True(n.Meets, $"{n}"));
+    }
+
+    [AvaloniaFact]
+    public void TheShoppingListNamesTheStabiliser()
+    {
+        using var d = new Desk(sample: "tote-bag");
+        Assert.Contains("- Flizelina do haftu, zrywalna: 1 × 28 × 20 cm", d.Editor.ShoppingListText());
+    }
 }

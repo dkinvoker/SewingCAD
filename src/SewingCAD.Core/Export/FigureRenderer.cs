@@ -350,7 +350,7 @@ public static partial class FigureRenderer
             d.Line([p - side * w * 1.6, p + side * w * 1.6, p + dir * P(0.34)], true, Ink, 0.25, null, color);
             return;
         }
-        if (a.Type is AccessoryTypes.Ribbon or AccessoryTypes.Lace or AccessoryTypes.Fringe or AccessoryTypes.Drawstring && line)
+        if (AccessoryTypes.IsLinear(a.Type) && line)
         {
             var (p, q) = (At(from), At(to));
             var side = (q - p).Normalized.Perp * Math.Max(a.Size / 2, P(0.05));

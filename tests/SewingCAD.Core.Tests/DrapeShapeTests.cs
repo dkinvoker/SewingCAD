@@ -48,6 +48,64 @@ public class DrapeShapeTests
         Assert.True(top.Max(q => q.Y) - top.Min(q => q.Y) < 2.5f, $"uneven by {top.Max(q => q.Y) - top.Min(q => q.Y)}");
     }
 
+    [Theory]
+    [InlineData("mens-waistcoat")]
+    [InlineData("womens-shift-dress")]
+    [InlineData("mens-tank-top")]
+    public void OpenArmholesLieOnTheShoulder(string id)
+    {
+        var d = Drape(id, 150);
+        var shoulder = d.Mannequin.Body.ShoulderY - 2;
+        foreach (var p in d.Pieces.Where(p => p.Instance.Region is "front" or "back"))
+        {
+            var near = Edge(p, 2).Where(q => q.Y > shoulder).ToList();
+            Assert.NotEmpty(near);
+            // the visible body lies 0.4 cm inside this surface
+            Assert.All(near, q => Assert.InRange(d.Mannequin.Distance(q), -0.25f, 0.3f));
+        }
+    }
+
+    [Theory]
+    [InlineData("mens-shirt")]
+    [InlineData("mens-flannel-overshirt")]
+    public void CuffsShowTheirRightSide(string id)
+    {
+        foreach (var p in Drape(id, 60).Pieces.Where(p => p.Instance.Region.StartsWith("cuff")))
+        {
+            var mesh = p.ToMesh();
+            var centre = mesh.Positions.Aggregate(Vector3.Zero, (a, b) => a + b) / mesh.Positions.Length;
+            Assert.True(mesh.Positions.Zip(mesh.Normals).Average(q => Vector3.Dot(q.First - centre, q.Second)) > 0, "inside out, its button is hidden");
+        }
+    }
+
+    [Fact]
+    public void LeggingsEndInAnEvenLineAboveTheFoot()
+    {
+        foreach (var p in Drape("womens-leggings", 150).Pieces.Where(p => p.Instance.Region.StartsWith("leg")))
+            Assert.All(Edge(p, 4), q => Assert.InRange(q.Y, 8, 9));
+    }
+
+    [Fact]
+    public void TheKneeIsNoWiderThanTheThighAboveIt()
+    {
+        var man = Drape("womens-leggings").Mannequin;
+        var hip = man.Body.HipJoint(1);
+        // the outer side of the leg, measured from the hip downwards past the knee
+        float Outer(double y)
+        {
+            var x = 30f;
+            while (man.Distance(new Vector3(x, (float)y, (float)hip.Z + 0.2f)) > 0) x -= 0.05f;
+            return x - (float)(hip.X + (hip.Y - y) * 0.03);
+        }
+        var last = float.MaxValue;
+        for (var s = 0.3; s < 0.75; s += 0.05)
+        {
+            var r = Outer(hip.Y * (1 - s));
+            Assert.True(r < last + 0.05f, $"swells to {r:0.0} from {last:0.0} at {s:0.00} of the leg");
+            last = r;
+        }
+    }
+
     [Fact]
     public void ArmsAreHeldAwayFromAFlaredSkirtOnly()
     {

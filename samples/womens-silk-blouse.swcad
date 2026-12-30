@@ -1138,6 +1138,7 @@
       "y": "CN.y - 1",
       "x2": "-6",
       "y2": "CN.y \u002B 18",
+      "cutLength": "0",
       "size": 2.5,
       "color": "#E9C9C3",
       "finish": "fabric",
@@ -1427,7 +1428,7 @@
     },
     {
       "title": "Wi\u0105zanie przy dekolcie",
-      "body": "1. Zszyj wi\u0105zanie z kawa\u0142k\u00F3w ze skosu w jeden pas, z\u0142\u00F3\u017C wzd\u0142u\u017C prawymi stronami.\n2. Zszyj **tylko ko\u0144ce** (od ko\u0144ca do znaku dekoltu), przytnij, wywr\u00F3\u0107, zaprasuj.\n3. \u015Arodkow\u0105 cz\u0119\u015B\u0107 wi\u0105zania przyszyj do dekoltu jak lam\u00F3wk\u0119: jedn\u0105 warstw\u0119 do prawej strony dekoltu,\n   drug\u0105 podwi\u0144 i przyszyj r\u0119cznie od lewej strony \u015Bciegiem krytym.\n4. Naprzeciw p\u0119telki przyszyj guzik.",
+      "body": "1. Zszyj wi\u0105zanie z kawa\u0142k\u00F3w ze skosu w jeden pas, z\u0142\u00F3\u017C wzd\u0142u\u017C prawymi stronami.\n2. Zszyj **tylko ko\u0144ce** (od ko\u0144ca do znaku dekoltu), przytnij, wywr\u00F3\u0107, zaprasuj.\n3. \u015Arodkow\u0105 cz\u0119\u015B\u0107 wi\u0105zania przyszyj do dekoltu jak lam\u00F3wk\u0119: jedn\u0105 warstw\u0119 do prawej strony dekoltu,\n   drug\u0105 podwi\u0144 i przyszyj r\u0119cznie od lewej strony \u015Bciegiem krytym.\n4. Naprzeciw p\u0119telki przyszyj guzik.\n5. Wolne ko\u0144ce zawi\u0105\u017C z przodu w kokard\u0119 i wyr\u00F3wnaj ich d\u0142ugo\u015B\u0107.",
       "pieces": [
         "front",
         "back",

@@ -29,6 +29,7 @@ public sealed partial class EditorViewModel : ViewModelBase
     {
         Main = main;
         Project = project;
+        _projectId = project.Id;
         FilePath = filePath;
         _evaluated = ProjectEvaluator.Evaluate(project);
         _saved = ProjectSnapshot.Take(project);
@@ -151,6 +152,7 @@ public sealed partial class EditorViewModel : ViewModelBase
         if (FilePath == null || !File.Exists(FilePath)) return;
         string text;
         try { text = File.ReadAllText(FilePath); }
+        catch (UnauthorizedAccessException ex) { ShowError(Services.FileProblems.Opening(FilePath, ex)); return; }
         catch (IOException) { QueueReload(); return; }
         if (text == _lastDiskText)
         {
@@ -166,14 +168,15 @@ public sealed partial class EditorViewModel : ViewModelBase
         {
             var project = ProjectSerializer.Deserialize(text);
             _lastDiskText = text;
+            _projectId = project.Id ?? _projectId;
             ReplaceProject(project, markDirty: false);
             HasDiskConflict = false;
             Status = L["ReloadedFromDisk"];
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            // half-written file; try again shortly
-            Status = ex.Message;
+            // half-written file; the watcher tells when the rest is there
+            ShowError(Services.FileProblems.Opening(FilePath, ex));
         }
     }
 
@@ -190,13 +193,14 @@ public sealed partial class EditorViewModel : ViewModelBase
             var text = File.ReadAllText(FilePath);
             var project = ProjectSerializer.Deserialize(text);
             _lastDiskText = text;
+            _projectId = project.Id ?? _projectId;
             ReplaceProject(project, markDirty: false);
             HasDiskConflict = false;
             Status = L["ReloadedFromDisk"];
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            ShowError(Loc.Instance.Format("ErrorOpening", Path.GetFileName(FilePath), ex.Message));
+            ShowError(Services.FileProblems.Opening(FilePath, ex));
         }
     }
 
@@ -207,16 +211,16 @@ public sealed partial class EditorViewModel : ViewModelBase
         try
         {
             // this version of the file has been seen: saving may now overwrite it
-            _lastDiskText = File.ReadAllText(FilePath);
+            _lastDiskText = File.Exists(FilePath) ? File.ReadAllText(FilePath) : null;
             HasDiskConflict = false;
             Status = "";
             // the file holds the other version, whatever is undone here
             _saved = null;
             IsDirty = true;
         }
-        catch (IOException ex)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            ShowError(FileProblem(FilePath, ex));
+            ShowError(Services.FileProblems.Opening(FilePath, ex));
         }
     }
 
@@ -788,9 +792,12 @@ public sealed partial class EditorViewModel : ViewModelBase
                 ShowError(L["NotSavedConflict"]);
                 return false;
             }
-            KeepReplacedVersion(path);
+            var id = Main.History.Claim(path, _projectId, FilePath);
+            var kept = KeepReplacedVersion(path, id);
+            Project.Id = id;
             ProjectSerializer.Save(Project, path);
-            Main.History.Add(path, Project);
+            _projectId = id;
+            kept &= Main.History.Add(path, Project, id: id);
             HasDiskConflict = false;
             _lastDiskText = _lastKeptText = File.ReadAllText(path);
             FilePath = path;
@@ -798,7 +805,7 @@ public sealed partial class EditorViewModel : ViewModelBase
             IsDirty = false;
             Main.Settings.AddRecent(path, Project.Name);
             Main.SaveSettings();
-            Status = Loc.Instance.Format("SavedTo", path);
+            Status = Loc.Instance.Format("SavedTo", path) + (kept ? "" : " " + L["HistoryNotKept"]);
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -1270,10 +1277,10 @@ public sealed partial class EditorViewModel : ViewModelBase
         var cx = Expression.FormatNumber(b.Center.X);
         var cy = Expression.FormatNumber(b.Center.Y);
         type ??= AccessoryTypes.Button;
-        var linear = type is AccessoryTypes.Zipper or AccessoryTypes.Ribbon or AccessoryTypes.Fringe or AccessoryTypes.Lace or AccessoryTypes.Drawstring;
+        var linear = AccessoryTypes.IsLinear(type);
         Apply(p => ProjectEditor.AddAccessory(p, type, piece.Id, cx, cy,
             linear ? cx : null, linear ? Expression.FormatNumber(b.Center.Y + 15) : null,
-            color: type == AccessoryTypes.Zipper ? "#2B2B2B" : "#F2F2F2",
+            finish: AccessoryTypes.IsCutToLength(type) ? "fabric" : "plastic", color: type == AccessoryTypes.Zipper ? "#2B2B2B" : "#F2F2F2",
             size: type switch { AccessoryTypes.Patch => 6, AccessoryTypes.Ribbon => 1.5, AccessoryTypes.Fringe => 4, _ => 1.2 }));
     }
 
@@ -1324,15 +1331,15 @@ public sealed partial class EditorViewModel : ViewModelBase
             Status = L["StepsComplete"];
             return;
         }
-        var old = Project.Instructions.ToHashSet();
-        var added = 0;
-        if (!Apply(p =>
-        {
-            old = p.Instructions.ToHashSet();
-            added = InstructionDraft.Complete(p, Loc.Instance.IsPolish);
-        })) return;
-        SelectedStep = Steps.FirstOrDefault(s => !old.Contains(s.Model)) ?? SelectedStep ?? Steps.FirstOrDefault();
-        Status = added == 0 ? L["StepsCuttingUpdated"] : Loc.Instance.Format("StepsCompleted", added);
+        InstructionChanges? changes = null;
+        if (!Apply(p => changes = InstructionDraft.Track(p, () => InstructionDraft.Complete(p, Loc.Instance.IsPolish)))) return;
+        SelectedStep = Steps.FirstOrDefault(s => changes!.Added.Contains(s.Model)) ?? SelectedStep ?? Steps.FirstOrDefault();
+        string Titles(IEnumerable<InstructionStep> steps) => string.Join(", ", steps.Select(s => s.Title));
+        var said = new List<string>();
+        if (changes!.Added.Count > 0) said.Add(Loc.Instance.Format("StepsCompleted", changes.Added.Count));
+        if (changes.Updated.Count > 0) said.Add(Loc.Instance.Format("StepsUpdated", Titles(changes.Updated)));
+        if (changes.Removed.Count > 0) said.Add(Loc.Instance.Format("StepsRemoved", Titles(changes.Removed)));
+        Status = string.Join(" ", said);
     }
 
     [RelayCommand]
@@ -1422,7 +1429,7 @@ public sealed partial class EditorViewModel : ViewModelBase
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
         {
-            Status = Loc.Instance.Format("ImageImportFailed", ex.Message);
+            ShowError(Loc.Instance.Format("ImageImportFailed", Services.FileProblems.Reading(ex)));
             return;
         }
         Apply(p =>

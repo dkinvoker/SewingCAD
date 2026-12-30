@@ -90,6 +90,7 @@ public static partial class ProjectEditor
             (a.X, a.Y) = (Collect(a.X), Collect(a.Y));
             if (a.X2 != null) a.X2 = Collect(a.X2);
             if (a.Y2 != null) a.Y2 = Collect(a.Y2);
+            if (a.CutLength != null) a.CutLength = Collect(a.CutLength);
         }
         while (needed.TryDequeue(out var name))
         {

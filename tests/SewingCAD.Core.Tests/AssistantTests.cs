@@ -201,6 +201,7 @@ public static class AssistantTests
         var made = ProjectEvaluator.Evaluate(p);
         var side = Enumerable.Range(0, front.Outline.Count).First(i => i != Waist(p, front) && made.Piece(front.Id)!.Edges[i].Points[0] is var a && a.X > 5 && a.Y < 3 && made.Piece(front.Id)!.Edges[i].Points[^1].X > 5);
         ProjectEditor.AddSeam(p, front.Id, side, back.Id, side);
+        ProjectEditor.AddSeam(p, front.Id, side + 1, back.Id, side + 1); // the side below the hips
         var edges = ProjectEditor.EdgesAround(p, front.Id, Waist(p, front));
         Assert.Equal([(front.Id, Waist(p, front)), (back.Id, Waist(p, back))], edges.OrderBy(e => e.Piece != front.Id));
 

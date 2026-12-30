@@ -142,20 +142,29 @@ public static partial class ProjectEditor
         return piece;
     }
 
+    /// <summary>
+    /// Removes a piece with its seams, notions and embroidery and its line in the list for cutting. The interfacing an assistant drafted
+    /// from it goes too, and with a waistband also its instruction step and the variables made for it.
+    /// </summary>
     public static void RemovePiece(Project p, string idOrName)
     {
         var piece = GetPiece(p, idOrName);
+        foreach (var interfacing in InterfacingOf(p, piece).Where(x => x.Placement is { Region: "flat", Hidden: true }).ToList()) RemovePiece(p, interfacing.Id);
+        InstructionDraft.RemoveFromCutting(p, piece);
         p.Pieces.Remove(piece);
         foreach (var s in p.Seams.Where(s => s.AllEdges().Any(e => e.Piece == piece.Id)).ToList())
             if (!s.SetEdges(s.SideA().Where(e => e.Piece != piece.Id).ToList(), s.SideB().Where(e => e.Piece != piece.Id).ToList()))
                 RemoveSeam(p, s);
         p.Accessories.RemoveAll(a => a.PieceId == piece.Id);
         p.Embroideries.RemoveAll(e => e.PieceId == piece.Id);
+        var isBand = piece.Placement.Region == "waistband";
+        if (isBand) p.Instructions.RemoveAll(s => s.Role == StepRoles.Waistband && s.Pieces.Contains(piece.Id));
         foreach (var step in p.Instructions)
         {
             step.Pieces.Remove(piece.Id);
             step.Poses.Remove(piece.Id);
         }
+        if (isBand) RemoveWaistbandVariables(p);
     }
 
     /// <summary>Copies a piece with its notions and embroidery and puts it beside the original.</summary>

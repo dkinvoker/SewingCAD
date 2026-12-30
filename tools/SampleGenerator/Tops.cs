@@ -347,6 +347,7 @@ public static partial class Samples
             1. Połóż wierzchni karczek prawą stroną do góry, na nim tył prawą stroną w dół, a na tym spodni karczek
                prawą stroną w dół. Zszyj szew karczka – tył jest teraz „przekładany” między dwiema warstwami.
             2. Odwiń karczki do góry i zaprasuj. Przestebnuj 2 mm od szwu przez obie warstwy karczka.
+               Na środek wierzchniego karczka, tuż pod dekoltem, przyszyj metkę – przez jedną warstwę, spodnią odchyl.
             3. Przypnij ramiona przodów do **wierzchniego** karczka prawymi stronami.
             4. Zwiń przody i tył w rulon, wciągnij spodni karczek na wierzch i przypnij ramiona między warstwami
                (jak naleśnik – „burrito”). Zszyj ramiona przez trzy warstwy.
@@ -587,7 +588,7 @@ public static partial class Samples
         BandNotches(band, "A", "D", "band.B.x/4", "band.B.x/2", "band.B.x*0.75");
         BandNotches(cuff, "A", "D", "cuff.B.x/2");
         band.Place("waistband", top: 0);
-        ProjectEditor.AddAccessory(p, AccessoryTypes.Drawstring, hood.Id, "1.5", "hoodH - 2", "1.5", "hoodH + 18", size: 0.8, color: "#F2F2F2", finish: "fabric", name: "Sznurek");
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Drawstring, hood.Id, "1.5", "hoodH - 2", "1.5", "hoodH + 18", size: 0.8, color: "#F2F2F2", finish: "fabric", name: "Sznurek").CutLength = "140";
         ProjectEditor.AddAccessory(p, AccessoryTypes.Rivet, hood.Id, "1.5", "hoodH - 4", size: 0.9, color: "#C8C8C8", finish: "metal", name: "Przelotki").Sets = 2;
         Text(p, front, "TATRY", 2, 16, 3.2, "#F2F2F2", "satin", 2);
         Stroke(p, front, "Góry", "#F2F2F2", "running", 1.2, false, 2, 14, 5, 10, 7, 12, 10, 7.5, 13, 11, 15.5, 9, 18, 14);
@@ -842,6 +843,7 @@ public static partial class Samples
             .Outline("A", "B", "C", "M", "D").Grain("7.5", "1", "5").Cut(4, pair: true).Place("pocket", top: 17.5, offset: 3.5).Allowance("1");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Button, front.Id, "0", "CN.y + 5", "0", "length - 8", count: 7, size: 1.5, color: "#3B2A1E", finish: "horn", name: "Guziki z rogu");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Button, flap.Id, "7.5", "4", size: 1.3, color: "#3B2A1E", finish: "horn", name: "Guzik patki").Sets = 2;
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Button, cuff.Id, "2", "cuffH/2", size: 1.3, color: "#3B2A1E", finish: "horn", name: "Guzik mankietu").Sets = 2;
 
         var slit = SleevePlacket(p, sleeve, "flannel");
         var s1 = Sew(p, yoke, "YA", back, "YC", "Karczek", 1);
@@ -898,6 +900,7 @@ public static partial class Samples
                strony rękawa, wierzchnią zakryj szew i przestebnuj.
             7. Podłóż dół razem z odszyciem wąskim podwinięciem 2 × 7 mm.
             8. Przestebnuj krawędzie przodów 6 mm od brzegu, wykonaj pionowe dziurki na lewym przodzie i przyszyj guziki z rogu.
+            9. W każdym mankiecie zrób jedną poziomą dziurkę, 1,5 cm od końca po stronie przodu rozporka. Guzik przyszyj na drugim końcu.
             """, [collar, facing, cuff, front, back, sleeve], [s5])
             .Flat("Przód i jego odszycie", (front, "right"), (facing, "wrong"))
             .Section(SectionTypes.Facing, "Krawędź przodu z odszyciem")

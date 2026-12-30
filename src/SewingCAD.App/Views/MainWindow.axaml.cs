@@ -42,8 +42,9 @@ public partial class MainWindow : Window
 
     private async void OnDrop(object? sender, DragEventArgs e)
     {
-        var file = e.DataTransfer.TryGetFiles()?.Select(f => f.TryGetLocalPath()).FirstOrDefault(p => p != null && p.EndsWith(".swcad", StringComparison.OrdinalIgnoreCase));
-        if (file != null && Vm is { } vm && await vm.ConfirmLeaveEditorAsync()) vm.OpenFile(file);
+        var files = e.DataTransfer.TryGetFiles()?.Select(f => f.TryGetLocalPath()).OfType<string>().ToList() ?? [];
+        var file = files.FirstOrDefault(p => p.EndsWith(".swcad", StringComparison.OrdinalIgnoreCase)) ?? files.FirstOrDefault();
+        if (file != null && Vm is { } vm) await vm.DropFile(file);
     }
 
     protected override async void OnClosing(WindowClosingEventArgs e)

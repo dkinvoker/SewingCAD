@@ -20,7 +20,8 @@ If SewingCAD was closed before a project was saved (crash, power cut), *Unsaved 
 copy is kept every minute – with *Restore* and *Discard*.
 
 **History** (the clock on the editor's tool bar) lists the last 20 saves of the project with a small picture and the time.
-*Restore* loads that version, Ctrl+Z goes back to the one before. The versions stay on this computer, not in the project file.
+*Restore* loads that version, Ctrl+Z goes back to the one before. The versions stay on this computer, not in the project file. They follow the file when you rename or move it;
+a copy made with *Save as…* starts with the versions of the original.
 
 ### My measurements
 
@@ -65,7 +66,8 @@ Fractions may be typed with a decimal comma (`2,5`). Separate the arguments of a
 border; point at it to see why.
 
 ### Quick start: blocks and the pen
-- **New piece from block** inserts a ready parametric piece drafted from your measurements: bodice front/back, shirt
+- **New piece from block** inserts a ready parametric piece drafted from your measurements: bodice front/back, women's
+  bodice with bust and waist darts (to the waist; sewn to the skirt panels it makes a dress), shirt
   front with placket, sleeve, trouser front/back, skirt panel, circle skirt (full, three-quarter, half or quarter circle; front and back with the side seam), rectangle, circle. Missing measurements and variables
   (ease, lengths) are added automatically.
 - **Draw new piece** creates an empty piece and switches to the **pen**: click = corner, *click and drag* = smooth
@@ -74,7 +76,7 @@ border; point at it to see why.
   An edge after a smooth point leaves it smoothly even if you only click; hold **Alt** while pulling the handle to get a corner.
   **Backspace** (or Delete) takes back the last point. To finish an open outline later, take the pen again: it goes on from its end.
 - **Your own piece from nothing**: when you close the outline the program works out what it is (front, back, sleeve…), puts a half
-  on the fold and draws the grain line. If it guessed wrong, change it above the drawing in *This is*, shown when the piece is clicked. Then:
+  on the fold (a centre that leans by up to 1.5° is made upright) and draws the grain line. If it guessed wrong, change it above the drawing in *This is*, shown when the piece is clicked. Then:
   - *Tie to measurements…* turns the drawn numbers into formulas (such as `chest/4 + 2`). The shape stays the same in this size
     and grows with the body in the others. *Measurement…* does the same for one straight edge.
   - *Make the back* makes a back with a higher neckline from the front, sewn at the shoulders and sides. It follows the front.
@@ -102,9 +104,9 @@ border; point at it to see why.
     notches at the centres and sides, and sews it on. Sew the side seams first, so that it goes round the front and the back.
     It opens where the zip is; a warning says when the garment does not open there.
     A waistband that opens also gets a piece of interfacing for its outer half, so interfacing is on the shopping list.
-  - *Pocket…* (waist or side of the front) cuts a slanted pocket opening and makes the facing and both bags. Its sizes are then
+  - *Pocket…* (waist or side of the front) cuts a slanted pocket opening and makes the facing, both bags and a strip of interfacing for the opening. Its sizes are then
     among the variables.
-  - *Fly…* (centre front of a pair) makes the facing and the shield, draws the topstitching and adds the zip. The centre seam
+  - *Fly…* (centre front of a pair) makes the facing and the shield with their interfacing, draws the topstitching and adds the zip. The centre seam
     starts where the fly ends.
   - *Zip…* (side, or centre of a front or back) puts a concealed zip in and marks its end with a notch. A piece cut on the fold
     becomes a pair with a centre seam. At the side the zip goes into the left seam only.
@@ -152,8 +154,9 @@ you need and click *Add sizes*; with none ticked you get the whole table. Sizes 
   and finish (plastic, metal, wood, horn, pearl…). Positions can be formulas; give a second point and a count to space
   buttons evenly. A ribbon drawn past the edge of its piece becomes a strap in the 3D preview: a pair pointing up joins
   behind the neck, a pair pointing sideways is tied at the back.
-  **Elastic** runs from one point to another: that distance is the length to cut (a formula such as `waist - 5`); put
-  its width in the name – both go to the shopping list.
+  **Elastic, cords, ribbons and lace** run from one point to another, and that distance goes to the shopping list with the width.
+  When more is needed than is drawn (a cord that goes on through its tunnel, elastic round the whole waist), fill in *length to cut*: `140` or
+  `waist - 5`. `0` means nothing to buy, for example a bow made of the fabric.
 - **Seams**: choose the *Seam* tool (S) and click the two edges to sew together on the pattern. Before the second click
   the lengths are compared at the pointer. When a seam runs over several edges (a waistband sewn to the front and the
   back) add them with Shift+click; clicking one edge twice sews it to its mirror image. The list sets thread colour and
@@ -161,13 +164,16 @@ you need and click *Add sizes*; with none ticked you get the whole table. Sizes 
   (cm), a formula, or `-15%` for ribbing.
 - **Walk the edges…** (on the card of a seam and in the menu of a sewn edge) lays the second piece against the first, like a paper
   pattern. Drag along the edge to see the difference at the end and whether the notches meet. Enter puts matching notches on
-  both pieces; they meet in every size.
+  both pieces; they meet in every size. When one side runs over several pieces (a waistband round the front and the back, a sleeve in the
+  armhole), they follow each other along the single piece; the places where they meet are marks too. A band is walked round the whole
+  garment, and its notch is also made for the other half. *Turn round* then starts on the opposite side.
 
 ### Pattern check
 The bottom of the window tells whether the pattern fits **in every size**. SewingCAD compares the lengths of sewn edges
 (with darts closed and both sides of a fold counted), and checks outlines, fabric width, grain lines, allowances that overlap at a narrow slit and whether sizes
 have all measurements they need and the measurements are plausible. One mistake in a formula is one entry, however many
-points use it. Edges sewn together with different seam allowances are listed too. Click *Pattern check*, then an entry, to go to the problem.
+points use it. Edges sewn together with different seam allowances are listed too, and so are a crotch, side, shoulder,
+armhole or centre back that no seam joins. Write *vent*, *slit* or *zip* in the label of an edge that stays open on purpose. Click *Pattern check*, then an entry, to go to the problem.
 
 ### Fit
 *Fit* next to the pattern check compares the sewn garment with the body in the chosen size: girth at the chest, waist and
@@ -181,7 +187,7 @@ For the report to recognise an opening, add the zip or the buttons as notions, o
 the edge and call it *slit* or *opening*.
 
 Each material can have a **shrinkage %** (0 by default) that lengthens what to buy, and *Copy shopping list* under the
-fabric estimate copies fabrics, notions and threads as text.
+fabric estimate copies fabrics, notions, threads and the embroidery stabiliser that the instructions ask for as text.
 
 ## 5. 3D preview
 
@@ -229,8 +235,11 @@ and hems. It is a draft: fix the order and the wording. An agent does the same w
 
 Instructions that are there already are completed with **Complete the instructions** (in the step editor): your steps stay, and
 missing ones are put in the order of work – darts, pockets, fly or zip, seams, waistband, hems. New pieces also get into the list
-for cutting. The steps that the pocket, fly, zip and waistband assistants write are not repeated. An agent uses
-`draft_instructions` with `complete`.
+for cutting. The steps that the pocket, fly, zip and waistband assistants write are not repeated. Steps the program wrote and you
+have not edited follow the pattern: the lists of loose pieces, notions and hems, and the height and overlap in the waistband step.
+An agent uses `draft_instructions` with `complete`; the answer lists the steps added, updated and removed.
+
+Removing a waistband also removes its interfacing, its step and its line in the list for cutting.
 
 Write steps in **Markdown** (headings, lists, bold, tables). Tick the pieces used in each step – the step's 3D view shows
 only those. In *Position in this step* every piece can be turned, tilted, pulled away from the body or shown wrong side

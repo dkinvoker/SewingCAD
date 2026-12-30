@@ -475,6 +475,10 @@
                                 <TextBox Grid.Column="1" Classes="formula" Text="{Binding X2, UpdateSourceTrigger=LostFocus}" />
                                 <TextBox Grid.Column="2" Classes="formula" Text="{Binding Y2, UpdateSourceTrigger=LostFocus}" />
                               </Grid>
+                              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="4" IsVisible="{Binding IsCutToLength}" ToolTip.Tip="{l:T CutLengthHelp}">
+                                <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T CutLength}" />
+                                <TextBox Grid.Column="1" Classes="formula" Watermark="{l:T CutLengthDrawn}" Text="{Binding CutLength, UpdateSourceTrigger=LostFocus}" />
+                              </Grid>
                               <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="4">
                                 <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T SizeCm}" />
                                 <TextBox Grid.Column="1" Classes="small" Text="{Binding Size, UpdateSourceTrigger=LostFocus}" />
@@ -1035,7 +1039,8 @@
 
     <!-- ======================= status bar ======================= -->
     <Border Grid.Row="2" Classes="panel" BorderThickness="0,1,0,0" Padding="10,4">
-      <DockPanel>
+      <!-- as high as its buttons: they come when the check in the background is done, and must not move the drawing -->
+      <DockPanel Name="StatusRow" MinHeight="30">
         <Button DockPanel.Dock="Right" Classes="link" Name="IssuesButton" Content="{Binding IssueSummary}" Foreground="{DynamicResource ErrorBrush}" IsVisible="{Binding HasIssues}">
           <Button.Flyout>
             <Flyout Placement="TopEdgeAlignedRight">

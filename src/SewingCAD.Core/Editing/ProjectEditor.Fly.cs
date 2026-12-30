@@ -132,7 +132,11 @@ public static partial class ProjectEditor
             size: 0.6, color: "#8C8C8C", finish: "metal", name: CoreText.T("Fly zip"));
         foreach (var piece in new[] { front, facing, shield }) RequireSound(p, piece);
         var fly = new ZipFly(front, end, facing, shield, zip);
-        if (step) AddFlyStep(p, fly, front.Outline.IndexOf(centre));
+        if (step)
+        {
+            foreach (var piece in new[] { facing, shield }) AddInterfacingLike(p, piece);
+            AddFlyStep(p, fly, front.Outline.IndexOf(centre));
+        }
         return fly;
 
         string FreeId(string id)

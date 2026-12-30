@@ -12,7 +12,7 @@ public sealed record BlockInfo(string Id, string NameEn, string NamePl, string D
 }
 
 /// <summary>
-/// Library of basic blocks (bodice, sleeve, trousers, skirt, rectangle) drafted from body measurements.
+/// Library of basic blocks (bodice, fitted bodice with darts, sleeve, trousers, skirt, rectangle) drafted from body measurements.
 /// Inserted pieces are fully parametric: their points are formulas of the project's measurements and of
 /// a few block variables (ease, lengths) that are added when missing.
 /// </summary>
@@ -22,6 +22,9 @@ public static class BlockLibrary
     [
         new("bodice-front", "Bodice front", "Przód korpusu", "Half front from chest, neck and shoulder; cut on fold.", "Połowa przodu z obwodu klatki, szyi i ramienia; krojona na złożeniu."),
         new("bodice-back", "Bodice back", "Tył korpusu", "Half back with higher neckline; cut on fold.", "Połowa tyłu z wyższym dekoltem; krojona na złożeniu."),
+        new("fitted-bodice-front", "Women's bodice front with darts", "Przód korpusu damskiego z zaszewkami", "Half front to the waist with a bust dart at the side and a waist dart, for a fitted dress or blouse; cut on fold.",
+            "Połowa przodu do talii z zaszewką piersiową w boku i zaszewką w talii, na dopasowaną sukienkę lub bluzkę; krojona na złożeniu."),
+        new("fitted-bodice-back", "Women's bodice back with a dart", "Tył korpusu damskiego z zaszewką", "Half back to the waist with a waist dart; cut on fold, a zip opens the centre.", "Połowa tyłu do talii z zaszewką w talii; krojona na złożeniu, zamek otwiera środek."),
         new("shirt-front", "Shirt front with placket", "Przód koszuli z listwą", "Front with button extension, cut as a pair.", "Przód z zakładką na guziki, krojony w parze."),
         new("sleeve", "Sleeve", "Rękaw", "Set-in sleeve from upper arm and arm length.", "Rękaw wszywany z obwodu ramienia i długości ręki."),
         new("trouser-front", "Trouser front", "Przód spodni", "Front leg from waist, hip, rise and inseam.", "Przód nogawki z talii, bioder, głębokości siedzenia i długości nogi."),
@@ -56,6 +59,12 @@ public static class BlockLibrary
         ("dart", "clamp((hip - waist)/10; 0.5; 2)", "Dart width", "Szerokość zaszewki"),
         ("backDart", "clamp((hip - waist)/6; 0.5; 2.5)", "Width of the back dart", "Szerokość zaszewki tyłu"),
         ("hipDepth", "20*min(1; height/160)", "Distance from the waist to the hips", "Odległość od talii do bioder"),
+        ("bustEase", "6", "Ease round the bust", "Luz w obwodzie biustu"),
+        ("bustQ", "(chest + bustEase)/4", "Quarter of the bust with ease", "Ćwiartka obwodu biustu z luzem"),
+        ("waistEase", "2", "Ease round the waist", "Luz w obwodzie talii"),
+        ("bustDart", "clamp(chest*0.06 - 2.5; 2; 5)", "Width of the bust dart: more for a fuller bust", "Szerokość zaszewki piersiowej: większa przy pełniejszym biuście"),
+        ("waistDart", "clamp(bustQ - (waist + waistEase)/4 - 1.5; 0.5; 4)", "Width of each waist dart; the sides take in the rest", "Szerokość każdej zaszewki w talii; resztę zbierają boki"),
+        ("bodiceDepth", "chest/10 + 13.7*min(1; height/160)", "Armhole depth of the fitted bodice", "Głębokość pachy dopasowanego korpusu"),
         ("hipEase", "4", "Ease round the hips", "Luz w obwodzie bioder"),
     ];
 
@@ -153,6 +162,10 @@ public static class BlockLibrary
                 return Blocks.Bodice(p, "piece", name, material, new Blocks.BodiceOptions { NeckDepth = "neckW + 1.5" }).ArmholeNotches("SH", back: false).Allowance("1");
             case "bodice-back":
                 return Blocks.Bodice(p, "piece", name, material, new Blocks.BodiceOptions { NeckDepth = "2", Back = true }).ArmholeNotches("SH", back: true).Allowance("1");
+            case "fitted-bodice-front":
+                return FittedBodice(p, name, material, back: false);
+            case "fitted-bodice-back":
+                return FittedBodice(p, name, material, back: true);
             case "shirt-front":
                 p.Variables.Add(new Variable { Name = "stand", Formula = "1.8", Description = CoreText.T("Button extension") });
                 return Blocks.Bodice(p, "piece", name, material, new Blocks.BodiceOptions { NeckDepth = "neckW + 1", Extension = "stand" }).ArmholeNotches("SH", back: false).Allowance("1");
@@ -215,6 +228,36 @@ public static class BlockLibrary
             default:
                 throw new EditException(CoreText.F("Unknown block '{0}'", id));
         }
+    }
+
+    /// <summary>
+    /// A bodice that ends in the waist. y = 0 is the neck at the shoulder, 2 cm above the nape, so the waist lies at backLength + 2. The front
+    /// is longer by the bust dart, which the side seam takes up again; the waist is as wide as that of the skirt blocks.
+    /// </summary>
+    private static PieceBuilder FittedBodice(Project p, string name, string material, bool back)
+    {
+        const string bustLine = "chest*0.2 + 8.5"; // the fullest place, down from the neck at the shoulder
+        var waist = back ? "backLength + 2" : "backLength + 2 + bustDart";
+        var b = Blocks.Bodice(p, "piece", name, material, new Blocks.BodiceOptions
+            {
+                Q = "bustQ", Length = waist, HemFlare = "0", ArmDepth = "bodiceDepth", NeckDepth = back ? "2" : "neckW + 1.5", Back = back,
+            })
+            // the sides slant in to the waist, and the waist meets them squarely
+            .Pt("HS", "(waist + waistEase)/4 + waistDart", $"{waist} + (AP.x - HS.x)*HS.x*0.3/({waist} - AP.y)").Hem("HS", "AP", "CH")
+            .Label("HS", CoreText.T("waist")).Sa("HS", "1.5", CoreText.T("waist"))
+            .Grain("bustQ*0.2", "bodiceDepth", "backLength - 4")
+            .ArmholeNotches("SH", back).Allowance("1");
+        if (!back)
+        {
+            // both legs lie on the side seam; the tip points at the bust and ends 2.5 cm before it
+            string OnSide(string y) => $"AP.x + (HS.x - AP.x)*({y} - AP.y)/(HS.y - AP.y)";
+            b.Pt("B1", OnSide("B1.y"), bustLine).Pt("B2", OnSide("B2.y"), "B1.y + bustDart")
+                .Pt("BT", "chest/10 + 2.8", "(B1.y + B2.y)/2 + ((B1.x + B2.x)/2 - BT.x)*(HS.x - AP.x)/(HS.y - AP.y)")
+                .Line("B1", "BT", CoreText.T("dart")).Line("BT", "B2", CoreText.T("dart"));
+        }
+        // under the bust point, 41% of the way from the centre to the side
+        ProjectEditor.AddDart(p, "piece", new OutlineSpot(b.EdgeFrom("HS"), 0.605), "waistDart", back ? "backLength - bodiceDepth" : $"max(backLength + bustDart - ({bustLine}) - 0.5; 6)");
+        return b;
     }
 
     /// <summary>

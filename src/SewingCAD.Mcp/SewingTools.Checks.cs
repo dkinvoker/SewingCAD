@@ -14,7 +14,6 @@ public sealed partial class SewingTools
     private static readonly string[] Patterns = ["none", "stripes", "checks", "dots", "herringbone"];
     private static readonly string[] Finishes = ["plastic", "metal", "wood", "horn", "pearl", "fabric", "leather"];
     private static readonly string[] Stitches = ["running", "backstitch", "satin", "chain", "stem", "cross", "french-knot", "fill"];
-    private static readonly string[] LinearNotions = [AccessoryTypes.Zipper, AccessoryTypes.Ribbon, AccessoryTypes.Fringe, AccessoryTypes.Lace, AccessoryTypes.Drawstring, AccessoryTypes.Elastic];
 
     /// <summary>Returns the allowed value as it is spelt in the project format.</summary>
     private static string OneOf(string value, string what, IEnumerable<string> allowed) =>
@@ -62,7 +61,8 @@ public sealed partial class SewingTools
         InRange(a.Count, "count", 1, 500);
         a.Finish = OneOf(a.Finish, "finish", Finishes);
         if (string.IsNullOrWhiteSpace(a.X2) != string.IsNullOrWhiteSpace(a.Y2)) throw new EditException("Give both x2 and y2 or neither");
-        if (a.X2 == null && LinearNotions.Contains(a.Type)) throw new EditException($"A {a.Type} needs its end: x2 and y2");
+        if (a.X2 == null && AccessoryTypes.IsLinear(a.Type)) throw new EditException($"A {a.Type} needs its end: x2 and y2");
+        if (a.CutLength != null && !AccessoryTypes.IsCutToLength(a.Type)) throw new EditException($"length is only for ribbon, lace, drawstring, fringe and elastic; a {a.Type} has none");
         if (a.X2 == null && a.Count > 1) throw new EditException("count > 1 needs x2 and y2 (the position of the last one)");
     }
 
@@ -89,6 +89,15 @@ public sealed partial class SewingTools
     internal static string Error(Exception ex, Project? p)
     {
         var message = ex.Message;
+        // what the agent can do about a file
+        message += ex switch
+        {
+            FileNotFoundException or DirectoryNotFoundException => " Check the absolute path.",
+            UnauthorizedAccessException => " It is a folder, read-only, or not yours to use: choose another path or ask the user.",
+            InvalidDataException => "",
+            IOException => " If another program has the file open, ask the user to close it, or choose another path.",
+            _ => "",
+        };
         if (ex is EditException && p != null && !message.Contains(" – ") && !message.Contains("Use one of") && !message.Contains("Known") && !message.Contains("Dostępne") && Quoted().Match(message) is { Success: true } m)
         {
             var name = m.Groups[1].Value;

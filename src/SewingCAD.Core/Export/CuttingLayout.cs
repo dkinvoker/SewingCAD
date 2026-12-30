@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using SewingCAD.Core.Evaluation;
 using SewingCAD.Core.Geometry;
 using SewingCAD.Core.Model;
@@ -232,6 +233,18 @@ public static class CuttingLayout
                 var (p, l) = Pack(fold, lanes, foldRight != null, width, allowRotation, MaskFor, left);
                 if (l < length - 1e-6) (placed, length) = (p, l);
             }
+            // What sticks out at the end of the shortest marker goes in earlier, as long as that makes it shorter. Without this a smaller
+            // size can need more fabric than the next one, only because its pieces happened to be laid in a worse order.
+            for (var pass = 0; pass < items.Count; pass++)
+            {
+                var bottom = length - Gap - 1e-6;
+                int Index(PlacedPiece p) => items.FindIndex(it => it.Piece == p.Piece && it.Copy == p.Copy);
+                var order = placed!.Where(p => p.Box.Bottom >= bottom).Concat(placed!.Where(p => p.Box.Bottom < bottom)).Select(Index).ToArray();
+                if (foldRight != null) order = order.OrderBy(i => foldRight[i] == null).ToArray();
+                var (p, l) = Pack(order, lanes, foldRight != null, width, allowRotation, MaskFor, left);
+                if (l >= length - 1e-6) break;
+                (placed, length) = (p, l);
+            }
             return (placed!.OrderBy(p => p.Box.Y).ThenBy(p => p.Box.X).ToList(), length);
     }
 
@@ -407,13 +420,44 @@ public static class CuttingLayout
 
 /// <summary>
 /// A shopping list: fabrics (from the cutting layout), notions, threads. The size of a zip is its length as it is sold
-/// (<see cref="ShopZipLength"/>), not the width of its teeth; the size of an elastic is the length to cut (its width is in its name).
+/// (<see cref="ShopZipLength"/>), not the width of its teeth; the size of an elastic is the length to cut. Whatever is cut to length also
+/// has its width and the length of one piece (null when it has no end, so nothing tells its length).
 /// </summary>
-public sealed record BillOfMaterials(
+public sealed partial record BillOfMaterials(
     IReadOnlyList<(Material Material, double AreaM2, double LengthCm)> Fabrics,
-    IReadOnlyList<(string Type, string Name, string Color, string Finish, double Size, int Quantity)> Notions,
+    IReadOnlyList<(string Type, string Name, string Color, string Finish, double Size, int Quantity, double Width, double? Length)> Notions,
     IReadOnlyList<string> ThreadColors)
 {
+    /// <summary>What goes under embroidery and is torn off afterwards, and what is washed out.</summary>
+    public const string TearAway = "tear-away", WaterSoluble = "water-soluble";
+
+    /// <summary>Stabilisers the instructions ask for: a piece for each embroidered part, 3 cm larger all round for the hoop.</summary>
+    public IReadOnlyList<(string Kind, double Width, double Height, int Quantity)> Stabilisers { get; init; } = [];
+
+    [GeneratedRegex(@"flizelin\w* zrywaln|zrywaln\w* flizelin|(zerwij|oderwij) flizelin|tear-away|tear away the stabili[sz]er", RegexOptions.IgnoreCase)]
+    private static partial Regex TearAwayWords();
+
+    [GeneratedRegex(@"(flizelin|foli)\w* rozpuszczaln|rozpuszczaln\w* (flizelin|foli)|(water-soluble|wash-away) (stabili[sz]er|film)", RegexOptions.IgnoreCase)]
+    private static partial Regex WaterSolubleWords();
+
+    private static List<(string, double, double, int)> FindStabilisers(Project p)
+    {
+        const double hoop = 3;
+        var text = string.Join("\n", p.Instructions.SelectMany(s => new[] { s.Title, s.Body }).Append(p.Description).Select(t => Spaces().Replace(t ?? "", " ")));
+        var kinds = new[] { (Kind: TearAway, Words: TearAwayWords()), (Kind: WaterSoluble, Words: WaterSolubleWords()) }.Where(k => k.Words.IsMatch(text)).ToList();
+        if (kinds.Count == 0) return [];
+        var sizes = p.Embroideries.Where(e => p.FindPiece(e.PieceId) != null).GroupBy(e => e.PieceId).Select(g =>
+        {
+            var strokes = g.SelectMany(e => e.Strokes).Where(s => s.Points.Count > 1).ToList();
+            double Extent(int axis) => strokes.SelectMany(s => s.Points.Where((_, i) => i % 2 == axis)).DefaultIfEmpty().ToList() is var c ? Math.Ceiling(c.Max() - c.Min() + 2 * hoop) : 0;
+            return (Width: Extent(0), Height: Extent(1));
+        }).Where(s => s.Width > 2 * hoop || s.Height > 2 * hoop).ToList();
+        return kinds.SelectMany(k => sizes.GroupBy(s => s).Select(g => (k.Kind, g.Key.Width, g.Key.Height, g.Count()))).ToList();
+    }
+
+    [GeneratedRegex(@"\s+")]
+    private static partial Regex Spaces();
+
     public static BillOfMaterials Compute(EvaluatedProject project)
     {
         var areas = project.FabricAreaByMaterial();
@@ -421,9 +465,11 @@ public sealed record BillOfMaterials(
             .Select(l => (l.Material, areas.GetValueOrDefault(l.Material.Id) / 10000, l.BuyLength))
             .ToList();
         var notions = project.Source.Accessories
-            .GroupBy(a => (a.Type, a.Name, a.Color, a.Finish, Size: a.Type == AccessoryTypes.Zipper && Length(project, a) is { } length ? ShopZipLength(length)
-                : a.Type == AccessoryTypes.Elastic && Length(project, a) is { } cut ? Math.Round(cut) : a.Size))
-            .Select(g => (g.Key.Type, g.Key.Name, g.Key.Color, g.Key.Finish, g.Key.Size, g.Sum(a => Math.Max(1, a.Count) * Math.Max(1, a.Sets))))
+            .Select(a => (Notion: a, Cut: AccessoryTypes.IsCutToLength(a.Type) ? CutLength(project, a) : null))
+            .Where(x => x.Cut != 0) // made of the fabric
+            .GroupBy(x => (x.Notion.Type, x.Notion.Name, x.Notion.Color, x.Notion.Finish, Size: x.Notion.Type == AccessoryTypes.Zipper && Length(project, x.Notion) is { } length ? ShopZipLength(length)
+                : x.Notion.Type == AccessoryTypes.Elastic && x.Cut is { } cut ? cut : x.Notion.Size, Width: x.Notion.Size, x.Cut))
+            .Select(g => (g.Key.Type, g.Key.Name, g.Key.Color, g.Key.Finish, g.Key.Size, g.Sum(x => Math.Max(1, x.Notion.Count) * Math.Max(1, x.Notion.Sets)), g.Key.Width, g.Key.Cut))
             .ToList();
         var threads = new[] { project.Source.ThreadColor }
             .Concat(project.Source.Seams.Select(s => s.ThreadColor))
@@ -432,7 +478,7 @@ public sealed record BillOfMaterials(
             .Select(c => c.ToUpperInvariant())
             .Distinct()
             .ToList();
-        return new BillOfMaterials(fabrics, notions, threads);
+        return new BillOfMaterials(fabrics, notions, threads) { Stabilisers = FindStabilisers(project.Source) };
     }
 
     private static readonly double[] ZipLengths = [10, 12, 14, 15, 16, 18, 20, 22, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 100];
@@ -443,6 +489,41 @@ public sealed record BillOfMaterials(
     /// </summary>
     public static double ShopZipLength(double opening) =>
         ZipLengths.FirstOrDefault(l => l >= opening - 0.5, Math.Ceiling(opening / 10) * 10);
+
+    /// <summary>
+    /// How big a notion is, in words: "1.1 cm", "55 cm long", "0.8 cm wide, 140 cm long", with the sum of several pieces. A width is
+    /// never taken for a length. The width of a tape is left out when its name says it ("Elastic 3 cm").
+    /// </summary>
+    public static string SizeText(string type, string name, double size, int quantity, double width, double? length, bool pl)
+    {
+        string N(double v) => BookletExporter.Number(v, pl);
+        if (type == AccessoryTypes.Zipper && size >= ZipLengths[0]) return pl ? $"długość {N(size)} cm" : $"{N(size)} cm long";
+        if (!AccessoryTypes.IsCutToLength(type)) return $"{N(size)} cm";
+        var wide = pl ? $"szerokość {N(width)} cm" : $"{N(width)} cm wide";
+        if (length is not { } l) return wide;
+        var cut = quantity > 1 ? pl ? $"po {N(l)} cm (razem {N(l * quantity)} cm)" : $"{N(l)} cm each ({N(l * quantity)} cm in all)"
+            : pl ? $"długość {N(l)} cm" : $"{N(l)} cm long";
+        return WidthInName().IsMatch(name) ? cut : $"{wide}, {cut}";
+    }
+
+    [GeneratedRegex(@"\d\s*(mm|cm)\b")]
+    private static partial Regex WidthInName();
+
+    /// <summary>The length of one piece to cut, in whole cm: as given, or from the start to the end; 0 when nothing is bought, null when nothing tells.</summary>
+    private static double? CutLength(EvaluatedProject project, Accessory a)
+    {
+        double Whole(double v) => a.Type == AccessoryTypes.Elastic ? Math.Round(v) : Math.Ceiling(v - 0.05);
+        if (string.IsNullOrWhiteSpace(a.CutLength)) return Length(project, a) is { } drawn ? Whole(drawn) : null;
+        try
+        {
+            var given = ProjectEvaluator.EvaluateFormula(project.Source, a.CutLength, project.Source.FindPiece(a.PieceId), project.Overrides);
+            return double.IsFinite(given) ? Math.Max(0, Whole(given)) : null;
+        }
+        catch (Expressions.ExpressionException)
+        {
+            return null; // the pattern check names the mistake
+        }
+    }
 
     /// <summary>Distance from the start to the end of a notion on its piece in the evaluated size; null without an end.</summary>
     private static double? Length(EvaluatedProject project, Accessory a)

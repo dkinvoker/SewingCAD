@@ -75,7 +75,7 @@ public class PiecePanelTests
     }
 
     [AvaloniaFact]
-    public void TheCanvasStaysWhereItIsWhenSomethingIsSelected()
+    public async Task TheCanvasStaysWhereItIsWhenSomethingIsSelected()
     {
         var (window, ed) = OpenPiece("mens-shirt", "front");
         var canvas = Find<PatternCanvas>(window, "Canvas");
@@ -85,6 +85,12 @@ public class PiecePanelTests
         Assert.Equal(idle, Place());
         ed.SelectedEdgeIndex = -1;
         ed.SelectedPointName = "SH";
+        Assert.Equal(idle, Place());
+        // nor when the check in the background is done, at whatever moment, and puts its buttons in the status line
+        ed.HasFitReport = false; // it may have come already
+        idle = Place();
+        await ed.CheckPatternAsync();
+        Assert.True(ed.HasFitReport);
         Assert.Equal(idle, Place());
         Close(window, ed);
     }
@@ -192,6 +198,27 @@ public class PiecePanelTests
         Assert.True(people.MarksNeeded);
         Assert.Contains(people.Fields, f => f.IsNeeded);
         Assert.Contains(people.Fields, f => !f.IsNeeded);
+        Close(window, ed);
+    }
+
+    [AvaloniaFact]
+    public void ElasticAddedInTheAppHasAnEndAndALengthToCut()
+    {
+        var (window, ed) = OpenPiece("mens-tshirt", "front");
+        ed.AddAccessoryCommand.Execute("elastic");
+        var row = ed.Accessories[^1];
+        Assert.True(row.IsCutToLength);
+        Assert.NotNull(row.Model.X2);
+        Assert.Contains("szerokość 1,2 cm, długość 15 cm", ed.ShoppingListText());
+        row.CutLength = "talia - 5";
+        Assert.Contains("szerokość 1,2 cm, długość 81 cm", ed.ShoppingListText());
+        // a button that is turned into a cord gets an end too
+        ed.AddAccessoryCommand.Execute("button");
+        row = ed.Accessories[^1];
+        Assert.False(row.IsCutToLength);
+        row.Type = "drawstring";
+        Assert.DoesNotContain(PatternCheck.Run(ed.Project), i => i.Kind == IssueKind.Notion);
+        Assert.NotNull(row.Model.Y2);
         Close(window, ed);
     }
 }

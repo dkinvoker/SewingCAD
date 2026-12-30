@@ -102,8 +102,8 @@ public static partial class Samples
             .Note("Naszyta od środka na lewym przodzie, pod pachą. Zmieści różdżkę do 38 cm.");
 
         ProjectEditor.AddAccessory(p, AccessoryTypes.Clip, band.Id, "1", "vDepth + 1.5", size: 3, color: gold, finish: "metal", name: "Zapinka");
-        ProjectEditor.AddAccessory(p, AccessoryTypes.Ribbon, sleeve.Id, "WL.x + 1", "sleeveLen - 4", "WR.x - 1", "sleeveLen - 4", size: 2, color: gold, finish: "fabric", name: "Taśma rękawa");
-        ProjectEditor.AddAccessory(p, AccessoryTypes.Ribbon, hood.Id, "1.5", "0.5", "1.5", "hoodH", size: 2, color: gold, finish: "fabric", name: "Taśma kaptura");
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Ribbon, sleeve.Id, "WL.x + 1", "sleeveLen - 4", "WR.x - 1", "sleeveLen - 4", size: 2, color: gold, finish: "fabric", name: "Taśma rękawa").Sets = 2;
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Ribbon, hood.Id, "1.5", "0.5", "1.5", "hoodH", size: 2, color: gold, finish: "fabric", name: "Taśma kaptura").CutLength = "2*hoodH + 2";
         // crest on the left chest: shield, moon and stars, a wand
         Stroke(p, front, "Herb – tarcza", "#8E1524", "fill", 1.5, true, 8, 22, 16, 22, 16, 28, 14.6, 31, 12, 33, 9.4, 31, 8, 28);
         Stroke(p, front, "Herb – obwódka", gold, "satin", 2.5, true, 8, 22, 16, 22, 16, 28, 14.6, 31, 12, 33, 9.4, 31, 8, 28);
@@ -319,6 +319,7 @@ public static partial class Samples
             3. Spodnią stójkę przypnij do **lewej strony** koszuli: środki tyłu razem, końce równo z krawędziami listew.
                Listwy sięgają 1,5 cm za środek przodu, dlatego stójka jest o 3 cm dłuższa od samego dekoltu. Zszyj.
             4. Naddatki skieruj do góry, zakryj je wierzchnią stójką i przestebnuj całą stójkę dookoła 2 mm od brzegu.
+            5. Przyszyj metkę na środku tyłu, tuż pod stójką.
             """, [collar, front, back], [s2])
             .Seam(p, s2, "Stójka do dekoltu, środki dopasowane")
             .Section(SectionTypes.EnclosedInterfaced, "Stójka wywrócona i przestebnowana")
@@ -418,7 +419,8 @@ public static partial class Samples
             4. Zszyj prawy bok i rozprasuj oba szwy.
             """, [front, back], [s1])
             .Seams(p, "Boki – przód na tyle", s1)
-            .Section(SectionTypes.PlainSeamOpen, "Szew rozprasowany");
+            .Section(SectionTypes.InvisibleZip, "Kryty zamek wszyty w bok")
+            .Section(SectionTypes.PlainSeamOpen, "Szew boczny pod zamkiem, rozprasowany");
         Step(p, "Pasek", """
             1. Zaprasuj jeden długi brzeg paska na 1 cm, potem złóż pasek wzdłuż na pół i zaprasuj zagięcie.
             2. Natnij naddatek talii spódnicy co 2 cm, do szwu podtrzymującego – łuk ułoży się w linię prostą.
@@ -529,6 +531,8 @@ public static partial class Samples
         Step(p, "Ramiona", """
             1. Przyłóż obie części zapięcia do ramion peleryny prawymi stronami i zszyj na 1 cm.
             2. Rozprasuj szwy letnim żelazkiem. Tak samo zszyj podszewkę.
+            3. Na lewy przód zapięcia, ten, który po zapięciu leży na wierzchu, naszyj znaczek, środkiem 3,5 cm pod dekoltem. Zrób to teraz,
+               zanim dojdzie podszewka.
             """, [back, tab, backLining, tabLining], [s1])
             .Seam(p, s1, "Ramiona prawymi stronami")
             .Section(SectionTypes.PlainSeamOpen, "Szew rozprasowany");
@@ -555,7 +559,7 @@ public static partial class Samples
             """, [mask])
             .Flat("Maska – dwie warstwy z filcu", (mask, "right"))
             .Section(SectionTypes.TopstitchedSeam, "Dwie warstwy filcu przeszyte przy brzegu");
-        Elastic(p, mask, "Gumka 1 cm do maski", 1, "0", "0", "30", "0");
+        Elastic(p, mask, "Gumka 1 cm do maski", 1, "0", "0", "U.x", "0").CutLength = "30";
         return p;
     }
 

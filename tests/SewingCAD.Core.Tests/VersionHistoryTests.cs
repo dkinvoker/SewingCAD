@@ -100,6 +100,19 @@ public sealed class VersionHistoryTests : IDisposable
     }
 
     [Fact]
+    public void TwoSavesInOneMillisecondAreTwoVersions()
+    {
+        var history = new VersionHistory(_dir);
+        var path = Path.Combine(_dir, "quick.swcad");
+        var time = new DateTime(2026, 12, 30, 12, 0, 0, DateTimeKind.Utc);
+        var p = new Project { Name = "first" };
+        Assert.True(history.Add(path, p, time.AddTicks(100)));
+        p.Name = "second";
+        Assert.True(history.Add(path, p, time.AddTicks(900)));
+        Assert.Equal(["second", "first"], history.List(path).Select(v => history.Load(v).Name));
+    }
+
+    [Fact]
     public void ScaleComesFromTwoPointsOfThePhoto()
     {
         var p = ProjectTemplates.Blank(false);
@@ -148,5 +161,119 @@ public sealed class VersionHistoryTests : IDisposable
         // a photo whose picture is gone does not keep the file from opening
         read.Images.Clear();
         Assert.Null(ProjectSerializer.Deserialize(ProjectSerializer.Serialize(read)).Underlay);
+    }
+
+    private string Saved(VersionHistory history, Project p, string name, string? id, string? from = null)
+    {
+        var path = Path.Combine(_dir, name);
+        p.Id = history.Claim(path, id, from);
+        ProjectSerializer.Save(p, path);
+        Assert.True(history.Add(path, p, id: p.Id));
+        return path;
+    }
+
+    [Fact]
+    public void VersionsStayWithARenamedFileAndACopyGoesItsOwnWay()
+    {
+        var history = new VersionHistory(Path.Combine(_dir, "history"));
+        var p = new Project { Name = "one" };
+        ProjectEditor.AddImage(p, Picture(), "photo");
+        var a = Saved(history, p, "a.swcad", null);
+        var id = p.Id!;
+        Assert.Equal(id, ProjectSerializer.ReadId(a));
+
+        // renamed outside SewingCAD
+        var b = Path.Combine(_dir, "b.swcad");
+        File.Move(a, b);
+        Assert.Single(history.List(b, id));
+        p.Name = "two";
+        Saved(history, p, "b.swcad", id, b);
+        Assert.Equal(id, p.Id);
+        Assert.Equal(["two", "one"], history.List(b, id).Select(v => history.Load(v).Name));
+
+        // "save as": the copy knows what was before, and the original does not hear of it
+        p.Name = "three";
+        var c = Saved(history, p, "c.swcad", id, b);
+        Assert.NotEqual(id, p.Id);
+        Assert.Equal(["three", "two", "one"], history.List(c, p.Id).Select(v => history.Load(v).Name));
+        Assert.Equal(2, history.List(b, id).Count);
+        Assert.Single(history.Load(history.List(c, p.Id)[^1]).Images);
+        // a file whose id got lost is known by its place
+        Assert.Equal(3, history.List(c).Count);
+    }
+
+    [Fact]
+    public void VersionsKeptByPathMoveToTheId()
+    {
+        var history = new VersionHistory(Path.Combine(_dir, "history"));
+        var a = Path.Combine(_dir, "a.swcad");
+        var p = new Project { Name = "old" };
+        ProjectSerializer.Save(p, a);
+        Assert.True(history.Add(a, p));
+        // saved under another name first: both have them
+        var copy = new Project { Name = "copy" };
+        var b = Saved(history, copy, "b.swcad", null, a);
+        Assert.Equal(2, history.List(b, copy.Id).Count);
+        Assert.Single(history.List(a));
+        p.Name = "new";
+        Saved(history, p, "a.swcad", null, a);
+        Assert.Equal(["new", "old"], history.List(a, p.Id).Select(v => history.Load(v).Name));
+    }
+
+    [Fact]
+    public void TheIdIsNoPartOfAState()
+    {
+        var p = new Project { Name = "x" };
+        var before = ProjectSnapshot.Take(p);
+        p.Id = "abc";
+        Assert.Equal(before, ProjectSnapshot.Take(p));
+        Assert.Null(before.Restore().Id);
+        Assert.DoesNotContain("\"id\": null", ProjectSerializer.Serialize(before.Restore()));
+    }
+
+    [Fact]
+    public void AnotherJsonFileIsNoProject()
+    {
+        var file = Path.Combine(_dir, "package.json");
+        File.WriteAllText(file, "{\"name\":\"x\",\"version\":\"1\"}");
+        Assert.Throws<InvalidDataException>(() => ProjectSerializer.Load(file));
+    }
+
+    [Fact]
+    public void ADamagedPngIsLeftOutOfThePrint()
+    {
+        var png = Picture(200, 200);
+        for (var i = 60; i < png.Length - 20; i++) png[i] = 0x55;
+        Assert.Null(ImageCodec.DecodePng(png));
+        png = Picture();
+        png[33] = 0xFF; // a chunk of negative length
+        Assert.Null(ImageCodec.DecodePng(png));
+        var image = new ProjectImage { Id = "a", Data = Convert.ToBase64String(png) };
+        Assert.Null(PdfImage.FromProjectImage(image));
+    }
+
+    /// <summary>The label of a piece and its grain line never cross on the picture agents look at.</summary>
+    [Fact]
+    public void TheLabelStandsBesideTheGrainLine()
+    {
+        var p = new Project { Name = "A", Materials = [new Material { Id = "m", Name = "Cotton", Color = "#FFFFFF" }] };
+        p.Pieces.Add(new Piece
+        {
+            Id = "a", Name = "Coat front", MaterialId = "m", Grainline = ["G1", "G2"],
+            Points = [new() { Name = "A", X = "0", Y = "0" }, new() { Name = "B", X = "40", Y = "0" }, new() { Name = "C", X = "40", Y = "60" }, new() { Name = "D", X = "0", Y = "60" },
+                new() { Name = "G1", X = "20", Y = "10", IsConstruction = true }, new() { Name = "G2", X = "20", Y = "50", IsConstruction = true }],
+            Outline = [new() { From = "A", To = "B" }, new() { From = "B", To = "C" }, new() { From = "C", To = "D" }, new() { From = "D", To = "A" }],
+        });
+        var ev = ProjectEvaluator.Evaluate(p);
+        // the longest dark line upright in the middle is the grain line: no row of it has text next to it
+        var image = PatternImage.Render(ev, 260, 340);
+        bool Dark(int x, int y) => (image.Pixels[y * image.Width + x] & 0xFF) < 170;
+        var column = Enumerable.Range(image.Width / 3, image.Width / 3).MaxBy(x => Enumerable.Range(0, image.Height).Count(y => Dark(x, y)));
+        bool Near(int y, int side) => Enumerable.Range(3, 7).Any(d => Dark(column + side * d, y));
+        var rows = Enumerable.Range(0, image.Height).Where(y => Dark(column, y)).ToList();
+        var (top, bottom) = (rows.Min() + 60, rows.Max() - 60);
+        Assert.True(bottom - top > 60, $"{top} {bottom}");
+        for (var y = top; y < bottom; y++)
+            Assert.False(Near(y, -1) && Near(y, 1), $"text across the grain line at {column}, {y}");
     }
 }

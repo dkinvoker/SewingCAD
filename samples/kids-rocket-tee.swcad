@@ -266,14 +266,14 @@
         },
         {
           "name": "nc",
-          "x": "NS.x*0.6",
+          "x": "NS.x*0.78",
           "y": "CN.y",
           "isConstruction": true
         },
         {
           "name": "ns",
-          "x": "NS.x - CN.y*0.6*tan(21)",
-          "y": "CN.y*0.6",
+          "x": "NS.x - CN.y*0.4*tan(21)",
+          "y": "CN.y*0.4",
           "isConstruction": true
         },
         {

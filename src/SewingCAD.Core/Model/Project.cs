@@ -10,6 +10,8 @@ public sealed class Project
     public const string FileExtension = ".swcad";
 
     public int FormatVersion { get; set; } = CurrentFormatVersion;
+    /// <summary>Set at the first save; the saved versions of the project are found by it when the file is renamed or moved.</summary>
+    public string? Id { get; set; }
     public string Name { get; set; } = "Untitled";
     public string Author { get; set; } = "";
     /// <summary>Category, e.g. "Shirt", "Trousers".</summary>
@@ -55,10 +57,11 @@ public sealed class Project
     /// <summary>Mannequin / garment fit settings used by the 3D preview.</summary>
     public PreviewSettings Preview { get; set; } = new();
 
-    /// <summary>A shallow copy whose pictures have no data.</summary>
+    /// <summary>A shallow copy whose pictures have no data. It has no id either: that belongs to the file, not to a state of the pattern.</summary>
     internal Project WithoutPictures()
     {
         var copy = (Project)MemberwiseClone();
+        copy.Id = null;
         copy.Images = [.. Images.Select(i => new ProjectImage { Id = i.Id, Name = i.Name, MimeType = i.MimeType, Width = i.Width, Height = i.Height })];
         return copy;
     }

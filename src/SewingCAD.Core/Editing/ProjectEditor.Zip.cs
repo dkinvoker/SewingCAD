@@ -30,6 +30,14 @@ public static partial class ProjectEditor
 
     private static bool IsPanelRegion(Piece piece) => piece.Placement.Region is "front" or "back" or "leg-front" or "leg-back";
 
+    /// <summary>The zip opens the garment at the top of its panel, as the assistants for a zip and a fly make it; one of a pocket does not.</summary>
+    internal static bool IsOpeningZip(EvaluatedProject ev, Accessory zip)
+    {
+        if (ev.Piece(zip.PieceId) is not { IsValid: true } piece || ZipLine(ev.Source, zip) is not var (a, b)) return false;
+        var (from, to) = (WaistEdge.Depth(piece, a), WaistEdge.Depth(piece, b));
+        return Math.Min(from, to) <= 6 && Math.Abs(from - to) >= 5;
+    }
+
     private static (Vec2 A, Vec2 B)? ZipLine(Project p, Accessory a) => AccessoryGeometry.Line(p, a);
 
     /// <summary>
