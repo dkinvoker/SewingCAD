@@ -189,6 +189,7 @@ public static partial class Samples
             3. Środkową część wiązania przyszyj do dekoltu jak lamówkę: jedną warstwę do prawej strony dekoltu,
                drugą podwiń i przyszyj ręcznie od lewej strony ściegiem krytym.
             4. Naprzeciw pętelki przyszyj guzik.
+            5. Wolne końce zawiąż z przodu w kokardę i wyrównaj ich długość.
             """, [front, back, tie])
             .Section(SectionTypes.Binding, "Wiązanie jako lamówka dekoltu");
         Step(p, "Rękawy", """
@@ -277,14 +278,6 @@ public static partial class Samples
             3. Zaprasuj zaszewki piersiowe w dół, a talii w stronę środka.
             """, [front, back])
             .Flat("Przód i tył z zaszewkami (lewa strona)", (front, "wrong"), (back, "wrong"));
-        Step(p, "Kryty zamek w tyle", """
-            1. Rozprasuj ząbki zamka krytego letnim żelazkiem.
-            2. Przyszyj taśmy zamka do obu części tyłu stopką do zamków krytych, od góry do znaku.
-            3. Zszyj resztę szwu środkowego tyłu poniżej zamka zwykłą stopką do zamków. Rozprasuj.
-            """, [back])
-            .Flat("Tył – linia zamka w szwie środkowym", (back, "right"))
-            .Section(SectionTypes.InvisibleZip, "Kryty zamek w szwie środkowym tyłu")
-            .Pose(back, rotY: 180);
         Step(p, "Ramiona i odszycia", """
             1. Zszyj ramiona sukienki prawymi stronami, rozprasuj.
             2. Zszyj ramiona odszyć, obrzuć zewnętrzny brzeg odszyć.
@@ -292,13 +285,22 @@ public static partial class Samples
             4. Natnij łuki co 1 cm, przytnij naddatki do 5 mm.
             5. **Podkrój** odszycie: naddatki do odszycia, przestebnuj odszycie 2 mm od szwu. Dzięki temu odszycie nie wychodzi na wierzch.
             6. Wywróć sukienkę: przez tunel między sukienką a odszyciem na ramieniu przeciągnij **każdy tył osobno**
-               w stronę przodu. Działa to tylko dlatego, że tył jest rozcięty na środku. Zaprasuj.
-            7. Krawędzie odszycia przy zamku podwiń i przyszyj ręcznie do jego taśmy.
+               w stronę przodu. Uda się to tylko teraz, gdy szew środkowy tyłu jest jeszcze otwarty na całej długości. Zaprasuj.
             """, [front, back, facing, backFacing], [s1])
             .Flat("Odszycia przodu i tyłu", (facing, "wrong"), (backFacing, "wrong"))
             .Seam(p, s1, "Ramiona prawymi stronami")
             .Section(SectionTypes.Facing, "Odszycie podkrojone")
             .Section(SectionTypes.PlainSeamOpen, "Szew ramienia rozprasowany");
+        Step(p, "Kryty zamek w tyle", """
+            1. Rozprasuj ząbki zamka krytego letnim żelazkiem.
+            2. Odchyl odszycia do góry, żeby nie złapać ich w szew. Górne końce taśm podwiń i przyszyj zamek do obu części tyłu
+               stopką do zamków krytych, od szwu dekoltu do znaku.
+            3. Zapnij zamek i zszyj resztę szwu środkowego tyłu, od końca zamka do dołu, zwykłą stopką do zamków. Rozprasuj.
+            4. Odłóż odszycia do środka. Ich krawędzie przy zamku podwiń i przyszyj ręcznie do jego taśmy.
+            """, [back])
+            .Flat("Tył – linia zamka w szwie środkowym", (back, "right"))
+            .Section(SectionTypes.InvisibleZip, "Kryty zamek w szwie środkowym tyłu")
+            .Pose(back, rotY: 180);
         Step(p, "Boki i dół", """
             1. Rozłóż odszycia pod pachami i zszyj boki sukienki **razem z odszyciami** jednym ciągłym szwem.
             2. Rozprasuj, przyszyj odszycie ręcznie kilkoma ściegami do szwu bocznego.

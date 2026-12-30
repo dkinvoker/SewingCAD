@@ -89,4 +89,39 @@ public sealed partial class SampleShoppingTests
             Assert.Equal(2, p.Accessories.Single(a => a.PieceId == "cuff" && a.Type == AccessoryTypes.Button).Sets);
         }
     }
+
+    [Theory]
+    [InlineData("pl")]
+    [InlineData("en")]
+    public void EveryLabelEmblemAndBowIsSewnOnInSomeStep(string language)
+    {
+        string[] Words(string type) => (type, language) switch
+        {
+            (AccessoryTypes.Label, "pl") => ["metk"],
+            (AccessoryTypes.Label, _) => ["the label"],
+            (AccessoryTypes.Patch, "pl") => ["naszywk", "znacz", "łat"],
+            (AccessoryTypes.Patch, _) => ["patch", "emblem"],
+            (AccessoryTypes.Ribbon, "pl") => ["kokard", "wstążk", "taśm", "lamówk"],
+            (AccessoryTypes.Ribbon, _) => ["a bow", "ribbon", "tape", "trim", "braid"],
+            _ => [],
+        };
+        var missing = new List<string>();
+        foreach (var info in SampleLibrary.List())
+        {
+            var p = SampleLibrary.Load(info.Id, language);
+            var steps = string.Join("\n", p.Instructions.Select(s => s.Body));
+            missing.AddRange(p.Accessories.Where(a => Words(a.Type) is { Length: > 0 } words && !words.Any(w => steps.Contains(w, StringComparison.OrdinalIgnoreCase)))
+                .Select(a => $"{info.Id}: {a.Name}"));
+        }
+        Assert.Empty(missing);
+    }
+
+    [Fact]
+    public void TheShiftDressIsTurnedThroughBeforeItsBackIsClosed()
+    {
+        var steps = SampleLibrary.Load("womens-shift-dress").Instructions.Select(s => s.Body).ToList();
+        var turned = steps.FindIndex(b => b.Contains("Wywróć sukienkę"));
+        var closed = steps.FindIndex(b => b.Contains("szwu środkowego tyłu"));
+        Assert.InRange(turned, 0, closed - 1);
+    }
 }

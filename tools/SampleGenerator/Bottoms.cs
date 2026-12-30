@@ -544,6 +544,7 @@ public static partial class Samples
             .Seams(p, "Krok", s3, s3b);
         Step(p, "Tunel i podwinięcie", """
             1. Podwiń górę 1 cm, potem 3 cm (tunel), zaprasuj.
+               Rozłóż zagięcie i przyszyj metkę na prawej stronie tyłu, przy szwie środkowym, 2 cm poniżej górnego zagięcia. Złóż tunel z powrotem.
             2. Przestebnuj dolny brzeg tunelu, zostawiając 5 cm otworu na tyle.
             3. Wciągnij gumę 2,5 cm agrafką, nałóż końce na siebie 2 cm i zszyj zygzakiem, zamknij otwór.
             4. Podwiń nogawki 1 + 3 cm i przestebnuj.

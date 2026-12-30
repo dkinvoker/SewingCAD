@@ -319,6 +319,7 @@ public static partial class Samples
             3. Spodnią stójkę przypnij do **lewej strony** koszuli: środki tyłu razem, końce równo z krawędziami listew.
                Listwy sięgają 1,5 cm za środek przodu, dlatego stójka jest o 3 cm dłuższa od samego dekoltu. Zszyj.
             4. Naddatki skieruj do góry, zakryj je wierzchnią stójką i przestebnuj całą stójkę dookoła 2 mm od brzegu.
+            5. Przyszyj metkę na środku tyłu, tuż pod stójką.
             """, [collar, front, back], [s2])
             .Seam(p, s2, "Stójka do dekoltu, środki dopasowane")
             .Section(SectionTypes.EnclosedInterfaced, "Stójka wywrócona i przestebnowana")
@@ -530,6 +531,8 @@ public static partial class Samples
         Step(p, "Ramiona", """
             1. Przyłóż obie części zapięcia do ramion peleryny prawymi stronami i zszyj na 1 cm.
             2. Rozprasuj szwy letnim żelazkiem. Tak samo zszyj podszewkę.
+            3. Na lewy przód zapięcia, ten, który po zapięciu leży na wierzchu, naszyj znaczek, środkiem 3,5 cm pod dekoltem. Zrób to teraz,
+               zanim dojdzie podszewka.
             """, [back, tab, backLining, tabLining], [s1])
             .Seam(p, s1, "Ramiona prawymi stronami")
             .Section(SectionTypes.PlainSeamOpen, "Szew rozprasowany");

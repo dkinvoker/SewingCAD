@@ -347,6 +347,7 @@ public static partial class Samples
             1. Połóż wierzchni karczek prawą stroną do góry, na nim tył prawą stroną w dół, a na tym spodni karczek
                prawą stroną w dół. Zszyj szew karczka – tył jest teraz „przekładany” między dwiema warstwami.
             2. Odwiń karczki do góry i zaprasuj. Przestebnuj 2 mm od szwu przez obie warstwy karczka.
+               Na środek wierzchniego karczka, tuż pod dekoltem, przyszyj metkę – przez jedną warstwę, spodnią odchyl.
             3. Przypnij ramiona przodów do **wierzchniego** karczka prawymi stronami.
             4. Zwiń przody i tył w rulon, wciągnij spodni karczek na wierzch i przypnij ramiona między warstwami
                (jak naleśnik – „burrito”). Zszyj ramiona przez trzy warstwy.

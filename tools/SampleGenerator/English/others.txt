@@ -107,11 +107,13 @@ you learn a stand collar and a placket without having to sew a yoke or cuffs.
 3. Spodnią stójkę przypnij do **lewej strony** koszuli: środki tyłu razem, końce równo z krawędziami listew.
    Listwy sięgają 1,5 cm za środek przodu, dlatego stójka jest o 3 cm dłuższa od samego dekoltu. Zszyj.
 4. Naddatki skieruj do góry, zakryj je wierzchnią stójką i przestebnuj całą stójkę dookoła 2 mm od brzegu.
+5. Przyszyj metkę na środku tyłu, tuż pod stójką.
 --- 1. Press the lower edge of the outer stand 1 cm to the wrong side.
 2. Put the two pieces right sides together and sew the top and short ends. Trim the allowances, clip the corners and turn.
 3. Pin the under stand to the **wrong side** of the shirt: centre backs together, ends level with the placket edges.
    The plackets reach 1.5 cm past the centre front, so the stand is 3 cm longer than the neckline itself. Sew.
 4. Turn the allowances up, cover them with the outer stand and topstitch all round the stand, 2 mm from the edge.
+5. Sew the label at the centre back, just below the stand.
 === Stójka do dekoltu, środki dopasowane
 --- Stand to neckline, centres matched
 === Stójka wywrócona i przestebnowana
@@ -340,8 +342,12 @@ tied at the neck.
 --- Put tear-away stabiliser under the satin
 === 1. Przyłóż obie części zapięcia do ramion peleryny prawymi stronami i zszyj na 1 cm.
 2. Rozprasuj szwy letnim żelazkiem. Tak samo zszyj podszewkę.
+3. Na lewy przód zapięcia, ten, który po zapięciu leży na wierzchu, naszyj znaczek, środkiem 3,5 cm pod dekoltem. Zrób to teraz,
+   zanim dojdzie podszewka.
 --- 1. Lay the two fastening pieces on the cape shoulders, right sides together, and sew at 1 cm.
 2. Press the seams open with a warm iron. Sew the lining the same way.
+3. Sew the emblem to the left front of the fastening, the one that ends up on top, with its centre 3.5 cm below the neckline. Do it now,
+   before the lining goes in.
 === 1. Połóż pelerynę na podszewce prawymi stronami do siebie i przypnij brzegi.
 2. Zszyj **dookoła** na 1 cm: dekolt, przody, boki i dół. Na środku dołu zostaw otwór 12 cm.
 3. Rogi zetnij, a na dekolcie natnij naddatek co 1 cm.
@@ -853,6 +859,7 @@ On an ordinary machine choose a stretch stitch (“lightning”) or a very narro
 4. Nałóż pas na prawą stronę legginsów, surowe brzegi razem, **złożeniem w dół**. Nacięcia dzielą pas na ćwiartki:
    szew na środek tyłu, środkowe nacięcie na środek przodu, pozostałe dwa w okolice szwów bocznych.
 5. Zszyj owerlokiem od strony pasa, lekko go naciągając między szpilkami. Odwiń pas do góry.
+6. Metkę przyszyj z tyłu tuż pod pasem, przy szwie środkowym, drobnym zygzakiem.
 --- 1. Sew the short ends of the waistband right sides together. The seam goes to centre back.
 2. Join the elastic into a ring with a 1.5 cm overlap and zigzag it to the wrong side of the band, just above the fold line,
    stretching it evenly.
@@ -860,6 +867,7 @@ On an ordinary machine choose a stretch stitch (“lightning”) or a very narro
 4. Put the band on the right side of the leggings, raw edges together, **fold downwards**. The notches divide it into quarters:
    seam to centre back, middle notch to centre front, the other two near the side seams.
 5. Overlock with the band uppermost, stretching it slightly between pins. Turn the band up.
+6. Sew the label to the back just below the band, next to the centre seam, with a small zigzag.
 === Pas złożony na pół, do górnego brzegu nogawek
 --- Folded waistband to the top edge of the legs
 === Złożony pas – przekrój
@@ -986,12 +994,14 @@ reduce the presser foot pressure and check on a sample that the seam lies flat.
 3. Szew plisy przypnij na środku tyłu, nacięcia do szwów ramion i środka przodu.
 4. Zszyj na 0,7 cm, naciągając **tylko plisę**. Najwięcej naciągu potrzebuje przód, na najgłębszym łuku.
 5. Naddatki zaprasuj w dół i przestebnuj 2 mm od szwu podwójną igłą.
+6. Przyszyj metkę na środku tyłu, tuż pod plisą.
 --- 1. Sew the shoulders right sides together, catching in a length of clear elastic without stretching it.
    The heavy skirt will then not stretch the shoulders.
 2. Join the band into a ring and fold it lengthways, wrong sides inside.
 3. Pin the band seam to centre back, the notches to the shoulder seams and centre front.
 4. Sew at 0.7 cm, stretching **only the band**. The front needs most stretch, on the deepest curve.
 5. Press the allowances down and twin-needle 2 mm from the seam.
+6. Sew the label at the centre back, just below the neckband.
 === Plisa do dekoltu – nacięcia na ramionach
 --- Band to neckline – notches at the shoulders
 === Naddatki pod dekoltem, przestebnowane
