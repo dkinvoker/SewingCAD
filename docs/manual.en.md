@@ -7,7 +7,7 @@
 ![Start page](images/en-start.png)
 
 The top of the start page has **New project**, **Open project…** and **My measurements**. Below are your *Recent
-projects* with small pictures of their pieces, and the **25 sample projects** shown in 3D (dots show the difficulty).
+projects* with small pictures of their pieces, and the **29 sample projects** shown in 3D (dots show the difficulty).
 Narrow the samples down by category, difficulty or the search box (Polish letters need no accents). The ⚙ button opens
 *Settings*: language (English/Polish), **appearance** (system, light or dark – the ◐ button flips it too), updates,
 `.swcad` file association (for the portable version) and the **MCP** configuration for AI agents.

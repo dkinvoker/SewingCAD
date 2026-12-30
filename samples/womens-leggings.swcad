@@ -1,0 +1,1548 @@
+{
+  "formatVersion": 1,
+  "name": "Legginsy",
+  "author": "SewingCAD",
+  "category": "Spodnie",
+  "audience": "women",
+  "kind": "garment",
+  "difficulty": 2,
+  "summary": "Dopasowane legginsy z wysokim, szerokim pasem. Tylko trzy elementy.",
+  "description": "# Legginsy\n\nCodzienne legginsy z **dzianiny z elastanem**: prz\u00F3d, ty\u0142 i szeroki pasek, kt\u00F3ry trzyma si\u0119 talii bez sznurka. Wykr\u00F3j jest\nw\u0119\u017Cszy ni\u017C cia\u0142o, bo dzianina ma si\u0119 na nim rozci\u0105gn\u0105\u0107.\n\n## Materia\u0142y\n- bawe\u0142na z elastanem albo dzianina sportowa 220\u2013280 g/m\u00B2, rozci\u0105gliwa **w obu kierunkach**: 10 cm musi si\u0119 rozci\u0105gn\u0105\u0107\n  przynajmniej do 15 cm i wr\u00F3ci\u0107,\n- guma 3 cm, d\u0142ugo\u015B\u0107: obw\u00F3d talii minus 8 cm (przy mocnej dzianinie niepotrzebna),\n- ig\u0142a stretch 75, nici poliestrowe.\n\n\u003E **Test przysiadu.** Naci\u0105gnij pr\u00F3bk\u0119 o po\u0142ow\u0119 i przy\u0142\u00F3\u017C do d\u0142oni. Je\u015Bli wida\u0107 sk\u00F3r\u0119, dzianina jest za cienka.\n\n## Parametry\n- \u0060rozci\u0105g\u0060 \u2013 jak\u0105 cz\u0119\u015B\u0107 obwodu cia\u0142a ma wykr\u00F3j. Domy\u015Blne 0.9 pasuje do wi\u0119kszo\u015Bci dzianin. Do bardzo elastycznej lycry\n  wpisz 0.85, do bawe\u0142ny z ma\u0142\u0105 ilo\u015Bci\u0105 elastanu 0.95.\n- \u0060d\u0142Nogawki\u0060 \u2013 od kroku do do\u0142u. Dla wersji 7/8 odejmij 8 cm.\n\n## Ile materia\u0142u kupi\u0107\n| Rozmiar | Dzianina z elastanem, granat (150 cm) |\n|---|---|\n| 34 | 1,2 m |\n| 36 | 1,2 m |\n| 38 | 1,2 m |\n| 40 | 1,2 m |\n| 42 | 1,2 m |\n| 44 | 1,2 m |\n| 46 | 1,2 m |\n| 48 | 1,3 m |\n| 50 | 1,3 m |\n| 52 | 1,3 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "measurements": [
+    {
+      "name": "wzrost",
+      "value": 166,
+      "description": "Wzrost"
+    },
+    {
+      "name": "klatka",
+      "value": 92,
+      "description": "Obw\u00F3d klatki piersiowej / biustu"
+    },
+    {
+      "name": "talia",
+      "value": 74,
+      "description": "Obw\u00F3d talii"
+    },
+    {
+      "name": "biodra",
+      "value": 100,
+      "description": "Obw\u00F3d bioder"
+    },
+    {
+      "name": "szyja",
+      "value": 35,
+      "description": "Obw\u00F3d szyi"
+    },
+    {
+      "name": "rami\u0119",
+      "value": 13,
+      "description": "D\u0142ugo\u015B\u0107 ramienia (od szyi do barku)"
+    },
+    {
+      "name": "szeroko\u015B\u0107Plec\u00F3w",
+      "value": 35,
+      "description": "Szeroko\u015B\u0107 plec\u00F3w"
+    },
+    {
+      "name": "d\u0142ugo\u015B\u0107Plec\u00F3w",
+      "value": 41,
+      "description": "D\u0142ugo\u015B\u0107 plec\u00F3w (od karku do talii)"
+    },
+    {
+      "name": "d\u0142ugo\u015B\u0107R\u0119ki",
+      "value": 58,
+      "description": "D\u0142ugo\u015B\u0107 r\u0119ki (od barku do nadgarstka)"
+    },
+    {
+      "name": "obw\u00F3dRamienia",
+      "value": 28,
+      "description": "Obw\u00F3d ramienia"
+    },
+    {
+      "name": "nadgarstek",
+      "value": 16,
+      "description": "Obw\u00F3d nadgarstka"
+    },
+    {
+      "name": "d\u0142ugo\u015B\u0107Nogi",
+      "value": 76,
+      "description": "D\u0142ugo\u015B\u0107 nogawki wewn\u0119trzna"
+    },
+    {
+      "name": "udo",
+      "value": 56,
+      "description": "Obw\u00F3d uda"
+    },
+    {
+      "name": "g\u0142\u0119boko\u015B\u0107Siedzenia",
+      "value": 26,
+      "description": "G\u0142\u0119boko\u015B\u0107 siedzenia"
+    },
+    {
+      "name": "g\u0142owa",
+      "value": 55,
+      "description": "Obw\u00F3d g\u0142owy"
+    }
+  ],
+  "variables": [
+    {
+      "name": "rozci\u0105g",
+      "formula": "0.9",
+      "description": "Cz\u0119\u015B\u0107 obwodu cia\u0142a, jak\u0105 ma wykr\u00F3j"
+    },
+    {
+      "name": "krokY",
+      "formula": "g\u0142\u0119boko\u015B\u0107Siedzenia - 5",
+      "description": "Krok: g\u00F3rny brzeg nogawki le\u017Cy 5 cm pod tali\u0105, reszt\u0119 zakrywa pas"
+    },
+    {
+      "name": "d\u0142Nogawki",
+      "formula": "d\u0142ugo\u015B\u0107Nogi - 7",
+      "description": "D\u0142ugo\u015B\u0107 wewn\u0119trzna od kroku do kostki"
+    },
+    {
+      "name": "g\u00F3raQ",
+      "formula": "max(talia*0.7 \u002B biodra*0.3; biodra*0.845)*rozci\u0105g/4",
+      "description": "\u0106wiartka g\u00F3rnego brzegu nogawek"
+    },
+    {
+      "name": "d\u0142Pasa",
+      "formula": "max(talia*0.92; biodra*0.76)",
+      "description": "D\u0142ugo\u015B\u0107 pasa: trzyma si\u0119 talii, a po naci\u0105gni\u0119ciu przechodzi przez biodra"
+    }
+  ],
+  "profiles": [
+    {
+      "name": "34",
+      "values": {
+        "wzrost": 162,
+        "klatka": 80,
+        "talia": 64,
+        "biodra": 88,
+        "szyja": 33,
+        "rami\u0119": 12.4,
+        "szeroko\u015B\u0107Plec\u00F3w": 33.3,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 40.1,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 56.5,
+        "obw\u00F3dRamienia": 25,
+        "nadgarstek": 15.1,
+        "d\u0142ugo\u015B\u0107Nogi": 75,
+        "udo": 50,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 24.8,
+        "g\u0142owa": 54.2
+      }
+    },
+    {
+      "name": "36",
+      "values": {
+        "wzrost": 164,
+        "klatka": 84,
+        "talia": 68,
+        "biodra": 92,
+        "szyja": 34,
+        "rami\u0119": 12.6,
+        "szeroko\u015B\u0107Plec\u00F3w": 34,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 40.4,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 57,
+        "obw\u00F3dRamienia": 26,
+        "nadgarstek": 15.4,
+        "d\u0142ugo\u015B\u0107Nogi": 75.5,
+        "udo": 52,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 25.2,
+        "g\u0142owa": 54.5
+      }
+    },
+    {
+      "name": "38",
+      "values": {
+        "wzrost": 166,
+        "klatka": 88,
+        "talia": 72,
+        "biodra": 96,
+        "szyja": 35,
+        "rami\u0119": 12.8,
+        "szeroko\u015B\u0107Plec\u00F3w": 34.5,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 40.7,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 57.5,
+        "obw\u00F3dRamienia": 27,
+        "nadgarstek": 15.7,
+        "d\u0142ugo\u015B\u0107Nogi": 76,
+        "udo": 54,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 25.6,
+        "g\u0142owa": 54.8
+      }
+    },
+    {
+      "name": "40",
+      "values": {
+        "wzrost": 168,
+        "klatka": 92,
+        "talia": 76,
+        "biodra": 100,
+        "szyja": 36,
+        "rami\u0119": 13,
+        "szeroko\u015B\u0107Plec\u00F3w": 35,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 41,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 58,
+        "obw\u00F3dRamienia": 28,
+        "nadgarstek": 16,
+        "d\u0142ugo\u015B\u0107Nogi": 76.5,
+        "udo": 56,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 26,
+        "g\u0142owa": 55
+      }
+    },
+    {
+      "name": "42",
+      "values": {
+        "wzrost": 170,
+        "klatka": 96,
+        "talia": 80,
+        "biodra": 104,
+        "szyja": 37,
+        "rami\u0119": 13.2,
+        "szeroko\u015B\u0107Plec\u00F3w": 36,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 41.3,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 58.5,
+        "obw\u00F3dRamienia": 29,
+        "nadgarstek": 16.3,
+        "d\u0142ugo\u015B\u0107Nogi": 77,
+        "udo": 58,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 26.4,
+        "g\u0142owa": 55.3
+      }
+    },
+    {
+      "name": "44",
+      "values": {
+        "wzrost": 171,
+        "klatka": 100,
+        "talia": 84,
+        "biodra": 108,
+        "szyja": 38,
+        "rami\u0119": 13.4,
+        "szeroko\u015B\u0107Plec\u00F3w": 37,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 41.6,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 58.8,
+        "obw\u00F3dRamienia": 30.2,
+        "nadgarstek": 16.6,
+        "d\u0142ugo\u015B\u0107Nogi": 77.2,
+        "udo": 60,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 26.9,
+        "g\u0142owa": 55.6
+      }
+    },
+    {
+      "name": "46",
+      "values": {
+        "wzrost": 171.5,
+        "klatka": 104,
+        "talia": 88.5,
+        "biodra": 112,
+        "szyja": 39,
+        "rami\u0119": 13.6,
+        "szeroko\u015B\u0107Plec\u00F3w": 38,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 41.9,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 59,
+        "obw\u00F3dRamienia": 31.5,
+        "nadgarstek": 17,
+        "d\u0142ugo\u015B\u0107Nogi": 77.3,
+        "udo": 62,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 27.5,
+        "g\u0142owa": 55.9
+      }
+    },
+    {
+      "name": "48",
+      "values": {
+        "wzrost": 172,
+        "klatka": 110,
+        "talia": 94.5,
+        "biodra": 117,
+        "szyja": 40.3,
+        "rami\u0119": 13.8,
+        "szeroko\u015B\u0107Plec\u00F3w": 39.5,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 42.2,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 59.2,
+        "obw\u00F3dRamienia": 33.4,
+        "nadgarstek": 17.5,
+        "d\u0142ugo\u015B\u0107Nogi": 77.3,
+        "udo": 64.8,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 28.3,
+        "g\u0142owa": 56.2
+      }
+    },
+    {
+      "name": "50",
+      "values": {
+        "wzrost": 172,
+        "klatka": 116,
+        "talia": 101,
+        "biodra": 122,
+        "szyja": 41.6,
+        "rami\u0119": 14,
+        "szeroko\u015B\u0107Plec\u00F3w": 41,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 42.5,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 59.4,
+        "obw\u00F3dRamienia": 35.3,
+        "nadgarstek": 18,
+        "d\u0142ugo\u015B\u0107Nogi": 77.2,
+        "udo": 67.5,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 29.1,
+        "g\u0142owa": 56.5
+      }
+    },
+    {
+      "name": "52",
+      "values": {
+        "wzrost": 172,
+        "klatka": 122,
+        "talia": 107.5,
+        "biodra": 127,
+        "szyja": 43,
+        "rami\u0119": 14.2,
+        "szeroko\u015B\u0107Plec\u00F3w": 42.5,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 42.8,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 59.5,
+        "obw\u00F3dRamienia": 37.2,
+        "nadgarstek": 18.5,
+        "d\u0142ugo\u015B\u0107Nogi": 77,
+        "udo": 70,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 30,
+        "g\u0142owa": 56.8
+      }
+    }
+  ],
+  "activeProfile": "",
+  "pieces": [
+    {
+      "id": "front",
+      "name": "Prz\u00F3d",
+      "materialId": "jersey",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": true,
+      "seamAllowance": "0.7",
+      "notes": "",
+      "layoutX": 3.8,
+      "layoutY": 0.7,
+      "points": [
+        {
+          "name": "W0",
+          "x": "0.6",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "WS",
+          "x": "W0.x \u002B g\u00F3raQ - 0.5",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "H",
+          "x": "biodra*rozci\u0105g/4 - 0.7",
+          "y": "krokY - 6",
+          "isConstruction": false
+        },
+        {
+          "name": "CX",
+          "x": "-biodra*0.03",
+          "y": "krokY",
+          "isConstruction": false
+        },
+        {
+          "name": "CR",
+          "x": "(H.x \u002B CX.x)/2",
+          "y": "krokY",
+          "isConstruction": true
+        },
+        {
+          "name": "KO",
+          "x": "CR.x \u002B udo*0.145 - 0.4",
+          "y": "krokY \u002B d\u0142Nogawki*0.47",
+          "isConstruction": false
+        },
+        {
+          "name": "KI",
+          "x": "CR.x - udo*0.145 \u002B 0.4",
+          "y": "KO.y",
+          "isConstruction": false
+        },
+        {
+          "name": "HO",
+          "x": "CR.x \u002B nadgarstek*0.36 - 0.2",
+          "y": "krokY \u002B d\u0142Nogawki",
+          "isConstruction": false
+        },
+        {
+          "name": "HI",
+          "x": "CR.x - nadgarstek*0.36 \u002B 0.2",
+          "y": "HO.y",
+          "isConstruction": false
+        },
+        {
+          "name": "C0",
+          "x": "0.2",
+          "y": "krokY - 6.5",
+          "isConstruction": false
+        },
+        {
+          "name": "hs",
+          "x": "H.x - (KO.x - H.x)*0.12",
+          "y": "8",
+          "isConstruction": true
+        },
+        {
+          "name": "h1",
+          "x": "H.x \u002B (KO.x - H.x)*0.2",
+          "y": "H.y \u002B (KO.y - H.y)*0.35",
+          "isConstruction": true
+        },
+        {
+          "name": "h2",
+          "x": "KO.x - (HO.x - KO.x)*0.35",
+          "y": "KO.y - (KO.y - H.y)*0.3",
+          "isConstruction": true
+        },
+        {
+          "name": "k1",
+          "x": "KO.x \u002B (HO.x - KO.x)*0.12",
+          "y": "KO.y \u002B (HO.y - KO.y)*0.35",
+          "isConstruction": true
+        },
+        {
+          "name": "k2",
+          "x": "HO.x - (HO.x - KO.x)*0.15",
+          "y": "HO.y - (HO.y - KO.y)*0.3",
+          "isConstruction": true
+        },
+        {
+          "name": "m1",
+          "x": "HI.x \u002B (KI.x - HI.x)*0.15",
+          "y": "HO.y - (HO.y - KO.y)*0.3",
+          "isConstruction": true
+        },
+        {
+          "name": "m2",
+          "x": "KI.x - (KI.x - HI.x)*0.12",
+          "y": "KO.y \u002B (HO.y - KO.y)*0.35",
+          "isConstruction": true
+        },
+        {
+          "name": "ki",
+          "x": "KI.x \u002B (KI.x - HI.x)*0.35",
+          "y": "KI.y - (HI.y - KI.y)*0.35",
+          "isConstruction": true
+        },
+        {
+          "name": "kc",
+          "x": "CX.x \u002B (KI.y - CX.y)*0.2*tan(4)",
+          "y": "CX.y \u002B (KI.y - CX.y)*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "cc",
+          "x": "0",
+          "y": "CX.y",
+          "isConstruction": true
+        },
+        {
+          "name": "G1",
+          "x": "CR.x",
+          "y": "krokY \u002B 5",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "CR.x",
+          "y": "HO.y - 8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "W0",
+          "to": "WS",
+          "isFold": false,
+          "label": "g\u00F3ra"
+        },
+        {
+          "kind": "Quadratic",
+          "from": "WS",
+          "to": "H",
+          "control1": "hs",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Cubic",
+          "from": "H",
+          "to": "KO",
+          "control1": "h1",
+          "control2": "h2",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Cubic",
+          "from": "KO",
+          "to": "HO",
+          "control1": "k1",
+          "control2": "k2",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Line",
+          "from": "HO",
+          "to": "HI",
+          "seamAllowance": "2",
+          "isFold": false,
+          "label": "d\u00F3\u0142"
+        },
+        {
+          "kind": "Cubic",
+          "from": "HI",
+          "to": "KI",
+          "control1": "m1",
+          "control2": "m2",
+          "isFold": false,
+          "label": "szew wewn\u0119trzny"
+        },
+        {
+          "kind": "Cubic",
+          "from": "KI",
+          "to": "CX",
+          "control1": "ki",
+          "control2": "kc",
+          "isFold": false,
+          "label": "szew wewn\u0119trzny"
+        },
+        {
+          "kind": "Quadratic",
+          "from": "CX",
+          "to": "C0",
+          "control1": "cc",
+          "isFold": false,
+          "label": "krok przodu"
+        },
+        {
+          "kind": "Line",
+          "from": "C0",
+          "to": "W0",
+          "isFold": false,
+          "label": "\u015Brodek przodu"
+        }
+      ],
+      "internalLines": [],
+      "notches": [
+        "H",
+        "KO",
+        "KI"
+      ],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "leg-front",
+        "top": 46,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "back",
+      "name": "Ty\u0142",
+      "materialId": "jersey",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": true,
+      "seamAllowance": "0.7",
+      "notes": "",
+      "layoutX": 41.7,
+      "layoutY": 2.8,
+      "points": [
+        {
+          "name": "W0",
+          "x": "2.4",
+          "y": "-2",
+          "isConstruction": false
+        },
+        {
+          "name": "WS",
+          "x": "W0.x \u002B g\u00F3raQ \u002B 0.5",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "H",
+          "x": "biodra*rozci\u0105g/4 \u002B 2",
+          "y": "krokY - 6",
+          "isConstruction": false
+        },
+        {
+          "name": "CX",
+          "x": "-biodra*0.065",
+          "y": "krokY \u002B 0.8",
+          "isConstruction": false
+        },
+        {
+          "name": "CR",
+          "x": "(H.x \u002B CX.x)/2",
+          "y": "krokY",
+          "isConstruction": true
+        },
+        {
+          "name": "KO",
+          "x": "CR.x \u002B udo*0.145 \u002B 0.4",
+          "y": "krokY \u002B d\u0142Nogawki*0.47",
+          "isConstruction": false
+        },
+        {
+          "name": "KI",
+          "x": "CR.x - udo*0.145 - 0.4",
+          "y": "KO.y",
+          "isConstruction": false
+        },
+        {
+          "name": "HO",
+          "x": "CR.x \u002B nadgarstek*0.36 \u002B 0.2",
+          "y": "krokY \u002B d\u0142Nogawki",
+          "isConstruction": false
+        },
+        {
+          "name": "HI",
+          "x": "CR.x - nadgarstek*0.36 - 0.2",
+          "y": "HO.y",
+          "isConstruction": false
+        },
+        {
+          "name": "C0",
+          "x": "0.6",
+          "y": "krokY - 6.5",
+          "isConstruction": false
+        },
+        {
+          "name": "hs",
+          "x": "H.x - (KO.x - H.x)*0.12",
+          "y": "8",
+          "isConstruction": true
+        },
+        {
+          "name": "h1",
+          "x": "H.x \u002B (KO.x - H.x)*0.2",
+          "y": "H.y \u002B (KO.y - H.y)*0.35",
+          "isConstruction": true
+        },
+        {
+          "name": "h2",
+          "x": "KO.x - (HO.x - KO.x)*0.35",
+          "y": "KO.y - (KO.y - H.y)*0.3",
+          "isConstruction": true
+        },
+        {
+          "name": "k1",
+          "x": "KO.x \u002B (HO.x - KO.x)*0.12",
+          "y": "KO.y \u002B (HO.y - KO.y)*0.35",
+          "isConstruction": true
+        },
+        {
+          "name": "k2",
+          "x": "HO.x - (HO.x - KO.x)*0.15",
+          "y": "HO.y - (HO.y - KO.y)*0.3",
+          "isConstruction": true
+        },
+        {
+          "name": "m1",
+          "x": "HI.x \u002B (KI.x - HI.x)*0.15",
+          "y": "HO.y - (HO.y - KO.y)*0.3",
+          "isConstruction": true
+        },
+        {
+          "name": "m2",
+          "x": "KI.x - (KI.x - HI.x)*0.12",
+          "y": "KO.y \u002B (HO.y - KO.y)*0.35",
+          "isConstruction": true
+        },
+        {
+          "name": "ki",
+          "x": "KI.x \u002B (KI.x - HI.x)*0.35",
+          "y": "KI.y - (HI.y - KI.y)*0.35",
+          "isConstruction": true
+        },
+        {
+          "name": "kc",
+          "x": "CX.x \u002B (KI.y - CX.y)*0.2*tan(14)",
+          "y": "CX.y \u002B (KI.y - CX.y)*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "cc",
+          "x": "-0.6",
+          "y": "CX.y",
+          "isConstruction": true
+        },
+        {
+          "name": "G1",
+          "x": "CR.x",
+          "y": "krokY \u002B 5",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "CR.x",
+          "y": "HO.y - 8",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "W0",
+          "to": "WS",
+          "isFold": false,
+          "label": "g\u00F3ra"
+        },
+        {
+          "kind": "Quadratic",
+          "from": "WS",
+          "to": "H",
+          "control1": "hs",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Cubic",
+          "from": "H",
+          "to": "KO",
+          "control1": "h1",
+          "control2": "h2",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Cubic",
+          "from": "KO",
+          "to": "HO",
+          "control1": "k1",
+          "control2": "k2",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Line",
+          "from": "HO",
+          "to": "HI",
+          "seamAllowance": "2",
+          "isFold": false,
+          "label": "d\u00F3\u0142"
+        },
+        {
+          "kind": "Cubic",
+          "from": "HI",
+          "to": "KI",
+          "control1": "m1",
+          "control2": "m2",
+          "isFold": false,
+          "label": "szew wewn\u0119trzny"
+        },
+        {
+          "kind": "Cubic",
+          "from": "KI",
+          "to": "CX",
+          "control1": "ki",
+          "control2": "kc",
+          "isFold": false,
+          "label": "szew wewn\u0119trzny"
+        },
+        {
+          "kind": "Quadratic",
+          "from": "CX",
+          "to": "C0",
+          "control1": "cc",
+          "isFold": false,
+          "label": "krok ty\u0142u"
+        },
+        {
+          "kind": "Line",
+          "from": "C0",
+          "to": "W0",
+          "isFold": false,
+          "label": "\u015Brodek ty\u0142u"
+        }
+      ],
+      "internalLines": [],
+      "notches": [
+        "H",
+        "KO",
+        "KI"
+      ],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "leg-back",
+        "top": 46,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "waistband",
+      "name": "Pas",
+      "materialId": "jersey",
+      "cutCount": 1,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "0.7",
+      "notes": "Najbardziej rozci\u0105gliwy kierunek dzianiny biegnie wzd\u0142u\u017C pasa. Po z\u0142o\u017Ceniu ma 8,5 cm.",
+      "layoutX": 75.8,
+      "layoutY": 0.7,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "d\u0142Pasa",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "B.x",
+          "y": "17",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "B.x/2",
+          "y": "C.y*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "B.x/2",
+          "y": "C.y*0.8",
+          "isConstruction": true
+        },
+        {
+          "name": "F1",
+          "x": "0",
+          "y": "C.y/2",
+          "isConstruction": true
+        },
+        {
+          "name": "F2",
+          "x": "B.x",
+          "y": "C.y/2",
+          "isConstruction": true
+        },
+        {
+          "name": "N1",
+          "x": "B.x/4",
+          "y": "C.y",
+          "isConstruction": true
+        },
+        {
+          "name": "N2",
+          "x": "B.x/2",
+          "y": "C.y",
+          "isConstruction": true
+        },
+        {
+          "name": "N3",
+          "x": "B.x*0.75",
+          "y": "C.y",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [
+        {
+          "kind": "Line",
+          "from": "F1",
+          "to": "F2",
+          "isFold": false,
+          "label": "linia z\u0142amania"
+        }
+      ],
+      "notches": [
+        "N1",
+        "N2",
+        "N3"
+      ],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "waistband",
+        "top": 38.5,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": true
+      }
+    }
+  ],
+  "materials": [
+    {
+      "id": "jersey",
+      "name": "Dzianina z elastanem, granat",
+      "fabric": "jersey",
+      "color": "#2B3350",
+      "pattern": "none",
+      "gsm": 250,
+      "width": 150,
+      "cutFolded": true,
+      "notes": "Rozci\u0105gliwo\u015B\u0107 min. 50% w obu kierunkach"
+    }
+  ],
+  "accessories": [
+    {
+      "id": "acc1",
+      "type": "label",
+      "name": "Metka",
+      "pieceId": "back",
+      "x": "W0.x \u002B 1",
+      "y": "1.5",
+      "size": 2.5,
+      "color": "#C9CEDC",
+      "finish": "fabric",
+      "count": 1,
+      "sets": 1,
+      "text": "SC"
+    }
+  ],
+  "embroideries": [],
+  "seams": [
+    {
+      "id": "seam1",
+      "name": "Boki",
+      "pieceA": "front",
+      "edgeA": 1,
+      "pieceB": "back",
+      "edgeB": 1,
+      "moreA": [
+        {
+          "piece": "front",
+          "edge": 2
+        },
+        {
+          "piece": "front",
+          "edge": 3
+        }
+      ],
+      "moreB": [
+        {
+          "piece": "back",
+          "edge": 2
+        },
+        {
+          "piece": "back",
+          "edge": 3
+        }
+      ],
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam2",
+      "name": "Szew wewn\u0119trzny",
+      "pieceA": "front",
+      "edgeA": 5,
+      "pieceB": "back",
+      "edgeB": 5,
+      "moreA": [
+        {
+          "piece": "front",
+          "edge": 6
+        }
+      ],
+      "moreB": [
+        {
+          "piece": "back",
+          "edge": 6
+        }
+      ],
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam3",
+      "name": "Krok przodu",
+      "pieceA": "front",
+      "edgeA": 7,
+      "pieceB": "front",
+      "edgeB": 7,
+      "moreA": [],
+      "moreB": [],
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam4",
+      "name": "Krok ty\u0142u",
+      "pieceA": "back",
+      "edgeA": 7,
+      "pieceB": "back",
+      "edgeB": 7,
+      "moreA": [],
+      "moreB": [],
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam5",
+      "name": "Pas w obw\u00F3d",
+      "pieceA": "waistband",
+      "edgeA": 1,
+      "pieceB": "waistband",
+      "edgeB": 3,
+      "moreA": [],
+      "moreB": [],
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam6",
+      "name": "Pas do nogawek",
+      "pieceA": "waistband",
+      "edgeA": 2,
+      "pieceB": "front",
+      "edgeB": 0,
+      "moreA": [],
+      "moreB": [
+        {
+          "piece": "back",
+          "edge": 0
+        }
+      ],
+      "ease": "d\u0142Pasa - (front.W0.len \u002B back.W0.len)*2",
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    }
+  ],
+  "instructions": [
+    {
+      "title": "Dzianina i krojenie",
+      "body": "1. Wypierz dzianin\u0119 tak, jak b\u0119dziesz pra\u0107 legginsy, i zostaw j\u0105 roz\u0142o\u017Con\u0105 na kilka godzin \u2013 po rozwini\u0119ciu z belki si\u0119 kurczy.\n2. Znajd\u017A **najbardziej rozci\u0105gliwy kierunek** \u2013 zwykle od brzegu do brzegu. Ma otacza\u0107 nog\u0119 i tali\u0119, wi\u0119c nitka prosta\n   nogawek biegnie wzd\u0142u\u017C brzegu, a pas le\u017Cy w poprzek.\n3. Z\u0142\u00F3\u017C dzianin\u0119 wzd\u0142u\u017C praw\u0105 stron\u0105 do \u015Brodka. Nie pozw\u00F3l jej zwisa\u0107 ze sto\u0142u, bo si\u0119 naci\u0105gnie.\n4. U\u017Cyj ci\u0119\u017Cark\u00F3w i no\u017Ca kr\u0105\u017Ckowego albo cienkich szpilek wbitych w naddatki. Ty\u0142 ma szerszy krok i wy\u017Csz\u0105 g\u00F3r\u0119 \u2013 podpisz cz\u0119\u015Bci.\n5. Naci\u0119cia r\u00F3b tylko na 3 mm, naddatek ma 0,7 cm.",
+      "pieces": [
+        "front",
+        "back",
+        "waistband"
+      ],
+      "seams": [],
+      "poses": {},
+      "figures": [
+        {
+          "kind": "cutting",
+          "caption": "Uk\u0142ad na dzianinie z\u0142o\u017Conej wzd\u0142u\u017C",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "materialId": "jersey"
+        }
+      ]
+    },
+    {
+      "title": "Ustawienie maszyny",
+      "body": "Szew musi rozci\u0105ga\u0107 si\u0119 razem z dzianin\u0105, inaczej p\u0119knie przy pierwszym przysiadzie. Najlepszy jest **owerlok czteronitkowy**.\nNa zwyk\u0142ej maszynie wybierz \u015Bcieg elastyczny (\u201Eb\u0142yskawic\u0119\u201D) albo bardzo w\u0105ski zygzak.\n\n\u003E Zszyj pr\u00F3bk\u0119 i naci\u0105gnij j\u0105 do oporu. Je\u015Bli nitka p\u0119ka, poluzuj napi\u0119cie albo zwi\u0119ksz szeroko\u015B\u0107 zygzaka.",
+      "pieces": [
+        "front"
+      ],
+      "seams": [],
+      "poses": {},
+      "figures": [
+        {
+          "kind": "machine",
+          "caption": "",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "machine": {
+            "stitch": "overlock",
+            "length": 2.5,
+            "width": 5,
+            "needle": "75/11 stretch",
+            "foot": "standardowa",
+            "thread": "",
+            "notes": "Transport r\u00F3\u017Cnicowy 1,3 \u2013 brzegi nie faluj\u0105"
+          }
+        },
+        {
+          "kind": "machine",
+          "caption": "",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "machine": {
+            "stitch": "zigzag",
+            "length": 2.5,
+            "width": 1,
+            "needle": "75/11 stretch",
+            "foot": "standardowa",
+            "thread": "",
+            "notes": "Zamiast owerloka: szeroko\u015B\u0107 0,5\u20131 mm"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Nogawki",
+      "body": "1. Po\u0142\u00F3\u017C prz\u00F3d na tyle prawymi stronami do siebie. Zepnij g\u00F3r\u0119, naci\u0119cie biodra, naci\u0119cie kolana i d\u00F3\u0142.\n2. Zszyj bok od g\u00F3ry do do\u0142u. **Nie ci\u0105gnij dzianiny** \u2013 prowad\u017A j\u0105 tylko p\u0142asko przed stopk\u0105.\n3. Zszyj szew wewn\u0119trzny, dopasowuj\u0105c naci\u0119cia kolan. Mi\u0119dzy kolanem a krokiem ty\u0142 naci\u0105gnij odrobin\u0119.\n4. Zaprasuj naddatki na ty\u0142, letnim \u017Celazkiem z par\u0105.",
+      "pieces": [
+        "front",
+        "back"
+      ],
+      "seams": [
+        "seam1",
+        "seam2"
+      ],
+      "poses": {},
+      "figures": [
+        {
+          "kind": "diagram",
+          "caption": "Boki \u2013 prz\u00F3d na tyle",
+          "pieces": [
+            {
+              "pieceId": "front",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "back",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "front",
+              "edge": 1,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "front",
+              "edge": 2,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "front",
+              "edge": 3,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "back",
+              "edge": 1,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "back",
+              "edge": 2,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "back",
+              "edge": 3,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [],
+          "pins": false
+        },
+        {
+          "kind": "diagram",
+          "caption": "Szew wewn\u0119trzny",
+          "pieces": [
+            {
+              "pieceId": "front",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "back",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "front",
+              "edge": 5,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "front",
+              "edge": 6,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "back",
+              "edge": 5,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "back",
+              "edge": 6,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [],
+          "pins": false
+        },
+        {
+          "kind": "section",
+          "caption": "Naddatki obrzucone razem i zaprasowane na ty\u0142",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "section": "seam-overlock"
+        }
+      ]
+    },
+    {
+      "title": "Krok",
+      "body": "1. Jedn\u0105 nogawk\u0119 wywr\u00F3\u0107 na praw\u0105 stron\u0119 i wsu\u0144 w drug\u0105, prawe strony do siebie.\n2. Zepnij szwy wewn\u0119trzne w kroku. Naddatki u\u0142\u00F3\u017C w przeciwne strony, wtedy zgrubienie jest najmniejsze.\n3. Zszyj jednym ci\u0105giem od \u015Brodka przodu przez krok do \u015Brodka ty\u0142u.\n4. Na \u0142uku, 10 cm w obie strony od szw\u00F3w wewn\u0119trznych, przeszyj drugi raz \u015Bciegiem elastycznym. To miejsce pracuje najmocniej.",
+      "pieces": [
+        "front",
+        "back"
+      ],
+      "seams": [
+        "seam3",
+        "seam4"
+      ],
+      "poses": {},
+      "figures": [
+        {
+          "kind": "section",
+          "caption": "Jedna nogawka wsuni\u0119ta w drug\u0105",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "section": "leg-in-leg"
+        },
+        {
+          "kind": "diagram",
+          "caption": "Krok",
+          "pieces": [
+            {
+              "pieceId": "front",
+              "side": "wrong",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "front",
+              "edge": 7,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "front",
+              "edge": 7,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "front",
+              "edge": 7,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "front",
+              "edge": 7,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [
+            {
+              "type": "arrow",
+              "pieceId": "front",
+              "x": -1.4,
+              "y": 17.75,
+              "x2": -1.4,
+              "y2": 17.75,
+              "text": ""
+            },
+            {
+              "type": "arrow",
+              "pieceId": "front",
+              "x": -1.4,
+              "y": 17.75,
+              "x2": -1.4,
+              "y2": 17.75,
+              "text": ""
+            }
+          ],
+          "pins": false
+        }
+      ]
+    },
+    {
+      "title": "Wysoki pas",
+      "body": "1. Zszyj kr\u00F3tkie ko\u0144ce pasa prawymi stronami do siebie. Szew trafi na \u015Brodek ty\u0142u.\n2. Je\u015Bli dajesz gum\u0119: zszyj j\u0105 w obw\u00F3d na zak\u0142adk\u0119 1,5 cm i przyszyj zygzakiem po lewej stronie pasa, tu\u017C nad lini\u0105 z\u0142amania,\n   r\u00F3wno j\u0105 naci\u0105gaj\u0105c.\n3. Z\u0142\u00F3\u017C pas wzd\u0142u\u017C lewymi stronami do \u015Brodka. Guma jest teraz w g\u00F3rnym brzegu.\n4. Na\u0142\u00F3\u017C pas na praw\u0105 stron\u0119 leggins\u00F3w, surowe brzegi razem, **z\u0142o\u017Ceniem w d\u00F3\u0142**. Naci\u0119cia dziel\u0105 pas na \u0107wiartki:\n   szew na \u015Brodek ty\u0142u, \u015Brodkowe naci\u0119cie na \u015Brodek przodu, pozosta\u0142e dwa w okolice szw\u00F3w bocznych.\n5. Zszyj owerlokiem od strony pasa, lekko go naci\u0105gaj\u0105c mi\u0119dzy szpilkami. Odwi\u0144 pas do g\u00F3ry.",
+      "pieces": [
+        "waistband",
+        "front",
+        "back"
+      ],
+      "seams": [
+        "seam5",
+        "seam6"
+      ],
+      "poses": {},
+      "figures": [
+        {
+          "kind": "diagram",
+          "caption": "Pas z\u0142o\u017Cony na p\u00F3\u0142, do g\u00F3rnego brzegu nogawek",
+          "pieces": [
+            {
+              "pieceId": "waistband",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "front",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "back",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "waistband",
+              "edge": 2,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "front",
+              "edge": 0,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "back",
+              "edge": 0,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [],
+          "pins": false
+        },
+        {
+          "kind": "section",
+          "caption": "Z\u0142o\u017Cony pas \u2013 przekr\u00F3j",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "section": "band-waist"
+        }
+      ]
+    },
+    {
+      "title": "D\u00F3\u0142 nogawek",
+      "body": "1. Przymierz legginsy. D\u00F3\u0142 ma ko\u0144czy\u0107 si\u0119 przy kostce i nie marszczy\u0107 si\u0119 nad stop\u0105.\n2. Podwi\u0144 2 cm na lew\u0105 stron\u0119 i zaprasuj. W\u0105sk\u0105 nogawk\u0119 na\u0142\u00F3\u017C na wolne rami\u0119 maszyny.\n3. Przeszyj od prawej strony podw\u00F3jn\u0105 ig\u0142\u0105 albo zygzakiem 1,5 cm od brzegu. Zacznij przy szwie wewn\u0119trznym.",
+      "pieces": [
+        "front",
+        "back"
+      ],
+      "seams": [],
+      "poses": {},
+      "figures": [
+        {
+          "kind": "section",
+          "caption": "Podwini\u0119cie podw\u00F3jn\u0105 ig\u0142\u0105",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "section": "hem-single"
+        },
+        {
+          "kind": "machine",
+          "caption": "",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "machine": {
+            "stitch": "twin-needle",
+            "length": 3,
+            "width": 0,
+            "needle": "podw\u00F3jna stretch 4,0/75",
+            "foot": "standardowa",
+            "thread": "",
+            "notes": "Napi\u0119cie g\u00F3rnej nici zmniejszone"
+          }
+        }
+      ]
+    }
+  ],
+  "images": [],
+  "threadColor": "#2B3350",
+  "preview": {
+    "mannequin": "female",
+    "background": "#ECEFF3",
+    "hoodDown": false
+  }
+}

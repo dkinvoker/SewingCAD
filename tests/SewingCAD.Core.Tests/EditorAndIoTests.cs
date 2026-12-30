@@ -218,7 +218,7 @@ public class EditorAndIoTests
     public void SampleLibraryHasValidProjectsMostlyMenswear()
     {
         var samples = SampleLibrary.List();
-        Assert.Equal(25, samples.Count);
+        Assert.Equal(29, samples.Count);
         Assert.True(samples.Count(s => s.Audience == "men") >= 16);
         foreach (var info in samples)
         {

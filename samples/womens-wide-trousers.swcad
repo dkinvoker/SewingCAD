@@ -1,0 +1,2922 @@
+{
+  "formatVersion": 1,
+  "name": "Spodnie szerokie damskie",
+  "author": "SewingCAD",
+  "category": "Spodnie",
+  "audience": "women",
+  "kind": "garment",
+  "difficulty": 4,
+  "summary": "Spodnie z wysokim stanem i szerok\u0105, prost\u0105 nogawk\u0105: zaszewki, kieszenie sko\u015Bne, pasek i kryty zamek z ty\u0142u.",
+  "description": "# Spodnie szerokie\n\nEleganckie spodnie z **lej\u0105cej gabardyny**. Stan si\u0119ga talii, od bioder nogawka opada prosto i szeroko a\u017C do buta.\nZ przodu i z ty\u0142u po jednej zaszewce, w bokach sko\u015Bne kieszenie. Kryty zamek jest w szwie \u015Brodkowym ty\u0142u,\nwi\u0119c prz\u00F3d zostaje g\u0142adki i nie trzeba szy\u0107 rozporka.\n\n## Materia\u0142y\n- gabardyna, krepa albo we\u0142na garniturowa 220\u2013280 g/m\u00B2. Tkanina ma opada\u0107, a nie sta\u0107. Z lnu wyjdzie wersja letnia,\n- cienka bawe\u0142na na worki kieszeni, flizelina do paska,\n- kryty zamek 22 cm, p\u0142aski guzik 18 mm, 30 cm ta\u015Bmy prostej z flizeliny do wej\u015B\u0107 kieszeni.\n\n## Parametry\n- \u0060d\u0142Spodni\u0060 \u2013 d\u0142ugo\u015B\u0107 od talii do do\u0142u, bez paska. Przymierz w butach: d\u00F3\u0142 ma ko\u0144czy\u0107 si\u0119 1\u20132 cm nad pod\u0142og\u0105.\n- \u0060po\u0142Kolana\u0060 i \u0060po\u0142Do\u0142u\u0060 \u2013 po\u0142owa szeroko\u015Bci przodu w kolanie i u do\u0142u. Do prostych spodni\n  zmie\u0144 mno\u017Cniki 0.27 i 0.29 na 0.23 i 0.22.\n\n## Ile materia\u0142u kupi\u0107\n| Rozmiar | Gabardyna bordowa (150 cm) | Kieszeni\u00F3wka (150 cm) | Flizelina (90 cm) |\n|---|---|---|---|\n| 34 | 1,4 m | 0,4 m | 0,1 m |\n| 36 | 1,4 m | 0,4 m | 0,1 m |\n| 38 | 2,0 m | 0,4 m | 0,1 m |\n| 40 | 2,0 m | 0,4 m | 0,1 m |\n| 42 | 2,1 m | 0,4 m | 0,1 m |\n| 44 | 2,3 m | 0,4 m | 0,1 m |\n| 46 | 2,3 m | 0,4 m | 0,1 m |\n| 48 | 2,3 m | 0,4 m | 0,1 m |\n| 50 | 2,4 m | 0,4 m | 0,1 m |\n| 52 | 2,4 m | 0,4 m | 0,1 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "measurements": [
+    {
+      "name": "wzrost",
+      "value": 166,
+      "description": "Wzrost"
+    },
+    {
+      "name": "klatka",
+      "value": 92,
+      "description": "Obw\u00F3d klatki piersiowej / biustu"
+    },
+    {
+      "name": "talia",
+      "value": 74,
+      "description": "Obw\u00F3d talii"
+    },
+    {
+      "name": "biodra",
+      "value": 100,
+      "description": "Obw\u00F3d bioder"
+    },
+    {
+      "name": "szyja",
+      "value": 35,
+      "description": "Obw\u00F3d szyi"
+    },
+    {
+      "name": "rami\u0119",
+      "value": 13,
+      "description": "D\u0142ugo\u015B\u0107 ramienia (od szyi do barku)"
+    },
+    {
+      "name": "szeroko\u015B\u0107Plec\u00F3w",
+      "value": 35,
+      "description": "Szeroko\u015B\u0107 plec\u00F3w"
+    },
+    {
+      "name": "d\u0142ugo\u015B\u0107Plec\u00F3w",
+      "value": 41,
+      "description": "D\u0142ugo\u015B\u0107 plec\u00F3w (od karku do talii)"
+    },
+    {
+      "name": "d\u0142ugo\u015B\u0107R\u0119ki",
+      "value": 58,
+      "description": "D\u0142ugo\u015B\u0107 r\u0119ki (od barku do nadgarstka)"
+    },
+    {
+      "name": "obw\u00F3dRamienia",
+      "value": 28,
+      "description": "Obw\u00F3d ramienia"
+    },
+    {
+      "name": "nadgarstek",
+      "value": 16,
+      "description": "Obw\u00F3d nadgarstka"
+    },
+    {
+      "name": "d\u0142ugo\u015B\u0107Nogi",
+      "value": 76,
+      "description": "D\u0142ugo\u015B\u0107 nogawki wewn\u0119trzna"
+    },
+    {
+      "name": "udo",
+      "value": 56,
+      "description": "Obw\u00F3d uda"
+    },
+    {
+      "name": "g\u0142\u0119boko\u015B\u0107Siedzenia",
+      "value": 26,
+      "description": "G\u0142\u0119boko\u015B\u0107 siedzenia"
+    },
+    {
+      "name": "g\u0142owa",
+      "value": 55,
+      "description": "Obw\u00F3d g\u0142owy"
+    }
+  ],
+  "variables": [
+    {
+      "name": "d\u0142Spodni",
+      "formula": "d\u0142ugo\u015B\u0107Nogi \u002B g\u0142\u0119boko\u015B\u0107Siedzenia - 5",
+      "description": "D\u0142ugo\u015B\u0107 od talii do do\u0142u, bez paska"
+    },
+    {
+      "name": "po\u0142Kolana",
+      "formula": "udo*0.27",
+      "description": "Po\u0142owa szeroko\u015Bci przodu w kolanie"
+    },
+    {
+      "name": "po\u0142Do\u0142u",
+      "formula": "udo*0.29",
+      "description": "Po\u0142owa szeroko\u015Bci przodu u do\u0142u"
+    },
+    {
+      "name": "zaszPrzodu",
+      "formula": "1.5",
+      "description": "Szeroko\u015B\u0107 zaszewki przodu"
+    },
+    {
+      "name": "zaszTy\u0142u",
+      "formula": "3",
+      "description": "Szeroko\u015B\u0107 zaszewki ty\u0142u"
+    },
+    {
+      "name": "pocket_slant",
+      "formula": "3.5",
+      "description": "Kiesze\u0144 sko\u015Bna: odleg\u0142o\u015B\u0107 wej\u015Bcia od boku, mierzona wzd\u0142u\u017C talii"
+    },
+    {
+      "name": "pocket_opening",
+      "formula": "17",
+      "description": "Kiesze\u0144 sko\u015Bna: koniec wej\u015Bcia, mierzony wzd\u0142u\u017C boku"
+    },
+    {
+      "name": "pocket_bagWidth",
+      "formula": "15",
+      "description": "Kiesze\u0144 sko\u015Bna: szeroko\u015B\u0107 worka"
+    },
+    {
+      "name": "pocket_bagDepth",
+      "formula": "28",
+      "description": "Kiesze\u0144 sko\u015Bna: g\u0142\u0119boko\u015B\u0107 worka od talii"
+    },
+    {
+      "name": "pasek_height",
+      "formula": "4",
+      "description": "Wysoko\u015B\u0107 gotowego paska"
+    },
+    {
+      "name": "pasek_overlap",
+      "formula": "3",
+      "description": "Zak\u0142adka paska na guzik"
+    }
+  ],
+  "profiles": [
+    {
+      "name": "34",
+      "values": {
+        "wzrost": 162,
+        "klatka": 80,
+        "talia": 64,
+        "biodra": 88,
+        "szyja": 33,
+        "rami\u0119": 12.4,
+        "szeroko\u015B\u0107Plec\u00F3w": 33.3,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 40.1,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 56.5,
+        "obw\u00F3dRamienia": 25,
+        "nadgarstek": 15.1,
+        "d\u0142ugo\u015B\u0107Nogi": 75,
+        "udo": 50,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 24.8,
+        "g\u0142owa": 54.2
+      }
+    },
+    {
+      "name": "36",
+      "values": {
+        "wzrost": 164,
+        "klatka": 84,
+        "talia": 68,
+        "biodra": 92,
+        "szyja": 34,
+        "rami\u0119": 12.6,
+        "szeroko\u015B\u0107Plec\u00F3w": 34,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 40.4,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 57,
+        "obw\u00F3dRamienia": 26,
+        "nadgarstek": 15.4,
+        "d\u0142ugo\u015B\u0107Nogi": 75.5,
+        "udo": 52,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 25.2,
+        "g\u0142owa": 54.5
+      }
+    },
+    {
+      "name": "38",
+      "values": {
+        "wzrost": 166,
+        "klatka": 88,
+        "talia": 72,
+        "biodra": 96,
+        "szyja": 35,
+        "rami\u0119": 12.8,
+        "szeroko\u015B\u0107Plec\u00F3w": 34.5,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 40.7,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 57.5,
+        "obw\u00F3dRamienia": 27,
+        "nadgarstek": 15.7,
+        "d\u0142ugo\u015B\u0107Nogi": 76,
+        "udo": 54,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 25.6,
+        "g\u0142owa": 54.8
+      }
+    },
+    {
+      "name": "40",
+      "values": {
+        "wzrost": 168,
+        "klatka": 92,
+        "talia": 76,
+        "biodra": 100,
+        "szyja": 36,
+        "rami\u0119": 13,
+        "szeroko\u015B\u0107Plec\u00F3w": 35,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 41,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 58,
+        "obw\u00F3dRamienia": 28,
+        "nadgarstek": 16,
+        "d\u0142ugo\u015B\u0107Nogi": 76.5,
+        "udo": 56,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 26,
+        "g\u0142owa": 55
+      }
+    },
+    {
+      "name": "42",
+      "values": {
+        "wzrost": 170,
+        "klatka": 96,
+        "talia": 80,
+        "biodra": 104,
+        "szyja": 37,
+        "rami\u0119": 13.2,
+        "szeroko\u015B\u0107Plec\u00F3w": 36,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 41.3,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 58.5,
+        "obw\u00F3dRamienia": 29,
+        "nadgarstek": 16.3,
+        "d\u0142ugo\u015B\u0107Nogi": 77,
+        "udo": 58,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 26.4,
+        "g\u0142owa": 55.3
+      }
+    },
+    {
+      "name": "44",
+      "values": {
+        "wzrost": 171,
+        "klatka": 100,
+        "talia": 84,
+        "biodra": 108,
+        "szyja": 38,
+        "rami\u0119": 13.4,
+        "szeroko\u015B\u0107Plec\u00F3w": 37,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 41.6,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 58.8,
+        "obw\u00F3dRamienia": 30.2,
+        "nadgarstek": 16.6,
+        "d\u0142ugo\u015B\u0107Nogi": 77.2,
+        "udo": 60,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 26.9,
+        "g\u0142owa": 55.6
+      }
+    },
+    {
+      "name": "46",
+      "values": {
+        "wzrost": 171.5,
+        "klatka": 104,
+        "talia": 88.5,
+        "biodra": 112,
+        "szyja": 39,
+        "rami\u0119": 13.6,
+        "szeroko\u015B\u0107Plec\u00F3w": 38,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 41.9,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 59,
+        "obw\u00F3dRamienia": 31.5,
+        "nadgarstek": 17,
+        "d\u0142ugo\u015B\u0107Nogi": 77.3,
+        "udo": 62,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 27.5,
+        "g\u0142owa": 55.9
+      }
+    },
+    {
+      "name": "48",
+      "values": {
+        "wzrost": 172,
+        "klatka": 110,
+        "talia": 94.5,
+        "biodra": 117,
+        "szyja": 40.3,
+        "rami\u0119": 13.8,
+        "szeroko\u015B\u0107Plec\u00F3w": 39.5,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 42.2,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 59.2,
+        "obw\u00F3dRamienia": 33.4,
+        "nadgarstek": 17.5,
+        "d\u0142ugo\u015B\u0107Nogi": 77.3,
+        "udo": 64.8,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 28.3,
+        "g\u0142owa": 56.2
+      }
+    },
+    {
+      "name": "50",
+      "values": {
+        "wzrost": 172,
+        "klatka": 116,
+        "talia": 101,
+        "biodra": 122,
+        "szyja": 41.6,
+        "rami\u0119": 14,
+        "szeroko\u015B\u0107Plec\u00F3w": 41,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 42.5,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 59.4,
+        "obw\u00F3dRamienia": 35.3,
+        "nadgarstek": 18,
+        "d\u0142ugo\u015B\u0107Nogi": 77.2,
+        "udo": 67.5,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 29.1,
+        "g\u0142owa": 56.5
+      }
+    },
+    {
+      "name": "52",
+      "values": {
+        "wzrost": 172,
+        "klatka": 122,
+        "talia": 107.5,
+        "biodra": 127,
+        "szyja": 43,
+        "rami\u0119": 14.2,
+        "szeroko\u015B\u0107Plec\u00F3w": 42.5,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 42.8,
+        "d\u0142ugo\u015B\u0107R\u0119ki": 59.5,
+        "obw\u00F3dRamienia": 37.2,
+        "nadgarstek": 18.5,
+        "d\u0142ugo\u015B\u0107Nogi": 77,
+        "udo": 70,
+        "g\u0142\u0119boko\u015B\u0107Siedzenia": 30,
+        "g\u0142owa": 56.8
+      }
+    }
+  ],
+  "activeProfile": "",
+  "pieces": [
+    {
+      "id": "front",
+      "name": "Prz\u00F3d nogawki",
+      "materialId": "gabardine",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": true,
+      "seamAllowance": "1.5",
+      "notes": "",
+      "layoutX": 8.3,
+      "layoutY": 1,
+      "points": [
+        {
+          "name": "W0",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "WS",
+          "x": "talia/4 \u002B 0.5 \u002B zaszPrzodu",
+          "y": "0",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "H",
+          "x": "biodra/4 \u002B 1",
+          "y": "20",
+          "isConstruction": false
+        },
+        {
+          "name": "CR",
+          "x": "(H.x - (biodra/16 \u002B 0.5))/2",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia",
+          "isConstruction": true
+        },
+        {
+          "name": "KO",
+          "x": "CR.x \u002B po\u0142Kolana",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B (d\u0142Spodni - g\u0142\u0119boko\u015B\u0107Siedzenia)*0.48",
+          "isConstruction": false
+        },
+        {
+          "name": "HO",
+          "x": "CR.x \u002B po\u0142Do\u0142u",
+          "y": "d\u0142Spodni",
+          "isConstruction": false
+        },
+        {
+          "name": "HI",
+          "x": "CR.x - po\u0142Do\u0142u",
+          "y": "d\u0142Spodni",
+          "isConstruction": false
+        },
+        {
+          "name": "KI",
+          "x": "CR.x - po\u0142Kolana",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B (d\u0142Spodni - g\u0142\u0119boko\u015B\u0107Siedzenia)*0.48",
+          "isConstruction": false
+        },
+        {
+          "name": "CX",
+          "x": "-(biodra/16 \u002B 0.5)",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia",
+          "isConstruction": false
+        },
+        {
+          "name": "C0",
+          "x": "0",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia - 6",
+          "isConstruction": false
+        },
+        {
+          "name": "hs",
+          "x": "biodra/4 \u002B 1",
+          "y": "9",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "cc",
+          "x": "0",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia",
+          "isConstruction": true
+        },
+        {
+          "name": "kc",
+          "x": "CX.x \u002B (KI.y - CX.y)*0.2*tan(2)",
+          "y": "CX.y \u002B (KI.y - CX.y)*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "ki",
+          "x": "KI.x \u002B (KI.x - HI.x)*0.35",
+          "y": "KI.y - (HI.y - KI.y)*0.35",
+          "isConstruction": true
+        },
+        {
+          "name": "G1",
+          "x": "CR.x",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B 5",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "CR.x",
+          "y": "d\u0142Spodni - 10",
+          "isConstruction": true
+        },
+        {
+          "name": "D1",
+          "x": "WS.x*0.45 - zaszPrzodu/2",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "D3",
+          "x": "D1.x \u002B zaszPrzodu",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "D2",
+          "x": "(D1.x \u002B D3.x)/2",
+          "y": "9",
+          "isConstruction": false
+        },
+        {
+          "name": "k1",
+          "x": "pocket_slant",
+          "y": "0",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k2",
+          "x": "k1.x/hypot(W0.x - WS.x; W0.y - WS.y)",
+          "y": "0",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "P1",
+          "x": "WS.x \u002B (W0.x - WS.x)*k2.x",
+          "y": "WS.y \u002B (W0.y - WS.y)*k2.x",
+          "isConstruction": false
+        },
+        {
+          "name": "k3",
+          "x": "pocket_opening",
+          "y": "0",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k4",
+          "x": "hs.x - WS.x",
+          "y": "hs.y - WS.y",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k5",
+          "x": "H.x - hs.x",
+          "y": "H.y - hs.y",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k6",
+          "x": "clamp(k3.x/(hypot(k4.x; k4.y) \u002B hypot(k5.x; k5.y)); 0.001; 0.999)",
+          "y": "0",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k7",
+          "x": "clamp(k6.x \u002B (k3.x - k6.x*(5*2*hypot((1 - (k6.x*0.112702))*k4.x \u002B (k6.x*0.112702)*k5.x; (1 - (k6.x*0.112702))*k4.y \u002B (k6.x*0.112702)*k5.y) \u002B 8*2*hypot((1 - (k6.x*0.5))*k4.x \u002B (k6.x*0.5)*k5.x; (1 - (k6.x*0.5))*k4.y \u002B (k6.x*0.5)*k5.y) \u002B 5*2*hypot((1 - (k6.x*0.887298))*k4.x \u002B (k6.x*0.887298)*k5.x; (1 - (k6.x*0.887298))*k4.y \u002B (k6.x*0.887298)*k5.y))/18)/(2*hypot((1 - k6.x)*k4.x \u002B k6.x*k5.x; (1 - k6.x)*k4.y \u002B k6.x*k5.y)); 0.001; 0.999)",
+          "y": "0",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k8",
+          "x": "clamp(k7.x \u002B (k3.x - k7.x*(5*2*hypot((1 - (k7.x*0.112702))*k4.x \u002B (k7.x*0.112702)*k5.x; (1 - (k7.x*0.112702))*k4.y \u002B (k7.x*0.112702)*k5.y) \u002B 8*2*hypot((1 - (k7.x*0.5))*k4.x \u002B (k7.x*0.5)*k5.x; (1 - (k7.x*0.5))*k4.y \u002B (k7.x*0.5)*k5.y) \u002B 5*2*hypot((1 - (k7.x*0.887298))*k4.x \u002B (k7.x*0.887298)*k5.x; (1 - (k7.x*0.887298))*k4.y \u002B (k7.x*0.887298)*k5.y))/18)/(2*hypot((1 - k7.x)*k4.x \u002B k7.x*k5.x; (1 - k7.x)*k4.y \u002B k7.x*k5.y)); 0.001; 0.999)",
+          "y": "0",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k9",
+          "x": "clamp(k8.x \u002B (k3.x - k8.x*(5*2*hypot((1 - (k8.x*0.112702))*k4.x \u002B (k8.x*0.112702)*k5.x; (1 - (k8.x*0.112702))*k4.y \u002B (k8.x*0.112702)*k5.y) \u002B 8*2*hypot((1 - (k8.x*0.5))*k4.x \u002B (k8.x*0.5)*k5.x; (1 - (k8.x*0.5))*k4.y \u002B (k8.x*0.5)*k5.y) \u002B 5*2*hypot((1 - (k8.x*0.887298))*k4.x \u002B (k8.x*0.887298)*k5.x; (1 - (k8.x*0.887298))*k4.y \u002B (k8.x*0.887298)*k5.y))/18)/(2*hypot((1 - k8.x)*k4.x \u002B k8.x*k5.x; (1 - k8.x)*k4.y \u002B k8.x*k5.y)); 0.001; 0.999)",
+          "y": "0",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "h1",
+          "x": "WS.x \u002B (hs.x - WS.x)*k9.x",
+          "y": "WS.y \u002B (hs.y - WS.y)*k9.x",
+          "isConstruction": true
+        },
+        {
+          "name": "h2",
+          "x": "hs.x \u002B (H.x - hs.x)*k9.x",
+          "y": "hs.y \u002B (H.y - hs.y)*k9.x",
+          "isConstruction": true
+        },
+        {
+          "name": "P2",
+          "x": "h1.x \u002B (h2.x - h1.x)*k9.x",
+          "y": "h1.y \u002B (h2.y - h1.y)*k9.x",
+          "isConstruction": false
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "W0",
+          "to": "P1",
+          "seamAllowance": "1",
+          "isFold": false,
+          "label": "talia"
+        },
+        {
+          "kind": "Line",
+          "from": "P1",
+          "to": "P2",
+          "seamAllowance": "1",
+          "isFold": false,
+          "label": "wej\u015Bcie kieszeni"
+        },
+        {
+          "kind": "Quadratic",
+          "from": "P2",
+          "to": "H",
+          "control1": "h2",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Line",
+          "from": "H",
+          "to": "KO",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Line",
+          "from": "KO",
+          "to": "HO",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Line",
+          "from": "HO",
+          "to": "HI",
+          "seamAllowance": "4",
+          "isFold": false,
+          "label": "d\u00F3\u0142"
+        },
+        {
+          "kind": "Line",
+          "from": "HI",
+          "to": "KI",
+          "isFold": false,
+          "label": "szew wewn."
+        },
+        {
+          "kind": "Cubic",
+          "from": "KI",
+          "to": "CX",
+          "control1": "ki",
+          "control2": "kc",
+          "isFold": false,
+          "label": "szew wewn."
+        },
+        {
+          "kind": "Quadratic",
+          "from": "CX",
+          "to": "C0",
+          "control1": "cc",
+          "seamAllowance": "1",
+          "isFold": false,
+          "label": "krok prz\u00F3d"
+        },
+        {
+          "kind": "Line",
+          "from": "C0",
+          "to": "W0",
+          "seamAllowance": "1",
+          "isFold": false,
+          "label": "\u015Brodek przodu"
+        }
+      ],
+      "internalLines": [
+        {
+          "kind": "Line",
+          "from": "D1",
+          "to": "D2",
+          "isFold": false,
+          "label": "zaszewka"
+        },
+        {
+          "kind": "Line",
+          "from": "D2",
+          "to": "D3",
+          "isFold": false,
+          "label": "zaszewka"
+        }
+      ],
+      "notches": [
+        "H",
+        "KI",
+        "P1",
+        "P2"
+      ],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "leg-front",
+        "top": 41,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "back",
+      "name": "Ty\u0142 nogawki",
+      "materialId": "gabardine",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": true,
+      "seamAllowance": "1.5",
+      "notes": "",
+      "layoutX": 58.5,
+      "layoutY": 3.7,
+      "points": [
+        {
+          "name": "W0",
+          "x": "2",
+          "y": "-2.5",
+          "isConstruction": false
+        },
+        {
+          "name": "WS",
+          "x": "talia/4 \u002B 2.5 \u002B zaszTy\u0142u",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "H",
+          "x": "biodra/4 \u002B 2.5",
+          "y": "20",
+          "isConstruction": false
+        },
+        {
+          "name": "CR",
+          "x": "(H.x - (biodra/8 \u002B 0.5))/2",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia",
+          "isConstruction": true
+        },
+        {
+          "name": "KO",
+          "x": "CR.x \u002B (po\u0142Kolana \u002B 0.75)",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B (d\u0142Spodni - g\u0142\u0119boko\u015B\u0107Siedzenia)*0.48",
+          "isConstruction": false
+        },
+        {
+          "name": "HO",
+          "x": "CR.x \u002B (po\u0142Do\u0142u \u002B 0.75)",
+          "y": "d\u0142Spodni",
+          "isConstruction": false
+        },
+        {
+          "name": "HI",
+          "x": "CR.x - (po\u0142Do\u0142u \u002B 0.75)",
+          "y": "d\u0142Spodni",
+          "isConstruction": false
+        },
+        {
+          "name": "KI",
+          "x": "CR.x - (po\u0142Kolana \u002B 0.75)",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B (d\u0142Spodni - g\u0142\u0119boko\u015B\u0107Siedzenia)*0.48",
+          "isConstruction": false
+        },
+        {
+          "name": "CX",
+          "x": "-(biodra/8 \u002B 0.5)",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B 0.4",
+          "isConstruction": false
+        },
+        {
+          "name": "C0",
+          "x": "0.6",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia - 6",
+          "isConstruction": false
+        },
+        {
+          "name": "hs",
+          "x": "biodra/4 \u002B 2.5",
+          "y": "9",
+          "isConstruction": true
+        },
+        {
+          "name": "cc",
+          "x": "-1",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B 0.4",
+          "isConstruction": true
+        },
+        {
+          "name": "kc",
+          "x": "CX.x \u002B (KI.y - CX.y)*0.2*tan(10)",
+          "y": "CX.y \u002B (KI.y - CX.y)*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "ki",
+          "x": "KI.x \u002B (KI.x - HI.x)*0.35",
+          "y": "KI.y - (HI.y - KI.y)*0.35",
+          "isConstruction": true
+        },
+        {
+          "name": "G1",
+          "x": "CR.x",
+          "y": "g\u0142\u0119boko\u015B\u0107Siedzenia \u002B 5",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "CR.x",
+          "y": "d\u0142Spodni - 10",
+          "isConstruction": true
+        },
+        {
+          "name": "D1",
+          "x": "W0.x \u002B (WS.x - W0.x)*0.45 - zaszTy\u0142u/2",
+          "y": "W0.y \u002B (WS.y - W0.y)*(D1.x - W0.x)/(WS.x - W0.x)",
+          "isConstruction": false
+        },
+        {
+          "name": "D3",
+          "x": "D1.x \u002B zaszTy\u0142u",
+          "y": "W0.y \u002B (WS.y - W0.y)*(D3.x - W0.x)/(WS.x - W0.x)",
+          "isConstruction": false
+        },
+        {
+          "name": "D2",
+          "x": "(D1.x \u002B D3.x)/2 - 13*(WS.y - W0.y)/(WS.x - W0.x)",
+          "y": "(D1.y \u002B D3.y)/2 \u002B 13",
+          "isConstruction": false
+        },
+        {
+          "name": "Z",
+          "x": "W0.x \u002B (C0.x - W0.x)*20/(C0.y - W0.y)",
+          "y": "W0.y \u002B 20",
+          "isConstruction": false
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "W0",
+          "to": "WS",
+          "seamAllowance": "1",
+          "isFold": false,
+          "label": "talia"
+        },
+        {
+          "kind": "Quadratic",
+          "from": "WS",
+          "to": "H",
+          "control1": "hs",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Line",
+          "from": "H",
+          "to": "KO",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Line",
+          "from": "KO",
+          "to": "HO",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Line",
+          "from": "HO",
+          "to": "HI",
+          "seamAllowance": "4",
+          "isFold": false,
+          "label": "d\u00F3\u0142"
+        },
+        {
+          "kind": "Line",
+          "from": "HI",
+          "to": "KI",
+          "isFold": false,
+          "label": "szew wewn."
+        },
+        {
+          "kind": "Cubic",
+          "from": "KI",
+          "to": "CX",
+          "control1": "ki",
+          "control2": "kc",
+          "isFold": false,
+          "label": "szew wewn."
+        },
+        {
+          "kind": "Quadratic",
+          "from": "CX",
+          "to": "C0",
+          "control1": "cc",
+          "seamAllowance": "1",
+          "isFold": false,
+          "label": "krok ty\u0142"
+        },
+        {
+          "kind": "Line",
+          "from": "C0",
+          "to": "W0",
+          "seamAllowance": "1.5",
+          "isFold": false,
+          "label": "\u015Brodek ty\u0142u"
+        }
+      ],
+      "internalLines": [
+        {
+          "kind": "Line",
+          "from": "D1",
+          "to": "D2",
+          "isFold": false,
+          "label": "zaszewka"
+        },
+        {
+          "kind": "Line",
+          "from": "D2",
+          "to": "D3",
+          "isFold": false,
+          "label": "zaszewka"
+        }
+      ],
+      "notches": [
+        "H",
+        "KI",
+        "Z"
+      ],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "leg-back",
+        "top": 41,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "pocketfacing",
+      "name": "Ob\u0142o\u017Cenie kieszeni",
+      "materialId": "gabardine",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": true,
+      "seamAllowance": "1",
+      "notes": "Wida\u0107 je w wej\u015Bciu kieszeni. Naszyj wolnymi brzegami na spodni worek, r\u00F3wno z tali\u0105 i bokiem.",
+      "layoutX": 82.6,
+      "layoutY": 1,
+      "points": [
+        {
+          "name": "V",
+          "x": "front.WS.x",
+          "y": "front.WS.y",
+          "isConstruction": false
+        },
+        {
+          "name": "k1",
+          "x": "pocket_slant",
+          "y": "0",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k2",
+          "x": "k1.x/hypot(front.W0.x - front.WS.x; front.W0.y - front.WS.y)",
+          "y": "0",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "A1",
+          "x": "front.WS.x \u002B (front.W0.x - front.WS.x)*k2.x",
+          "y": "front.WS.y \u002B (front.W0.y - front.WS.y)*k2.x",
+          "isConstruction": false
+        },
+        {
+          "name": "k3",
+          "x": "pocket_opening",
+          "y": "0",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k4",
+          "x": "front.hs.x - front.WS.x",
+          "y": "front.hs.y - front.WS.y",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k5",
+          "x": "front.H.x - front.hs.x",
+          "y": "front.H.y - front.hs.y",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k6",
+          "x": "clamp(k3.x/(hypot(k4.x; k4.y) \u002B hypot(k5.x; k5.y)); 0.001; 0.999)",
+          "y": "0",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k7",
+          "x": "clamp(k6.x \u002B (k3.x - k6.x*(5*2*hypot((1 - (k6.x*0.112702))*k4.x \u002B (k6.x*0.112702)*k5.x; (1 - (k6.x*0.112702))*k4.y \u002B (k6.x*0.112702)*k5.y) \u002B 8*2*hypot((1 - (k6.x*0.5))*k4.x \u002B (k6.x*0.5)*k5.x; (1 - (k6.x*0.5))*k4.y \u002B (k6.x*0.5)*k5.y) \u002B 5*2*hypot((1 - (k6.x*0.887298))*k4.x \u002B (k6.x*0.887298)*k5.x; (1 - (k6.x*0.887298))*k4.y \u002B (k6.x*0.887298)*k5.y))/18)/(2*hypot((1 - k6.x)*k4.x \u002B k6.x*k5.x; (1 - k6.x)*k4.y \u002B k6.x*k5.y)); 0.001; 0.999)",
+          "y": "0",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k8",
+          "x": "clamp(k7.x \u002B (k3.x - k7.x*(5*2*hypot((1 - (k7.x*0.112702))*k4.x \u002B (k7.x*0.112702)*k5.x; (1 - (k7.x*0.112702))*k4.y \u002B (k7.x*0.112702)*k5.y) \u002B 8*2*hypot((1 - (k7.x*0.5))*k4.x \u002B (k7.x*0.5)*k5.x; (1 - (k7.x*0.5))*k4.y \u002B (k7.x*0.5)*k5.y) \u002B 5*2*hypot((1 - (k7.x*0.887298))*k4.x \u002B (k7.x*0.887298)*k5.x; (1 - (k7.x*0.887298))*k4.y \u002B (k7.x*0.887298)*k5.y))/18)/(2*hypot((1 - k7.x)*k4.x \u002B k7.x*k5.x; (1 - k7.x)*k4.y \u002B k7.x*k5.y)); 0.001; 0.999)",
+          "y": "0",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k9",
+          "x": "clamp(k8.x \u002B (k3.x - k8.x*(5*2*hypot((1 - (k8.x*0.112702))*k4.x \u002B (k8.x*0.112702)*k5.x; (1 - (k8.x*0.112702))*k4.y \u002B (k8.x*0.112702)*k5.y) \u002B 8*2*hypot((1 - (k8.x*0.5))*k4.x \u002B (k8.x*0.5)*k5.x; (1 - (k8.x*0.5))*k4.y \u002B (k8.x*0.5)*k5.y) \u002B 5*2*hypot((1 - (k8.x*0.887298))*k4.x \u002B (k8.x*0.887298)*k5.x; (1 - (k8.x*0.887298))*k4.y \u002B (k8.x*0.887298)*k5.y))/18)/(2*hypot((1 - k8.x)*k4.x \u002B k8.x*k5.x; (1 - k8.x)*k4.y \u002B k8.x*k5.y)); 0.001; 0.999)",
+          "y": "0",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "h1",
+          "x": "front.WS.x \u002B (front.hs.x - front.WS.x)*k9.x",
+          "y": "front.WS.y \u002B (front.hs.y - front.WS.y)*k9.x",
+          "isConstruction": true
+        },
+        {
+          "name": "h2",
+          "x": "front.hs.x \u002B (front.H.x - front.hs.x)*k9.x",
+          "y": "front.hs.y \u002B (front.H.y - front.hs.y)*k9.x",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "B1",
+          "x": "h1.x \u002B (h2.x - h1.x)*k9.x",
+          "y": "h1.y \u002B (h2.y - h1.y)*k9.x",
+          "isConstruction": false
+        },
+        {
+          "name": "k10",
+          "x": "A1.x - V.x",
+          "y": "A1.y - V.y",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k11",
+          "x": "k10.x/hypot(k10.x; k10.y)",
+          "y": "k10.y/hypot(k10.x; k10.y)",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k12",
+          "x": "B1.x - h1.x",
+          "y": "B1.y - h1.y",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k13",
+          "x": "k12.x/hypot(k12.x; k12.y)",
+          "y": "k12.y/hypot(k12.x; k12.y)",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "Q",
+          "x": "A1.x \u002B k11.x*3",
+          "y": "A1.y \u002B k11.y*3",
+          "isConstruction": false
+        },
+        {
+          "name": "E",
+          "x": "B1.x \u002B k13.x*3",
+          "y": "B1.y \u002B k13.y*3",
+          "isConstruction": false
+        },
+        {
+          "name": "R",
+          "x": "B1.x \u002B k11.x*3",
+          "y": "B1.y \u002B k11.y*3",
+          "isConstruction": false
+        },
+        {
+          "name": "k14",
+          "x": "front.G2.x - front.G1.x",
+          "y": "front.G2.y - front.G1.y",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k15",
+          "x": "k14.x/hypot(k14.x; k14.y)",
+          "y": "k14.y/hypot(k14.x; k14.y)",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k16",
+          "x": "(R.x \u002B V.x)/2",
+          "y": "(R.y \u002B V.y)/2",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "G1",
+          "x": "k16.x - k15.x*pocket_opening*0.25",
+          "y": "k16.y - k15.y*pocket_opening*0.25",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "k16.x \u002B k15.x*pocket_opening*0.25",
+          "y": "k16.y \u002B k15.y*pocket_opening*0.25",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "Q",
+          "to": "A1",
+          "seamAllowance": "1",
+          "isFold": false,
+          "label": "talia"
+        },
+        {
+          "kind": "Line",
+          "from": "A1",
+          "to": "V",
+          "seamAllowance": "1",
+          "isFold": false,
+          "label": "talia"
+        },
+        {
+          "kind": "Quadratic",
+          "from": "V",
+          "to": "B1",
+          "control1": "h1",
+          "seamAllowance": "1.5",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Line",
+          "from": "B1",
+          "to": "E",
+          "seamAllowance": "1.5",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Line",
+          "from": "E",
+          "to": "R",
+          "seamAllowance": "0.5",
+          "isFold": false,
+          "label": "wolny brzeg"
+        },
+        {
+          "kind": "Line",
+          "from": "R",
+          "to": "Q",
+          "seamAllowance": "0.5",
+          "isFold": false,
+          "label": "wolny brzeg"
+        }
+      ],
+      "internalLines": [],
+      "notches": [
+        "A1",
+        "B1"
+      ],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "leg-front",
+        "top": 41,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "pocketunder",
+      "name": "Worek kieszeni spodni",
+      "materialId": "pocketing",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": true,
+      "seamAllowance": "1",
+      "notes": "Le\u017Cy od strony cia\u0142a. Najpierw naszyj na niego ob\u0142o\u017Cenie, potem zszyj go z workiem wierzchnim i wszyj w tali\u0119 i bok.",
+      "layoutX": 114.3,
+      "layoutY": 1,
+      "points": [
+        {
+          "name": "V",
+          "x": "front.WS.x",
+          "y": "front.WS.y",
+          "isConstruction": false
+        },
+        {
+          "name": "k1",
+          "x": "min(pocket_bagWidth; 0.85*hypot(front.W0.x - front.WS.x; front.W0.y - front.WS.y))",
+          "y": "0",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k2",
+          "x": "k1.x/hypot(front.W0.x - front.WS.x; front.W0.y - front.WS.y)",
+          "y": "0",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "A1",
+          "x": "front.WS.x \u002B (front.W0.x - front.WS.x)*k2.x",
+          "y": "front.WS.y \u002B (front.W0.y - front.WS.y)*k2.x",
+          "isConstruction": false
+        },
+        {
+          "name": "k3",
+          "x": "pocket_opening",
+          "y": "0",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k4",
+          "x": "front.hs.x - front.WS.x",
+          "y": "front.hs.y - front.WS.y",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k5",
+          "x": "front.H.x - front.hs.x",
+          "y": "front.H.y - front.hs.y",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k6",
+          "x": "clamp(k3.x/(hypot(k4.x; k4.y) \u002B hypot(k5.x; k5.y)); 0.001; 0.999)",
+          "y": "0",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k7",
+          "x": "clamp(k6.x \u002B (k3.x - k6.x*(5*2*hypot((1 - (k6.x*0.112702))*k4.x \u002B (k6.x*0.112702)*k5.x; (1 - (k6.x*0.112702))*k4.y \u002B (k6.x*0.112702)*k5.y) \u002B 8*2*hypot((1 - (k6.x*0.5))*k4.x \u002B (k6.x*0.5)*k5.x; (1 - (k6.x*0.5))*k4.y \u002B (k6.x*0.5)*k5.y) \u002B 5*2*hypot((1 - (k6.x*0.887298))*k4.x \u002B (k6.x*0.887298)*k5.x; (1 - (k6.x*0.887298))*k4.y \u002B (k6.x*0.887298)*k5.y))/18)/(2*hypot((1 - k6.x)*k4.x \u002B k6.x*k5.x; (1 - k6.x)*k4.y \u002B k6.x*k5.y)); 0.001; 0.999)",
+          "y": "0",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k8",
+          "x": "clamp(k7.x \u002B (k3.x - k7.x*(5*2*hypot((1 - (k7.x*0.112702))*k4.x \u002B (k7.x*0.112702)*k5.x; (1 - (k7.x*0.112702))*k4.y \u002B (k7.x*0.112702)*k5.y) \u002B 8*2*hypot((1 - (k7.x*0.5))*k4.x \u002B (k7.x*0.5)*k5.x; (1 - (k7.x*0.5))*k4.y \u002B (k7.x*0.5)*k5.y) \u002B 5*2*hypot((1 - (k7.x*0.887298))*k4.x \u002B (k7.x*0.887298)*k5.x; (1 - (k7.x*0.887298))*k4.y \u002B (k7.x*0.887298)*k5.y))/18)/(2*hypot((1 - k7.x)*k4.x \u002B k7.x*k5.x; (1 - k7.x)*k4.y \u002B k7.x*k5.y)); 0.001; 0.999)",
+          "y": "0",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k9",
+          "x": "clamp(k8.x \u002B (k3.x - k8.x*(5*2*hypot((1 - (k8.x*0.112702))*k4.x \u002B (k8.x*0.112702)*k5.x; (1 - (k8.x*0.112702))*k4.y \u002B (k8.x*0.112702)*k5.y) \u002B 8*2*hypot((1 - (k8.x*0.5))*k4.x \u002B (k8.x*0.5)*k5.x; (1 - (k8.x*0.5))*k4.y \u002B (k8.x*0.5)*k5.y) \u002B 5*2*hypot((1 - (k8.x*0.887298))*k4.x \u002B (k8.x*0.887298)*k5.x; (1 - (k8.x*0.887298))*k4.y \u002B (k8.x*0.887298)*k5.y))/18)/(2*hypot((1 - k8.x)*k4.x \u002B k8.x*k5.x; (1 - k8.x)*k4.y \u002B k8.x*k5.y)); 0.001; 0.999)",
+          "y": "0",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "h1",
+          "x": "front.WS.x \u002B (front.hs.x - front.WS.x)*k9.x",
+          "y": "front.WS.y \u002B (front.hs.y - front.WS.y)*k9.x",
+          "isConstruction": true
+        },
+        {
+          "name": "h2",
+          "x": "front.hs.x \u002B (front.H.x - front.hs.x)*k9.x",
+          "y": "front.hs.y \u002B (front.H.y - front.hs.y)*k9.x",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "B1",
+          "x": "h1.x \u002B (h2.x - h1.x)*k9.x",
+          "y": "h1.y \u002B (h2.y - h1.y)*k9.x",
+          "isConstruction": false
+        },
+        {
+          "name": "k10",
+          "x": "A1.x - V.x",
+          "y": "A1.y - V.y",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k11",
+          "x": "k10.x/hypot(k10.x; k10.y)",
+          "y": "k10.y/hypot(k10.x; k10.y)",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k12",
+          "x": "B1.x - h1.x",
+          "y": "B1.y - h1.y",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k13",
+          "x": "k12.x/hypot(k12.x; k12.y)",
+          "y": "k12.y/hypot(k12.x; k12.y)",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k14",
+          "x": "(B1.x - V.x)/hypot(B1.x - V.x; B1.y - V.y)",
+          "y": "(B1.y - V.y)/hypot(B1.x - V.x; B1.y - V.y)",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "S",
+          "x": "B1.x \u002B k13.x*4",
+          "y": "B1.y \u002B k13.y*4",
+          "isConstruction": false
+        },
+        {
+          "name": "T",
+          "x": "A1.x \u002B k14.x*pocket_bagDepth*0.8",
+          "y": "A1.y \u002B k14.y*pocket_bagDepth*0.8",
+          "isConstruction": false
+        },
+        {
+          "name": "s1",
+          "x": "S.x \u002B k14.x*(pocket_bagDepth - pocket_opening - 4)*1.2",
+          "y": "S.y \u002B k14.y*(pocket_bagDepth - pocket_opening - 4)*1.2",
+          "isConstruction": true
+        },
+        {
+          "name": "t1",
+          "x": "T.x \u002B k14.x*pocket_bagDepth*0.24",
+          "y": "T.y \u002B k14.y*pocket_bagDepth*0.24",
+          "isConstruction": true
+        },
+        {
+          "name": "k15",
+          "x": "front.G2.x - front.G1.x",
+          "y": "front.G2.y - front.G1.y",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k16",
+          "x": "k15.x/hypot(k15.x; k15.y)",
+          "y": "k15.y/hypot(k15.x; k15.y)",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k17",
+          "x": "(T.x \u002B B1.x)/2",
+          "y": "(T.y \u002B B1.y)/2",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "G1",
+          "x": "k17.x - k16.x*pocket_bagDepth*0.2",
+          "y": "k17.y - k16.y*pocket_bagDepth*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "k17.x \u002B k16.x*pocket_bagDepth*0.2",
+          "y": "k17.y \u002B k16.y*pocket_bagDepth*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "q1",
+          "x": "pocketfacing.Q.x",
+          "y": "pocketfacing.Q.y",
+          "isConstruction": true
+        },
+        {
+          "name": "r1",
+          "x": "pocketfacing.R.x",
+          "y": "pocketfacing.R.y",
+          "isConstruction": true
+        },
+        {
+          "name": "e1",
+          "x": "pocketfacing.E.x",
+          "y": "pocketfacing.E.y",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A1",
+          "to": "V",
+          "seamAllowance": "1",
+          "isFold": false,
+          "label": "talia"
+        },
+        {
+          "kind": "Quadratic",
+          "from": "V",
+          "to": "B1",
+          "control1": "h1",
+          "seamAllowance": "1.5",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Line",
+          "from": "B1",
+          "to": "S",
+          "seamAllowance": "1",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Cubic",
+          "from": "S",
+          "to": "T",
+          "control1": "s1",
+          "control2": "t1",
+          "seamAllowance": "1",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "T",
+          "to": "A1",
+          "seamAllowance": "1",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [
+        {
+          "kind": "Line",
+          "from": "q1",
+          "to": "r1",
+          "isFold": false,
+          "label": "ob\u0142o\u017Cenie kieszeni"
+        },
+        {
+          "kind": "Line",
+          "from": "r1",
+          "to": "e1",
+          "isFold": false,
+          "label": "ob\u0142o\u017Cenie kieszeni"
+        }
+      ],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "pocketupper",
+      "name": "Worek kieszeni wierzchni",
+      "materialId": "pocketing",
+      "cutCount": 2,
+      "cutOnFold": false,
+      "mirroredPair": true,
+      "seamAllowance": "1",
+      "notes": "Sko\u015Bny brzeg przyszyj do wej\u015Bcia kieszeni na przodzie prawymi stronami do siebie, przytnij naddatek i przeszyj worek 2 mm od szwu. Wywi\u0144 na lew\u0105 stron\u0119 i przestebnuj wej\u015Bcie.",
+      "layoutX": 145.7,
+      "layoutY": 1,
+      "points": [
+        {
+          "name": "V",
+          "x": "front.WS.x",
+          "y": "front.WS.y",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k1",
+          "x": "min(pocket_bagWidth; 0.85*hypot(front.W0.x - front.WS.x; front.W0.y - front.WS.y))",
+          "y": "0",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k2",
+          "x": "k1.x/hypot(front.W0.x - front.WS.x; front.W0.y - front.WS.y)",
+          "y": "0",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "A1",
+          "x": "front.WS.x \u002B (front.W0.x - front.WS.x)*k2.x",
+          "y": "front.WS.y \u002B (front.W0.y - front.WS.y)*k2.x",
+          "isConstruction": false
+        },
+        {
+          "name": "k3",
+          "x": "pocket_opening",
+          "y": "0",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k4",
+          "x": "front.hs.x - front.WS.x",
+          "y": "front.hs.y - front.WS.y",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k5",
+          "x": "front.H.x - front.hs.x",
+          "y": "front.H.y - front.hs.y",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k6",
+          "x": "clamp(k3.x/(hypot(k4.x; k4.y) \u002B hypot(k5.x; k5.y)); 0.001; 0.999)",
+          "y": "0",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k7",
+          "x": "clamp(k6.x \u002B (k3.x - k6.x*(5*2*hypot((1 - (k6.x*0.112702))*k4.x \u002B (k6.x*0.112702)*k5.x; (1 - (k6.x*0.112702))*k4.y \u002B (k6.x*0.112702)*k5.y) \u002B 8*2*hypot((1 - (k6.x*0.5))*k4.x \u002B (k6.x*0.5)*k5.x; (1 - (k6.x*0.5))*k4.y \u002B (k6.x*0.5)*k5.y) \u002B 5*2*hypot((1 - (k6.x*0.887298))*k4.x \u002B (k6.x*0.887298)*k5.x; (1 - (k6.x*0.887298))*k4.y \u002B (k6.x*0.887298)*k5.y))/18)/(2*hypot((1 - k6.x)*k4.x \u002B k6.x*k5.x; (1 - k6.x)*k4.y \u002B k6.x*k5.y)); 0.001; 0.999)",
+          "y": "0",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k8",
+          "x": "clamp(k7.x \u002B (k3.x - k7.x*(5*2*hypot((1 - (k7.x*0.112702))*k4.x \u002B (k7.x*0.112702)*k5.x; (1 - (k7.x*0.112702))*k4.y \u002B (k7.x*0.112702)*k5.y) \u002B 8*2*hypot((1 - (k7.x*0.5))*k4.x \u002B (k7.x*0.5)*k5.x; (1 - (k7.x*0.5))*k4.y \u002B (k7.x*0.5)*k5.y) \u002B 5*2*hypot((1 - (k7.x*0.887298))*k4.x \u002B (k7.x*0.887298)*k5.x; (1 - (k7.x*0.887298))*k4.y \u002B (k7.x*0.887298)*k5.y))/18)/(2*hypot((1 - k7.x)*k4.x \u002B k7.x*k5.x; (1 - k7.x)*k4.y \u002B k7.x*k5.y)); 0.001; 0.999)",
+          "y": "0",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k9",
+          "x": "clamp(k8.x \u002B (k3.x - k8.x*(5*2*hypot((1 - (k8.x*0.112702))*k4.x \u002B (k8.x*0.112702)*k5.x; (1 - (k8.x*0.112702))*k4.y \u002B (k8.x*0.112702)*k5.y) \u002B 8*2*hypot((1 - (k8.x*0.5))*k4.x \u002B (k8.x*0.5)*k5.x; (1 - (k8.x*0.5))*k4.y \u002B (k8.x*0.5)*k5.y) \u002B 5*2*hypot((1 - (k8.x*0.887298))*k4.x \u002B (k8.x*0.887298)*k5.x; (1 - (k8.x*0.887298))*k4.y \u002B (k8.x*0.887298)*k5.y))/18)/(2*hypot((1 - k8.x)*k4.x \u002B k8.x*k5.x; (1 - k8.x)*k4.y \u002B k8.x*k5.y)); 0.001; 0.999)",
+          "y": "0",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "h1",
+          "x": "front.WS.x \u002B (front.hs.x - front.WS.x)*k9.x",
+          "y": "front.WS.y \u002B (front.hs.y - front.WS.y)*k9.x",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "h2",
+          "x": "front.hs.x \u002B (front.H.x - front.hs.x)*k9.x",
+          "y": "front.hs.y \u002B (front.H.y - front.hs.y)*k9.x",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "B1",
+          "x": "h1.x \u002B (h2.x - h1.x)*k9.x",
+          "y": "h1.y \u002B (h2.y - h1.y)*k9.x",
+          "isConstruction": false
+        },
+        {
+          "name": "k10",
+          "x": "A1.x - V.x",
+          "y": "A1.y - V.y",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k11",
+          "x": "k10.x/hypot(k10.x; k10.y)",
+          "y": "k10.y/hypot(k10.x; k10.y)",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k12",
+          "x": "B1.x - h1.x",
+          "y": "B1.y - h1.y",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k13",
+          "x": "k12.x/hypot(k12.x; k12.y)",
+          "y": "k12.y/hypot(k12.x; k12.y)",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k14",
+          "x": "pocket_slant",
+          "y": "0",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k15",
+          "x": "k14.x/hypot(A1.x - V.x; A1.y - V.y)",
+          "y": "0",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "P1",
+          "x": "V.x \u002B (A1.x - V.x)*k15.x",
+          "y": "V.y \u002B (A1.y - V.y)*k15.x",
+          "isConstruction": false
+        },
+        {
+          "name": "k16",
+          "x": "(B1.x - V.x)/hypot(B1.x - V.x; B1.y - V.y)",
+          "y": "(B1.y - V.y)/hypot(B1.x - V.x; B1.y - V.y)",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "S",
+          "x": "B1.x \u002B k13.x*4",
+          "y": "B1.y \u002B k13.y*4",
+          "isConstruction": false
+        },
+        {
+          "name": "T",
+          "x": "A1.x \u002B k16.x*pocket_bagDepth*0.8",
+          "y": "A1.y \u002B k16.y*pocket_bagDepth*0.8",
+          "isConstruction": false
+        },
+        {
+          "name": "s1",
+          "x": "S.x \u002B k16.x*(pocket_bagDepth - pocket_opening - 4)*1.2",
+          "y": "S.y \u002B k16.y*(pocket_bagDepth - pocket_opening - 4)*1.2",
+          "isConstruction": true
+        },
+        {
+          "name": "t1",
+          "x": "T.x \u002B k16.x*pocket_bagDepth*0.24",
+          "y": "T.y \u002B k16.y*pocket_bagDepth*0.24",
+          "isConstruction": true
+        },
+        {
+          "name": "k17",
+          "x": "front.G2.x - front.G1.x",
+          "y": "front.G2.y - front.G1.y",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k18",
+          "x": "k17.x/hypot(k17.x; k17.y)",
+          "y": "k17.y/hypot(k17.x; k17.y)",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "k19",
+          "x": "(T.x \u002B B1.x)/2",
+          "y": "(T.y \u002B B1.y)/2",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "G1",
+          "x": "k19.x - k18.x*pocket_bagDepth*0.2",
+          "y": "k19.y - k18.y*pocket_bagDepth*0.2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "k19.x \u002B k18.x*pocket_bagDepth*0.2",
+          "y": "k19.y \u002B k18.y*pocket_bagDepth*0.2",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A1",
+          "to": "P1",
+          "seamAllowance": "1",
+          "isFold": false,
+          "label": "talia"
+        },
+        {
+          "kind": "Line",
+          "from": "P1",
+          "to": "B1",
+          "seamAllowance": "1",
+          "isFold": false,
+          "label": "wej\u015Bcie kieszeni"
+        },
+        {
+          "kind": "Line",
+          "from": "B1",
+          "to": "S",
+          "seamAllowance": "1",
+          "isFold": false,
+          "label": "bok"
+        },
+        {
+          "kind": "Cubic",
+          "from": "S",
+          "to": "T",
+          "control1": "s1",
+          "control2": "t1",
+          "seamAllowance": "1",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "T",
+          "to": "A1",
+          "seamAllowance": "1",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [
+        "P1",
+        "B1"
+      ],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    },
+    {
+      "id": "p5969d21",
+      "name": "Pasek",
+      "materialId": "gabardine",
+      "cutCount": 1,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "1",
+      "notes": "Podklej flizelin\u0105 na ca\u0142ej d\u0142ugo\u015Bci i z\u0142\u00F3\u017C wzd\u0142u\u017C na p\u00F3\u0142. Naci\u0119cia oznaczaj\u0105 zak\u0142adk\u0119, \u015Brodki i szwy boczne.",
+      "layoutX": 1,
+      "layoutY": 113.7,
+      "points": [
+        {
+          "name": "k1",
+          "x": "front.W0.len - hypot(front.D1.x - front.D3.x; front.D1.y - front.D3.y) \u002B pocketfacing.A1.len",
+          "y": "back.W0.len - hypot(back.D1.x - back.D3.x; back.D1.y - back.D3.y)",
+          "isConstruction": true,
+          "isHidden": true
+        },
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "pasek_overlap \u002B 2*k1.x \u002B 2*k1.y",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "B.x",
+          "y": "2*pasek_height",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "E",
+          "x": "0",
+          "y": "C.y/2",
+          "isConstruction": true
+        },
+        {
+          "name": "F",
+          "x": "B.x",
+          "y": "E.y",
+          "isConstruction": true
+        },
+        {
+          "name": "N0",
+          "x": "pasek_overlap",
+          "y": "C.y",
+          "isConstruction": true
+        },
+        {
+          "name": "N1",
+          "x": "N0.x \u002B k1.y",
+          "y": "C.y",
+          "isConstruction": true
+        },
+        {
+          "name": "N2",
+          "x": "N1.x \u002B k1.x",
+          "y": "C.y",
+          "isConstruction": true
+        },
+        {
+          "name": "N3",
+          "x": "N2.x \u002B k1.x",
+          "y": "C.y",
+          "isConstruction": true
+        },
+        {
+          "name": "G1",
+          "x": "B.x*0.35",
+          "y": "C.y*0.75",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "B.x*0.65",
+          "y": "C.y*0.75",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "seamAllowance": "1",
+          "isFold": false,
+          "label": "talia"
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [
+        {
+          "kind": "Line",
+          "from": "E",
+          "to": "F",
+          "isFold": false,
+          "label": "linia z\u0142o\u017Cenia"
+        }
+      ],
+      "notches": [
+        "N0",
+        "N1",
+        "N2",
+        "N3"
+      ],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "waistband",
+        "top": 40,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": true
+      }
+    },
+    {
+      "id": "bandFuse",
+      "name": "Flizelina paska",
+      "materialId": "fuse",
+      "cutCount": 1,
+      "cutOnFold": false,
+      "mirroredPair": false,
+      "seamAllowance": "0",
+      "notes": "Na zewn\u0119trzn\u0105 po\u0142ow\u0119 paska. Je\u015Bli brakuje szeroko\u015Bci, z\u0142\u00F3\u017C j\u0105 z dw\u00F3ch odcink\u00F3w stykiem.",
+      "layoutX": 89.2,
+      "layoutY": 112.7,
+      "points": [
+        {
+          "name": "A",
+          "x": "0",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "B",
+          "x": "p5969d21.B.x",
+          "y": "0",
+          "isConstruction": false
+        },
+        {
+          "name": "C",
+          "x": "B.x",
+          "y": "4",
+          "isConstruction": false
+        },
+        {
+          "name": "D",
+          "x": "0",
+          "y": "C.y",
+          "isConstruction": false
+        },
+        {
+          "name": "G1",
+          "x": "B.x*0.4",
+          "y": "C.y/2",
+          "isConstruction": true
+        },
+        {
+          "name": "G2",
+          "x": "B.x*0.6",
+          "y": "C.y/2",
+          "isConstruction": true
+        }
+      ],
+      "outline": [
+        {
+          "kind": "Line",
+          "from": "A",
+          "to": "B",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "B",
+          "to": "C",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "C",
+          "to": "D",
+          "isFold": false,
+          "label": ""
+        },
+        {
+          "kind": "Line",
+          "from": "D",
+          "to": "A",
+          "isFold": false,
+          "label": ""
+        }
+      ],
+      "internalLines": [],
+      "notches": [],
+      "grainline": [
+        "G1",
+        "G2"
+      ],
+      "placement": {
+        "region": "flat",
+        "top": 0,
+        "offset": 0,
+        "mirror": false,
+        "hidden": false,
+        "folded": false
+      }
+    }
+  ],
+  "materials": [
+    {
+      "id": "gabardine",
+      "name": "Gabardyna bordowa",
+      "fabric": "wool",
+      "color": "#7A2B3A",
+      "pattern": "none",
+      "gsm": 240,
+      "width": 150,
+      "cutFolded": true,
+      "notes": ""
+    },
+    {
+      "id": "pocketing",
+      "name": "Kieszeni\u00F3wka",
+      "fabric": "cotton",
+      "color": "#E8E2D4",
+      "pattern": "none",
+      "gsm": 110,
+      "width": 150,
+      "cutFolded": false,
+      "notes": ""
+    },
+    {
+      "id": "fuse",
+      "name": "Flizelina",
+      "fabric": "cotton",
+      "color": "#FFFFFF",
+      "pattern": "none",
+      "gsm": 40,
+      "width": 90,
+      "cutFolded": false,
+      "notes": "Klejowa, do paska"
+    }
+  ],
+  "accessories": [
+    {
+      "id": "acc1",
+      "type": "button",
+      "name": "Guzik paska",
+      "pieceId": "p5969d21",
+      "x": "pasek_overlap/2",
+      "y": "pasek_height/2",
+      "size": 1.8,
+      "color": "#5B1F2B",
+      "finish": "plastic",
+      "count": 1,
+      "sets": 1,
+      "text": ""
+    },
+    {
+      "id": "acc2",
+      "type": "zipper",
+      "name": "Kryty zamek",
+      "pieceId": "back",
+      "x": "W0.x",
+      "y": "W0.y",
+      "x2": "Z.x",
+      "y2": "Z.y",
+      "size": 0.5,
+      "color": "#7A2B3A",
+      "finish": "plastic",
+      "count": 1,
+      "sets": 1,
+      "text": ""
+    }
+  ],
+  "embroideries": [],
+  "seams": [
+    {
+      "id": "seam1",
+      "name": "Boki",
+      "pieceA": "pocketfacing",
+      "edgeA": 2,
+      "pieceB": "back",
+      "edgeB": 1,
+      "moreA": [
+        {
+          "piece": "front",
+          "edge": 2
+        },
+        {
+          "piece": "front",
+          "edge": 3
+        },
+        {
+          "piece": "front",
+          "edge": 4
+        }
+      ],
+      "moreB": [
+        {
+          "piece": "back",
+          "edge": 2
+        },
+        {
+          "piece": "back",
+          "edge": 3
+        }
+      ],
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam2",
+      "name": "Szew wewn\u0119trzny",
+      "pieceA": "front",
+      "edgeA": 6,
+      "pieceB": "back",
+      "edgeB": 5,
+      "moreA": [
+        {
+          "piece": "front",
+          "edge": 7
+        }
+      ],
+      "moreB": [
+        {
+          "piece": "back",
+          "edge": 6
+        }
+      ],
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam3",
+      "name": "Krok przodu",
+      "pieceA": "front",
+      "edgeA": 8,
+      "pieceB": "front",
+      "edgeB": 8,
+      "moreA": [],
+      "moreB": [],
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam4",
+      "name": "Krok ty\u0142u",
+      "pieceA": "back",
+      "edgeA": 7,
+      "pieceB": "back",
+      "edgeB": 7,
+      "moreA": [],
+      "moreB": [],
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam5",
+      "name": "Wej\u015Bcie kieszeni",
+      "pieceA": "front",
+      "edgeA": 1,
+      "pieceB": "pocketupper",
+      "edgeB": 1,
+      "moreA": [],
+      "moreB": [],
+      "threadColor": "",
+      "topstitchRows": 1,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam6",
+      "name": "Worek kieszeni",
+      "pieceA": "pocketupper",
+      "edgeA": 3,
+      "pieceB": "pocketunder",
+      "edgeB": 3,
+      "moreA": [
+        {
+          "piece": "pocketupper",
+          "edge": 4
+        }
+      ],
+      "moreB": [
+        {
+          "piece": "pocketunder",
+          "edge": 4
+        }
+      ],
+      "threadColor": "",
+      "topstitchRows": 0,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    },
+    {
+      "id": "seam7",
+      "name": "Pasek",
+      "pieceA": "p5969d21",
+      "edgeA": 2,
+      "pieceB": "front",
+      "edgeB": 0,
+      "moreA": [],
+      "moreB": [
+        {
+          "piece": "pocketfacing",
+          "edge": 1
+        },
+        {
+          "piece": "back",
+          "edge": 0
+        }
+      ],
+      "ease": "pasek_overlap",
+      "threadColor": "",
+      "topstitchRows": 1,
+      "topstitchDistance": 0.6,
+      "stitchLength": 2.5
+    }
+  ],
+  "instructions": [
+    {
+      "title": "Krojenie i oznaczenia",
+      "body": "1. Gabardyn\u0119 zdekatyzuj par\u0105: prowad\u017A \u017Celazko tu\u017C nad tkanin\u0105 i zostaw j\u0105 p\u0142asko do wyschni\u0119cia.\n2. Z\u0142\u00F3\u017C tkanin\u0119 wzd\u0142u\u017C, praw\u0105 stron\u0105 do \u015Brodka. Wszystkie nogawki u\u0142\u00F3\u017C **g\u00F3r\u0105 w t\u0119 sam\u0105 stron\u0119** \u2013 gabardyna inaczej\n   odbija \u015Bwiat\u0142o pod w\u0142os.\n3. Lini\u0119 nitki prostej odmierz od brzegu na obu ko\u0144cach. Przy tak szerokiej nogawce nawet 1 cm r\u00F3\u017Cnicy skr\u0119ca j\u0105 wok\u00F3\u0142 nogi.\n4. Worki wytnij z kieszeni\u00F3wki, a ob\u0142o\u017Cenia kieszeni z gabardyny.\n5. Natnij znaki na 4 mm: biodro, kolano, ko\u0144ce wej\u015Bcia kieszeni, koniec zamka. Czubki zaszewek zaznacz fastryg\u0105.\n6. Obrzu\u0107 pojedynczo boki, szwy wewn\u0119trzne, krok i d\u00F3\u0142 nogawek. Talia i sko\u015Bne wej\u015Bcie zostaj\u0105 surowe.",
+      "pieces": [
+        "front",
+        "back",
+        "p5969d21",
+        "pocketfacing",
+        "pocketupper",
+        "pocketunder",
+        "bandFuse"
+      ],
+      "seams": [],
+      "poses": {},
+      "figures": [
+        {
+          "kind": "cutting",
+          "caption": "Uk\u0142ad na tkaninie z\u0142o\u017Conej wzd\u0142u\u017C",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "materialId": "gabardine"
+        },
+        {
+          "kind": "cutting",
+          "caption": "Worki kieszeni",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "materialId": "pocketing"
+        },
+        {
+          "kind": "machine",
+          "caption": "",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "machine": {
+            "stitch": "straight",
+            "length": 2.5,
+            "width": 0,
+            "needle": "80/12 universal",
+            "foot": "standardowa",
+            "thread": "",
+            "notes": "Do zamka: stopka do zamk\u00F3w krytych"
+          }
+        }
+      ]
+    },
+    {
+      "title": "Zaszewki",
+      "body": "1. Z\u0142\u00F3\u017C zaszewk\u0119 prawymi stronami do siebie, tak \u017Ceby obie linie le\u017Ca\u0142y na sobie. Szpilki wbij w poprzek.\n2. Szyj od talii do czubka. Ostatni centymetr poprowad\u017A **dok\u0142adnie po z\u0142o\u017Ceniu**, nie cofaj \u015Bciegu, zawi\u0105\u017C nitki.\n3. Zaszewki przodu zaprasuj w stron\u0119 \u015Brodka przodu, a ty\u0142u w stron\u0119 \u015Brodka ty\u0142u. Czubek rozprasuj na poduszce krawieckiej.",
+      "pieces": [
+        "front",
+        "back"
+      ],
+      "seams": [],
+      "poses": {
+        "back": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "flipped": false
+        }
+      },
+      "figures": [
+        {
+          "kind": "diagram",
+          "caption": "Prz\u00F3d i ty\u0142 z zaszewkami (lewa strona)",
+          "pieces": [
+            {
+              "pieceId": "front",
+              "side": "wrong",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "back",
+              "side": "wrong",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [],
+          "marks": [],
+          "pins": false
+        }
+      ]
+    },
+    {
+      "title": "Kieszenie sko\u015Bne",
+      "body": "R\u00F3g przodu jest ju\u017C odci\u0119ty w wykroju. W gotowych spodniach uzupe\u0142nia go ob\u0142o\u017Cenie widoczne w wej\u015Bciu kieszeni.\n\n1. Sko\u015Bny brzeg przodu biegnie po ukosie i \u0142atwo si\u0119 rozci\u0105ga: od lewej strony naprasuj na nim ta\u015Bm\u0119 z flizeliny.\n2. Worek wierzchni przy\u0142\u00F3\u017C do sko\u015Bnego brzegu przodu prawymi stronami do siebie i zszyj na 1 cm.\n3. Naddatki przytnij do 5 mm, zaprasuj na worek i przeszyj worek 2 mm od szwu. Dzi\u0119ki temu nie wyjdzie na wierzch.\n4. Wywi\u0144 worek na lew\u0105 stron\u0119, zaprasuj i przestebnuj wej\u015Bcie 6 mm od brzegu.\n5. Ob\u0142o\u017Cenie po\u0142\u00F3\u017C na worku spodnim, lew\u0105 stron\u0105 do niego, r\u00F3wno z tali\u0105 i bokiem. Naszyj dwa wewn\u0119trzne brzegi zygzakiem.\n6. Pod\u0142\u00F3\u017C worek spodni pod prz\u00F3d i dopasuj naci\u0119cia: ob\u0142o\u017Cenie ma uzupe\u0142ni\u0107 r\u00F3g. Zszyj d\u00F3\u0142 obu work\u00F3w na 1 cm i obrzu\u0107.\n7. Przyfastryguj kiesze\u0144 do talii i boku, 5 mm od brzegu. Od teraz prz\u00F3d szyje si\u0119 jak jedn\u0105 cz\u0119\u015B\u0107.",
+      "pieces": [
+        "front",
+        "pocketfacing",
+        "pocketupper",
+        "pocketunder"
+      ],
+      "seams": [
+        "seam5",
+        "seam6"
+      ],
+      "poses": {
+        "pocketupper": {
+          "x": 0,
+          "y": 0,
+          "z": 5,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "flipped": false
+        },
+        "pocketunder": {
+          "x": 0,
+          "y": 0,
+          "z": -4,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "flipped": false
+        }
+      },
+      "figures": [
+        {
+          "kind": "diagram",
+          "caption": "Worek wierzchni do wej\u015Bcia kieszeni",
+          "pieces": [
+            {
+              "pieceId": "front",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "pocketupper",
+              "side": "wrong",
+              "alignTo": "front:1",
+              "edge": 1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "pocketupper",
+              "edge": 1,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [],
+          "pins": true
+        },
+        {
+          "kind": "section",
+          "caption": "Wej\u015Bcie kieszeni: naddatki przeszyte do worka",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "section": "facing-understitched"
+        },
+        {
+          "kind": "diagram",
+          "caption": "Ob\u0142o\u017Cenie i worek spodni",
+          "pieces": [
+            {
+              "pieceId": "pocketfacing",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "pocketunder",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [],
+          "marks": [],
+          "pins": false
+        }
+      ]
+    },
+    {
+      "title": "Boki i szwy wewn\u0119trzne",
+      "body": "1. Po\u0142\u00F3\u017C prz\u00F3d na tyle prawymi stronami do siebie. Zepnij tali\u0119, naci\u0119cie biodra, naci\u0119cie kolana i d\u00F3\u0142, dopiero potem reszt\u0119.\n2. Zszyj bok na 1,5 cm. Szew chwyta te\u017C ob\u0142o\u017Cenie i worek kieszeni, a wej\u015Bcie zostaje wolne.\n3. Zszyj szew wewn\u0119trzny ka\u017Cdej nogawki, od kroku do do\u0142u. Ty\u0142 ma tu g\u0142\u0119bszy \u0142uk: u\u0142\u00F3\u017C go od spodu i dopasuj do przodu.\n4. Rozprasuj szwy na r\u0119kawnicy albo na zwini\u0119tym r\u0119czniku.",
+      "pieces": [
+        "front",
+        "back",
+        "pocketfacing"
+      ],
+      "seams": [
+        "seam1",
+        "seam2"
+      ],
+      "poses": {},
+      "figures": [
+        {
+          "kind": "diagram",
+          "caption": "Boki \u2013 prz\u00F3d na tyle",
+          "pieces": [
+            {
+              "pieceId": "pocketfacing",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "front",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "back",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "pocketfacing",
+              "edge": 2,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "front",
+              "edge": 2,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "front",
+              "edge": 3,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "front",
+              "edge": 4,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "back",
+              "edge": 1,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "back",
+              "edge": 2,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "back",
+              "edge": 3,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [],
+          "pins": false
+        },
+        {
+          "kind": "diagram",
+          "caption": "Szew wewn\u0119trzny",
+          "pieces": [
+            {
+              "pieceId": "front",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "back",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "front",
+              "edge": 6,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "front",
+              "edge": 7,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "back",
+              "edge": 5,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "back",
+              "edge": 6,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [],
+          "pins": false
+        },
+        {
+          "kind": "section",
+          "caption": "Szew rozprasowany, brzegi obrzucone",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "section": "seam-open"
+        }
+      ]
+    },
+    {
+      "title": "Kryty zamek z ty\u0142u i krok",
+      "body": "Zamek kryty wszywa si\u0119 w brzegi **jeszcze niezszyte**, dlatego robimy go przed szwem kroku.\n\n1. Letnim \u017Celazkiem rozprasuj z\u0105bki zamka, \u017Ceby si\u0119 odchyli\u0142y.\n2. Otwarty zamek po\u0142\u00F3\u017C praw\u0105 stron\u0105 na prawej stronie ty\u0142u: z\u0105bki na linii szwu (1,5 cm od brzegu), g\u00F3rny koniec 1 cm pod\n   surowym brzegiem talii. Szyj stopk\u0105 do zamk\u00F3w krytych do naci\u0119cia. Drug\u0105 ta\u015Bm\u0119 przyszyj tak samo do drugiego ty\u0142u.\n3. Zamknij zamek i sprawd\u017A, czy talia i kieszenie s\u0105 na jednej wysoko\u015Bci.\n4. Wywr\u00F3\u0107 jedn\u0105 nogawk\u0119 na praw\u0105 stron\u0119 i wsu\u0144 j\u0105 w drug\u0105. Zepnij szwy wewn\u0119trzne w kroku.\n5. Szyj od ko\u0144ca zamka przez krok a\u017C do talii z przodu. Pierwsze 2 cm przy zamku zr\u00F3b zwyk\u0142\u0105 stopk\u0105 do zamk\u00F3w.\n6. \u0141uk kroku przeszyj drugi raz 2 mm obok i przytnij w nim naddatki do 7 mm. Prosty odcinek z ty\u0142u rozprasuj.",
+      "pieces": [
+        "front",
+        "back"
+      ],
+      "seams": [
+        "seam3",
+        "seam4"
+      ],
+      "poses": {
+        "back": {
+          "x": 0,
+          "y": 0,
+          "z": 0,
+          "rotX": 0,
+          "rotY": 180,
+          "rotZ": 0,
+          "flipped": false
+        }
+      },
+      "figures": [
+        {
+          "kind": "diagram",
+          "caption": "Ty\u0142 \u2013 naci\u0119cie na ko\u0144cu zamka",
+          "pieces": [
+            {
+              "pieceId": "back",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [],
+          "marks": [],
+          "pins": false
+        },
+        {
+          "kind": "section",
+          "caption": "Jedna nogawka wsuni\u0119ta w drug\u0105",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "section": "leg-in-leg"
+        },
+        {
+          "kind": "diagram",
+          "caption": "Krok",
+          "pieces": [
+            {
+              "pieceId": "front",
+              "side": "wrong",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "front",
+              "edge": 8,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "front",
+              "edge": 8,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "front",
+              "edge": 7,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "front",
+              "edge": 7,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [
+            {
+              "type": "arrow",
+              "pieceId": "front",
+              "x": -3.375,
+              "y": 23,
+              "x2": -3.375,
+              "y2": 23,
+              "text": ""
+            },
+            {
+              "type": "arrow",
+              "pieceId": "front",
+              "x": -6.1225000000000005,
+              "y": 43.04,
+              "x2": -6.1225000000000005,
+              "y2": 43.04,
+              "text": ""
+            }
+          ],
+          "pins": false
+        }
+      ]
+    },
+    {
+      "title": "Pasek",
+      "body": "1. Naprasuj flizelin\u0119 na zewn\u0119trzn\u0105 po\u0142ow\u0119 paska. Zaprasuj lini\u0119 z\u0142amania i roz\u0142\u00F3\u017C pasek.\n2. Przypnij pasek do talii prawymi stronami do siebie. Naci\u0119cia trafiaj\u0105 kolejno na: ty\u0142 (za zak\u0142adk\u0105), bok, \u015Brodek przodu,\n   drugi bok. Zak\u0142adka 3 cm wystaje poza zamek.\n3. Zszyj na 1 cm, naddatki zaprasuj w g\u00F3r\u0119.\n4. Z\u0142\u00F3\u017C pasek na linii z\u0142amania **prawymi stronami do \u015Brodka** i zszyj kr\u00F3tkie ko\u0144ce. Przytnij rogi, wywr\u00F3\u0107 pasek.\n5. Wolny brzeg podwi\u0144 na 1 cm, zakryj nim szew i przyszyj r\u0119cznie \u015Bciegiem krytym albo od prawej strony \u201Ew szew\u201D.\n6. Na wierzchnim ko\u0144cu zr\u00F3b poziom\u0105 dziurk\u0119, na zak\u0142adce przyszyj guzik.",
+      "pieces": [
+        "p5969d21",
+        "bandFuse",
+        "front",
+        "back",
+        "pocketfacing"
+      ],
+      "seams": [
+        "seam7"
+      ],
+      "poses": {
+        "p5969d21": {
+          "x": 0,
+          "y": 0,
+          "z": 4,
+          "rotX": 0,
+          "rotY": 0,
+          "rotZ": 0,
+          "flipped": false
+        }
+      },
+      "figures": [
+        {
+          "kind": "diagram",
+          "caption": "Pasek do talii \u2013 naci\u0119cia na szwach",
+          "pieces": [
+            {
+              "pieceId": "p5969d21",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "front",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "pocketfacing",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            },
+            {
+              "pieceId": "back",
+              "side": "right",
+              "edge": -1,
+              "rotation": 0,
+              "mirror": false,
+              "interfacing": false,
+              "dx": 0,
+              "dy": 0
+            }
+          ],
+          "stitches": [
+            {
+              "pieceId": "p5969d21",
+              "edge": 2,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "front",
+              "edge": 0,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "pocketfacing",
+              "edge": 1,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            },
+            {
+              "pieceId": "back",
+              "edge": 0,
+              "offset": -1,
+              "style": "seam",
+              "from": 0,
+              "to": 1
+            }
+          ],
+          "marks": [],
+          "pins": false
+        },
+        {
+          "kind": "section",
+          "caption": "Pasek z\u0142o\u017Cony zakrywa szew",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "section": "band-waist"
+        },
+        {
+          "kind": "machine",
+          "caption": "",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "machine": {
+            "stitch": "buttonhole",
+            "length": 0.4,
+            "width": 4,
+            "needle": "80/12",
+            "foot": "do dziurek",
+            "thread": "",
+            "notes": "D\u0142ugo\u015B\u0107 dziurki = \u015Brednica guzika \u002B 3 mm"
+          }
+        }
+      ]
+    },
+    {
+      "title": "D\u00F3\u0142 nogawek",
+      "body": "1. Powie\u015B spodnie na dob\u0119 za pasek. Uko\u015Bne cz\u0119\u015Bci nogawek wyd\u0142u\u017C\u0105 si\u0119 i dopiero wtedy da si\u0119 wyr\u00F3wna\u0107 d\u00F3\u0142.\n2. Za\u0142\u00F3\u017C spodnie z butami, do kt\u00F3rych b\u0119d\u0105 noszone, i zaznacz d\u0142ugo\u015B\u0107.\n3. Zaprasuj podwini\u0119cie 4 cm na lew\u0105 stron\u0119. Przyszyj r\u0119cznie **\u015Bciegiem krytym**, chwytaj\u0105c po jednej nitce wierzchu,\n   albo maszyn\u0105 ze stopk\u0105 do \u015Bciegu krytego.\n4. Zaprasuj kanty: z\u0142\u00F3\u017C nogawk\u0119 szwami do siebie i prasuj przez zaparzaczk\u0119 od do\u0142u do czubka zaszewki.",
+      "pieces": [
+        "front",
+        "back"
+      ],
+      "seams": [],
+      "poses": {},
+      "figures": [
+        {
+          "kind": "section",
+          "caption": "D\u00F3\u0142 pod\u0142o\u017Cony \u015Bciegiem krytym",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "section": "hem-single"
+        },
+        {
+          "kind": "machine",
+          "caption": "",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "machine": {
+            "stitch": "blind-hem",
+            "length": 2.5,
+            "width": 2,
+            "needle": "80/12",
+            "foot": "do \u015Bciegu krytego",
+            "thread": "",
+            "notes": "Ustaw prowadnik na zagi\u0119ciu"
+          }
+        }
+      ]
+    }
+  ],
+  "images": [],
+  "threadColor": "#7A2B3A",
+  "preview": {
+    "mannequin": "female",
+    "background": "#ECEFF3",
+    "hoodDown": false
+  }
+}

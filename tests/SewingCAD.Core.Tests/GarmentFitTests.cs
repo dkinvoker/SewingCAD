@@ -42,6 +42,8 @@ public class GarmentFitTests
     [InlineData("mens-tshirt", "band", 1.4, 0)]
     [InlineData("mens-tank-top", "binding", 1.4, 0)]
     [InlineData("mens-hoodie", null, 1.3, 0)]
+    [InlineData("kids-hoodie", null, 1.3, 0)]
+    [InlineData("womens-knit-dress", "band", 1.35, 0)]
     [InlineData("mens-polo", null, 1, 14)]
     [InlineData("mens-linen-kurta", null, 1, 22)]
     [InlineData("womens-silk-blouse", null, 1, 12)]
@@ -60,6 +62,7 @@ public class GarmentFitTests
     [InlineData("mens-shorts")]
     [InlineData("mens-joggers")]
     [InlineData("mens-pajama-pants")]
+    [InlineData("womens-wide-trousers")]
     public void TrouserLegsMeetSmoothlyAndGrade(string sample)
     {
         var hems = new List<double>();
@@ -93,6 +96,8 @@ public class GarmentFitTests
     [InlineData("womens-silk-blouse")]
     [InlineData("womens-shift-dress")]
     [InlineData("kids-rocket-tee")]
+    [InlineData("kids-hoodie")]
+    [InlineData("womens-knit-dress")]
     [InlineData("mens-shirt")]
     [InlineData("mens-flannel-overshirt")]
     public void NecklineArmholeAndHemRunOnOverTheirSeams(string sample)
@@ -124,6 +129,8 @@ public class GarmentFitTests
     [InlineData("mens-linen-kurta", "SH")]
     [InlineData("womens-silk-blouse", "SH")]
     [InlineData("kids-rocket-tee", "SH")]
+    [InlineData("kids-hoodie", "SH")]
+    [InlineData("womens-knit-dress", "SH")]
     [InlineData("wizard-robe", "SH")]
     [InlineData("mens-shirt", "YA")]
     public void FrontArmholeIsScoopedAndTheNotchesMatchTheSleeve(string sample, string backFrom)

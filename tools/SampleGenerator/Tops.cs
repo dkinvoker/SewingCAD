@@ -58,6 +58,7 @@ public static partial class Samples
         var band = Rect(p, "band", "Ściągacz dekoltu", "rib", $"{Len(("front", "CN"), ("back", "CN"))}*2*0.87", "5", "collar").Allowance("0.7")
             .Note("Złóż wzdłuż na pół (prawą stroną na zewnątrz). Wszywaj lekko naciągając.");
         band.Piece.Placement.Folded = true;
+        BandNotches(band, "A", "D", "band.B.x/4", "band.B.x/2", "band.B.x*0.75");
 
         var s1 = Sew(p, front, "NS", back, "NS", "Ramiona");
         var s2 = SewMany(p, "Ściągacz do dekoltu", [(band, "A")], [(front, "CN"), (back, "CN")], "-13%");
@@ -102,7 +103,7 @@ public static partial class Samples
         Step(p, "Wszyj ściągacz w dekolt", """
             1. Zszyj krótkie boki ściągacza w obwód (szew 0,7 cm), rozprasuj naddatki.
             2. Złóż ściągacz wzdłuż na pół, **prawą stroną na zewnątrz**, i zaprasuj na parze bez naciągania.
-            3. Podziel na ćwiartki ściągacz i dekolt, zaznacz szpilkami. Szew ściągacza ustaw na lewym ramieniu.
+            3. Ściągacz ma nacięcia co ćwierć obwodu. Podziel tak samo dekolt i zaznacz szpilkami. Szew ściągacza ustaw na lewym ramieniu.
             4. Przypnij ściągacz do **prawej strony** dekoltu, surowe brzegi razem, dopasowując ćwiartki.
             5. Szyj na 0,7 cm od strony ściągacza, **naciągając tylko ściągacz** – dekolt leży swobodnie.
             6. Naddatki zaprasuj w stronę koszulki i przestebnuj **podwójną igłą** 6 mm od szwu.
@@ -250,20 +251,45 @@ public static partial class Samples
             .Note("Złożony na pół, flizelina na połowę wierzchnią.");
         cuff.Piece.Placement.Folded = true;
         cuff.Pt("M1", "0", "cuffH").Pt("M2", "B.x", "cuffH").Line("M1", "M2", "linia złamania");
-        var collar = Rect(p, "collar", "Kołnierz", "oxford", $"{Len(("front", "CN"), ("yoke", "CN"))}*2", "7", "collar").Cut(2).Allowance("1");
-        var stand = Rect(p, "stand", "Stójka", "oxford", $"({Len(("front", "CN"), ("yoke", "CN"))} + placket)*2", "3.5", "collar").Cut(2).Allowance("1");
+        // the ends of the stand rise and the ends of the collar drop, so that the collar lies over the stand and the shoulders;
+        // the straight distances are shortened by what the curves add to the length
+        PieceBuilder Stand(string id, string name, string material) =>
+            Piece(p, id, name, material)
+                .Pt("S", $"{Len(("front", "CN"), ("yoke", "CN"))} + placket", "1.2", true).Pt("BM", "S.x - 2*S.y^2/(3*S.x)", "4.7").Pt("BL", "0", "BM.y - S.y").Pt("BR", "BM.x*2", "BL.y")
+                .Pt("TM", "BM.x", "BM.y - 3.5").Pt("T1", "placket + 0.3", "BL.y - 2.9").Pt("T2", "BR.x - T1.x", "T1.y")
+                .Pt("t1", "(T1.x + TM.x)/2", "TM.y", true).Pt("t2", "BR.x - t1.x", "TM.y", true)
+                .Pt("b1", "BM.x/2", "BM.y", true).Pt("b2", "BR.x - b1.x", "BM.y", true).Pt("e1", "0.3", "T1.y", true).Pt("e2", "BR.x - e1.x", "T1.y", true)
+                .Outline("T1", "TM", "T2", "BR", "BM", "BL").Q("T1", "t1").Q("TM", "t2").Q("T2", "e2").Q("BR", "b2").Q("BM", "b1").Q("BL", "e1")
+                .Label("T1", "kołnierz").Label("TM", "kołnierz").Label("BR", "dekolt").Label("BM", "dekolt").Label("T2", "koniec stójki").Label("BL", "koniec stójki")
+                .Grain("BM.x", "TM.y + 0.5", "BM.y - 0.5");
+        PieceBuilder Collar(string id, string name, string material) =>
+            Piece(p, id, name, material)
+                .Pt("S", "stand.T1.len", "1.2", true).Pt("K1", "1.8", "7").Pt("KM", "K1.x + S.x - 2*S.y^2/(3*S.x)", "K1.y - S.y").Pt("K2", "KM.x*2 - K1.x", "K1.y")
+                .Pt("P1", "0", "0").Pt("P2", "KM.x*2", "0").Pt("PM", "KM.x", "KM.y - 5")
+                .Pt("p1", "KM.x*0.6", "PM.y", true).Pt("p2", "P2.x - p1.x", "PM.y", true)
+                .Pt("k1", "(K1.x + KM.x)/2", "KM.y", true).Pt("k2", "P2.x - k1.x", "KM.y", true)
+                .Outline("P1", "PM", "P2", "K2", "KM", "K1").Q("P1", "p1").Q("PM", "p2").Q("K2", "k2").Q("KM", "k1")
+                .Label("P1", "brzeg zewnętrzny").Label("PM", "brzeg zewnętrzny").Label("P2", "szpic").Label("K1", "szpic").Label("K2", "stójka").Label("KM", "stójka")
+                .Grain("KM.x", "PM.y + 0.5", "KM.y - 0.5");
+        var stand = Stand("stand", "Stójka", "oxford").Cut(2).Allowance("1").Place("collar")
+            .Pt("F1", "placket", "BL.y + (BM.y - BL.y)*2*placket/BM.x").Pt("F2", "BR.x - F1.x", "F1.y")
+            .Pt("R1", "BM.x - yoke.CN.len", "BM.y - S.y*(yoke.CN.len/BM.x)^2", true).Pt("R2", "BR.x - R1.x", "R1.y", true).Notch("BM", "TM", "F1", "F2", "R1", "R2")
+            .Note("Nacięcia na dole: środek przodu, ramię, środek tyłu, ramię, środek przodu.");
+        var collar = Collar("collar", "Kołnierz", "oxford").Cut(2).Allowance("1").Place("collar").Notch("KM")
+            .Note("Spodni kołnierz przytnij po trzech bokach o 2 mm. Szew schowa się wtedy pod spód.");
+        cuff.Notch("M1", "M2");
         var pocket = Rect(p, "pocket", "Kieszeń", "oxford", "12", "13.5", "pocket").Allowance("1").Sa("A", "3.5", "obłożenie");
         pocket.Place("pocket", top: 21, offset: 5);
 
         var slit = SleevePlacket(p, sleeve, "oxford");
-        var collarFuse = Rect(p, "collarFuse", "Flizelina kołnierza", "fuse", "collar.B.x", "collar.C.y").Allowance("0");
-        var standFuse = Rect(p, "standFuse", "Flizelina stójki", "fuse", "stand.B.x", "stand.C.y").Allowance("0");
+        var collarFuse = Collar("collarFuse", "Flizelina kołnierza", "fuse").Place("flat").Allowance("0");
+        var standFuse = Stand("standFuse", "Flizelina stójki", "fuse").Place("flat").Allowance("0");
         var cuffFuse = Rect(p, "cuffFuse", "Flizelina mankietu", "fuse", "cuff.B.x", "cuffH").Cut(2).Allowance("0");
 
         var cs = ProjectEditor.AddAccessory(p, AccessoryTypes.Button, front.Id, "0", "CN.y + 6", "0", "length - 6", count: 7, size: 1.1,
             color: "#F4F4F0", finish: "pearl", name: "Guziki listwy");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Button, cuff.Id, "2", "cuffH/2", size: 1.1, color: "#F4F4F0", finish: "pearl", name: "Guzik mankietu").Sets = 2;
-        ProjectEditor.AddAccessory(p, AccessoryTypes.Button, stand.Id, "1.2", "1.75", size: 1.1, color: "#F4F4F0", finish: "pearl", name: "Guzik stójki");
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Button, stand.Id, "placket", "BL.y - 1.3", size: 1.1, color: "#F4F4F0", finish: "pearl", name: "Guzik stójki");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Label, yoke.Id, "0.5", "3.5", size: 3, color: "#1E3A5F", finish: "fabric", name: "Metka", text: "SC");
 
         var w = "#A9C3E0";
@@ -273,8 +299,8 @@ public static partial class Samples
         var sCap2 = SewMany(p, "Główka – tył", [(sleeve, "L")], [(back, "YA"), (yoke, "SH")], null, 1, w);
         var sSide = Sew(p, front, "AP", back, "AP", "Boki (szew francuski)", 0, w);
         var sCuff = SewMany(p, "Mankiet", [(cuff, "C")], [(sleeve, "WR")], "cuffW + 3 - hemW", 1, w);
-        var sCollar = SewMany(p, "Kołnierz do stójki", [(stand, "A")], [(collar, "C")], "placket*2", 1, w);
-        var sNeck = SewMany(p, "Stójka do dekoltu", [(stand, "C")], [(front, "EN"), (front, "CN"), (yoke, "CN")], null, 1, w);
+        var sCollar = SewMany(p, "Kołnierz do stójki", [(stand, "T1"), (stand, "TM")], [(collar, "K2"), (collar, "KM")], null, 1, w);
+        var sNeck = SewMany(p, "Stójka do dekoltu", [(stand, "BR"), (stand, "BM")], [(front, "EN"), (front, "CN"), (yoke, "CN")], null, 1, w);
         _ = cs;
 
         Step(p, "Przygotowanie i krojenie", """
@@ -330,16 +356,19 @@ public static partial class Samples
             .Pose(yoke, rotX: -10, lift: 4);
         Step(p, "Kołnierz", """
             1. Złóż dwie części kołnierza prawymi stronami do siebie (wierzchnia z flizeliną na górze).
-            2. Zszyj trzy boki – zostaw otwartą dolną krawędź. Na rogach zrób **jeden ukośny ścieg**, róg będzie ostrzejszy.
+            2. Zszyj brzeg zewnętrzny i oba szpice, dolną krawędź (wklęsłą, z nacięciem na środku) zostaw otwartą. Na czubku szpica zrób
+               **jeden ukośny ścieg**, będzie ostrzejszy.
             3. Przytnij naddatki do 3 mm, rogi ukośnie. Wywróć, wypchnij rogi tępym szpikulcem.
             4. Zaprasuj tak, żeby szew był lekko schowany pod spód. Przestebnuj 6 mm od brzegu.
             """, [collar])
-            .Stitched("Kołnierz – stebnowanie 6 mm od brzegu", collar, "right", StitchStyles.Topstitch, "D", "A", "B")
+            .Stitched("Kołnierz – stebnowanie 6 mm od brzegu", collar, "right", StitchStyles.Topstitch, "K1", "P1", "PM", "P2")
             .Section(SectionTypes.EnclosedInterfaced, "Kołnierz wywrócony i przestebnowany");
         Step(p, "Stójka i wszycie w dekolt", """
-            1. Włóż kołnierz między dwie części stójki (prawe strony stójki do kołnierza) i zszyj górny brzeg stójki.
+            1. Włóż kołnierz między dwie części stójki (prawe strony stójki do kołnierza). Nacięcia środka tyłu trafiają na siebie, a szpice
+               kończą się 2 cm przed końcami stójki, na linii środka przodu. Zszyj górny brzeg i zaokrąglone końce. Łuki natnij co 1 cm.
             2. Wywróć stójkę, zaprasuj.
-            3. Przyszyj **spodnią** stójkę do dekoltu: prawa strona stójki do lewej strony koszuli, środki dopasowane.
+            3. Przyszyj **spodnią** stójkę do dekoltu: prawa strona stójki do lewej strony koszuli. Dopasuj nacięcia: środek tyłu,
+               ramiona i środek przodu.
             4. Wierzchnią stójkę podwiń na 1 cm, przypnij tak, żeby zakryła szew, i przestebnuj 2 mm od brzegu
                dookoła całej stójki.
             """, [collar, stand, front, yoke], [sCollar, sNeck])
@@ -377,7 +406,7 @@ public static partial class Samples
             1. Podłóż dół koszuli wąskim podwinięciem **2 × 6 mm**; na zaokrągleniach zaprasuj ostrożnie parą.
             2. Na lewej listwie zaznacz 7 pionowych dziurek co 9–10 cm. Wykonaj je programem maszyny
                i rozetnij przecinakiem od końców do środka.
-            3. W stójce (lewa strona przodu) zrób jedną **poziomą** dziurkę, 1,2 cm od końca.
+            3. W stójce (lewa strona przodu) zrób jedną **poziomą** dziurkę na linii środka przodu, 1,75 cm od końca.
             4. W każdym mankiecie zrób po jednej poziomej dziurce 1,5 cm od końca, po stronie bliżej rozporka od strony przodu.
             5. Przyszyj guziki: 7 na prawej listwie, 1 na prawym końcu stójki i po 1 na drugim końcu każdego mankietu.
                Miejsce zaznacz przez gotową dziurkę.
@@ -426,6 +455,7 @@ public static partial class Samples
         var sleeve = Sleeve(p, "sleeve", "Rękaw", "pique").Allowance("1").Sa("WR", "2");
         ArmholeNotches(p, front, back, sleeve);
         var collar = Rect(p, "collar", "Kołnierz dziany", "rib", $"{Len(("front", "CN"), ("back", "CN"))}*2*0.96", "8", "collar").Allowance("1");
+        BandNotches(collar, "C", null, "front.CN.len*0.96", "collar.B.x/2", "collar.B.x - front.CN.len*0.96");
         var placket = Rect(p, "placket", "Listwa", "pique", "6", "15").Cut(2).Allowance("1").Note("Złożona wzdłuż ma 3 cm szerokości, tyle co okienko w przodzie.");
 
         ProjectEditor.AddAccessory(p, AccessoryTypes.Button, front.Id, "0", "CN.y + 2", "0", "CN.y + 12", count: 3, size: 1.1, color: "#F2F2EE", finish: "pearl", name: "Guziki listwy");
@@ -549,6 +579,8 @@ public static partial class Samples
         cuff.Piece.Placement.Folded = true;
         var band = Rect(p, "band", "Ściągacz dołu", "rib", $"{Len(("front", "HS"), ("back", "HS"))}*2*0.88", "16", "waistband").Allowance("1");
         band.Piece.Placement.Folded = true;
+        BandNotches(band, "A", "D", "band.B.x/4", "band.B.x/2", "band.B.x*0.75");
+        BandNotches(cuff, "A", "D", "cuff.B.x/2");
         band.Place("waistband", top: 0);
         ProjectEditor.AddAccessory(p, AccessoryTypes.Drawstring, hood.Id, "1.5", "hoodH - 2", "1.5", "hoodH + 18", size: 0.8, color: "#F2F2F2", finish: "fabric", name: "Sznurek");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Rivet, hood.Id, "1.5", "hoodH - 4", size: 0.9, color: "#C8C8C8", finish: "metal", name: "Przelotki").Sets = 2;
@@ -623,7 +655,7 @@ public static partial class Samples
         Step(p, "Ściągacze – mankiety i pas", """
             1. Zszyj mankiety i ściągacz dołu w obwód (krótkie boki prawymi stronami), rozprasuj naddatki.
             2. Złóż wzdłuż na pół lewymi stronami do siebie – surowe brzegi razem.
-            3. Podziel ściągacz i otwór (rękaw, dół bluzy) na ćwiartki, zaznacz szpilkami.
+            3. Nacięcia dzielą ściągacz dołu na ćwiartki, a mankiet na połowy. Podziel tak samo dół bluzy i rękaw, zaznacz szpilkami.
             4. Przypnij ściągacz do **prawej strony** bluzy, szew ściągacza przy szwie bocznym.
             5. Szyj owerlokiem od strony ściągacza, **naciągając go** do długości otworu.
                Pamiętaj, żeby złapać dół kieszeni kangurka.
@@ -673,9 +705,13 @@ public static partial class Samples
         cuff.Piece.Placement.Folded = true;
         var band = Rect(p, "band", "Ściągacz dołu", "rib", $"{Len(("front", "HS"), ("back", "HS"))}*2*0.85", "14", "waistband").Allowance("0.8");
         band.Piece.Placement.Folded = true;
+        // the band and the collar open at the front: notches at the side seams, the shoulders and the centre back
+        BandNotches(band, "A", "D", "front.HS.len*0.85", "band.B.x/2", "band.B.x - front.HS.len*0.85");
+        BandNotches(cuff, "A", "D", "cuff.B.x/2");
         band.Place("waistband", top: 60);
         var collar = Rect(p, "collar", "Kołnierz", "rib", $"{Len(("front", "CN"), ("back", "CN"))}*2*0.92", "12").Allowance("0.8").Place("collar");
         collar.Piece.Placement.Folded = true;
+        BandNotches(collar, "A", "D", "front.CN.len*0.92", "collar.B.x/2", "collar.B.x - front.CN.len*0.92");
         var lining = Bodice(p, "liningFront", "Podszewka przodu", "lining", new BodiceOptions { NeckDepth = "neckW + 2", HemFlare = "-1.5", OpenCentre = true, ShoulderLen = "shoulder + 1.5" });
         lining.Allowance("1").Sa("CN", "0.8").Sa("HS", "0.8").Place("flat");
         var liningBack = Bodice(p, "liningBack", "Podszewka tyłu", "lining", new BodiceOptions { NeckDepth = "2", HemFlare = "-1.5", ShoulderLen = "shoulder + 1.5", Back = true })
@@ -788,6 +824,7 @@ public static partial class Samples
         var cuff = Rect(p, "cuff", "Mankiet", "flannel", "cuffW + 3", "cuffH*2", "cuff-right").Cut(2, pair: true).Allowance("1");
         cuff.Piece.Placement.Folded = true;
         var collar = Rect(p, "collar", "Kołnierz", "flannel", $"{Len(("front", "CN"), ("yoke", "CN"))}*2", "8", "collar").Cut(2).Allowance("1");
+        BandNotches(collar, "C", null, "front.CN.len", "collar.B.x/2", "collar.B.x - front.CN.len");
         var pocket = Piece(p, "pocket", "Kieszeń", "flannel")
             .Pt("A", "0", "0").Pt("B", "14", "0").Pt("C", "14", "14").Pt("M", "7", "16").Pt("D", "0", "14")
             .Outline("A", "B", "C", "M", "D").Sa("A", "3.5").Grain("7", "2", "13").Cut(2, pair: true).Place("pocket", top: 19, offset: 4).Allowance("1");
