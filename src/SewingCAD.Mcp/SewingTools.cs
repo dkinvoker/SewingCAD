@@ -182,6 +182,7 @@ public sealed partial class SewingTools(McpSession session)
             accessories = p.Accessories.Select(a => new { a.Id, a.Type, a.Name, piece = a.PieceId, a.X, a.Y, a.X2, a.Y2, a.Count, a.Size, a.Color, a.Finish }),
             embroideries = p.Embroideries.Select(e => new { e.Id, e.Name, piece = e.PieceId, strokes = e.Strokes.Count }),
             instructions = p.Instructions.Select((s, i) => $"{i}: {s.Title}"),
+            underlay = UnderlayInfo(p),
             problems = Problems(ev),
         });
     }

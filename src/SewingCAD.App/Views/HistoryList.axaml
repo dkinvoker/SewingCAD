@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SewingCAD.App.ViewModels"
+             xmlns:c="using:SewingCAD.App.Controls"
+             xmlns:l="using:SewingCAD.App.Localization"
+             x:Class="SewingCAD.App.Views.HistoryList"
+             x:DataType="vm:EditorViewModel">
+  <DockPanel Width="380" MaxHeight="560">
+    <TextBlock DockPanel.Dock="Top" Classes="h3" Margin="0" Text="{l:T History}" />
+    <TextBlock DockPanel.Dock="Top" Classes="muted" TextWrapping="Wrap" Margin="0,2,0,8" Text="{l:T HistoryHelp}" />
+    <TextBlock DockPanel.Dock="Top" Name="HistoryEmptyText" TextWrapping="Wrap" Text="{l:T HistoryEmpty}" IsVisible="{Binding HasNoVersions}" />
+    <ScrollViewer>
+      <ItemsControl Name="VersionList" ItemsSource="{Binding Versions}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:VersionRow">
+            <Grid ColumnDefinitions="120,*,Auto" ColumnSpacing="12" Margin="0,0,14,8">
+              <Border Height="80" Padding="4" CornerRadius="6" Background="{DynamicResource PageBackdropBrush}">
+                <c:OutlineView Outlines="{Binding Outlines}" Stroke="{DynamicResource AccentTextBrush}" />
+              </Border>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock FontWeight="SemiBold" TextWrapping="Wrap" Text="{Binding Time}" />
+                <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding Details}" />
+              </StackPanel>
+              <Button Grid.Column="2" Classes="small" VerticalAlignment="Center" Content="{l:T VersionRestore}" Command="{Binding RestoreCommand}" Click="OnRestore" IsVisible="{Binding !IsCurrent}" />
+              <TextBlock Grid.Column="2" Classes="muted" VerticalAlignment="Center" Text="{l:T VersionCurrent}" IsVisible="{Binding IsCurrent}" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

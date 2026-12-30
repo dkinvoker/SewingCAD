@@ -204,6 +204,9 @@ public sealed partial class PatternCanvas
                 else ed.SlashClick(spot);
                 break;
             }
+            case EditorTool.Underlay:
+                PressPhoto(ed, pos);
+                break;
             case EditorTool.Shape:
                 _shapeStart = new Snapper([], 0, GridStep).Snap(ToWorld(pos), free: _ctrlDown).At;
                 _drag = DragMode.Shape;
@@ -271,7 +274,7 @@ public sealed partial class PatternCanvas
         }
         _lastPointer = pos;
         UpdateDrag();
-        if (_drag != DragMode.None || _lineStart != null || Editor?.Tool is EditorTool.Pen or EditorTool.Measure or EditorTool.Dart or EditorTool.Slash) InvalidateVisual();
+        if (_drag != DragMode.None || _lineStart != null || Editor?.Tool is EditorTool.Pen or EditorTool.Measure or EditorTool.Dart or EditorTool.Slash or EditorTool.Underlay) InvalidateVisual();
     }
 
     private void TakeModifiers(KeyModifiers keys) =>
@@ -280,6 +283,7 @@ public sealed partial class PatternCanvas
     /// <summary>Works out where the things being dragged are now; also called when Shift or Ctrl goes down or up meanwhile.</summary>
     private void UpdateDrag()
     {
+        if (_drag == DragMode.Underlay && Editor != null) DragPhoto(Editor);
         if (Editor is not { } ed || _drag is not (DragMode.Point or DragMode.Edge or DragMode.Piece or DragMode.Shape or DragMode.Notion or DragMode.PenHandle)) return;
         if (_drag == DragMode.PenHandle)
         {
@@ -336,6 +340,7 @@ public sealed partial class PatternCanvas
         _dragPoints = [];
         _pointDrag = null;
         _notionDrag = null;
+        _photoMoved = null;
         _shiftEdge = -1;
         _penIn = _penOut = null;
         _stroke.Clear();
@@ -364,6 +369,7 @@ public sealed partial class PatternCanvas
         _rightDown = false;
         var (mode, started, pointDrag, dragPiece, dragPoints, delta) = (_drag, _dragStarted, _pointDrag, _dragPiece, _dragPoints, _dragDelta);
         var stroke = _stroke.ToList();
+        var photo = _photoMoved;
         EndDrag();
         e.Pointer.Capture(null);
         if (ed == null) return;
@@ -374,6 +380,9 @@ public sealed partial class PatternCanvas
                 break;
             case DragMode.Pan when menu && ed.Tool == EditorTool.Select && Vector.Distance(e.GetPosition(this), _dragStart) <= DragThreshold:
                 ShowMenu(ed, _dragStart);
+                break;
+            case DragMode.Underlay:
+                ReleasePhoto(ed, photo);
                 break;
             case DragMode.Notion when notionDrag != null:
                 if (started && notionDrag.Delta != default) ed.MoveNotion(notionDrag.Notion, notionDrag.Delta.X, notionDrag.Delta.Y, notionDrag.Part);
@@ -589,6 +598,8 @@ public sealed partial class PatternCanvas
             case Key.Escape when ed.Tool is EditorTool.Dart or EditorTool.Slash && ed.ClearConstruction():
                 return true;
             case Key.Escape when ed.Tool == EditorTool.Seam && ed.ClearSeamDraft():
+                return true;
+            case Key.Escape when ed.Tool == EditorTool.Underlay && ed.ClearUnderlayMarks():
                 return true;
             case Key.Escape when ed.Tool == EditorTool.Measure && _measureStart != null:
                 _measureStart = _measureEnd = null;

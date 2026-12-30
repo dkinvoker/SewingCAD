@@ -34,6 +34,8 @@ public static class Guide
   with non-standard names that kept the project's values: tell the user.
 - The user may edit the same file in the app: a note on a tool result says when it was reloaded.
 - `undo` takes back edits; `batch` runs many edits in one call, all or nothing. A failed call changes nothing.
+- `list_versions` and `restore_version` bring back an earlier saved state of the file, also from before this session.
+- `set_underlay` puts a photo or scan of an existing pattern under the drawing for the user to trace (never printed).
 - `notSaved` in an answer says why the file does not hold your changes; `warnings` list formulas that may have been misread.
 
 ## Fast start

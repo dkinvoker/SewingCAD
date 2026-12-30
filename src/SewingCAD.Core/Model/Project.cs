@@ -47,11 +47,21 @@ public sealed class Project
     public List<InstructionStep> Instructions { get; set; } = [];
     /// <summary>Pictures used by instruction figures.</summary>
     public List<ProjectImage> Images { get; set; } = [];
+    /// <summary>A photo or scan under the drawing, to be traced; null when there is none.</summary>
+    public Underlay? Underlay { get; set; }
 
     /// <summary>Default thread colour (hex #RRGGBB) for seams that do not define their own.</summary>
     public string ThreadColor { get; set; } = "#2B2B2B";
     /// <summary>Mannequin / garment fit settings used by the 3D preview.</summary>
     public PreviewSettings Preview { get; set; } = new();
+
+    /// <summary>A shallow copy whose pictures have no data.</summary>
+    internal Project WithoutPictures()
+    {
+        var copy = (Project)MemberwiseClone();
+        copy.Images = [.. Images.Select(i => new ProjectImage { Id = i.Id, Name = i.Name, MimeType = i.MimeType, Width = i.Width, Height = i.Height })];
+        return copy;
+    }
 
     public Piece? FindPiece(string id) => Pieces.FirstOrDefault(p => p.Id == id);
     public Material? FindMaterial(string id) => Materials.FirstOrDefault(m => m.Id == id);

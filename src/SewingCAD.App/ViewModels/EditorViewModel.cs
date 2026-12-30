@@ -12,15 +12,17 @@ using SewingCAD.Core.Model;
 
 namespace SewingCAD.App.ViewModels;
 
-public enum EditorTool { Select, Pen, Point, Line, Curve, Embroidery, Seam, Measure, Dart, Slash, Shape, Walk }
+public enum EditorTool { Select, Pen, Point, Line, Curve, Embroidery, Seam, Measure, Dart, Slash, Shape, Walk, Underlay }
 
 public enum EditorTab { Pattern, Preview3D, Instructions, Description }
 
 /// <summary>State and commands of an open project.</summary>
 public sealed partial class EditorViewModel : ViewModelBase
 {
-    private readonly Stack<string> _undo = new();
-    private readonly Stack<string> _redo = new();
+    private readonly SnapshotStack _undo = new();
+    private readonly SnapshotStack _redo = new();
+    /// <summary>What the file (or the sample, or the new project) holds; null when that is not known.</summary>
+    private ProjectSnapshot? _saved;
     private bool _isRebuilding;
 
     public EditorViewModel(MainViewModel main, Project project, string? filePath)
@@ -29,6 +31,7 @@ public sealed partial class EditorViewModel : ViewModelBase
         Project = project;
         FilePath = filePath;
         _evaluated = ProjectEvaluator.Evaluate(project);
+        _saved = ProjectSnapshot.Take(project);
         RebuildAll();
         SelectedPiece = Pieces.FirstOrDefault();
         SelectedStep = Steps.FirstOrDefault();
@@ -207,6 +210,9 @@ public sealed partial class EditorViewModel : ViewModelBase
             _lastDiskText = File.ReadAllText(FilePath);
             HasDiskConflict = false;
             Status = "";
+            // the file holds the other version, whatever is undone here
+            _saved = null;
+            IsDirty = true;
         }
         catch (IOException ex)
         {
@@ -471,7 +477,7 @@ public sealed partial class EditorViewModel : ViewModelBase
     public bool Apply(Action<Project> edit, string? changedProperty = null, bool coalesce = false)
     {
         if (_isRebuilding) return false;
-        var snapshot = ProjectSerializer.Serialize(Project);
+        var snapshot = ProjectSnapshot.Take(Project);
         var ticks = Ticks();
         try
         {
@@ -479,11 +485,11 @@ public sealed partial class EditorViewModel : ViewModelBase
         }
         catch (Exception ex) when (ex is EditException or ExpressionException or ArgumentException or ArithmeticException or InvalidOperationException)
         {
-            if (ProjectSerializer.Serialize(Project) != snapshot)
+            if (!ProjectSnapshot.Take(Project).Equals(snapshot))
             {
                 // restore the model (the edit was partially applied) and keep the selection
                 var (piece, point, edge, step) = (CurrentPiece?.Id, SelectedPointName, SelectedEdgeIndex, SelectedStepModelIndex);
-                Project = ProjectSerializer.Deserialize(snapshot);
+                Project = snapshot.Restore();
                 RefreshAfterEdit();
                 if (Pieces.FirstOrDefault(p => p.Model.Id == piece) is { } row) SelectedPiece = row;
                 OnPropertyChanged(nameof(SelectedPiece));
@@ -495,32 +501,23 @@ public sealed partial class EditorViewModel : ViewModelBase
             return false;
         }
 
-        if (ProjectSerializer.Serialize(Project) == snapshot)
+        var now = ProjectSnapshot.Take(Project);
+        if (now.Equals(snapshot))
         {
             // no-op (e.g. a binding echoing the current value): keep undo/redo history intact
             return true;
         }
 
         if (!(coalesce && _lastCoalesceKey == changedProperty))
-        {
             _undo.Push(snapshot);
-            if (_undo.Count > 200) TrimUndo();
-        }
         _lastCoalesceKey = coalesce ? changedProperty : null;
         _redo.Clear();
-        IsDirty = true;
+        IsDirty = !now.Equals(_saved);
         Status = "";
         if (changedProperty != null) OnPropertyChanged(changedProperty);
         CarryTicks(ticks);
         RefreshAfterEdit();
         return true;
-    }
-
-    private void TrimUndo()
-    {
-        var items = _undo.Take(150).Reverse().ToList();
-        _undo.Clear();
-        foreach (var i in items) _undo.Push(i);
     }
 
     public bool CanUndo => _undo.Count > 0;
@@ -536,11 +533,7 @@ public sealed partial class EditorViewModel : ViewModelBase
         if (PrintPage != null) return;
         if (CancelDrag?.Invoke() == true) return;
         if (_undo.Count == 0) return;
-        _redo.Push(ProjectSerializer.Serialize(Project));
-        SwapProject(ProjectSerializer.Deserialize(_undo.Pop()));
-        _lastCoalesceKey = null;
-        IsDirty = true;
-        RefreshAll();
+        Step(_undo, _redo);
     }
 
     [RelayCommand]
@@ -550,22 +543,31 @@ public sealed partial class EditorViewModel : ViewModelBase
         if (PrintPage != null) return;
         if (CancelDrag?.Invoke() == true) return;
         if (_redo.Count == 0) return;
-        _undo.Push(ProjectSerializer.Serialize(Project));
-        SwapProject(ProjectSerializer.Deserialize(_redo.Pop()));
+        Step(_redo, _undo);
+    }
+
+    private void Step(SnapshotStack from, SnapshotStack to)
+    {
+        to.Push(ProjectSnapshot.Take(Project));
+        var state = from.Pop();
+        SwapProject(state.Restore());
         _lastCoalesceKey = null;
-        IsDirty = true;
+        IsDirty = !state.Equals(_saved);
         RefreshAll();
     }
 
     /// <summary>Replaces the whole project (used by MCP live sync and reload).</summary>
     public void ReplaceProject(Project project, bool markDirty)
     {
-        _undo.Push(ProjectSerializer.Serialize(Project));
+        _undo.Push(ProjectSnapshot.Take(Project));
+        ProjectSnapshot.SharePictures(Project, project);
         // what was undone belongs to the replaced project; the next edit starts its own undo step
         _redo.Clear();
         _lastCoalesceKey = null;
         SwapProject(project);
-        IsDirty = markDirty;
+        var now = ProjectSnapshot.Take(Project);
+        if (!markDirty) _saved = now;
+        IsDirty = !now.Equals(_saved);
         RefreshAll();
     }
 
@@ -786,10 +788,13 @@ public sealed partial class EditorViewModel : ViewModelBase
                 ShowError(L["NotSavedConflict"]);
                 return false;
             }
+            KeepReplacedVersion(path);
             ProjectSerializer.Save(Project, path);
+            Main.History.Add(path, Project);
             HasDiskConflict = false;
-            _lastDiskText = File.ReadAllText(path);
+            _lastDiskText = _lastKeptText = File.ReadAllText(path);
             FilePath = path;
+            _saved = ProjectSnapshot.Take(Project);
             IsDirty = false;
             Main.Settings.AddRecent(path, Project.Name);
             Main.SaveSettings();

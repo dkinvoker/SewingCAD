@@ -187,6 +187,12 @@
           <Button Classes="toolbar icon" Command="{Binding Main.OpenProjectCommand}" ToolTip.Tip="{l:T Open}" AutomationProperties.Name="{l:T Open}"><c:Icon Data="{StaticResource IconOpen}" /></Button>
           <Button Classes="toolbar icon" Name="SaveButton" Command="{Binding SaveCommand}" ToolTip.Tip="{l:T Save}" AutomationProperties.Name="{l:T Save}"><c:Icon Data="{StaticResource IconSave}" /></Button>
           <Button Classes="toolbar icon" Command="{Binding SaveAsCommand}" ToolTip.Tip="{l:T SaveAs}" AutomationProperties.Name="{l:T SaveAs}"><c:Icon Data="{StaticResource IconSaveAs}" /></Button>
+          <Button Classes="toolbar icon" Name="HistoryButton" Command="{Binding LoadVersionsCommand}" ToolTip.Tip="{l:T HistoryTip}" AutomationProperties.Name="{l:T History}">
+            <c:Icon Data="{StaticResource IconHistory}" />
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedLeft"><v:HistoryList Restored="OnVersionRestored" /></Flyout>
+            </Button.Flyout>
+          </Button>
           <Separator Width="1" Height="22" Background="{DynamicResource BorderBrushSoft}" Margin="4,0" />
           <Button Classes="toolbar icon" Name="UndoButton" Command="{Binding UndoCommand}" IsEnabled="{Binding CanUndo}" ToolTip.Tip="{l:T Undo}" AutomationProperties.Name="{l:T Undo}"><c:Icon Data="{StaticResource IconUndo}" /></Button>
           <Button Classes="toolbar icon" Name="RedoButton" Command="{Binding RedoCommand}" IsEnabled="{Binding CanRedo}" ToolTip.Tip="{l:T Redo}" AutomationProperties.Name="{l:T Redo}"><c:Icon Data="{StaticResource IconRedo}" /></Button>
@@ -648,6 +654,9 @@
                         <CheckBox Content="{l:T ShowAllowance}" IsChecked="{Binding ShowSeamAllowance}" />
                         <CheckBox Content="{l:T ShowConstruction}" IsChecked="{Binding ShowConstruction}" />
                         <CheckBox Content="{l:T ShowNotions}" IsChecked="{Binding ShowAccessories}" />
+                        <CheckBox Name="AllSizesCheck" Content="{l:T ShowAllSizes}" IsChecked="{Binding ShowAllSizes}" IsEnabled="{Binding CanNestSizes}" ToolTip.Tip="{l:T ShowAllSizesTip}" ToolTip.ShowOnDisabled="True" />
+                        <CheckBox Name="UnderlayCheck" Content="{l:T ShowUnderlay}" IsChecked="{Binding ShowUnderlay}" IsVisible="{Binding HasUnderlay}" />
+                        <Button Classes="link" Name="UnderlayButton" Content="{l:T UnderlayAdjust}" ToolTip.Tip="{l:T UnderlayTip}" Command="{Binding AdjustUnderlayCommand}" Click="OnAdjustUnderlay" />
                       </StackPanel>
                     </Flyout>
                   </Button.Flyout>
@@ -740,6 +749,7 @@
                   <CheckBox Content="{l:T SlashParallel}" IsChecked="{Binding SlashParallel}" ToolTip.Tip="{l:T SlashParallelTip}" Margin="4,0" />
                 </WrapPanel>
                 </StackPanel>
+                <v:UnderlayTools Name="PhotoTools" IsVisible="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Underlay, Mode=OneWay}" />
                 <StackPanel IsVisible="{Binding HasPointGroup}" Name="PointGroupTools">
                   <WrapPanel ItemSpacing="4" LineSpacing="4">
                   <TextBlock Classes="muted" VerticalAlignment="Center" Text="{Binding PointGroupText}" />
@@ -788,6 +798,7 @@
                         </Button.Flyout>
                       </Button>
                       <Button Content="{l:T DrawNewPiece}" Command="{Binding DrawNewPieceCommand}" />
+                      <Button Name="TracePhotoButton" Content="{l:T UnderlayAdjust}" ToolTip.Tip="{l:T UnderlayTip}" Command="{Binding AdjustUnderlayCommand}" />
                     </WrapPanel>
                   </StackPanel>
                 </Border>

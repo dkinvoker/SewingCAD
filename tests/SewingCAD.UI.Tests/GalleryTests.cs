@@ -159,7 +159,8 @@ public class GalleryTests
         Assert.Equal("Mine", ProjectSerializer.Load(path).Name);
 
         editor.ProjectName = "Mine again";
-        editor.Undo();
+        editor.ProjectName = "Mine once more";
+        editor.Undo(); // still an unsaved change
         Assert.True(editor.CanRedo);
         ChangeOutside("Theirs again");
         editor.ReloadFromDisk();
@@ -170,7 +171,7 @@ public class GalleryTests
         Assert.False(editor.HasDiskConflict);
         Assert.False(editor.CanRedo);
         editor.Undo();
-        Assert.Equal("Mine", editor.Project.Name);
+        Assert.Equal("Mine again", editor.Project.Name);
         editor.IsDirty = false;
         window.Close();
         File.Delete(path);

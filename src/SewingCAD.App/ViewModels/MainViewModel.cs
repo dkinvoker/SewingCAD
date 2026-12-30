@@ -21,6 +21,7 @@ public sealed partial class MainViewModel : ViewModelBase
         Settings = AppSettings.Load(settingsPath);
         People = PeopleLibrary.Load(PeopleLibrary.PathFor(settingsPath));
         Recovery = new Recovery(Path.Combine(Path.GetDirectoryName(settingsPath ?? AppSettings.DefaultPath)!, "recovery"));
+        History = new VersionHistory(VersionHistory.FolderFor(settingsPath));
         Loc.Instance.Language = string.IsNullOrEmpty(Settings.Language) ? Loc.DetectSystemLanguage() : Settings.Language;
         ApplyTheme(Settings.Theme);
         Start = new StartViewModel(this);
@@ -37,6 +38,9 @@ public sealed partial class MainViewModel : ViewModelBase
 
     /// <summary>Crash-recovery copies of unsaved projects.</summary>
     public Recovery Recovery { get; }
+
+    /// <summary>Earlier saved states of the projects.</summary>
+    public VersionHistory History { get; }
 
     /// <summary>Writes a recovery copy of the open project when it has unsaved changes.</summary>
     public void WriteRecovery()
@@ -319,6 +323,7 @@ public sealed partial class MainViewModel : ViewModelBase
                 // the same id: ticks made before the crash belong to it
                 IsDirty = true, RecoveryId = Path.GetFileNameWithoutExtension(item.File),
             };
+            Editor!.NeverSaved();
             Recovery.Delete(item);
             WriteRecovery();
         }

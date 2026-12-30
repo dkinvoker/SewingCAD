@@ -86,6 +86,34 @@ public sealed class McpTests : IAsyncLifetime
         foreach (var id in ids) await Ok("add_rectangle_piece", new { name = id, id, width = "30", height = "40" });
     }
 
+    [Fact]
+    public async Task EarlierVersionsAndThePhotoUnderTheDrawing()
+    {
+        _session.History = new VersionHistory(Path.Combine(_dir, "history"));
+        await New();
+        ProjectSerializer.Save(new Project { Name = "By hand" }, File1);
+        await Ok("open_project", new { path = File1 });
+        Assert.Contains("no earlier versions", await Fails("restore_version", new { index = 0 }));
+        await Ok("set_project_info", new { name = "By agent" });
+        await Ok("set_project_info", new { name = "By agent again" });
+        Assert.Single(JsonNode.Parse((await Raw("list_versions")).Text)!.AsArray());
+        await Ok("restore_version", new { index = 0 });
+        Assert.Equal("By hand", ProjectSerializer.Load(File1).Name);
+        await Ok("undo");
+        Assert.Equal("By agent again", ProjectSerializer.Load(File1).Name);
+
+        var photo = Path.Combine(_dir, "photo.png");
+        File.WriteAllBytes(photo, new SewingCAD.Core.Rendering.RasterImage(200, 100).ToPng());
+        Assert.Contains("pass path", await Fails("set_underlay", new { opacity = 0.5 }));
+        await Ok("set_underlay", new { path = photo, pointA = new[] { 0, 0 }, pointB = new[] { 100, 0 }, distance = 10, x = 20, y = 30, locked = true });
+        var underlay = (await Ok("get_project"))["underlay"]!;
+        Assert.Equal("20 x 10 cm", underlay["size"]!.GetValue<string>());
+        Assert.Contains("locked", await Fails("set_underlay", new { rotation = 5 }));
+        Assert.Equal((20.0, 30.0), (_session.Project!.Underlay!.X, _session.Project.Underlay.Y));
+        await Ok("remove_underlay");
+        Assert.Empty(_session.Project.Images);
+    }
+
     // ---------------------------------------------------------------- errors and input
 
     [Fact]

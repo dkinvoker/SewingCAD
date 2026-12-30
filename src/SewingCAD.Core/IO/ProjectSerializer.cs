@@ -61,8 +61,8 @@ public static class ProjectSerializer
         }
     }
 
-    /// <summary>Deep copy via JSON round-trip.</summary>
-    public static Project Clone(Project project) => Deserialize(Serialize(project));
+    /// <summary>Deep copy via JSON round-trip; only the data of the pictures, which never changes, is shared.</summary>
+    public static Project Clone(Project project) => ProjectSnapshot.Take(project).Restore();
 
     public static T CloneObject<T>(T value) where T : class
     {

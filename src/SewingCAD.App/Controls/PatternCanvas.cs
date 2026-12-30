@@ -24,7 +24,7 @@ public sealed partial class PatternCanvas : Control
     private Vector _offset = new(40, 40);
     private bool _fitted;
 
-    private enum DragMode { None, Pan, Point, Edge, Piece, Embroidery, PenHandle, Marquee, Shape, Notion, Walk }
+    private enum DragMode { None, Pan, Point, Edge, Piece, Embroidery, PenHandle, Marquee, Shape, Notion, Walk, Underlay }
 
     /// <summary>The pointer has to move this far (px) before a press becomes a drag: a click must not change the pattern.</summary>
     private const double DragThreshold = 4;
@@ -199,6 +199,8 @@ public sealed partial class PatternCanvas : Control
             all = all == null ? r : all.Value.Union(r);
         }
         if (Editor!.Walk is not null) all = WalkBounds();
+        else if (ShowsPhoto && Editor!.Project.Underlay!.Corners(Editor.UnderlayImage!) is var corners)
+            all = Core.Geometry.Rect.FromPoints(corners) is var photo && all is { } drawn ? drawn.Union(photo) : photo;
         if (all is not { } a || a.Width <= 0 || a.Height <= 0)
         {
             _scale = 6;

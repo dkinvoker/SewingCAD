@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using SewingCAD.Core.IO;
 
 namespace SewingCAD.Mcp;
 
@@ -14,7 +15,7 @@ public static class McpHost
         builder.Logging.ClearProviders();
         builder.Logging.AddConsole(o => o.LogToStandardErrorThreshold = LogLevel.Trace);
         builder.Logging.SetMinimumLevel(LogLevel.Warning);
-        var session = new McpSession();
+        var session = new McpSession { History = new VersionHistory(VersionHistory.FolderFor(null)) };
         AddServer(builder.Services, session).WithStdioServerTransport();
         var path = args.SkipWhile(a => a != "--mcp").Skip(1).FirstOrDefault(a => !a.StartsWith('-'));
         var host = builder.Build();

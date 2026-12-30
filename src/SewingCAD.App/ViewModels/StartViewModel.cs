@@ -238,6 +238,11 @@ public sealed partial class StartViewModel : ViewModelBase
         private void Discard() => owner.Main.DiscardRecovered(Item);
     }
 
+    /// <summary>The cutting lines of the pieces as laid out on the canvas.</summary>
+    internal static IReadOnlyList<IReadOnlyList<Vec2>> OutlinesOf(EvaluatedProject pattern) =>
+        [.. pattern.Pieces.Where(p => p.CutLine.Count > 2)
+            .Select(p => (IReadOnlyList<Vec2>)p.CutLine.Select(v => v + new Vec2(p.Source.LayoutX, p.Source.LayoutY)).ToList())];
+
     public sealed partial class RecentItem(StartViewModel owner, string path, string name, DateTime openedAt, bool exists) : ObservableObject
     {
         public string Path { get; } = path;
@@ -268,10 +273,7 @@ public sealed partial class StartViewModel : ViewModelBase
         {
             try
             {
-                var evaluated = ProjectEvaluator.Evaluate(ProjectSerializer.Load(Path));
-                _outlines = evaluated.Pieces.Where(p => p.CutLine.Count > 2)
-                    .Select(p => (IReadOnlyList<Vec2>)p.CutLine.Select(v => v + new Vec2(p.Source.LayoutX, p.Source.LayoutY)).ToList())
-                    .ToList();
+                _outlines = OutlinesOf(ProjectEvaluator.Evaluate(ProjectSerializer.Load(Path)));
                 OnPropertyChanged(nameof(Outlines));
             }
             catch (Exception ex) when (ex is not OutOfMemoryException)
