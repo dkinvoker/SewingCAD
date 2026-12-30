@@ -429,12 +429,13 @@ public static class FitReport
             var walks = new[] { side.Front, side.Back };
             foreach (var at in walks.SelectMany(w => w.Joints()).Order())
             {
-                if (depth <= at - 0.2 || depth >= at + 1.5) continue;
+                if (depth <= at - 4 || depth >= at + 1.5) continue;
                 // the seam may be curved: go up until the cut runs across the whole panel
                 double? Width(double d) => walks.All(w => w.At(d) is not null)
                     ? walks.Sum(w => Across(w.At(d)!.Value.Piece, w.At(d)!.Value.At, d, pieces, [], out _) ?? 0) : null;
                 var whole = Width(Math.Max(0.1, at - 4)) ?? 0;
-                depth = new[] { 0.2, 0.7, 1.2, 2, 3 }.Select(d => Math.Max(0.1, at - d)).FirstOrDefault(d => Width(d) >= 0.85 * whole, Math.Max(0.1, at - 4));
+                if (depth <= at - 0.2 && Width(depth) >= 0.94 * whole) continue;
+                depth = new[] { 0.2, 0.7, 1.2, 2, 3 }.Select(d => Math.Max(0.1, at - d)).FirstOrDefault(d => Width(d) >= 0.94 * whole, Math.Max(0.1, at - 4));
                 break;
             }
             var end = walks.Min(w => w.Length) - 0.5;
@@ -454,7 +455,7 @@ public static class FitReport
             seen.Add(piece);
             var half = IsHalf(piece);
             // a circle skirt is measured along the ring
-            if (Ring(piece) is { } cone && cone.Angle > 0.3) return 2 * cone.Angle * (cone.Radius + depth);
+            if (Ring(piece) is { } cone && cone.Angle > 0.3) return 2 * cone.Angle * Vec2.Distance(at, cone.Centre);
 
             var y = at.Y + 1e-4;
             var cuts = new List<(double X, int Edge)>();
@@ -490,6 +491,8 @@ public static class FitReport
                     {
                         if (!mine.Any(m => m == (piece, end.Edge)) || other.Count == 0) continue;
                         joined = true;
+                        // a waist seam that the cut runs into leads to the skirt below, not to the centre
+                        if (!Vertical(piece.Edges[end.Edge].Points)) continue;
                         if (other.Any(o => !pieces.Contains(o.Piece) || o.Piece.Source.Placement.Region != piece.Source.Placement.Region)) continue;
                         var (from, to) = (new Walk(mine), new Walk(other));
                         if (from.Nearest(new Vec2(end.X, y)) is { } d && to.At(Math.Min(d, to.Length)) is { } next && !seen.Contains(next.Piece))

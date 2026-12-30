@@ -121,81 +121,81 @@
     {
       "name": "S",
       "values": {
+        "wzrost": 174,
         "klatka": 92,
         "talia": 78,
         "biodra": 94,
         "szyja": 38,
-        "wzrost": 174,
-        "obw\u00F3dRamienia": 30,
-        "udo": 54,
         "rami\u0119": 15,
+        "szeroko\u015B\u0107Plec\u00F3w": 38.5,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 44,
         "d\u0142ugo\u015B\u0107R\u0119ki": 62,
+        "obw\u00F3dRamienia": 30,
         "nadgarstek": 17.5,
         "d\u0142ugo\u015B\u0107Nogi": 80,
+        "udo": 54,
         "g\u0142\u0119boko\u015B\u0107Siedzenia": 26,
-        "d\u0142ugo\u015B\u0107Plec\u00F3w": 44,
-        "g\u0142owa": 56.5,
-        "szeroko\u015B\u0107Plec\u00F3w": 38.5
+        "g\u0142owa": 56.5
       }
     },
     {
       "name": "M",
       "values": {
+        "wzrost": 178,
         "klatka": 100,
         "talia": 86,
         "biodra": 100,
         "szyja": 40,
-        "wzrost": 178,
-        "obw\u00F3dRamienia": 32,
-        "udo": 58,
         "rami\u0119": 15.5,
+        "szeroko\u015B\u0107Plec\u00F3w": 40,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 45,
         "d\u0142ugo\u015B\u0107R\u0119ki": 63,
+        "obw\u00F3dRamienia": 32,
         "nadgarstek": 18,
         "d\u0142ugo\u015B\u0107Nogi": 81,
+        "udo": 58,
         "g\u0142\u0119boko\u015B\u0107Siedzenia": 27,
-        "d\u0142ugo\u015B\u0107Plec\u00F3w": 45,
-        "g\u0142owa": 57,
-        "szeroko\u015B\u0107Plec\u00F3w": 40
+        "g\u0142owa": 57
       }
     },
     {
       "name": "L",
       "values": {
+        "wzrost": 182,
         "klatka": 108,
         "talia": 96,
         "biodra": 106,
         "szyja": 42,
-        "wzrost": 182,
-        "obw\u00F3dRamienia": 34,
-        "udo": 62,
         "rami\u0119": 16,
+        "szeroko\u015B\u0107Plec\u00F3w": 41.5,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 46,
         "d\u0142ugo\u015B\u0107R\u0119ki": 64,
+        "obw\u00F3dRamienia": 34,
         "nadgarstek": 18.5,
         "d\u0142ugo\u015B\u0107Nogi": 82,
+        "udo": 62,
         "g\u0142\u0119boko\u015B\u0107Siedzenia": 28,
-        "d\u0142ugo\u015B\u0107Plec\u00F3w": 46,
-        "g\u0142owa": 57.5,
-        "szeroko\u015B\u0107Plec\u00F3w": 41.5
+        "g\u0142owa": 57.5
       }
     },
     {
       "name": "XL",
       "values": {
+        "wzrost": 184,
         "klatka": 116,
         "talia": 106,
         "biodra": 112,
         "szyja": 44,
-        "wzrost": 184,
-        "obw\u00F3dRamienia": 36,
-        "udo": 66,
         "rami\u0119": 16.5,
+        "szeroko\u015B\u0107Plec\u00F3w": 43,
+        "d\u0142ugo\u015B\u0107Plec\u00F3w": 47,
         "d\u0142ugo\u015B\u0107R\u0119ki": 65,
+        "obw\u00F3dRamienia": 36,
         "nadgarstek": 19,
         "d\u0142ugo\u015B\u0107Nogi": 82.5,
+        "udo": 66,
         "g\u0142\u0119boko\u015B\u0107Siedzenia": 29,
-        "d\u0142ugo\u015B\u0107Plec\u00F3w": 47,
-        "g\u0142owa": 58,
-        "szeroko\u015B\u0107Plec\u00F3w": 43
+        "g\u0142owa": 58
       }
     }
   ],
@@ -1113,6 +1113,30 @@
           "x": "B.x/2",
           "y": "C.y*0.8",
           "isConstruction": true
+        },
+        {
+          "name": "M1",
+          "x": "4",
+          "y": "C.y",
+          "isConstruction": true
+        },
+        {
+          "name": "M2",
+          "x": "M1.x \u002B front.W0.len",
+          "y": "C.y",
+          "isConstruction": true
+        },
+        {
+          "name": "M3",
+          "x": "M2.x \u002B yoke.W0.len",
+          "y": "C.y",
+          "isConstruction": true
+        },
+        {
+          "name": "M4",
+          "x": "M3.x \u002B yoke.W0.len",
+          "y": "C.y",
+          "isConstruction": true
         }
       ],
       "outline": [
@@ -1146,7 +1170,12 @@
         }
       ],
       "internalLines": [],
-      "notches": [],
+      "notches": [
+        "M1",
+        "M2",
+        "M3",
+        "M4"
+      ],
       "grainline": [
         "G1",
         "G2"

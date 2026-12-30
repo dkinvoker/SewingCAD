@@ -7,7 +7,7 @@
 ![Strona startowa](images/pl-start.png)
 
 U góry strony startowej utworzysz **nowy projekt**, otworzysz plik `.swcad` i **Moje wymiary**. Niżej są *Ostatnie
-projekty* z miniaturami wykrojów, a pod nimi **25 przykładowych projektów** pokazanych w 3D (kropki oznaczają
+projekty* z miniaturami wykrojów, a pod nimi **29 przykładowych projektów** pokazanych w 3D (kropki oznaczają
 trudność). Przykłady zawęzisz kategorią, trudnością albo wyszukiwarką (polskich znaków nie trzeba pisać: „spodnica”
 znajdzie spódnice). **Uszyj dla mnie** na karcie przykładu otwiera go od razu w Twoich wymiarach (przy kilku osobach
 pyta, dla kogo). Przycisk ⚙ otwiera *Ustawienia*: język (polski/angielski), **wygląd** (systemowy, jasny lub ciemny –

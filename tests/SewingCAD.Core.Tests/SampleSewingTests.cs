@@ -67,6 +67,64 @@ public sealed partial class SampleSewingTests
         }
     }
 
+    [Theory]
+    [InlineData("mens-tshirt", "band")]
+    [InlineData("mens-hoodie", "band")]
+    [InlineData("mens-hoodie", "cuff")]
+    [InlineData("mens-bomber", "band")]
+    [InlineData("mens-bomber", "collar")]
+    [InlineData("mens-polo", "collar")]
+    [InlineData("mens-flannel-overshirt", "collar")]
+    [InlineData("mens-shirt", "stand")]
+    [InlineData("mens-shirt", "collar")]
+    [InlineData("mens-linen-kurta", "collar")]
+    [InlineData("mens-chinos", "waistband")]
+    [InlineData("mens-jeans", "waistband")]
+    [InlineData("mens-joggers", "waistband")]
+    [InlineData("womens-a-line-skirt", "waistband")]
+    [InlineData("womens-half-circle-skirt", "waistband")]
+    [InlineData("womens-leggings", "waistband")]
+    [InlineData("womens-knit-dress", "band")]
+    [InlineData("kids-rocket-tee", "band")]
+    [InlineData("kids-hoodie", "band")]
+    public void BandsAndCollarsHaveNotchesOnTheirSewnEdge(string id, string piece)
+    {
+        var p = SampleLibrary.Load(id);
+        foreach (var ev in p.Profiles.Select(s => PatternCheck.EvaluateSize(p, s)))
+        {
+            var band = ev.Piece(piece)!;
+            Assert.NotEmpty(band.Source.Notches);
+            foreach (var at in band.Source.Notches.Select(n => band.Points[n]))
+                Assert.True(band.SeamLine.Zip(band.SeamLine.Skip(1).Append(band.SeamLine[0])).Min(e => Away(e.First, e.Second, at)) < 0.1, $"{id}, {piece}: a notch is off the outline");
+        }
+
+        static double Away(Geometry.Vec2 a, Geometry.Vec2 b, Geometry.Vec2 q)
+        {
+            var d = b - a;
+            var t = Geometry.Vec2.Dot(d, d) is var l && l < 1e-12 ? 0 : Math.Clamp(Geometry.Vec2.Dot(q - a, d) / l, 0, 1);
+            return Geometry.Vec2.Distance(q, a + d * t);
+        }
+    }
+
+    [Fact]
+    public void ShirtCollarIsPointedAndFitsItsCurvedStand()
+    {
+        var p = SampleLibrary.Load("mens-shirt");
+        foreach (var ev in p.Profiles.Select(s => PatternCheck.EvaluateSize(p, s)))
+        {
+            var (stand, collar) = (ev.Piece("stand")!, ev.Piece("collar")!);
+            double Length(EvaluatedPiece piece, string from) => piece.Edges.Single(e => e.Source.From == from).Length;
+            Assert.Equal(Length(stand, "T1") + Length(stand, "TM"), Length(collar, "K2") + Length(collar, "KM"), 0.1);
+            Assert.Equal(Length(ev.Piece("front")!, "CN") + Length(ev.Piece("yoke")!, "CN") + 1.75, Length(stand, "BM"), 0.1);
+            Assert.True(stand.Points["BL"].Y < stand.Points["BM"].Y - 1, "the ends of the stand rise");
+            Assert.True(Length(collar, "K1") > collar.Points["KM"].Y - collar.Points["PM"].Y + 1.5, "the points are longer than the middle");
+        }
+    }
+
+    [Fact]
+    public void ChildrensHoodHasNoCord() =>
+        Assert.DoesNotContain(SampleLibrary.Load("kids-hoodie").Accessories, a => a.Type is AccessoryTypes.Drawstring or AccessoryTypes.Ribbon);
+
     [Fact]
     public void ChinosHaveBagsAndButtonsForTheBackPockets()
     {

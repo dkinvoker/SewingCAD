@@ -176,8 +176,12 @@ public sealed class GarmentLayout
         foreach (var p in _ev.Pieces.Where(p => p.IsValid && !p.Source.Placement.Hidden && Group(p.Source.Placement.Region) == "torso"))
         {
             double centre = CentreLine(p), top = p.Source.Placement.Top - p.Bounds.Y;
-            var corners = p.Edges.Select(e => (Depth: top + e.Points[0].Y, Out: Math.Abs(e.Points[0].X - centre)))
-                .Where(c => c.Depth > least && c.Depth < 2.6 * least).ToList();
+            // a neckline ends on the centre line: that corner is no armhole
+            var below = p.Edges.Select(e => (Depth: top + e.Points[0].Y, Out: Math.Abs(e.Points[0].X - centre)))
+                .Where(c => c.Depth > least && c.Out > 1).ToList();
+            var corners = below.Where(c => c.Depth < 2.6 * least).ToList();
+            // the armholes of children's clothes reach further down in proportion
+            if (corners.Count == 0) corners = below.Where(c => c.Depth < 3.4 * least).ToList();
             if (corners.Count == 0) continue;
             var widest = corners.Max(c => c.Out);
             found.Add(corners.Where(c => c.Out > 0.9 * widest).Min(c => c.Depth));

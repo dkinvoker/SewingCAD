@@ -258,6 +258,7 @@ public static partial class Samples
         ArmholeNotches(p, front, back, sleeve);
         var collar = Rect(p, "collar", "Stójka", "linen", $"{Len(("front", "CN"), ("back", "CN"))}*2 + 3", "3.5", "collar").Cut(2).Allowance("1")
             .Note("Obwód dekoltu i 2 × 1,5 cm na zachodzące na siebie listwy. Flizelina na wierzchnią część, rogi możesz zaokrąglić.");
+        BandNotches(collar, "C", null, "1.5", "M1.x + front.CN.len", "collar.B.x/2", "collar.B.x - M2.x", "collar.B.x - 1.5");
         var placket = Rect(p, "placket", "Listwa", "linen", "6", "opening + 3").Cut(2).Allowance("1").Note("Złożona wzdłuż ma 3 cm szerokości, tyle co okienko w przodzie.");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Button, front.Id, "0", "CN.y + 3", "0", "CN.y + opening - 4", count: 3, size: 1.2, color: "#8A5A33", finish: "wood", name: "Guziki drewniane");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Label, back.Id, "0", "4.5", size: 3, color: "#27406B", finish: "fabric", name: "Metka", text: "LEN");
@@ -387,6 +388,7 @@ public static partial class Samples
         var wb = Rect(p, "waistband", "Pasek", "cotton", $"{Len(("front", "W0"), ("back", "W0"))}*2 + 3", "8", "waistband").Allowance("1")
             .Note("Talia i 3 cm zakładki. Flizelina na całość.");
         wb.Piece.Placement.Folded = true;
+        BandNotches(wb, "C", null, "3", "M1.x + front.W0.len", "M2.x + front.W0.len", "M3.x + back.W0.len");
         wb.Place("waistband", top: 38);
         ProjectEditor.AddAccessory(p, AccessoryTypes.Zipper, front.Id, "WS.x", "WS.y", "Z.x", "Z.y", size: 0.5, color: "#24365E", finish: "plastic", name: "Kryty zamek");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Button, wb.Id, "1.5", "2", size: 1.8, color: "#F5F0E6", finish: "pearl", name: "Guzik paska");

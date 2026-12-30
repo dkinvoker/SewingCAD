@@ -53,6 +53,18 @@ public class FitReportTests
     }
 
     [Fact]
+    public void ADressWithACurvedWaistSeamIsMeasuredAboveIt()
+    {
+        // the bodice ends 0.5 cm a quarter wider than the waist; the skirt below is a ring sector of 28 degrees
+        var p = SampleLibrary.Load("womens-knit-dress");
+        foreach (var size in FitReport.Run(p))
+        {
+            Assert.InRange(size.Rows.Single(r => r.Point == FitPoint.Waist).Ease!.Value, 0, 6);
+            Assert.InRange(size.Rows.Single(r => r.Point == FitPoint.Hip).Ease!.Value, 12, 30);
+        }
+    }
+
+    [Fact]
     public void TheDressWaistHasItsDartsClosed()
     {
         // each quarter is 0.5 narrower than the chest line, and each back half has a dart of 2.4 cm at the waist

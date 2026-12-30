@@ -64,6 +64,8 @@ public static partial class Samples
             .Pt("K1", "5", "8").Pt("K2", "18", "7.5").Line("K1", "K2", "kieszeń wpuszczana");
         var wb = Rect(p, "waistband", "Pasek", "twill", "wbW - 3", "8", "waistband").Allowance("1").Note("Złóż na pół, flizelina na całą długość.");
         wb.Piece.Placement.Folded = true;
+        // from the button: overlap, centre front, side, centre back, side; the back dart takes 1.5 cm
+        BandNotches(wb, "C", null, "4", "M1.x + front.W0.len", "M2.x + back.W0.len - 1.5", "M3.x + back.W0.len - 1.5");
         wb.Place("waistband", top: 44);
         var bag = Rect(p, "pocketBag", "Worek kieszeni przedniej", "pocketing", "17", "30").Cut(4).Allowance("1");
         var backBag = Rect(p, "backPocketBag", "Worek kieszeni tylnej", "pocketing", "17", "36").Cut(2).Allowance("1")
@@ -245,6 +247,7 @@ public static partial class Samples
             .Grain("E.x + 2", "2", "11").Cut(2, pair: true).Place("flat").Allowance("1").Note("Naszyte na worek. Zastępuje odcięty róg przodu, na prawym jest kieszonka na monety.");
         var wb = Rect(p, "waistband", "Pasek", "denim", "wbW", "8.5", "waistband").Allowance("1");
         wb.Piece.Placement.Folded = true;
+        BandNotches(wb, "C", null, "4", "M1.x + front.W0.len", "M2.x + yoke.W0.len", "M3.x + yoke.W0.len");
         wb.Place("waistband", top: 44);
         var bag = Rect(p, "pocketBag", "Worek kieszeni", "pocketing", "17", "28").Cut(4).Allowance("1");
         var (flyFacing, flyShield) = Fly(p, "denim");
@@ -429,6 +432,7 @@ public static partial class Samples
         var back = Trouser(p, "back", "Tył", "fleece", back: true).Allowance("1").Sa("HO", "1", "ściągacz");
         var wb = Rect(p, "waistband", "Pasek", "fleece", $"{Len(("front", "W0"), ("back", "W0"))}*2*0.88", "10", "waistband").Allowance("1");
         wb.Piece.Placement.Folded = true;
+        BandNotches(wb, "C", "A", "back.W0.len*0.88", "waistband.B.x/2", "waistband.B.x - back.W0.len*0.88");
         wb.Place("waistband", top: 44);
         var cuff = Rect(p, "cuff", "Ściągacz nogawki", "rib", $"{Len(("front", "HO"), ("back", "HO"))}*0.8", "18").Cut(2).Allowance("1");
         var pocket = Piece(p, "pocket", "Worek kieszeni", "fleece")
