@@ -69,6 +69,9 @@ Draft half-pieces for symmetric fronts/backs and set `cutOnFold` (centre edge wi
 The 3D preview mirrors fold/pair pieces automatically.
 
 ## Seams, notions, embroidery
+- A piece drawn with plain numbers: `place_piece` (region, fold, grain line), `suggest_links` + `link_piece_to_measurements`
+  (keeps the drawn shape, makes it follow the sizes), `make_back_from_front`; `link_edge_to_measurement` for one edge, `set_grain`.
+- `walk_seam` compares two sewn edges with their notches; `add_seam_notches` marks matching places on both.
 - `add_dart`, `transfer_dart`, `slash_and_spread` – darts, moving fullness, flare, pleats; the pattern stays parametric.
 - `add_seam(pieceA, edgeA, pieceB, edgeB, threadColor, topstitchRows)` – joins two edges; `moreA` / `moreB`
   (["back:0"]) continue a side on further edges (waistband to front + back). `ease` is the intended difference

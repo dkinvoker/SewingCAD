@@ -152,14 +152,14 @@ public static partial class ProjectEditor
     }
 
     /// <summary>The distance fits on the edge in every size.</summary>
-    private static void RequireRoom(Project p, Piece piece, Segment edge, string distance)
+    private static void RequireRoom(Project p, Piece piece, Segment edge, string distance, double left = 0.3)
     {
         foreach (var ev in EverySize(p))
         {
             var length = ev.Piece(piece.Id)?.Edges.FirstOrDefault(e => e.Source == edge)?.Length;
             var wanted = ProjectEvaluator.EvaluateFormula(p, distance, piece, ev.Overrides);
             if (!(wanted > 0)) throw new EditException(CoreText.F("{0} must be greater than zero", distance));
-            if (wanted > length - 0.3)
+            if (wanted > length - left)
                 throw new EditException(CoreText.F("{0:0.#} cm does not fit on the edge {1}–{2} ({3:0.0} cm)", wanted, edge.From, edge.To, length));
         }
     }

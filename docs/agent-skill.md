@@ -38,6 +38,9 @@ Use this skill when the user asks to design, draft, grade, modify or document a 
    Not a garment (bag, pouch, pillow, toy, blanket)? `set_project_info(kind: "object")`: no mannequin, a piece cut 2×
    is front + back, only listed seams are sewn (same edge = front↔back, two edges of one piece = boxed corner),
    handles get region `strap` with `offset` = distance of the ends from the middle.
+   A piece drafted with plain numbers (traced, copied) becomes a pattern with `place_piece` (region, fold, grain line),
+   `link_piece_to_measurements` (its shape stays, other sizes follow; see `suggest_links`, one edge: `link_edge_to_measurement`)
+   and `make_back_from_front`. `walk_seam` shows how two sewn edges and their notches meet, `add_seam_notches` marks both.
    To change one corner or edge of a finished outline use `cut_corner` or `add_segment(index)`: seams, curves and allowances of the
    other edges stay.
    **Assistants** (they follow every size and sew what they make): `add_waistband` for the waist edges (darts closed, overlap,

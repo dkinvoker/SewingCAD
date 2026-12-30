@@ -14,9 +14,10 @@ public static partial class FormulaMath
     /// Returns a formula whose value is the original value + delta.
     /// "12" + 3 → "15"; "waist/4 + 2" + 1 → "waist/4 + 3"; "A.x" + 2 → "A.x + 2".
     /// </summary>
-    public static string Shift(string formula, double delta)
+    /// <param name="digits">Decimal places kept of the difference.</param>
+    public static string Shift(string formula, double delta, int digits = 2)
     {
-        delta = Math.Round(delta, 2);
+        delta = Math.Round(delta, digits);
         if (Math.Abs(delta) < 1e-9) return formula;
         formula = Simplify(formula);
         if (double.TryParse(formula.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var number))

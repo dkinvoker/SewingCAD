@@ -166,7 +166,7 @@ public sealed partial class PieceRow(EditorViewModel editor, Piece model) : RowB
         set
         {
             // formulas that name the piece ("front.A.x") follow the new name
-            if (!string.IsNullOrWhiteSpace(value) && value != Model.Name) Editor.Apply(p => Renaming.RenamePiece(p, Model, value));
+            if (!string.IsNullOrWhiteSpace(value) && value != Model.Name) Editor.RenamePiece(Model, value);
         }
     }
 
@@ -229,7 +229,7 @@ public sealed partial class PieceRow(EditorViewModel editor, Piece model) : RowB
     public string Region
     {
         get => Model.Placement.Region;
-        set => Editor.Apply(_ => Model.Placement.Region = value ?? "front");
+        set => Editor.Apply(p => ProjectEditor.SetRegion(p, Model.Id, value ?? "front"));
     }
 
     public string PlacementTop
@@ -842,6 +842,12 @@ public sealed partial class SeamRow(EditorViewModel editor, Seam model) : RowBas
     /// <summary>Choose both sides again by clicking edges on the pattern.</summary>
     [RelayCommand]
     private void Pick() => Editor.PickSeamEdges(Model.Id);
+
+    /// <summary>Lay the two edges against each other on the pattern.</summary>
+    [RelayCommand]
+    private void Walk() => Editor.StartWalk(Model.Id);
+
+    public bool CanWalk => !Model.IsSelfSeam();
 }
 
 /// <summary>An additional edge of a seam side.</summary>

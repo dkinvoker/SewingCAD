@@ -56,6 +56,12 @@ border; point at it to see why.
   beside the pointer. **Type a number** and press Enter to give the edge exactly that length in the direction of the pointer.
   An edge after a smooth point leaves it smoothly even if you only click; hold **Alt** while pulling the handle to get a corner.
   **Backspace** (or Delete) takes back the last point. To finish an open outline later, take the pen again: it goes on from its end.
+- **Your own piece from nothing**: when you close the outline the program works out what it is (front, back, sleeve…), puts a half
+  on the fold and draws the grain line. If it guessed wrong, change it above the drawing in *This is*, shown when the piece is clicked. Then:
+  - *Tie to measurements…* turns the drawn numbers into formulas (such as `chest/4 + 2`). The shape stays the same in this size
+    and grows with the body in the others. *Measurement…* does the same for one straight edge.
+  - *Make the back* makes a back with a higher neckline from the front, sewn at the shoulders and sides. It follows the front.
+  - Click the **grain line** and drag it (an end turns it); the menu of an edge lays it along that edge.
 - **Snapping**: a point you draw or drag lines up with other points (a pink line shows it) or moves in steps of 0.5 cm. With
   **Shift** the line stays level, upright or at 45°, **Ctrl** turns snapping off, and **Esc** cancels a drag.
 - **Shape** (R): drag a rectangle and type its size – the quickest way to a pocket, flap, tab or bag panel. The bottom can be
@@ -133,6 +139,9 @@ you need and click *Add sizes*; with none ticked you get the whole table. Sizes 
   back) add them with Shift+click; clicking one edge twice sews it to its mirror image. The list sets thread colour and
   topstitching rows, and *Choose on pattern* picks the edges again. *Intended difference* is ease or stretch: `3`
   (cm), a formula, or `-15%` for ribbing.
+- **Walk the edges…** (on the card of a seam and in the menu of a sewn edge) lays the second piece against the first, like a paper
+  pattern. Drag along the edge to see the difference at the end and whether the notches meet. Enter puts matching notches on
+  both pieces; they meet in every size.
 
 ### Pattern check
 The bottom of the window tells whether the pattern fits **in every size**. SewingCAD compares the lengths of sewn edges
@@ -268,6 +277,7 @@ the button beside it hides the piece properties. The **?** under the drawing hid
 | Ctrl+C / Ctrl+V / Ctrl+D | copy / paste / duplicate the piece |
 | Alt while dragging | one curve handle alone; an end off the fold |
 | Backspace (pen) | take back the last point |
+| arrows / Enter / Esc (walking a seam) | move by 1 mm (with Shift 1 cm) / place notches / done |
 | Right-click | menu of a point, edge, notion or piece |
 | Delete / arrows (canvas) | delete / nudge what is selected (arrows with Shift: ten times further) |
 | Esc | cancel drawing, back to Select |
