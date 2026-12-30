@@ -143,6 +143,8 @@ public sealed class VersionHistory(string directory)
             if (versions.Count > 0 && TryRead(versions[0].File) == json) return true;
 
             var time = (savedAt ?? DateTime.UtcNow).ToUniversalTime();
+            // file names hold milliseconds: two saves within one must not share a name
+            time = new DateTime(time.Ticks - time.Ticks % TimeSpan.TicksPerMillisecond, DateTimeKind.Utc);
             // the clock may have been put back: the order of saving counts
             if (versions.Count > 0 && time <= versions[0].SavedAt) time = versions[0].SavedAt.AddMilliseconds(1);
             var file = Path.Combine(folder, time.ToString(TimeFormat, CultureInfo.InvariantCulture) + Extension);

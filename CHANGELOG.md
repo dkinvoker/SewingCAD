@@ -3,6 +3,39 @@
 All notable changes to SewingCAD. Versions are `major.minor.build`; the build number is assigned by CI on every push to `main`.
 The newest section is used as the GitHub release notes.
 
+## [0.30] – 2026-12-30
+
+### Added
+- **A women's bodice with bust and waist darts**, front and back, in sizes 34–52. Sew it to the skirt blocks for a dress.
+- **The pattern check names forgotten seams**: crotch, inseam, side, shoulder, armhole and centre back.
+- *Walk the edges* works for seams over several pieces: waistbands, collars, hoods, ribbing. New notches meet in every size.
+- Shopping lists give cords, ribbons, lace and elastic with the width and length to buy, and embroidery stabiliser with its size.
+- The pocket and fly assistants add the interfacing their steps ask for.
+
+### Improved
+- *Complete the instructions* also updates the steps the program wrote and you have not edited, and drops those no longer needed.
+  The side seam and the inseam get steps of their own.
+- History stays with a project when you rename or move its file; a copy made with *Save as…* starts with the original's versions.
+- Damaged, missing, locked or read-only files are explained in plain words.
+- Cutting layouts pack tighter: in the samples a bigger size never needs less fabric than a smaller one.
+- 3D preview: leggings are smooth over the knee and even at the ankle; armholes and necklines lie on the shoulder.
+- A centre line drawn slightly askew is straightened and put on the fold.
+- Samples: the overshirt cuffs have buttons, and steps say when to sew on labels and emblems. Blind hems and invisible zips
+  show their cross-section.
+- AI agents: `draft_instructions` reports the steps it added, updated and removed, `remove_piece` everything it removed; labels in
+  pattern pictures stay clear of the grain line.
+
+### Fixed
+- The shift dress sample had an order of sewing that could not be done: the back is now closed after the dress is turned through.
+- Drafted instructions skipped hems or notions because of look-alike words such as “them” or “place”.
+- Elastic added in the application was drawn as a dot, and its width was printed as its length.
+- A trouser front or skirt you draw yourself is no longer taken for a bodice when you make its back.
+- Removing a waistband also removes its interfacing, step and cutting line.
+- A file that is not a picture no longer causes an unexpected error when used as a photo.
+- A short woman no longer gets a child's project, and a boy of 155 cm does.
+- The drawing no longer jumps when the pattern check finishes.
+- Two saves in the same instant no longer overwrite each other in History.
+
 ## [0.29] – 2026-12-30
 
 ### Added

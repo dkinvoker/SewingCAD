@@ -100,6 +100,19 @@ public sealed class VersionHistoryTests : IDisposable
     }
 
     [Fact]
+    public void TwoSavesInOneMillisecondAreTwoVersions()
+    {
+        var history = new VersionHistory(_dir);
+        var path = Path.Combine(_dir, "quick.swcad");
+        var time = new DateTime(2026, 12, 30, 12, 0, 0, DateTimeKind.Utc);
+        var p = new Project { Name = "first" };
+        Assert.True(history.Add(path, p, time.AddTicks(100)));
+        p.Name = "second";
+        Assert.True(history.Add(path, p, time.AddTicks(900)));
+        Assert.Equal(["second", "first"], history.List(path).Select(v => history.Load(v).Name));
+    }
+
+    [Fact]
     public void ScaleComesFromTwoPointsOfThePhoto()
     {
         var p = ProjectTemplates.Blank(false);
