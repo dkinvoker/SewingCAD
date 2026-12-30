@@ -446,6 +446,10 @@
                   <ToolTip.Tip><StackPanel MaxWidth="300" Spacing="2"><TextBlock FontWeight="SemiBold" Text="{l:T ToolPen}" /><TextBlock Text="{l:T ToolPenTip}" TextWrapping="Wrap" /></StackPanel></ToolTip.Tip>
                   <c:Icon Data="{StaticResource IconPen}" />
                 </ToggleButton>
+                <ToggleButton Classes="tool" Name="ToolShape" AutomationProperties.Name="{l:T ToolShape}" AutomationProperties.HelpText="{l:T ToolShapeTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Shape}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Shape}">
+                  <ToolTip.Tip><StackPanel MaxWidth="300" Spacing="2"><TextBlock FontWeight="SemiBold" Text="{l:T ToolShape}" /><TextBlock Text="{l:T ToolShapeTip}" TextWrapping="Wrap" /></StackPanel></ToolTip.Tip>
+                  <c:Icon Data="{StaticResource IconShape}" />
+                </ToggleButton>
                 <ToggleButton Classes="tool" Name="ToolPoint" AutomationProperties.Name="{l:T ToolPoint}" AutomationProperties.HelpText="{l:T ToolPointTip}" IsChecked="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Point}" Command="{Binding SetToolCommand}" CommandParameter="{x:Static vm:EditorTool.Point}">
                   <ToolTip.Tip><StackPanel MaxWidth="300" Spacing="2"><TextBlock FontWeight="SemiBold" Text="{l:T ToolPoint}" /><TextBlock Text="{l:T ToolPointTip}" TextWrapping="Wrap" /></StackPanel></ToolTip.Tip>
                   <c:Icon Data="{StaticResource IconPoint}" />
@@ -500,6 +504,9 @@
                 <StackPanel IsVisible="{Binding HasSelectedEdge}" Name="EdgeTools">
                   <WrapPanel ItemSpacing="4" LineSpacing="4">
                                     <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T EdgeTools}" />
+                  <TextBox Classes="small" Name="EdgeLengthBox" Width="64" HorizontalContentAlignment="Right" IsVisible="{Binding SelectedEdgeIsLine}" Text="{Binding SelectedEdgeLength, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{l:T EdgeLength}" ToolTip.Tip="{l:T EdgeLengthTip}" />
+                  <TextBlock Name="CurveLength" VerticalAlignment="Center" Background="Transparent" IsVisible="{Binding SelectedEdgeIsCurve}" Text="{Binding SelectedEdgeLength}" ToolTip.Tip="{l:T EdgeLengthCurve}" />
+                  <TextBlock Classes="muted" VerticalAlignment="Center" Text="cm" Margin="0,0,6,0" />
                   <Button Classes="small" Name="SplitEdgeButton" Content="{l:T SplitEdge}" ToolTip.Tip="{l:T SplitEdgeTip}" Command="{Binding SplitSelectedEdgeCommand}" />
                   <Button Classes="small" Name="CurveEdgeButton" Content="{l:T CurveEdge}" ToolTip.Tip="{l:T CurveEdgeTip}" Command="{Binding CurveSelectedEdgeCommand}" IsVisible="{Binding SelectedEdgeIsLine}" />
                   <Button Classes="small" Name="StraightenEdgeButton" Content="{l:T StraightenEdge}" Command="{Binding StraightenSelectedEdgeCommand}" IsVisible="{Binding SelectedEdgeIsCurve}" />
@@ -516,6 +523,22 @@
                     </Button.Flyout>
                   </Button>
                 </WrapPanel>
+                </StackPanel>
+                <StackPanel IsVisible="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Shape, Mode=OneWay}" Name="ShapeTools">
+                  <WrapPanel ItemSpacing="4" LineSpacing="4">
+                    <TextBox Classes="small" Name="ShapeNameBox" Width="110" Text="{Binding ShapeName}" AutomationProperties.Name="{l:T Name}" ToolTip.Tip="{l:T Name}" />
+                    <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T ShapeWidth}" ToolTip.Tip="{l:T ShapeSizeTip}" />
+                    <TextBox Classes="small" Name="ShapeWidthBox" Width="64" Text="{Binding ShapeWidth}" AutomationProperties.Name="{l:T ShapeWidth}" ToolTip.Tip="{l:T ShapeSizeTip}" />
+                    <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T ShapeHeight}" ToolTip.Tip="{l:T ShapeSizeTip}" />
+                    <TextBox Classes="small" Name="ShapeHeightBox" Width="64" Text="{Binding ShapeHeight}" AutomationProperties.Name="{l:T ShapeHeight}" ToolTip.Tip="{l:T ShapeSizeTip}" />
+                    <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T ShapeBottomLabel}" />
+                    <ComboBox Classes="small" Name="ShapeBottomCombo" Width="112" ItemsSource="{Binding ShapeBottoms}" SelectedIndex="{Binding ShapeBottomIndex}" AutomationProperties.Name="{l:T ShapeBottomLabel}" />
+                    <TextBlock Classes="muted" VerticalAlignment="Center" Text="{Binding ShapeBottomSizeLabel}" IsVisible="{Binding HasShapeBottomSize}" />
+                    <TextBox Classes="small" Name="ShapeBottomSizeBox" Width="50" Text="{Binding ShapeBottomSize}" IsVisible="{Binding HasShapeBottomSize}" AutomationProperties.Name="{Binding ShapeBottomSizeLabel}" />
+                    <CheckBox Name="ShapeFoldCheck" Content="{l:T ShapeOnFold}" IsChecked="{Binding ShapeOnFold}" Margin="4,0" />
+                    <CheckBox Name="ShapeVariablesCheck" Content="{l:T ShapeVariables}" IsChecked="{Binding ShapeVariables}" ToolTip.Tip="{l:T ShapeVariablesTip}" Margin="4,0" />
+                    <Button Classes="small accent" Name="ShapeCreateButton" Content="{l:T ShapeCreate}" Command="{Binding CreateShapeCommand}" IsEnabled="{Binding HasShapeDraft}" />
+                  </WrapPanel>
                 </StackPanel>
                 <StackPanel IsVisible="{Binding Tool, Converter={x:Static vm:Converters.ToolIs}, ConverterParameter=Dart, Mode=OneWay}" Name="DartTools">
                   <WrapPanel ItemSpacing="4" LineSpacing="4">
@@ -621,12 +644,13 @@
                 <ItemsControl ItemsSource="{Binding Points}" Name="PointsList">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:PointRow">
-                      <Grid ColumnDefinitions="64,*,*,30,28" Margin="0,1" Opacity="{Binding Opacity}" ToolTip.Tip="{Binding Value}">
-                        <TextBox Classes="formula" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" FontWeight="{Binding IsSelected, Converter={x:Static vm:Converters.BoolToBold}}" GotFocus="OnPointFocus" />
+                      <Grid ColumnDefinitions="64,*,*,30,28" RowDefinitions="Auto,Auto" Margin="0,1" Opacity="{Binding Opacity}" ToolTip.Tip="{Binding Value}">
+                        <TextBox Classes="formula" Classes.referenced="{Binding IsReferenced}" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" FontWeight="{Binding IsSelected, Converter={x:Static vm:Converters.BoolToBold}}" GotFocus="OnPointFocus" />
                         <TextBox Grid.Column="1" Classes="formula" Margin="4,0,0,0" Classes.invalid="{Binding HasXError}" ToolTip.Tip="{Binding XTip}" Text="{Binding X, UpdateSourceTrigger=LostFocus}" GotFocus="OnPointFocus" />
                         <TextBox Grid.Column="2" Classes="formula" Margin="4,0,0,0" Classes.invalid="{Binding HasYError}" ToolTip.Tip="{Binding YTip}" Text="{Binding Y, UpdateSourceTrigger=LostFocus}" GotFocus="OnPointFocus" />
                         <CheckBox Grid.Column="3" IsChecked="{Binding IsNotch}" MinWidth="0" Padding="0" Margin="6,0,0,0" ToolTip.Tip="{l:T Notch}" />
                         <Button Grid.Column="4" Classes="toolbar remove" Content="✕" ToolTip.Tip="{l:T Remove}" AutomationProperties.Name="{l:T Remove}" Command="{Binding RemoveCommand}" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="4" Name="PointResult" Classes="muted" Margin="10,1,0,5" Text="{Binding Result}" IsVisible="{Binding IsSelected}" />
                       </Grid>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
@@ -639,7 +663,7 @@
                 <ItemsControl ItemsSource="{Binding Edges}" Name="EdgesList">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:SegmentRow">
-                      <Border Classes="card" Padding="6" Margin="0,0,0,4">
+                      <Border Classes="card" Classes.highlight="{Binding IsSelected}" Padding="6" Margin="0,0,0,4">
                         <StackPanel Spacing="3">
                           <Grid ColumnDefinitions="Auto,*,*,Auto,Auto,Auto">
                             <Button Classes="link" Content="{Binding Number}" AutomationProperties.Name="{Binding AccessibleName}" Command="{Binding SelectCommand}" Width="26" />

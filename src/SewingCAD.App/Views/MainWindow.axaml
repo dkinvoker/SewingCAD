@@ -51,7 +51,7 @@
             <TextBlock Grid.Column="1" Text="{l:T Sc_Tabs}" TextWrapping="Wrap" />
           </Grid>
           <Grid ColumnDefinitions="170,*">
-            <TextBlock Text="V / P / S / D / X / M" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Text="V / P / R / S / D / X / M" FontWeight="SemiBold" TextWrapping="Wrap" />
             <TextBlock Grid.Column="1" Text="{l:T Sc_Tools}" TextWrapping="Wrap" />
           </Grid>
           <Grid ColumnDefinitions="170,*">
@@ -69,6 +69,18 @@
           <Grid ColumnDefinitions="170,*">
             <TextBlock Text="{l:T Key_Drag}" FontWeight="SemiBold" TextWrapping="Wrap" />
             <TextBlock Grid.Column="1" Text="{l:T Sc_Pan}" TextWrapping="Wrap" />
+          </Grid>
+          <Grid ColumnDefinitions="170,*">
+            <TextBlock Text="Shift" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Grid.Column="1" Text="{l:T Sc_Straight}" TextWrapping="Wrap" />
+          </Grid>
+          <Grid ColumnDefinitions="170,*">
+            <TextBlock Text="Ctrl" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Grid.Column="1" Text="{l:T Sc_Free}" TextWrapping="Wrap" />
+          </Grid>
+          <Grid ColumnDefinitions="170,*">
+            <TextBlock Text="0…9, Enter" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Grid.Column="1" Text="{l:T Sc_Length}" TextWrapping="Wrap" />
           </Grid>
           <Grid ColumnDefinitions="170,*">
             <TextBlock Text="Enter" FontWeight="SemiBold" TextWrapping="Wrap" />

@@ -33,6 +33,8 @@ public partial class EditorViewModel
         EditorTool.Measure => L["HintMeasure"],
         EditorTool.Dart => L[PickedDart != null ? "HintDartMove" : "HintDart"],
         EditorTool.Slash => L[SlashStart != null ? "HintSlashEnd" : "HintSlash"],
+        EditorTool.Shape => L[HasShapeDraft ? "HintShapeSize" : "HintShape"],
+        EditorTool.Select when HasSelectedEdge => L["HintEdge"],
         _ => L["HintSelect"],
     };
 
@@ -40,6 +42,7 @@ public partial class EditorViewModel
     {
         ClearSeamDraft();
         ClearConstruction();
+        PrepareShapeTool();
         OnPropertyChanged(nameof(ToolHint));
     }
 
@@ -157,11 +160,12 @@ public partial class EditorViewModel
         string? result = null;
         Apply(p =>
         {
+            (x, y) = StartHere(piece, x, y);
             var name = hitPoint;
             if (name == null)
             {
                 name = NextPointName(piece);
-                ProjectEditor.SetPoint(p, piece.Id, name, Expression.FormatNumber(Math.Round(x, 1)), Expression.FormatNumber(Math.Round(y, 1)));
+                ProjectEditor.SetPoint(p, piece.Id, name, Fmt(x), Fmt(y));
             }
             if (previous != null && previous != name)
             {
@@ -190,6 +194,15 @@ public partial class EditorViewModel
         });
         if (result != null) SelectedPointName = result;
         return result;
+    }
+
+    /// <summary>The first point of an empty piece becomes its origin: the piece is moved to the click and the point is 0; 0.</summary>
+    private static (double X, double Y) StartHere(Piece piece, double x, double y)
+    {
+        if (piece.Points.Count > 0) return (x, y);
+        piece.LayoutX = Math.Round(piece.LayoutX + x, 2);
+        piece.LayoutY = Math.Round(piece.LayoutY + y, 2);
+        return (0, 0);
     }
 
     private static string Fmt(double v) => Expression.FormatNumber(Math.Round(v, 2));

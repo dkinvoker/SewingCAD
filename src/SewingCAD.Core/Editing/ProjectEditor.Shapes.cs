@@ -121,6 +121,21 @@ public static partial class ProjectEditor
         return piece;
     }
 
+    /// <summary>The piece <see cref="AddShape"/> would make, or null when the sizes do not make a piece. The project stays as it is.</summary>
+    public static EvaluatedPiece? PreviewShape(Project p, ShapeSpec spec)
+    {
+        try
+        {
+            var copy = new Project { Measurements = p.Measurements, Variables = p.Variables, Profiles = p.Profiles, ActiveProfile = p.ActiveProfile, Pieces = [.. p.Pieces] };
+            var piece = AddShape(copy, "?", spec with { NamedVariables = false });
+            return ProjectEvaluator.Evaluate(copy).Piece(piece.Id);
+        }
+        catch (Exception ex) when (ex is EditException or ExpressionException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>A formula that can be multiplied, divided or subtracted.</summary>
     private static string Factor(string formula)
     {

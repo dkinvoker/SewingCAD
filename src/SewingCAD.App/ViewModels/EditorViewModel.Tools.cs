@@ -53,6 +53,7 @@ public partial class EditorViewModel
     private void PointSelectionChanged()
     {
         foreach (var p in Points) p.IsSelected = _selectedPoints.Contains(p.Name);
+        FindReferencedPoints();
         OnPropertyChanged(nameof(HasPointGroup));
         OnPropertyChanged(nameof(PointGroupText));
         RequestRedraw();
@@ -69,7 +70,8 @@ public partial class EditorViewModel
     {
         if (CurrentPiece is not { } piece || _selectedPoints.Count == 0) return;
         var names = _selectedPoints.ToList();
-        Apply(p => ProjectEditor.MovePoints(p, piece.Id, names, dx, dy));
+        if (SelectedPointName is { } primary && names.Remove(primary)) names.Insert(0, primary);
+        DragPoints(piece, names, dx, dy);
     }
 
     public void RemoveSelectedPoints()

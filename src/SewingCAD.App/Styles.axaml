@@ -16,6 +16,7 @@
       <StreamGeometry x:Key="IconCurve">M2,15 H5 V18 H2 Z M15,2 H18 V5 H15 Z M3.5,15 C3.5,8 8,3.5 15,3.5</StreamGeometry>
       <StreamGeometry x:Key="IconEmbroidery">M9,11 L16,4 M15,3 C16,1.5 18.5,4 17,5 L16,4 Z M9,11 C7,13 3,12 4,15 C5,18 9,19 12,16 C14,14 17,15 17,17</StreamGeometry>
       <StreamGeometry x:Key="IconSeam">M4,3 V17 M16,3 V17 M7.5,5 H12.5 M7.5,10 H12.5 M7.5,15 H12.5</StreamGeometry>
+      <StreamGeometry x:Key="IconShape">M4,3 H16 V14 L10,18 L4,14 Z</StreamGeometry>
       <StreamGeometry x:Key="IconDart">M2,5 H6 L10,16 L14,5 H18 M10,16 V18</StreamGeometry>
       <StreamGeometry x:Key="IconSlash">M3,5 A2.5,2.5 0 1 0 8,5 A2.5,2.5 0 1 0 3,5 M3,15 A2.5,2.5 0 1 0 8,15 A2.5,2.5 0 1 0 3,15 M7.5,6.5 L17,15 M7.5,13.5 L17,5</StreamGeometry>
       <StreamGeometry x:Key="IconMeasure">M2,13 L13,2 L18,7 L7,18 Z M5,10 L7.5,12.5 M8,7 L9.5,8.5 M11,4 L13.5,6.5</StreamGeometry>
@@ -37,6 +38,7 @@
           <SolidColorBrush x:Key="TextMutedBrush" Color="#6B7280" />
           <SolidColorBrush x:Key="TextStrongBrush" Color="#111827" />
           <SolidColorBrush x:Key="ErrorBrush" Color="#DC2626" />
+          <SolidColorBrush x:Key="ReferenceBrush" Color="#0E7490" />
           <SolidColorBrush x:Key="HintBackgroundBrush" Color="#FFF7E6" />
           <SolidColorBrush x:Key="HintBorderBrush" Color="#F5C46B" />
           <SolidColorBrush x:Key="CanvasHintBackgroundBrush" Color="#E6FFFFFF" />
@@ -62,6 +64,7 @@
           <SolidColorBrush x:Key="TextMutedBrush" Color="#9CA3AF" />
           <SolidColorBrush x:Key="TextStrongBrush" Color="#F3F4F6" />
           <SolidColorBrush x:Key="ErrorBrush" Color="#F87171" />
+          <SolidColorBrush x:Key="ReferenceBrush" Color="#22D3EE" />
           <SolidColorBrush x:Key="HintBackgroundBrush" Color="#3A2F1A" />
           <SolidColorBrush x:Key="HintBorderBrush" Color="#8A6A2B" />
           <SolidColorBrush x:Key="CanvasHintBackgroundBrush" Color="#E622252C" />
@@ -152,6 +155,12 @@
   </Style>
   <Style Selector="Button.toolbar:pointerover /template/ ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+  </Style>
+  <!-- greyed out, not a grey block: undo and redo are disabled most of the time -->
+  <Style Selector="Button.toolbar:disabled /template/ ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+    <Setter Property="Opacity" Value="0.45" />
   </Style>
   <Style Selector="ToggleButton.panelToggle">
     <Setter Property="Background" Value="Transparent" />
@@ -262,6 +271,11 @@
   </Style>
   <Style Selector="TextBox.invalid /template/ Border#PART_BorderElement, TextBox.invalid:pointerover /template/ Border#PART_BorderElement, TextBox.invalid:focus /template/ Border#PART_BorderElement">
     <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}" />
+  </Style>
+  <!-- a point used by the formulas of the selected one -->
+  <Style Selector="TextBox.referenced /template/ Border#PART_BorderElement, TextBox.referenced:pointerover /template/ Border#PART_BorderElement">
+    <Setter Property="BorderBrush" Value="{DynamicResource ReferenceBrush}" />
+    <Setter Property="BorderThickness" Value="2" />
   </Style>
   <Style Selector="TabControl.side TabItem">
     <Setter Property="FontSize" Value="13" />
