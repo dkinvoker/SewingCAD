@@ -186,7 +186,7 @@ public sealed partial class EditorViewModel
     private void MadeFromEdge(Func<Project, Piece> make, string? status = null)
     {
         Piece? made = null;
-        if (!Apply(p => made = make(p))) return;
+        if (!Apply(p => made = ProjectEditor.WithNewPiecesPlaced(p, () => make(p)))) return;
         SelectedEdgeIndex = -1;
         SelectedPiece = Pieces.FirstOrDefault(r => r.Model.Id == made!.Id);
         RequestFit();

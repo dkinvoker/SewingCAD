@@ -75,6 +75,14 @@ public class EditingTests
         Type(window, box, "92");
         Press(window, Key.P, PhysicalKey.P, RawInputModifiers.Control);
         Assert.Equal(92, Waist(editor));
+        // the print dialog is ready for Enter
+        Assert.NotNull(editor.PrintPage);
+        Press(window, Key.Enter, PhysicalKey.Enter);
+        for (var i = 0; i < 500 && editor.PrintPage != null; i++)
+        {
+            Thread.Sleep(10);
+            Dispatcher.UIThread.RunJobs();
+        }
         Assert.Single(dialogs.Opened);
 
         Type(window, box, "93");
@@ -114,7 +122,9 @@ public class EditingTests
             Assert.Contains(message, row.Problem);
             Assert.Contains("invalid", box.Classes);
         }
-        // the same when leaving the box
+        // the same when leaving the box (the hips are not used in this pattern: shown on request)
+        editor.ShowAllMeasurements = true;
+        Dispatcher.UIThread.RunJobs();
         Type(window, box, "xyz");
         Box<MeasurementRow>(window, r => r.Name == "biodra", "100").Focus();
         Dispatcher.UIThread.RunJobs();

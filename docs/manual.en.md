@@ -33,9 +33,10 @@ merged, and unsaved work of a running copy is not offered as lost.
 
 - **Left panel** – tabs *Pieces, Measurements, Materials, Notions, Seams*.
 - **Centre** – the drafting canvas. Mouse wheel zooms, middle or right button (or Alt + drag) pans, *Fit* shows everything.
-  Tools: **Select** (drag points and pieces), **Point**, **Line**, **Curve**, **Embroidery** (draw stitches with the mouse).
+  Tools: **Select** (drag points and pieces), **Pen** (draw an outline), **Point**, **Line**, **Curve**, **Embroidery** (draw stitches with the mouse).
 - **Right panel** – properties of the selected piece: material, cut count (*Cut ×*), cut on fold / mirrored pair, seam allowance,
-  **points** and **edges**, 3D placement.
+  **points** and **edges**, 3D placement. An edge card opens when you click it, and points made by the tools (pocket,
+  waistband, fly) are folded away under *Helper points* – only formulas use them.
 
 ### Formulas
 Every point coordinate is a formula, e.g. `waist/4 + 2`, `NS.x + shoulder`, `max(chest, hip)/4` or `back.A.y`
@@ -69,9 +70,11 @@ border; point at it to see why.
   one off its line. The pattern check reports a fold that is not parallel to the grain line.
 - **Notions, inner lines and notches** can be dragged too. A click on a button or zip opens its card in the *Notions* tab, a click on
   an inner line marks it in the list. Of a selected zip or ribbon you can drag one end; a row of buttons moves as a whole.
-- Selecting an edge shows the **Selected edge** bar: its length (type another for a straight edge, such as `18.5` or `waist/4 + 2`), *Add point*, *Make curve* / *Make straight*, *Fold*, and *Facing…*, which makes a facing of the given width (neckline, armhole, waist) as a new piece that follows every size. Dragging an edge moves both its ends; Delete removes it and joins its neighbours. Shift+click selects several edges: the bar shows their total length, and they are dragged, put on the fold or deleted together. While you drag an edge or its end, the label shows what it is sewn to: `25.9 cm · back 24.1 → +1.8`. Orange squares
+- Selecting an edge shows the **Selected edge** bar: its length (type another for a straight edge, such as `18.5` or `waist/4 + 2`), *Add point*, *Make curve* / *Make straight* and *Fold*. Dragging an edge moves both its ends; Delete removes it and joins its neighbours. Shift+click selects several edges: the bar shows their total length, and they are dragged, put on the fold or deleted together. While you drag an edge or its end, the label shows what it is sewn to: `25.9 cm · back 24.1 → +1.8`. Orange squares
   are **curve handles** – drag them. New points and handles are formulas of existing points, so shapes follow size changes.
-- For a piece that starts at the waist the bar has more buttons, which make a part and add an illustrated step to the instructions:
+- The **Add…** button above the drawing is always there. When the piece has an edge the part can start from, the app selects
+  it and opens the form; otherwise it says what to select. New pieces are put on a free place of the
+  drawing, and an illustrated step is added to the instructions.
   - *Waistband…* (waist edge) drafts a waistband as long as the whole waist with its darts closed, with an overlap for the button and
     notches at the centres and sides, and sews it on. Sew the side seams first, so that it goes round the front and the back.
     It opens where the zip is; a warning says when the garment does not open there.
@@ -81,6 +84,8 @@ border; point at it to see why.
     starts where the fly ends.
   - *Zip…* (side, or centre of a front or back) puts a concealed zip in and marks its end with a notch. A piece cut on the fold
     becomes a pair with a centre seam. At the side the zip goes into the left seam only.
+  - *Facing…* (select the edge first: neckline, armhole or waist) makes a facing of the given width as a new piece that follows
+    every size.
 - **Several points at once**: Shift+click, a frame drawn with Shift, or Ctrl+A. Drag the selected points together; *Same x*
   and *Same y* line them up with the one selected last.
 - **Dart** (D): click an edge to draw a dart of the given width and length. To **move** an existing one (a bust dart from
@@ -100,7 +105,11 @@ border; point at it to see why.
 
 ![Measurements](images/en-measurements.png)
 
-At the top of the **Measurements** tab you choose a person from *My measurements* (*Sew for*). Below, the tab holds body measurements (with how-to-measure descriptions), **variables** (formulas shared by the
+At the top of the **Measurements** tab you choose a person from *My measurements* (*Sew for*). Under it is **Style**: the lengths, flare and ease of this garment in cm, with − and + buttons. A change
+shows at once and applies in every size, because it is added to the formula (`height*0.4` → `height*0.4 + 3`), so the pattern
+still follows the measurements. *More details* also shows the small ones (cuffs, plackets). Below, the tab holds body
+measurements (with how-to-measure descriptions; those the pattern does not use are folded away under *Show unused
+measurements*), **variables** (formulas shared by the
 pattern, e.g. `ease`) and **profiles** – measurement sets for people or sizes. Pick a profile in the top bar
 (*Measurements:*) and the pattern, 3D preview and print update instantly. *Save as person* creates a profile from the
 current values. Enter, or moving to another box, takes over what you typed. Zero, negative numbers and text are refused,
@@ -185,26 +194,33 @@ and goes on, Space ticks, ↑ ↓ scroll, Esc closes; *All steps* lists them wit
 shown at the top. Ticks and time are yours: they are kept in the app's settings, not in the project file. **Edit** opens
 the step editor. Just want to sew a sample? Pick it and a size or a person, print at 100% scale, then *Sew it*.
 
+A project of your own has no instructions yet. **Draft the instructions from the seams** writes them from what the pattern
+holds: cutting with its plan, interfacing, darts, one illustrated step for every seam (in the order of the *Seams* tab), notions
+and hems. It is a draft: fix the order and the wording. An agent does the same with `draft_instructions`.
+
 Write steps in **Markdown** (headings, lists, bold, tables). Tick the pieces used in each step – the step's 3D view shows
 only those. In *Position in this step* every piece can be turned, tilted, pulled away from the body or shown wrong side
 out to illustrate how it is sewn. The **Description** tab holds a longer formatted project description.
 
 Steps can be illustrated like a sewing book: drawings of pieces right sides together with stitching lines and pins,
-12 seam and hem cross-sections, machine settings cards, the cutting plan and your own photos (JPEG/PNG). The right
+18 seam and hem cross-sections, machine settings cards, the cutting plan and your own photos (JPEG/PNG). The right
 column previews the page as it prints in the sewing booklet.
 
 ## 7. Printing
 
-*Print* creates a 1:1 PDF and opens it in your PDF viewer (print at **100 %** scale). *Export* saves PDF, SVG, DXF or a projector file.
+**Print** (Ctrl+P) opens the print dialog: paper, orientation (with the number of sheets in brackets – the one that needs
+fewer is chosen for you), sizes (several are printed nested on one pattern, each with its own line), the pieces to print and
+the cover page. Beside it you see how many sheets there will be and how to join them. *Print* creates a 1:1 PDF and opens it
+in your PDF viewer (print at **100 %** scale), *Save PDF…* writes it to a file, Esc closes the dialog. *Export* saves SVG,
+DXF or a projector file.
 Afterwards *Open folder* appears at the bottom of the window. If a file of that name is open in another program, close it
 there and export again.
 The PDF has a cover page with the measurements, a piece list, a sheet assembly map and a **5 cm test square** – measure
 it after printing. Pieces are arranged to use as few sheets as possible (some may be turned a quarter), blank sheets are
 left out (grey on the map), and diamonds with the neighbour's number show how to join them. The name of a piece is kept on one sheet when the piece leaves room for it. A4, A3, Letter and a single
 plotter sheet are available.
-In the print settings (⚙), *All sizes nested on one pattern* prints every measurement profile (e.g. S–XL) at once,
-each in its own colour and line style – like a magazine pattern sheet.
-If turning the paper would save sheets, the status line says so (⚙ → *Landscape*).
+In the settings (⚙), *All sizes nested on one pattern* applies to the export (e.g. DXF) and ticks every size in the print
+dialog – like a magazine pattern sheet.
 
 **Help at the machine.** The print cover and the booklet page *Before you start* explain the pattern lines, and a
 glossary explains the words used. *Export → Practice sheet A4* gives straight lines, curves and corners with a 1 cm
@@ -244,7 +260,10 @@ the button beside it hides the piece properties. The **?** under the drawing hid
 | Ctrl+1 … Ctrl+4 | Pattern, 3D preview, Instructions, Description tab |
 | F | fit the canvas |
 | F1 | this list |
-| V / P / S / D / X / M | Select / Pen / Seam / Dart / Slash / Measure tool |
+| V / P / R / S / D / X / M | Select / Pen / Shape / Seam / Dart / Slash / Measure tool |
+| Shift (drawing, dragging) | level, upright or at 45° |
+| Ctrl (drawing, dragging) | no snapping |
+| 0…9, Enter (pen) | exact length of the edge being drawn |
 | Shift+click, Shift+frame, Ctrl+A | select several points (Shift+click: also edges) |
 | Ctrl+C / Ctrl+V / Ctrl+D | copy / paste / duplicate the piece |
 | Alt while dragging | one curve handle alone; an end off the fold |

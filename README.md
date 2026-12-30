@@ -45,7 +45,7 @@
   nested by the real piece outlines**.
 - **Polish and English** user interface, **light and dark theme** (or follow the system), undo/redo everywhere and
   **crash recovery** of unsaved work.
-- **MCP server** – every feature is available to AI agents (Claude, etc.) through 89 tools; the open editor reloads
+- **MCP server** – every feature is available to AI agents (Claude, etc.) through 90 tools; the open editor reloads
   the file live while an agent edits it.
 - **29 sample projects** of varying difficulty (16 menswear): a wizard robe, shirts, jeans, chinos, hoodie, bomber, waistcoat, …
 

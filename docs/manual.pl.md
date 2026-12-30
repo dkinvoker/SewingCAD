@@ -42,7 +42,8 @@ i ostatnich projektów łączą się, a niezapisana praca działającego okna ni
   Narzędzia: **Zaznacz** (V – przeciąganie punktów, uchwytów krzywych i elementów; dwuklik na krawędzi dodaje punkt),
   **Pióro** (P – rysowanie konturu), **Punkt**, **Linia**, **Krzywa**, **Haft** (rysowanie ściegu myszą).
 - **Prawy panel** – właściwości wybranego elementu: materiał, liczba sztuk (*Sztuk ×*), na złożeniu / para lustrzana, naddatek
-  na szew, **punkty** i **krawędzie**, umiejscowienie w 3D.
+  na szew, **punkty** i **krawędzie**, umiejscowienie w 3D. Karta krawędzi rozwija się po kliknięciu, a punkty dodane przez
+  narzędzia (kieszeń, pasek, rozporek) są schowane pod *Punkty pomocnicze* – korzystają z nich tylko formuły.
 
 ### Najszybszy start: bloki i pióro
 - **Nowy element z bloku** wstawia gotowy, parametryczny element wyliczony z Twoich wymiarów: przód i tył korpusu,
@@ -71,9 +72,10 @@ i ostatnich projektów łączą się, a niezapisana praca działającego okna ni
   przesuwa się w całości.
 - Po kliknięciu krawędzi pojawia się pasek **Zaznaczona krawędź**: długość (przy prostej krawędzi wpisz inną, np. `18,5` albo
   `talia/4 + 2`), *Dodaj punkt* (podział w połowie), *Zamień na
-  krzywą* / *Wyprostuj*, *Na złożeniu* oraz *Odszycie…*, które tworzy odszycie o podanej szerokości (dekoltu, pachy, talii) jako nowy element zmieniający się z rozmiarem. Przeciągnięcie krawędzi przesuwa oba jej końce, a Delete ją usuwa i łączy sąsiednie. Shift+klik zaznacza kilka krawędzi: pasek pokazuje ich łączną długość, a przeciąganie, złożenie i usuwanie dotyczą wszystkich naraz. Gdy przeciągasz krawędź lub jej koniec, etykieta pokazuje, z czym jest zszyta: `25,9 cm · tył 24,1 → +1,8`. Pomarańczowe kwadraty to **uchwyty krzywej** – przeciągnij je, aby zmienić kształt.
+  krzywą* / *Wyprostuj* i *Na złożeniu*. Przeciągnięcie krawędzi przesuwa oba jej końce, a Delete ją usuwa i łączy sąsiednie. Shift+klik zaznacza kilka krawędzi: pasek pokazuje ich łączną długość, a przeciąganie, złożenie i usuwanie dotyczą wszystkich naraz. Gdy przeciągasz krawędź lub jej koniec, etykieta pokazuje, z czym jest zszyta: `25,9 cm · tył 24,1 → +1,8`. Pomarańczowe kwadraty to **uchwyty krzywej** – przeciągnij je, aby zmienić kształt.
   Nowe punkty i uchwyty są formułami istniejących punktów, więc kształt podąża za zmianą rozmiaru.
-- Na pasku krawędzi elementu, który zaczyna się w talii, są jeszcze przyciski, które tworzą część i dopisują ilustrowany krok instrukcji:
+- Przycisk **Dodaj…** nad kanwą jest zawsze pod ręką. Gdy element ma krawędź, od której dana część może się zaczynać, program
+  sam ją zaznacza i otwiera formularz; inaczej mówi, co zaznaczyć. Nowe elementy lądują na wolnym miejscu rysunku, a do instrukcji dopisuje się ilustrowany krok.
   - *Pasek…* (krawędź talii) rysuje pasek o długości całej talii po zszyciu zaszewek, z zakładką na guzik i nacięciami przy środkach
     i bokach, i od razu go przyszywa. Najpierw połącz szwem boki, wtedy pasek obejmie przód i tył. Zapięcie wypada tam, gdzie jest
     zamek; program ostrzeże, jeśli ubranie w tym miejscu się nie otwiera.
@@ -83,6 +85,8 @@ i ostatnich projektów łączą się, a niezapisana praca działającego okna ni
     zaczyna się tam, gdzie rozporek się kończy.
   - *Zamek…* (bok albo środek przodu lub tyłu) wszywa kryty zamek i zaznacza nacięciem jego koniec. Element krojony na złożeniu
     zmienia się wtedy w parę ze szwem na środku. Z boku zamek jest tylko w lewym szwie.
+  - *Odszycie…* (zaznacz najpierw krawędź: dekolt, pachę lub talię) tworzy odszycie o podanej szerokości jako nowy element
+    zmieniający się z rozmiarem.
 - **Kilka punktów naraz**: Shift+klik, ramka z Shiftem albo Ctrl+A. Zaznaczone punkty przeciągasz razem, a przyciski
   *W pionie* i *W poziomie* ustawiają je w linii z zaznaczonym jako ostatni.
 - **Zaszewka** (D): kliknij krawędź, aby narysować zaszewkę o podanej szerokości i długości. Aby **przenieść** istniejącą
@@ -112,7 +116,11 @@ widać powód.
 
 ![Wymiary](images/pl-measurements.png)
 
-Na górze zakładki **Wymiary** wybierzesz osobę z *Moich wymiarów* (*Uszyj dla*). Niżej są wymiary ciała (z opisem, jak je zdjąć), **zmienne** (formuły wspólne dla wykroju,
+Na górze zakładki **Wymiary** wybierzesz osobę z *Moich wymiarów* (*Uszyj dla*). Pod nią jest **Fason**: długości, poszerzenia
+i luzy tego ubrania w centymetrach, z przyciskami − i +. Zmiana działa od razu i w każdym rozmiarze, bo dopisuje się do
+formuły (`wzrost*0.4` → `wzrost*0.4 + 3`), więc wykrój nadal idzie za wymiarami. *Więcej szczegółów* pokazuje także drobne
+wielkości (mankiety, listwy). Niżej są wymiary ciała (z opisem, jak je zdjąć; te, których wykrój nie używa, są schowane pod
+*Pokaż nieużywane wymiary*), **zmienne** (formuły wspólne dla wykroju,
 np. `ease` – luz) i **profile** – zestawy wymiarów osób lub rozmiarów. Profil wybierasz na górnym pasku
 (*Wymiary:*), a wykrój, podgląd 3D i wydruk natychmiast się przeliczają. *Zapisz jako osobę* tworzy profil
 z bieżących wartości. Wpisaną wartość zatwierdza Enter albo przejście do innego pola. Zero, liczba ujemna i tekst nie są
@@ -195,6 +203,10 @@ spacja odhacza, ↑ ↓ przewijają, Esc kończy; *Wszystkie kroki* pokazuje lis
 szycia. Odhaczenia i czas są Twoje: zapisują się w ustawieniach programu, nie w pliku projektu. **Edytuj** otwiera
 edytor kroków.
 
+Własny projekt nie ma jeszcze instrukcji. **Utwórz szkic instrukcji ze szwów** pisze ją z tego, co jest w wykroju: krojenie
+z planem, flizelinę, zaszewki, po jednym ilustrowanym kroku na każdy szew (w kolejności z zakładki *Szwy*), dodatki
+i podwinięcia. To szkic: popraw kolejność i treść. Agent robi to samo narzędziem `draft_instructions`.
+
 Kroki instrukcji piszesz w **Markdown** (nagłówki, listy, pogrubienia, tabele). Dla każdego kroku zaznaczasz elementy,
 które biorą w nim udział – podgląd 3D kroku pokazuje tylko je. W sekcji *Ułożenie w tym kroku* możesz każdy element
 obrócić, pochylić, odsunąć od ciała albo pokazać lewą stroną, żeby zilustrować sposób zszycia.
@@ -203,7 +215,7 @@ Zakładka **Opis** to dłuższy, sformatowany opis projektu.
 **Ilustracje jak w książce do szycia.** Do każdego kroku dodasz rysunki (sekcja *Ilustracje*):
 - *Rysunek kroku* – elementy prawą stroną (kolor) lub lewą (białe, kreskowane), złożone prawymi stronami do siebie,
   z linią szycia, kierunkiem szycia i szpilkami; każdy element możesz obrócić, odwrócić, oznaczyć flizeliną,
-- *Przekrój* – 12 przekrojów szwów i wykończeń (szew francuski, zakładkowy, podwinięcie podwójne, lamówka…),
+- *Przekrój* – 18 przekrojów szwów i wykończeń (szew francuski, zakładkowy, podwinięcie podwójne, lamówka…),
 - *Ustawienia maszyny* – ścieg, długość, szerokość, igła, stopka, uwagi,
 - *Układ krojenia* i *Zdjęcie / obrazek* (JPEG, PNG – np. zdjęcie zszywania).
 Prawa kolumna pokazuje krok tak, jak wydrukuje się w książeczce (*Eksport → Książeczka PDF*). Wszystkie przykładowe
@@ -211,16 +223,19 @@ projekty mają takie instrukcje.
 
 ## 7. Druk
 
-*Drukuj* tworzy PDF 1:1 i otwiera go w przeglądarce PDF (drukuj w skali **100%**). *Eksport* zapisuje PDF, SVG, DXF albo plik do projektora.
+**Drukuj** (Ctrl+P) otwiera okno wydruku: papier, ustawienie kartki (w nawiasie liczba arkuszy – program sam wybiera to,
+które zużyje ich mniej), rozmiary (kilka zaznaczonych drukuje się na jednym wykroju, każdy inną linią), elementy do
+wydrukowania i strona tytułowa. Obok widać, ile będzie arkuszy i jak je skleić. *Drukuj* tworzy PDF 1:1 i otwiera go
+w przeglądarce PDF (drukuj w skali **100%**), *Zapisz PDF…* zapisuje go do pliku, Esc zamyka okno. *Eksport* zapisuje SVG,
+DXF albo plik do projektora.
 Po zapisie na dole okna jest przycisk *Otwórz folder*. Jeśli plik o tej nazwie jest otwarty w innym programie, zamknij go tam
 i wyeksportuj ponownie.
 PDF ma stronę tytułową z wymiarami, listę elementów, mapę sklejania kartek i **kwadrat kontrolny 5 cm** – zmierz go
 po wydruku. Elementy są układane tak, by zużyć jak najmniej kartek (niektóre
 bywają obrócone o ćwierć obrotu), puste arkusze są pomijane (na mapie szare), a romby z numerem sąsiada pokazują,
 jak je skleić. Nazwa elementu mieści się na jednej kartce, jeśli tylko element zostawia na nią miejsce. Dostępne formaty: A4, A3, Letter i jeden arkusz ploterowy.
-W ustawieniach wydruku (⚙) opcja *Wszystkie rozmiary na jednym wykroju* drukuje wszystkie zestawy wymiarów (np. S–XL)
-naraz, każdy inną linią i kolorem – jak arkusz z wykrojami w gazecie.
-Jeśli po obróceniu papieru wyjdzie mniej arkuszy, pasek stanu o tym powie (⚙ → *Poziomo*).
+W ustawieniach (⚙) opcja *Wszystkie rozmiary na jednym wykroju* dotyczy eksportu (np. DXF) i zaznacza wszystkie rozmiary
+w oknie wydruku – jak arkusz z wykrojami w gazecie.
 
 **Pomoc przy szyciu.** Okładka wydruku i strona *Zanim zaczniesz* w książeczce objaśniają linie wykroju, a słowniczek
 tłumaczy użyte słowa. *Eksport → Kartka do ćwiczeń A4* daje proste, łuki i narożniki z naddatkiem 1 cm na próbę maszyny.
@@ -260,7 +275,10 @@ kursor – poza polami, w których się pisze.
 | Ctrl+1 … Ctrl+4 | karta Wykrój, Podgląd 3D, Instrukcja, Opis |
 | F | dopasuj widok kanwy |
 | F1 | lista skrótów |
-| V / P / S / D / X / M | narzędzie Zaznacz / Pióro / Szew / Zaszewka / Rozcięcie / Miarka |
+| V / P / R / S / D / X / M | narzędzie Zaznacz / Pióro / Kształt / Szew / Zaszewka / Rozcięcie / Miarka |
+| Shift (rysowanie, przeciąganie) | poziomo, pionowo lub pod kątem 45° |
+| Ctrl (rysowanie, przeciąganie) | bez przyciągania |
+| 0…9, Enter (pióro) | dokładna długość rysowanej krawędzi |
 | Shift+klik, Shift+ramka, Ctrl+A | zaznacz kilka punktów (Shift+klik: także krawędzi) |
 | Ctrl+C / Ctrl+V / Ctrl+D | kopiuj / wklej / powiel element |
 | Alt podczas przeciągania | sam uchwyt krzywej; koniec poza linię złożenia |

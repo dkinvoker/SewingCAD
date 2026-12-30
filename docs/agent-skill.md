@@ -62,7 +62,7 @@ Use this skill when the user asks to design, draft, grade, modify or document a 
    `fits: "unknown"` means that something could not be measured (the notes say what is missing, usually a side seam or a zip).
 6. **Embroidery**: `add_text_embroidery` for lettering/monograms, `add_embroidery_stroke` for shapes (satin, chain,
    stem, running, cross, french-knot, fill). Coordinates are piece cm.
-7. **Instructions**: `add_instruction_step` in sewing order (cutting & interfacing → darts/pockets → shoulders →
+7. **Instructions**: `draft_instructions` writes a first version from the seams (reorder and rewrite it), or `add_instruction_step` in sewing order (cutting & interfacing → darts/pockets → shoulders →
    collar/neckline → sleeves → side seams → closures → hems → finishing). Write Markdown with concrete measurements,
    list the pieces of each step and use `set_step_pose` to turn or pull pieces away when it clarifies the step.
    Fill the project description (`set_project_info`) with materials, quantities and fitting notes.

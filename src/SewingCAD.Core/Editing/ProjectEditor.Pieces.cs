@@ -133,6 +133,15 @@ public static partial class ProjectEditor
         return name;
     }
 
+    /// <summary>Runs an edit that makes pieces and lays the new ones out where nothing else lies.</summary>
+    public static T WithNewPiecesPlaced<T>(Project p, Func<T> make)
+    {
+        var known = p.Pieces.ToHashSet();
+        var result = make();
+        foreach (var piece in p.Pieces.Where(x => !known.Contains(x)).ToList()) PlaceFreely(p, piece);
+        return result;
+    }
+
     /// <summary>Moves a piece to the right until it does not lie on another.</summary>
     private static void PlaceFreely(Project p, Piece piece)
     {

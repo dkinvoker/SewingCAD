@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using SewingCAD.Core.Editing;
+using SewingCAD.Core.Evaluation;
 using SewingCAD.Core.Localization;
 using SewingCAD.Core.Model;
 
@@ -20,8 +21,8 @@ public sealed class Person
 /// <summary>What happened when a person was applied to a project.</summary>
 /// <param name="Profile">Name of the measurement profile in the project.</param>
 /// <param name="Applied">Project measurements that got the person's value.</param>
-/// <param name="Missing">Standard body measurements of the project that the person has no value for (they keep the project's).</param>
-/// <param name="Unmatched">Project measurements with names of their own (e.g. renamed ones): no person can fill them.</param>
+/// <param name="Missing">Standard body measurements the formulas use that the person has no value for (they keep the project's).</param>
+/// <param name="Unmatched">Used project measurements with names of their own (e.g. renamed ones): no person can fill them.</param>
 public sealed record PersonApplied(string Profile, IReadOnlyList<string> Applied, IReadOnlyList<string> Missing, IReadOnlyList<string> Unmatched);
 
 /// <summary>
@@ -208,6 +209,7 @@ public sealed class PeopleLibrary
         var values = new Dictionary<string, double>();
         var missing = new List<string>();
         var unmatched = new List<string>();
+        var used = PatternCheck.UsedMeasurements(project);
         foreach (var m in project.Measurements)
         {
             if (!IsStandard(m.Name)) unmatched.Add(m.Name);
@@ -220,7 +222,9 @@ public sealed class PeopleLibrary
         // a value removed from the person since the last time must not stay behind
         foreach (var name in missing) profile.Values.Remove(name);
         project.Preview.Mannequin = person.Female ? "female" : "male";
-        return new PersonApplied(profile.Name, [.. values.Keys], missing, unmatched);
+        // what no formula uses changes nothing, so its lack is not worth telling
+        bool Matters(string name) => used.Count == 0 || used.Contains(name);
+        return new PersonApplied(profile.Name, [.. values.Keys], [.. missing.Where(Matters)], [.. unmatched.Where(Matters)]);
     }
 
     /// <summary>

@@ -25,6 +25,16 @@ public sealed class PeopleTests
     }
 
     [Fact]
+    public void OnlyMeasurementsThePatternUsesAreReportedMissing()
+    {
+        var project = SampleLibrary.Load("womens-wide-trousers");
+        var applied = PeopleLibrary.Apply(project, new Person { Name = "Ania", Values = { ["waist"] = 68, ["neck"] = 35 } });
+        Assert.Contains("biodra", applied.Missing);
+        Assert.DoesNotContain("klatka", applied.Missing); // trousers need no chest
+        Assert.Equal(68, project.FindProfile("Ania")!.Values["talia"]);
+    }
+
+    [Fact]
     public void ThingsThatAreNotClothingAndEmptyPeopleAreRefused()
     {
         var bag = SampleLibrary.Load("tote-bag");

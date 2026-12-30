@@ -4,7 +4,9 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SewingCAD.App.Localization;
 using SewingCAD.Core.Editing;
+using SewingCAD.Core.Evaluation;
 using SewingCAD.Core.IO;
+using SewingCAD.Core.Model;
 
 namespace SewingCAD.App.ViewModels;
 
@@ -16,14 +18,17 @@ public sealed partial class PeopleViewModel : ViewModelBase
     private readonly HashSet<Person> _added = [];
 
     /// <param name="sew">What "Sew for …" does with the chosen person; null when there is nothing to sew.</param>
-    public PeopleViewModel(MainViewModel main, Action<Person>? sew)
+    /// <param name="project">The pattern to sew: the measurements it needs are marked and come first.</param>
+    public PeopleViewModel(MainViewModel main, Action<Person>? sew, Project? project = null)
     {
         _main = main;
         _sew = sew;
         Library.Refresh();
         if (Library.DamagedCopy is { } copy) Error = Loc.Instance.Format("PeopleDamaged", copy);
         foreach (var p in Library.People) People.Add(new PersonItem(p));
-        Fields = [.. ProjectTemplates.Standard.Select(m => new PersonFieldRow(this, m))];
+        var needed = sew == null || project == null ? [] : PatternCheck.UsedMeasurements(project).Select(n => NameLocalizer.Translate(n, "en")).ToHashSet();
+        Fields = [.. ProjectTemplates.Standard.Select(m => new PersonFieldRow(this, m, needed.Contains(m.Name))).OrderBy(f => !f.IsNeeded)];
+        MarksNeeded = Fields.Any(f => f.IsNeeded);
         // sewing for somebody with nobody saved: go straight to the form
         if (People.Count == 0 && sew != null) Add();
         else Selected = People.FirstOrDefault();
@@ -34,6 +39,7 @@ public sealed partial class PeopleViewModel : ViewModelBase
 
     public ObservableCollection<PersonItem> People { get; } = [];
     public IReadOnlyList<PersonFieldRow> Fields { get; }
+    public bool MarksNeeded { get; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasPerson), nameof(Name), nameof(IsFemale), nameof(IsMale), nameof(SewText), nameof(CanSew))]
@@ -158,8 +164,10 @@ public sealed partial class PersonItem(Person person) : ViewModelBase
 }
 
 /// <summary>One measurement of the selected person.</summary>
-public sealed partial class PersonFieldRow(PeopleViewModel owner, ProjectTemplates.StandardMeasurement standard) : ViewModelBase
+public sealed partial class PersonFieldRow(PeopleViewModel owner, ProjectTemplates.StandardMeasurement standard, bool needed = false) : ViewModelBase
 {
+    /// <summary>The pattern about to be sewn is drafted from it.</summary>
+    public bool IsNeeded { get; } = needed;
     private string _text = "";
 
     public string Key => standard.Name;

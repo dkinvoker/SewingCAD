@@ -205,7 +205,7 @@ public static class PatternCheck
     }
 
     /// <summary>Measurements the pattern depends on, directly or through variables.</summary>
-    internal static List<string> UsedMeasurements(Project p)
+    public static List<string> UsedMeasurements(Project p)
     {
         var used = new HashSet<string>();
         var variables = p.Variables.GroupBy(v => v.Name).ToDictionary(g => g.Key, g => g.Last().Formula);
