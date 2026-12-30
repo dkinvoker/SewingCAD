@@ -3,6 +3,31 @@
 All notable changes to SewingCAD. Versions are `major.minor.build`; the build number is assigned by CI on every push to `main`.
 The newest section is used as the GitHub release notes.
 
+## [0.26] – 2026-12-30
+
+### Added
+- **Four new samples** (29 in total): women's wide trousers, leggings and a long-sleeved knit dress in sizes 34–52, and a
+  children's hoodie in sizes 98–152.
+- **Work with whole pieces.** Copy, paste (also into another project), duplicate, flip, rotate, nudge and delete pieces, select
+  several edges with Shift+click, and open a menu with the right mouse button. MCP: `turn_piece`.
+- While you drag a sewn edge you see the length of the edge it is sewn to, and the difference.
+
+### Improved
+- **The pen** draws an open line until you close it. Curves continue smoothly from point to point, Alt makes a corner and
+  Backspace takes back the last point.
+- **Buttons, zips, slits, inner lines and notches can be dragged** on the pattern; before, the whole piece moved.
+- The ends of a fold slide along it, so the middle stays straight (Alt frees them); the pattern check reports a fold that is not
+  parallel to the grain.
+- **One quiet style** for buttons, fields and tabs in the light and dark theme, with a visible keyboard focus and more readable
+  text colours. Measurements show their readable name first.
+- The classic shirt has a curved collar stand and a pointed collar; bands, collars, cuffs and waistbands in the samples have
+  notches to match them by.
+- The booklet no longer shows formula names, and the cutting plan has no tall empty strip.
+
+### Fixed
+- Clicking picks the nearest point (clicking again picks the next one), and undo during a drag cancels only the drag.
+- The fit report measures dresses with a flared skirt correctly; the 3D preview no longer fails on some children's garments.
+
 ## [0.25] – 2026-12-30
 
 ### Added
