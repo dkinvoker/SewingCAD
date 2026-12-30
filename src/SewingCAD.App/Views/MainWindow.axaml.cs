@@ -33,6 +33,11 @@ public partial class MainWindow : Window
             if (e.Key == Key.Escape) vm.ShowShortcuts = false;
             e.Handled = e.Key != Key.Tab && e.Key != Key.Enter && e.Key != Key.Space;
         }
+        else if (vm.NewProjectPage is { } page)
+        {
+            if (e.Key == Key.Escape) page.Close();
+            e.Handled = e.Key is not (Key.Tab or Key.Enter or Key.Space or Key.Left or Key.Right or Key.Up or Key.Down);
+        }
     }
 
     private async void OnDrop(object? sender, DragEventArgs e)

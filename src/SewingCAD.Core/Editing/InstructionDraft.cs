@@ -8,23 +8,93 @@ namespace SewingCAD.Core.Editing;
 
 /// <summary>
 /// A first version of the sewing instructions of a project, worked out from what is in it: cutting, interfacing, darts,
-/// one step for every seam in the order the seams are listed, notions, hems. The author reorders and completes it.
+/// one step for every seam, notions, hems. It also completes instructions that are there already: their steps stay, and what
+/// they leave out is put where it belongs in the order of work. The author reorders and rewrites it.
 /// </summary>
 public static class InstructionDraft
 {
-    /// <summary>Puts the draft in the instructions; with <paramref name="replace"/> instead of the steps that are there.</summary>
+    /// <summary>
+    /// Puts the draft in the instructions; with <paramref name="replace"/> instead of the steps that are there. Steps written by an
+    /// assistant (pocket, fly, zip, waistband) are kept, because the draft cannot know what they say.
+    /// </summary>
     public static int Apply(Project p, bool pl, bool replace = false)
     {
         if (p.Instructions.Count > 0 && !replace) throw new EditException(CoreText.T("The project already has instructions"));
-        var steps = Create(p, pl);
-        p.Instructions.Clear();
-        p.Instructions.AddRange(steps);
-        return steps.Count;
+        if (p.Pieces.Count == 0) throw new EditException(CoreText.T("Draw or add a piece first"));
+        p.Instructions.RemoveAll(s => !StepRoles.IsAssistant(s.Role) || s.Pieces.Count == 0);
+        Complete(p, pl);
+        return p.Instructions.Count;
     }
 
+    /// <summary>Adds the steps that are missing and pieces missing in the list for cutting. Returns the number of steps added.</summary>
+    public static int Complete(Project p, bool pl)
+    {
+        using var _ = CoreText.Use(pl ? "pl" : "en");
+        var missing = Create(p, pl);
+        UpdateCutting(p);
+        foreach (var step in missing)
+        {
+            var stage = ProjectEditor.StageOf(p, step) ?? ProjectEditor.Stage.Seams;
+            var seam = step.Seams.Count == 0 ? int.MaxValue : step.Seams.Min(id => p.Seams.FindIndex(s => s.Id == id));
+            p.Instructions.Insert(ProjectEditor.PlaceFor(p, stage, seam), step);
+        }
+        return missing.Count;
+    }
+
+    /// <summary><see cref="Complete"/> would change nothing.</summary>
+    public static bool IsComplete(Project p, bool pl)
+    {
+        var copy = IO.ProjectSerializer.Clone(p);
+        return Complete(copy, pl) == 0 && copy.Instructions.Select(s => s.Body).SequenceEqual(p.Instructions.Select(s => s.Body));
+    }
+
+    // ---------------------------------------------------------------- the list for cutting
+
+    /// <summary>The line about a piece in both languages.</summary>
+    internal static string[] CuttingLines(Project p, Piece x) => [CuttingLine(p, x, true), CuttingLine(p, x, false)];
+
+    private static string CuttingLine(Project p, Piece x, bool pl) =>
+        $"- **{x.Name}** – {PatternRenderer.CutText(x, pl)}{(p.FindMaterial(x.MaterialId) is { } m ? $" ({m.Name})" : "")}";
+
+    internal static void ReplaceCutting(Project p, string[] before, string[] after)
+    {
+        foreach (var step in p.Instructions.Where(s => s.Role == StepRoles.Cutting))
+            foreach (var (old, now) in before.Zip(after)) step.Body = step.Body.Replace(old, now);
+    }
+
+    /// <summary>Lists pieces made after the draft in its cutting step as well; a step written by the author stays as it is.</summary>
+    internal static void UpdateCutting(Project p)
+    {
+        if (p.Instructions.FirstOrDefault(s => s.Role == StepRoles.Cutting) is not { } step) return;
+        var added = p.Pieces.Where(x => !step.Pieces.Contains(x.Id)).ToList();
+        AddLines(step, added.Where(x => !step.Body.Contains($"**{x.Name}**", StringComparison.Ordinal)).Select(x => CuttingLine(p, x, CoreText.IsPolish)));
+        foreach (var x in added)
+        {
+            step.Pieces.Add(x.Id);
+            if (p.FindMaterial(x.MaterialId) != null && step.Figures.Where(f => f.Kind == FigureKinds.Cutting).All(f => f.MaterialId != null && f.MaterialId != x.MaterialId))
+                step.Figures.Add(FigureFactory.Cutting(x.MaterialId));
+        }
+    }
+
+    /// <summary>Continues the last list of a step.</summary>
+    private static void AddLines(InstructionStep step, IEnumerable<string> lines)
+    {
+        var text = string.Join("\n", lines);
+        if (text.Length == 0) return;
+        var body = step.Body.Replace("\r\n", "\n");
+        var last = body.StartsWith("- ", StringComparison.Ordinal) ? Math.Max(0, body.LastIndexOf("\n- ", StringComparison.Ordinal) + 1) : body.LastIndexOf("\n- ", StringComparison.Ordinal) + 1;
+        var isList = last > 0 || body.StartsWith("- ", StringComparison.Ordinal);
+        var end = isList ? body.IndexOf('\n', last) : -1;
+        step.Body = !isList ? $"{body.TrimEnd()}\n\n{text}" : end < 0 ? $"{body}\n{text}" : $"{body[..end]}\n{text}{body[end..]}";
+    }
+
+    // ---------------------------------------------------------------- the steps
+
+    /// <summary>The steps the instructions of the project do not have yet; all of them when it has none.</summary>
     public static List<InstructionStep> Create(Project p, bool pl)
     {
         if (p.Pieces.Count == 0) throw new EditException(CoreText.T("Draw or add a piece first"));
+        using var _ = CoreText.Use(pl ? "pl" : "en");
         var ev = ProjectEvaluator.Evaluate(p);
         var culture = CultureInfo.GetCultureInfo(pl ? "pl-PL" : "en-US");
         string T(string en, string polish) => pl ? polish : en;
@@ -32,31 +102,37 @@ public static class InstructionDraft
         string Number(double v) => Math.Round(v, 1).ToString("0.#", culture);
         var steps = new List<InstructionStep>();
 
-        InstructionStep Add(string title, string body, IEnumerable<string> pieces)
+        // what the steps that are there say already
+        var written = p.Instructions;
+        var stages = written.Select(s => ProjectEditor.StageOf(p, s)).ToList();
+        bool Mentions(params string[] words) => written.Any(s => !StepRoles.IsAssistant(s.Role) && s.Role != StepRoles.Cutting
+            && words.Any(w => s.Title.Contains(w, StringComparison.OrdinalIgnoreCase) || s.Body.Contains(w, StringComparison.OrdinalIgnoreCase)));
+        var sewnAlready = written.SelectMany(s => s.Seams).ToHashSet();
+        var treated = written.Where((s, i) => stages[i] != ProjectEditor.Stage.Cutting && s.Role is not (StepRoles.Notions or StepRoles.Finishing)).SelectMany(s => s.Pieces).ToHashSet();
+
+        InstructionStep Add(string role, string title, string body, IEnumerable<string> pieces, int? at = null)
         {
-            var step = new InstructionStep { Title = title, Body = body, Pieces = [.. pieces.Distinct()] };
-            steps.Add(step);
+            var step = new InstructionStep { Role = role, Title = title, Body = body, Pieces = [.. pieces.Distinct()] };
+            steps.Insert(at ?? steps.Count, step);
             return step;
         }
 
-        // cutting
-        var cut = T("Wash and press the fabric first. Then cut out:", "Najpierw wypierz i wyprasuj tkaninę. Potem wykrój:") + "\n\n"
-                  + string.Join("\n", p.Pieces.Select(x => $"- **{x.Name}** – {PatternRenderer.CutText(x, pl)}{(p.FindMaterial(x.MaterialId) is { } m ? $" ({m.Name})" : "")}"))
-                  + "\n\n" + T("Transfer the notches and marks to the fabric.", "Przenieś na tkaninę nacięcia i oznaczenia.");
-        var cutting = Add(T("Cutting", "Krojenie"), cut, p.Pieces.Select(x => x.Id));
-        foreach (var material in p.Pieces.Select(x => x.MaterialId).Distinct().Where(id => p.FindMaterial(id) != null))
-            cutting.Figures.Add(FigureFactory.Cutting(material));
-
-        var interfacing = p.Pieces.Where(x => IsInterfacing(p, x)).ToList();
-        if (interfacing.Count > 0)
-            Add(T("Interfacing", "Flizelina"),
-                T("Fuse the interfacing to the wrong side of the parts it was cut for: ", "Naprasuj flizelinę na lewą stronę części, dla których została wykrojona: ")
-                + string.Join(", ", interfacing.Select(x => Q(x.Name))) + ".", interfacing.Select(x => x.Id));
-
-        var darted = ev.Pieces.Where(x => Darts.Find(x).Count > 0).Select(x => x.Source).ToList();
-        if (darted.Count > 0)
+        if (!stages.Contains(ProjectEditor.Stage.Cutting))
         {
-            var step = Add(T("Darts", "Zaszewki"),
+            var cut = T("Wash and press the fabric first. Then cut out:", "Najpierw wypierz i wyprasuj tkaninę. Potem wykrój:") + "\n\n"
+                      + string.Join("\n", p.Pieces.Select(x => CuttingLine(p, x, pl)))
+                      + "\n\n" + T("Transfer the notches and marks to the fabric.", "Przenieś na tkaninę nacięcia i oznaczenia.");
+            var cutting = Add(StepRoles.Cutting, T("Cutting", "Krojenie"), cut, p.Pieces.Select(x => x.Id));
+            foreach (var material in p.Pieces.Select(x => x.MaterialId).Distinct().Where(id => p.FindMaterial(id) != null))
+                cutting.Figures.Add(FigureFactory.Cutting(material));
+        }
+        var afterCutting = steps.Count;
+
+        var darted = ev.Pieces.Where(x => Darts.Find(x).Count > 0).Select(x => x.Source)
+            .Where(x => !written.Any(s => s.Role == StepRoles.Darts && s.Pieces.Contains(x.Id))).ToList();
+        if (darted.Count > 0 && !written.Where(s => s.Role != StepRoles.Darts).Any(s => s.Role == null && (s.Title + s.Body).Contains(T("dart", "zaszew"), StringComparison.OrdinalIgnoreCase)))
+        {
+            var step = Add(StepRoles.Darts, T("Darts", "Zaszewki"),
                 T("Fold each dart right sides together and stitch from the edge to the tip. Tie off the threads at the tip and press. Pieces with darts: ",
                     "Każdą zaszewkę złóż prawymi stronami do środka i zszyj od brzegu do wierzchołka. Przy wierzchołku zawiąż nitki i zaprasuj. Elementy z zaszewkami: ")
                 + string.Join(", ", darted.Select(x => Q(x.Name))) + ".", darted.Select(x => x.Id));
@@ -65,10 +141,19 @@ public static class InstructionDraft
 
         // one step for a seam; seams of one name (left and right) are sewn together
         var seams = p.Seams.Where(s => s.AllEdges().All(e => p.FindPiece(e.Piece) is { } x && e.Edge >= 0 && e.Edge < x.Outline.Count)).ToList();
-        var first = true;
-        foreach (var group in seams.GroupBy(s => s.Name.Length > 0 ? s.Name : s.Id))
+        var first = !written.Any(s => s.Figures.Any(f => f.Kind == FigureKinds.Machine));
+        var done = new HashSet<string>(sewnAlready);
+        // a waistband closes its own ends in its step
+        var bands = seams.Where(s => !done.Contains(s.Id)).Select(s => (Seam: s, Step: BandStep(s))).Where(x => x.Step != null).ToList();
+        done.UnionWith(bands.SelectMany(b => b.Step!.Seams));
+        foreach (var group in seams.Where(s => !done.Contains(s.Id) || bands.Any(b => b.Seam == s)).GroupBy(s => s.Name.Length > 0 && bands.All(b => b.Seam != s) ? s.Name : s.Id))
         {
             var seam = group.First();
+            if (bands.FirstOrDefault(b => b.Seam == seam).Step is { } made)
+            {
+                steps.Add(made);
+                continue;
+            }
             var a = Names(seam.SideA());
             var b = Names(seam.SideB());
             var plain = seam.Name.Length == 0 || seam.Name == $"{p.FindPiece(seam.PieceA)!.Name} + {p.FindPiece(seam.PieceB)!.Name}";
@@ -85,51 +170,110 @@ public static class InstructionDraft
             var allowances = group.SelectMany(s => s.AllEdges()).Select(e => Allowance(e.Piece, e.Edge)).Distinct().ToList();
             if (allowances is [{ } width] && width > 0)
                 body += T($" Seam allowance: {Number(width)} cm.", $" Naddatek na szew: {Number(width)} cm.");
-            if (!string.IsNullOrWhiteSpace(seam.Ease))
-                body += seam.Ease.TrimStart().StartsWith('-')
-                    ? T($"\n\nThe side of {Q(a)} is shorter on purpose: stretch it evenly as you sew.", $"\n\nStrona {Q(a)} jest celowo krótsza: podczas szycia rozciągaj ją równomiernie.")
-                    : T($"\n\nThe side of {Q(a)} is longer on purpose: ease the fullness in evenly.", $"\n\nStrona {Q(a)} jest celowo dłuższa: rozłóż nadmiar równomiernie.");
+            body += EaseText(seam, a, b);
             body += "\n\n" + T("Finish the allowances and press the seam.", "Wykończ naddatki i zaprasuj szew.");
             if (seam.TopstitchRows > 0)
                 body += T($" Topstitch from the right side, {Number(seam.TopstitchDistance)} cm from the seam (rows: {seam.TopstitchRows}).",
                     $" Przestebnuj z prawej strony, {Number(seam.TopstitchDistance)} cm od szwu (liczba rzędów: {seam.TopstitchRows}).");
 
-            var step = Add(title, body, group.SelectMany(s => s.AllEdges()).Select(e => e.Piece));
+            var step = Add(StepRoles.Seam, title, body, group.SelectMany(s => s.AllEdges()).Select(e => e.Piece));
             step.Seams = [.. group.Select(s => s.Id)];
             step.Figures.Add(FigureFactory.ForSeams(p, ev, [.. group]));
             if (first) step.Figures.Add(FigureFactory.Machine("straight", seam.StitchLength, needle: T("universal 80/12", "uniwersalna 80/12"), foot: T("standard", "standardowa")));
             first = false;
         }
 
-        var sewn = seams.SelectMany(s => s.AllEdges()).Select(e => e.Piece).ToHashSet();
-        var loose = p.Pieces.Where(x => !sewn.Contains(x.Id) && !interfacing.Contains(x)).ToList();
-        if (loose.Count > 0 && p.Pieces.Count > 1)
-            Add(T("Other pieces", "Pozostałe elementy"),
-                T("No seam in the project joins these pieces yet. Describe here how they are sewn on: ", "Tych elementów nie łączy jeszcze żaden szew w projekcie. Opisz tutaj, jak je przyszyć: ")
-                + string.Join(", ", loose.Select(x => Q(x.Name))) + ".", loose.Select(x => x.Id));
+        // interfacing goes on before anything is sewn, except for what a waistband step says itself
+        var inBands = bands.SelectMany(b => b.Step!.Pieces).ToHashSet();
+        var allInterfacing = p.Pieces.Where(x => IsInterfacing(p, x)).ToList();
+        var interfacing = allInterfacing.Where(x => !treated.Contains(x.Id) && !inBands.Contains(x.Id)).ToList();
+        if (interfacing.Count > 0 && !Mentions("flizelin", "interfac"))
+            Add(StepRoles.Interfacing, T("Interfacing", "Flizelina"),
+                T("Fuse the interfacing to the wrong side of the parts it was cut for: ", "Naprasuj flizelinę na lewą stronę części, dla których została wykrojona: ")
+                + string.Join(", ", interfacing.Select(x => Q(x.Name))) + ".", interfacing.Select(x => x.Id), afterCutting)
+                // without a drawing the step would show the mannequin with nothing on
+                .Figures.Add(FigureFactory.ForPieces(p, interfacing.Select(x => x.Id)));
 
-        var notions = p.Accessories.Where(x => p.FindPiece(x.PieceId) != null).ToList();
+        var sewn = seams.SelectMany(s => s.AllEdges()).Select(e => e.Piece).ToHashSet();
+        var loose = p.Pieces.Where(x => !sewn.Contains(x.Id) && !allInterfacing.Contains(x) && !treated.Contains(x.Id)
+            // an author names a piece without ticking it for the step
+            && !Mentions(x.Name)).ToList();
+        if (loose.Count > 0 && p.Pieces.Count > 1)
+            Add(StepRoles.OtherPieces, T("Other pieces", "Pozostałe elementy"),
+                T("No seam in the project joins these pieces yet. Describe here how they are sewn on: ", "Tych elementów nie łączy jeszcze żaden szew w projekcie. Opisz tutaj, jak je przyszyć: ")
+                + string.Join(", ", loose.Select(x => Q(x.Name))) + ".", loose.Select(x => x.Id))
+                .Figures.Add(FigureFactory.ForPieces(p, loose.Select(x => x.Id)));
+
+        var notions = p.Accessories.Where(x => p.FindPiece(x.PieceId) != null && !IsSewnOn(x)).ToList();
         if (notions.Count > 0)
-            Add(T("Notions", "Dodatki"),
-                T("Sew on at the marked places:", "Przyszyj w oznaczonych miejscach:") + "\n\n"
-                + string.Join("\n", notions.Select(x => $"- {(x.Name.Length > 0 ? x.Name : Notion(x.Type, pl))}{(x.Count * x.Sets > 1 ? $" × {x.Count * x.Sets}" : "")} – {Q(p.FindPiece(x.PieceId)!.Name)}")),
-                notions.Select(x => x.PieceId));
+        {
+            var lines = notions.Select(x => $"- {(x.Name.Length > 0 ? x.Name : Notion(x.Type, pl))}{(x.Count * x.Sets > 1 ? $" × {x.Count * x.Sets}" : "")} – {Q(p.FindPiece(x.PieceId)!.Name)}");
+            // no pieces: the picture shows the whole garment, not the few pieces the notions are on
+            Add(StepRoles.Notions, T("Notions", "Dodatki"), T("Sew on at the marked places:", "Przyszyj w oznaczonych miejscach:") + "\n\n" + string.Join("\n", lines), []);
+        }
 
         // edges nothing is sewn to, with a wide allowance of their own, are hems
-        var taken = seams.SelectMany(s => s.AllEdges()).ToHashSet();
-        var hems = p.Pieces.SelectMany(x => x.Outline.Select((edge, i) => (Piece: x, Edge: edge, Index: i)))
-            .Where(h => !h.Edge.IsFold && !string.IsNullOrWhiteSpace(h.Edge.SeamAllowance) && !taken.Contains((h.Piece.Id, h.Index)) && Allowance(h.Piece.Id, h.Index) >= 2)
-            .GroupBy(h => h.Piece)
-            .Select(g => (Piece: g.Key, Width: g.Max(h => Allowance(g.Key.Id, h.Index)!.Value))).ToList();
-        var finish = string.Concat(hems.Select(h => T($"- Turn up the hem of {Q(h.Piece.Name)} ({Number(h.Width)} cm allowance), press and stitch.\n",
-            $"- Podwiń brzeg elementu {Q(h.Piece.Name)} (naddatek {Number(h.Width)} cm), zaprasuj i przestebnuj.\n")));
-        Add(T("Finishing", "Wykończenie"),
-            (finish.Length > 0 ? finish + "\n" : "") + T("Trim the thread ends, press the whole thing and try it on.", "Obetnij końce nitek, wyprasuj całość i przymierz."),
-            hems.Count > 0 ? hems.Select(h => h.Piece.Id) : p.Pieces.Select(x => x.Id));
-        if (p.IsObject) steps[^1].Body = steps[^1].Body.Replace(T(" and try it on.", " i przymierz."), ".");
+        if (ProjectEditor.BeforeFinishing(p) == written.Count && !Mentions("hem", "podwi", "podłoż", "podłóż"))
+        {
+            var taken = seams.SelectMany(s => s.AllEdges()).ToHashSet();
+            var hems = p.Pieces.SelectMany(x => x.Outline.Select((edge, i) => (Piece: x, Edge: edge, Index: i)))
+                .Where(h => !h.Edge.IsFold && !string.IsNullOrWhiteSpace(h.Edge.SeamAllowance) && !taken.Contains((h.Piece.Id, h.Index)) && Allowance(h.Piece.Id, h.Index) >= 2)
+                .GroupBy(h => h.Piece)
+                .Select(g => (Piece: g.Key, Width: g.Max(h => Allowance(g.Key.Id, h.Index)!.Value))).ToList();
+            var finish = string.Concat(hems.Select(h => T($"- Turn up the hem of {Q(h.Piece.Name)} ({Number(h.Width)} cm allowance), press and stitch.\n",
+                $"- Podwiń brzeg elementu {Q(h.Piece.Name)} (naddatek {Number(h.Width)} cm), zaprasuj i przestebnuj.\n")));
+            // an author who hems nothing knows how to press
+            if (hems.Count == 0 && written.Any(s => s.Role == null)) return steps;
+            var last = Add(StepRoles.Finishing, T("Finishing", "Wykończenie"),
+                (finish.Length > 0 ? finish + "\n" : "") + T("Trim the thread ends, press the whole thing and try it on.", "Obetnij końce nitek, wyprasuj całość i przymierz."), []);
+            if (p.IsObject) last.Body = last.Body.Replace(T(" and try it on.", " i przymierz."), ".");
+        }
         return steps;
 
         string Names(IEnumerable<(string Piece, int Edge)> edges) => string.Join(" + ", edges.Select(e => p.FindPiece(e.Piece)!.Name).Distinct());
+
+        // a step of an assistant or of the author already sews it on
+        bool IsSewnOn(Accessory x)
+        {
+            bool Has(IEnumerable<InstructionStep> of, string role) => of.Any(s => s.Role == role && s.Pieces.Contains(x.PieceId));
+            if (x.Type == AccessoryTypes.Zipper && (Has(written, StepRoles.Zip) || Has(written, StepRoles.Fly))) return true;
+            if (x.Type == AccessoryTypes.Button && p.FindPiece(x.PieceId)!.Placement.Region == "waistband" && (Has(written, StepRoles.Waistband) || Has(steps, StepRoles.Waistband))) return true;
+            return x.Name.Length > 0 && Mentions(x.Name) || written.Any(s => s.Role == null) && Mentions(Stem(x.Type, pl));
+        }
+
+        // the step of the waistband assistant suits every folded band sewn round a waist
+        InstructionStep? BandStep(Seam seam)
+        {
+            var ids = seam.AllEdges().Select(e => e.Piece).Distinct().ToList();
+            var band = ids.Select(p.FindPiece).FirstOrDefault(x => x is { Placement: { Region: "waistband", Folded: true } });
+            if (band == null || ids.Count < 2 || ev.Piece(band.Id) is not { IsValid: true } made) return null;
+            var waist = seam.AllEdges().Where(e => e.Piece != band.Id).ToList();
+            if (waist.Any(e => ev.Piece(e.Piece) is not { IsValid: true } panel || !WaistEdge.Is(panel, e.Edge))) return null;
+            var closed = seams.Any(s => s != seam && s.AllEdges().All(e => e.Piece == band.Id));
+            var measured = SeamCheck.Measure(ev, seam);
+            // negative: the band is stretched; how it closes is not known
+            var overlap = band.Id == seam.PieceA ? measured.Ease : -measured.Ease;
+            if (measured.Error != null || !closed && overlap <= 0) return null;
+            var box = made.Bounds;
+            return ProjectEditor.WaistbandStep(p, band, seam, closed ? WaistbandOpening.None : ProjectEditor.OpeningOf(p, waist),
+                Number(Math.Min(box.Width, box.Height) / 2) + " cm", Number(overlap) + " cm");
+        }
+
+        // what to do with a difference that is meant: an overlap is left free, a stretchy band is stretched, fullness is eased in
+        string EaseText(Seam seam, string a, string b)
+        {
+            var measured = string.IsNullOrWhiteSpace(seam.Ease) ? null : SeamCheck.Measure(ev, seam);
+            if (measured is not { Error: null } || Math.Abs(measured.Ease) < 0.05) return "";
+            var (longer, shorter, side) = measured.Ease > 0 ? (a, b, seam.SideA()) : (b, a, seam.SideB());
+            var amount = Number(Math.Abs(measured.Ease)) + " cm";
+            if (side.All(e => IsBand(p.FindPiece(e.Piece)!)))
+                return T($"\n\n{Q(longer)} is {amount} longer on purpose: this is the overlap for the closing. Let it reach beyond the edge of {Q(shorter)} and do not ease it in.",
+                    $"\n\nElement {Q(longer)} jest celowo dłuższy o {amount}: to zapas na zapięcie. Ma wystawać poza brzeg elementu {Q(shorter)} – nie wdawaj go w szew.");
+            var other = measured.Ease > 0 ? seam.SideB() : seam.SideA();
+            if (other.All(e => p.FindPiece(e.Piece) is { } x && IsBand(x) && p.FindMaterial(x.MaterialId)?.Fabric is FabricTypes.Knit or FabricTypes.Jersey))
+                return T($"\n\nThe side of {Q(shorter)} is shorter on purpose: stretch it evenly as you sew.", $"\n\nStrona {Q(shorter)} jest celowo krótsza: podczas szycia rozciągaj ją równomiernie.");
+            return T($"\n\nThe side of {Q(longer)} is longer on purpose: ease the fullness in evenly.", $"\n\nStrona {Q(longer)} jest celowo dłuższa: rozłóż nadmiar równomiernie.");
+        }
 
         double? Allowance(string pieceId, int edge)
         {
@@ -147,9 +291,28 @@ public static class InstructionDraft
         }
     }
 
-    private static bool IsInterfacing(Project p, Piece piece) =>
-        new[] { piece.Name, p.FindMaterial(piece.MaterialId)?.Name ?? "" }
-            .Any(n => n.Contains("flizelin", StringComparison.OrdinalIgnoreCase) || n.Contains("interfacing", StringComparison.OrdinalIgnoreCase));
+    /// <summary>A strip that finishes an opening: what it is longer than the opening is its overlap.</summary>
+    private static bool IsBand(Piece piece) => piece.Placement.Region is "waistband" or "collar" || piece.Placement.Region.StartsWith("cuff", StringComparison.Ordinal);
+
+    internal static bool IsInterfacing(Project p, Piece piece) => NamesInterfacing(piece.Name) || NamesInterfacing(p.FindMaterial(piece.MaterialId)?.Name ?? "");
+
+    internal static bool NamesInterfacing(string name) =>
+        name.Contains("flizelin", StringComparison.OrdinalIgnoreCase) || name.Contains("interfacing", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The part of the word that all its forms share.</summary>
+    private static string Stem(string type, bool pl) => type switch
+    {
+        AccessoryTypes.Zipper => pl ? "zam" : "zip",
+        AccessoryTypes.Ribbon => pl ? "taśm" : "ribbon",
+        AccessoryTypes.Patch => pl ? "naszyw" : "patch",
+        AccessoryTypes.Clip => pl ? "klamer" : "clip",
+        AccessoryTypes.Fringe => pl ? "frędz" : "fringe",
+        AccessoryTypes.Buckle => pl ? "klam" : "buckle",
+        AccessoryTypes.Drawstring => pl ? "sznur" : "string",
+        AccessoryTypes.Lace => pl ? "koron" : "lace",
+        AccessoryTypes.Label => pl ? "metk" : "label",
+        _ => Notion(type, pl),
+    };
 
     private static string Notion(string type, bool pl) => type switch
     {

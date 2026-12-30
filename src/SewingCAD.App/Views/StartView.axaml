@@ -11,7 +11,7 @@
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
           <Button Classes="primary" Name="HeaderUpdateButton" Content="{l:T InstallUpdate}" Command="{Binding Main.Updates.InstallCommand}" IsVisible="{Binding Main.Updates.UpdateAvailable}" />
-          <Button Classes="primary" Name="NewButton" Command="{Binding Main.NewProjectCommand}" Content="{l:T NewProject}" />
+          <Button Classes="primary" Name="NewButton" Command="{Binding Main.AskNewProjectCommand}" Content="{l:T NewProject}" />
           <Button Classes="secondary" Name="OpenButton" Command="{Binding Main.OpenProjectCommand}" Content="{l:T OpenProject}" />
           <Button Classes="secondary" Name="PeopleButton" Command="{Binding Main.ShowPeopleCommand}" Content="{l:T MyMeasurements}" />
           <Button Classes="toolbar icon" Name="StartThemeToggle" Content="◐" Command="{Binding Main.ToggleThemeCommand}" AutomationProperties.Name="{l:T ToggleTheme}" ToolTip.Tip="{l:T ToggleTheme}" />

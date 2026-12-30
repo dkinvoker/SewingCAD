@@ -6,6 +6,9 @@
 
 ![Start page](images/en-start.png)
 
+**New project** asks for whom you sew: a woman, a man or a child and a standard size, or somebody from *My measurements*.
+The pattern starts with that body; other sizes can be added at any time.
+
 The top of the start page has **New project**, **Open project…** and **My measurements**. Below are your *Recent
 projects* with small pictures of their pieces, and the **29 sample projects** shown in 3D (dots show the difficulty).
 Narrow the samples down by category, difficulty or the search box (Polish letters need no accents). The samples follow the language of the program: names, descriptions, instructions
@@ -98,6 +101,7 @@ border; point at it to see why.
   - *Waistband…* (waist edge) drafts a waistband as long as the whole waist with its darts closed, with an overlap for the button and
     notches at the centres and sides, and sews it on. Sew the side seams first, so that it goes round the front and the back.
     It opens where the zip is; a warning says when the garment does not open there.
+    A waistband that opens also gets a piece of interfacing for its outer half, so interfacing is on the shopping list.
   - *Pocket…* (waist or side of the front) cuts a slanted pocket opening and makes the facing and both bags. Its sizes are then
     among the variables.
   - *Fly…* (centre front of a pair) makes the facing and the shield, draws the topstitching and adds the zip. The centre seam
@@ -220,6 +224,11 @@ the step editor. Just want to sew a sample? Pick it and a size or a person, prin
 A project of your own has no instructions yet. **Draft the instructions from the seams** writes them from what the pattern
 holds: cutting with its plan, interfacing, darts, one illustrated step for every seam (in the order of the *Seams* tab), notions
 and hems. It is a draft: fix the order and the wording. An agent does the same with `draft_instructions`.
+
+Instructions that are there already are completed with **Complete the instructions** (in the step editor): your steps stay, and
+missing ones are put in the order of work – darts, pockets, fly or zip, seams, waistband, hems. New pieces also get into the list
+for cutting. The steps that the pocket, fly, zip and waistband assistants write are not repeated. An agent uses
+`draft_instructions` with `complete`.
 
 Write steps in **Markdown** (headings, lists, bold, tables). Tick the pieces used in each step – the step's 3D view shows
 only those. In *Position in this step* every piece can be turned, tilted, pulled away from the body or shown wrong side

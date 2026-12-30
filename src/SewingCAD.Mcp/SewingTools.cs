@@ -113,9 +113,11 @@ public sealed partial class SewingTools(McpSession session)
         [Description("Project name")] string name,
         [Description("men, women, unisex or kids")] string audience = "men",
         [Description("pl or en: language of names (chest / klatka), descriptions, block names and exports")] string language = "en",
-        [Description("Replace an existing file")] bool overwrite = false)
+        [Description("Replace an existing file")] bool overwrite = false,
+        [Description("Size to draft for: women 34-52, men and unisex XS-3XL, kids 80-164 (height). Its body measurements become the defaults and it is the active size. Default: average values without a size")] string? size = null)
     {
-        var p = ProjectTemplates.Blank(OneOf(language, "language", ["pl", "en"]) == "pl", OneOf(audience, "audience", Audiences));
+        var (pl, whom) = (OneOf(language, "language", ["pl", "en"]) == "pl", OneOf(audience, "audience", Audiences));
+        var p = string.IsNullOrWhiteSpace(size) ? ProjectTemplates.Blank(pl, whom) : ProjectTemplates.ForSize(pl, whom, size);
         p.Name = name;
         p.Description = "";
         session.Start(p, path, overwrite);
@@ -816,11 +818,16 @@ public sealed partial class SewingTools(McpSession session)
         });
 
     [McpServerTool(Name = "draft_instructions")]
-    [Description("Writes a first draft of the sewing instructions from the project: cutting, interfacing, darts, one illustrated step per seam in the order of the seams, notions, hems. Edit the steps afterwards (order, wording). Refused when there are steps already, unless replace=true.")]
-    public string DraftInstructions(bool replace = false, [Description("pl or en (default: the project's)")] string? language = null)
+    [Description("Writes a first draft of the sewing instructions from the project: cutting, interfacing, darts, one illustrated step per seam in the order of the seams, notions, hems. Edit the steps afterwards (order, wording). When there are steps already, complete=true keeps them and adds only what is missing, in the order of work (darts, pockets, fly or zip, seams, waistband, hem); replace=true writes them anew but keeps the steps of the assistants (pocket, fly, zip, waistband). Refused without either.")]
+    public string DraftInstructions(bool replace = false, [Description("pl or en (default: the project's)")] string? language = null, bool complete = false)
     {
         var pl = ExportLanguage(language) == "pl";
-        return Mutate(p => InstructionDraft.Apply(p, pl, replace));
+        if (complete && replace) throw new EditException("Use either complete or replace");
+        return Mutate(p =>
+        {
+            if (complete) InstructionDraft.Complete(p, pl);
+            else InstructionDraft.Apply(p, pl, replace);
+        });
     }
 
     [McpServerTool(Name = "update_instruction_step")]

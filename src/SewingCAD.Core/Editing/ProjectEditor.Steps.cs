@@ -15,27 +15,77 @@ public static partial class ProjectEditor
 
     // ---------------------------------------------------------------- the place in the sewing order
 
-    /// <summary>The step sews panels of the garment to each other (a shoulder, side, inseam, crotch).</summary>
-    private static bool JoinsPanels(Project p, InstructionStep step) => step.Seams.Select(id => p.Seams.FirstOrDefault(s => s.Id == id))
-        .Any(s => s != null && s.AllEdges().All(e => p.FindPiece(e.Piece) is { } x && IsPanelRegion(x)));
+    /// <summary>The usual order of work: cutting, interfacing, darts, pockets, zip or fly, seams, waistband, notions, finishing.</summary>
+    internal enum Stage { Cutting, Interfacing, Darts, Pockets, Opening, Seams, Waistband, Notions, Finishing }
 
-    private static bool SewsWaistband(Project p, InstructionStep step) => step.Seams.Select(id => p.Seams.FirstOrDefault(s => s.Id == id))
-        .Any(s => s != null && s.AllEdges().Any(e => p.FindPiece(e.Piece)?.Placement.Region == "waistband"));
+    private static readonly (Stage Stage, System.Text.RegularExpressions.Regex Title)[] StageWords =
+    [
+        .. new[]
+        {
+            (Stage.Cutting, @"\b(cut|cutting|krojenie|wykrój|wytnij)\b"), (Stage.Interfacing, @"\b(interfacing|flizelin)"), (Stage.Darts, @"\b(darts?\b|zaszew)"),
+            (Stage.Pockets, @"\b(pocket|kiesze)"), (Stage.Opening, @"\b(zip|zipper|fly|zamek|rozporek)\b"), (Stage.Waistband, @"\b(waistband|pasek)\b"),
+        }.Select(w => (w.Item1, new System.Text.RegularExpressions.Regex(w.Item2, System.Text.RegularExpressions.RegexOptions.IgnoreCase))),
+    ];
 
-    /// <summary>Pockets and flies are made while the panels still lie flat: before the first step that joins them.</summary>
-    private static int WhileFlat(Project p)
+    /// <summary>Where a step belongs in the order of work; null when its title does not tell.</summary>
+    internal static Stage? StageOf(Project p, InstructionStep step)
     {
-        var i = p.Instructions.FindIndex(s => JoinsPanels(p, s));
-        if (i < 0) i = p.Instructions.FindIndex(s => SewsWaistband(p, s));
-        return i < 0 ? BeforeFinishing(p) : i;
+        switch (step.Role)
+        {
+            case StepRoles.Cutting: return Stage.Cutting;
+            case StepRoles.Interfacing: return Stage.Interfacing;
+            case StepRoles.Darts: return Stage.Darts;
+            case StepRoles.Pocket: return Stage.Pockets;
+            case StepRoles.Zip or StepRoles.Fly: return Stage.Opening;
+            case StepRoles.Waistband: return Stage.Waistband;
+            case StepRoles.OtherPieces or StepRoles.Notions: return Stage.Notions;
+            case StepRoles.Finishing: return Stage.Finishing;
+        }
+        var seams = step.Seams.Select(id => p.Seams.FirstOrDefault(s => s.Id == id)).OfType<Seam>().ToList();
+        if (seams.Count > 0)
+            return seams.Any(s => s.AllEdges().Any(e => p.FindPiece(e.Piece)?.Placement.Region == "waistband")) ? Stage.Waistband
+                : seams.All(s => IsPocketSeam(p, s)) ? Stage.Pockets : Stage.Seams;
+        if (step.Figures.Any(f => f.Kind == FigureKinds.Cutting)) return Stage.Cutting;
+        foreach (var (stage, title) in StageWords)
+            if (title.IsMatch(step.Title)) return stage;
+        return null;
+    }
+
+    /// <summary>
+    /// The seam makes a pocket of a skirt or trousers: it sews an opening of a panel to a piece that lies inside, or such pieces to
+    /// each other. A facing of the waist is no pocket.
+    /// </summary>
+    private static bool IsPocketSeam(Project p, Seam seam)
+    {
+        bool Hangs((string Piece, int Edge) e) => p.FindPiece(e.Piece) is { } x && IsPanelRegion(x) && x.Placement.Top > 15;
+        var openings = p.Seams.Where(s => s.AllEdges().FirstOrDefault(Hangs) is { Piece: { } panel } && PocketOpening(p, s, panel)).ToList();
+        if (openings.Count == 0) return false;
+        var ev = ProjectEvaluator.Evaluate(p);
+        openings.RemoveAll(s => s.AllEdges().Any(e => Hangs(e) && ev.Piece(e.Piece) is { } made && WaistEdge.Is(made, e.Edge)));
+        if (openings.Contains(seam)) return true;
+        var bags = openings.SelectMany(s => s.AllEdges()).Where(e => !Hangs(e)).Select(e => e.Piece).ToHashSet();
+        return seam.AllEdges().Any(e => bags.Contains(e.Piece)) && seam.AllEdges().All(e => p.FindPiece(e.Piece)?.Placement.Region == "flat");
+    }
+
+    /// <summary>The place for a new step: before the first one of a later stage, or of the same stage with a later seam.</summary>
+    internal static int PlaceFor(Project p, Stage stage, int seam = int.MaxValue)
+    {
+        var end = BeforeFinishing(p);
+        for (var i = 0; i < end; i++)
+        {
+            if (StageOf(p, p.Instructions[i]) is not { } other) continue;
+            if (other > stage || other == stage && p.Instructions[i].Seams.Select(id => p.Seams.FindIndex(s => s.Id == id)).DefaultIfEmpty(-1).Max() > seam) return i;
+        }
+        return stage == Stage.Finishing ? p.Instructions.Count : end;
     }
 
     /// <summary>The end of the instructions, but before the steps at their end that only hem and press.</summary>
-    private static int BeforeFinishing(Project p)
+    internal static int BeforeFinishing(Project p)
     {
         string[] words = ["hem", "finish", "press", "podwin", "podłoż", "wykończ", "prasowan", "dół", "dołu"];
         var i = p.Instructions.Count;
-        while (i > 1 && words.Any(w => p.Instructions[i - 1].Title.Contains(w, StringComparison.OrdinalIgnoreCase)) && p.Instructions[i - 1].Seams.Count == 0) i--;
+        while (i > 0 && p.Instructions[i - 1] is { Seams.Count: 0 } last
+            && (last.Role == StepRoles.Finishing || i > 1 && last.Role == null && words.Any(w => last.Title.Contains(w, StringComparison.OrdinalIgnoreCase)))) i--;
         return i;
     }
 
@@ -43,13 +93,15 @@ public static partial class ProjectEditor
     private static int AfterTheWaist(Project p, IReadOnlyCollection<string> panels)
     {
         var last = p.Instructions.FindLastIndex(s => s.Seams.Select(id => p.Seams.FirstOrDefault(x => x.Id == id)).Any(x => x != null && x.AllEdges().Any(e => panels.Contains(e.Piece))));
-        return last < 0 ? BeforeFinishing(p) : last + 1;
+        return last < 0 ? PlaceFor(p, Stage.Waistband) : last + 1;
     }
 
-    private static InstructionStep AddStep(Project p, int index, string title, string body, IEnumerable<Piece> pieces, IEnumerable<Seam?> seams, params StepFigure[] figures)
+    private static InstructionStep AddStep(Project p, string role, int index, string title, string body, IEnumerable<Piece> pieces, IEnumerable<Seam?> seams, params StepFigure[] figures)
     {
         var step = AddInstruction(p, title, body, pieces.Select(x => x.Id).Distinct().ToList(), seams.OfType<Seam>().Select(s => s.Id).Distinct().ToList(), index);
+        step.Role = role;
         step.Figures.AddRange(figures);
+        InstructionDraft.UpdateCutting(p);
         return step;
     }
 
@@ -70,7 +122,7 @@ public static partial class ProjectEditor
     // ---------------------------------------------------------------- the texts
 
     private static void AddPocketStep(Project p, SlantPocket pocket, Seam opening, Seam bags) =>
-        AddStep(p, WhileFlat(p), Say("Slanted pockets", "Kieszenie skośne"), Say("""
+        AddStep(p, StepRoles.Pocket, PlaceFor(p, Stage.Pockets), Say("Slanted pockets", "Kieszenie skośne"), Say("""
             1. Press a 1.5 cm strip of interfacing along the slanted opening of each front, so that it does not stretch.
             2. Sew the front bag to the opening, right sides together. Trim the allowances to 5 mm, press them towards the bag and stitch the
                bag to them 2 mm from the seam.
@@ -94,10 +146,12 @@ public static partial class ProjectEditor
     private static void AddFlyStep(Project p, ZipFly fly, int centre)
     {
         var below = p.Seams.FirstOrDefault(s => s.AllEdges().Contains((fly.Front.Id, centre)));
-        AddStep(p, WhileFlat(p), Say("Zip fly", "Rozporek"), Say("""
+        // the lower seam has a step of its own: here it is only begun
+        var later = below == null ? null : p.Instructions.FirstOrDefault(x => x.Seams.Contains(below.Id));
+        AddStep(p, StepRoles.Fly, PlaceFor(p, Stage.Opening), Say("Zip fly", "Rozporek"), Say($"""
             1. Interface the facing and the shield. Neaten the rounded edge of the facing. Fold the shield lengthwise, wrong sides together, and
                neaten its long edges together.
-            2. Sew the centre seam of the fronts from the notch at the end of the fly downwards; secure the start with a few back stitches.
+            2. {(later == null ? "Sew the centre seam of the fronts from the notch at the end of the fly downwards" : $"Sew the first 4 cm of the centre seam of the fronts, from the notch at the end of the fly downwards (the rest follows in the step “{later.Title}”)")}; secure the start with a few back stitches.
             3. Sew the facing to the front that lies on top (the left one, for women often the right one), right sides together, from the waist to the
                notch. Trim to 5 mm, turn the facing to the inside and press.
             4. On the other front press the allowance under so that the fold lies 3 mm beyond the centre line. Lay it on the zip tape close to the
@@ -105,10 +159,10 @@ public static partial class ProjectEditor
             5. Lay the fronts centre on centre and pin. Turn the work over and sew the second zip tape to the facing only, with two rows of stitches.
             6. Fold the shield out of the way and topstitch along the line marked on the front. Then put it back and sew a bar tack at the end
                of the curve through all layers.
-            """, """
+            """, $"""
             1. Podklej flizeliną obłożenie i listewkę. Obrzuć zaokrąglony brzeg obłożenia. Listewkę złóż wzdłuż na pół lewą stroną do środka
                i obrzuć razem jej długie brzegi.
-            2. Zszyj szew środkowy przodów od nacięcia na końcu rozporka w dół; początek wzmocnij kilkoma ściegami wstecz.
+            2. {(later == null ? "Zszyj szew środkowy przodów od nacięcia na końcu rozporka w dół" : $"Zszyj pierwsze 4 cm szwu środkowego przodów, od nacięcia na końcu rozporka w dół (resztę zszyjesz w kroku „{later.Title}”)")}; początek wzmocnij kilkoma ściegami wstecz.
             3. Przyszyj obłożenie do przodu, który leży na wierzchu (lewego, w spodniach damskich często prawego), prawą stroną do prawej,
                od talii do nacięcia. Przytnij naddatki do 5 mm, wywiń obłożenie na lewą stronę i zaprasuj.
             4. Na drugim przodzie zaprasuj naddatek pod spód tak, żeby zagięcie wystawało 3 mm poza linię środka. Połóż je na taśmie zamka tuż przy
@@ -126,20 +180,24 @@ public static partial class ProjectEditor
         // a zip is sewn to edges that are still open: before the step that closes the seam
         var closes = seam == null ? -1 : p.Instructions.FindIndex(s => s.Seams.Contains(seam.Id));
         var side = zip.AtSide;
-        AddStep(p, closes < 0 ? WhileFlat(p) : closes, side ? Say("Concealed zip in the side", "Kryty zamek w boku") : Say("Concealed zip in the centre seam", "Kryty zamek w szwie środkowym"),
+        // what is left of the seam is sewn in its own step, when it has one
+        var later = closes < 0 ? null : p.Instructions[closes].Title;
+        AddStep(p, StepRoles.Zip, closes < 0 ? PlaceFor(p, Stage.Opening) : closes, side ? Say("Concealed zip in the side", "Kryty zamek w boku") : Say("Concealed zip in the centre seam", "Kryty zamek w szwie środkowym"),
             Say($"""
             1. Neaten the edges the zip goes into. Press the teeth of the zip flat with a cool iron, so that they unroll.
             2. {(side ? "The zip goes only into the **left** side, which is still open." : "The seam is still open.")} Lay the open zip face down on the right side of the fabric, the teeth on the seam line. Sew the
                tape with a concealed zip foot from the top edge to the notch.
             3. Sew the other tape to the {(side ? $"other piece ({other!.Name})" : "other half")} in the same way. Close the zip and check that the top edges are level.
-            4. Sew the rest of the seam below the zip with a zipper foot, from the notch to the lower end. Press it open.{(side ? " Sew the right side along its whole length." : "")}
+            4. {(later != null ? $"The rest of the seam is sewn in the step “{later}”: below the zip with a zipper foot, from the notch to the lower end.{(side ? " The right side is sewn there along its whole length." : "")}"
+                : $"Sew the rest of the seam below the zip with a zipper foot, from the notch to the lower end. Press it open.{(side ? " Sew the right side along its whole length." : "")}")}
             """, $"""
             1. Obrzuć brzegi, w które wszyjesz zamek. Letnim żelazkiem rozprasuj ząbki zamka, żeby się odchyliły.
             2. {(side ? "Zamek jest tylko w **lewym** boku, jeszcze niezszytym." : "Szew jest jeszcze niezszyty.")} Otwarty zamek połóż prawą stroną na prawej stronie tkaniny, ząbkami na linii szwu. Przyszyj taśmę
                stopką do zamków krytych, od górnego brzegu do nacięcia.
             3. Drugą taśmę przyszyj tak samo do {(side ? $"drugiego elementu ({other!.Name})" : "drugiej połowy")}. Zapnij zamek i sprawdź, czy górne brzegi są na jednej wysokości.
-            4. Resztę szwu poniżej zamka zszyj zwykłą stopką do zamków, od nacięcia do dołu. Rozprasuj.{(side ? " Prawy bok zszyj na całej długości." : "")}
-            """), other == null ? [zip.Piece] : [zip.Piece, other], [side || seam != null && IsInSteps(p, seam) ? null : seam],
+            4. {(later != null ? $"Resztę szwu zszyjesz w kroku „{later}”: poniżej zamka zwykłą stopką do zamków, od nacięcia do dołu.{(side ? " Prawy bok zszyjesz tam na całej długości." : "")}"
+                : $"Resztę szwu poniżej zamka zszyj zwykłą stopką do zamków, od nacięcia do dołu. Rozprasuj.{(side ? " Prawy bok zszyj na całej długości." : "")}")}
+            """), other == null ? [zip.Piece] : [zip.Piece, other], [closes < 0 ? seam : null],
             other == null
                 ? Flat(Say("The notch shows where the zip ends", "Nacięcie pokazuje koniec zamka"), (zip.Piece, "right"))
                 : Flat(Say("The notches on both pieces show where the zip ends", "Nacięcia na obu elementach pokazują koniec zamka"), (zip.Piece, "right"), (other, "right")),
@@ -148,48 +206,69 @@ public static partial class ProjectEditor
 
     private static void AddWaistbandStep(Project p, Piece band, Seam seam, WaistbandOpening opening, string height, string overlap)
     {
+        var panels = seam.AllEdges().Select(e => e.Piece).Where(id => id != band.Id).ToHashSet();
+        p.Instructions.Insert(AfterTheWaist(p, panels), WaistbandStep(p, band, seam, opening, Cm(p, height, band), Cm(p, overlap, band)));
+        InstructionDraft.UpdateCutting(p);
+    }
+
+    /// <summary>Pieces of interfacing cut after another piece: their formulas follow it.</summary>
+    internal static IEnumerable<Piece> InterfacingOf(Project p, Piece piece) => p.Pieces.Where(x => x != piece && InstructionDraft.IsInterfacing(p, x)
+        && x.Points.Any(q => new[] { q.X, q.Y }.Any(f => f.Contains(NameInFormulas(piece) + ".", StringComparison.Ordinal))));
+
+    /// <summary>How a folded waistband is sewn on. <paramref name="opening"/> null: it opens somewhere the project does not tell.</summary>
+    internal static InstructionStep WaistbandStep(Project p, Piece band, Seam seam, WaistbandOpening? opening, string height, string overlap)
+    {
         var closed = opening == WaistbandOpening.None;
         var panels = seam.AllEdges().Select(e => e.Piece).Where(id => id != band.Id).ToHashSet();
         var ends = closed ? p.Seams.FirstOrDefault(s => s != seam && s.AllEdges().All(e => e.Piece == band.Id)) : null;
         var where = opening switch
         {
-            WaistbandOpening.Front => Say("at the centre front", "na środku przodu"),
-            WaistbandOpening.Back => Say("at the centre back", "na środku tyłu"),
-            _ => Say("at the side", "z boku"),
+            WaistbandOpening.Front => Say(" at the centre front", " na środku przodu"),
+            WaistbandOpening.Back => Say(" at the centre back", " na środku tyłu"),
+            WaistbandOpening.Side => Say(" at the side", " z boku"),
+            _ => "",
         };
         var text = closed
             ? Say($"""
               1. Sew the short ends of the waistband together, right sides facing, and press the seam open.
               2. Pin one long edge to the waist, right sides together, matching the notches with the centres and the side seams. Sew and press the allowances
                  towards the band.
-              3. Press the other long edge under, fold the band in half ({Cm(p, height, band)} wide) and pin it on the inside, so that it covers the seam by 2 mm.
+              3. Press the other long edge under, fold the band in half ({height} wide) and pin it on the inside, so that it covers the seam by 2 mm.
               4. Topstitch from the right side, exactly in the seam. For elastic leave 5 cm open, pull it through and close the gap.
               """, $"""
               1. Zszyj krótsze brzegi paska prawymi stronami do siebie i rozprasuj szew.
               2. Przypnij jeden długi brzeg do talii prawą stroną do prawej; nacięcia muszą trafić w środki i szwy boczne. Zszyj, a naddatki odprasuj
                  w stronę paska.
-              3. Drugi długi brzeg zaprasuj pod spód, złóż pasek na pół (szerokość {Cm(p, height, band)}) i przypnij od środka tak, żeby zakrył szew o 2 mm.
+              3. Drugi długi brzeg zaprasuj pod spód, złóż pasek na pół (szerokość {height}) i przypnij od środka tak, żeby zakrył szew o 2 mm.
               4. Przestebnuj od prawej strony dokładnie w linii szwu. Jeśli w pasku ma być guma, zostaw 5 cm otworu, wciągnij ją i zamknij otwór.
               """)
             : Say($"""
               1. Interface the waistband. Press it in half lengthwise, wrong sides together, open it again and press the allowance of the edge that is not
                  sewn to the waist under.
-              2. Pin the notched edge to the waist, right sides together: the notches meet the centres and the side seams, and the overlap of {Cm(p, overlap, band)} reaches
-                 beyond the opening {where}. Sew and press the allowances towards the band.
+              2. Pin the notched edge to the waist, right sides together: the notches meet the centres and the side seams, and the overlap of {overlap} reaches
+                 beyond the opening{where}. Sew and press the allowances towards the band.
               3. Fold the ends of the band right sides together, sew across them, trim the corners and turn.
               4. Pin the pressed edge on the inside, so that it covers the seam by 2 mm, and topstitch from the right side, exactly in the seam.
               5. Make a buttonhole in the end that lies on top and sew the button to the overlap.
               """, $"""
               1. Podklej pasek flizeliną. Zaprasuj go wzdłuż na pół lewą stroną do środka, rozłóż i zaprasuj pod spód naddatek brzegu, którego nie
                  przyszywasz do talii.
-              2. Przypnij brzeg z nacięciami do talii prawą stroną do prawej: nacięcia trafiają w środki i szwy boczne, a zakładka {Cm(p, overlap, band)} wystaje
-                 poza zapięcie {where}. Zszyj, a naddatki odprasuj w stronę paska.
+              2. Przypnij brzeg z nacięciami do talii prawą stroną do prawej: nacięcia trafiają w środki i szwy boczne, a zakładka {overlap} wystaje
+                 poza zapięcie{where}. Zszyj, a naddatki odprasuj w stronę paska.
               3. Końce paska złóż prawą stroną do środka, zszyj w poprzek, przytnij narożniki i wywiń.
               4. Zaprasowany brzeg przypnij od środka tak, żeby zakrył szew o 2 mm, i przestebnuj od prawej strony dokładnie w linii szwu.
               5. W końcu, który leży na wierzchu, zrób dziurkę, a na zakładce przyszyj guzik.
               """);
-        AddStep(p, AfterTheWaist(p, panels), band.Name, text, [band, .. panels.Select(id => GetPiece(p, id))], [ends, seam],
-            Captioned(FigureFactory.ForSeam(p, seam), Say("The waistband and the edges it is sewn to", "Pasek i krawędzie, do których się go przyszywa")),
-            FigureFactory.Section(SectionTypes.WaistBand, Say("The finished waistband in cross-section", "Gotowy pasek w przekroju")));
+        return new InstructionStep
+        {
+            Title = band.Name, Body = text, Role = StepRoles.Waistband,
+            Pieces = [band.Id, .. InterfacingOf(p, band).Select(x => x.Id), .. panels],
+            Seams = [.. new[] { ends, seam }.OfType<Seam>().Select(s => s.Id)],
+            Figures =
+            [
+                Captioned(FigureFactory.ForSeam(p, seam), Say("The waistband and the edges it is sewn to", "Pasek i krawędzie, do których się go przyszywa")),
+                FigureFactory.Section(SectionTypes.WaistBand, Say("The finished waistband in cross-section", "Gotowy pasek w przekroju")),
+            ],
+        };
     }
 }

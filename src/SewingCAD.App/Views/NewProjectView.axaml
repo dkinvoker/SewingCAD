@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SewingCAD.App.ViewModels"
+             xmlns:l="using:SewingCAD.App.Localization"
+             x:Class="SewingCAD.App.Views.NewProjectView"
+             x:DataType="vm:NewProjectViewModel">
+  <Border Background="#99000000">
+    <Border Classes="card" Width="520" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="24,20">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="h2" Text="{l:T NewProject}" />
+        <TextBlock Classes="h3" Margin="0,4,0,0" Text="{l:T ForWhom}" />
+        <ItemsControl Name="WhomChoices" ItemsSource="{Binding Audiences}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="6" LineSpacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:WhomChoice">
+              <ToggleButton Classes="chip" Content="{Binding Label}" IsChecked="{Binding IsChosen, Mode=OneWay}" Command="{Binding ChooseCommand}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <StackPanel Spacing="6" IsVisible="{Binding HasPeople}">
+          <TextBlock Classes="muted" Text="{l:T MyMeasurements}" />
+          <ItemsControl Name="WhomPeople" ItemsSource="{Binding People}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="6" LineSpacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:WhomChoice">
+                <ToggleButton Classes="chip" Content="{Binding Label}" IsChecked="{Binding IsChosen, Mode=OneWay}" Command="{Binding ChooseCommand}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+        <StackPanel Spacing="6" IsVisible="{Binding HasSizes}">
+          <TextBlock Classes="h3" Margin="0,4,0,0" Text="{l:T NewProjectSize}" />
+          <ItemsControl Name="WhomSizes" ItemsSource="{Binding Sizes}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="6" LineSpacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:NewSizeChoice">
+                <ToggleButton Classes="chip" Content="{Binding Name}" AutomationProperties.Name="{Binding Label}" IsChecked="{Binding IsChosen, Mode=OneWay}" Command="{Binding ChooseCommand}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+        <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T ForWhomHelp}" />
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,6,0,0">
+          <Button Classes="secondary" Name="CancelNewButton" Content="{l:T Cancel}" Command="{Binding CloseCommand}" />
+          <Button Classes="primary" Name="CreateProjectButton" IsDefault="True" Content="{l:T CreateProject}" Command="{Binding CreateCommand}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Border>
+</UserControl>

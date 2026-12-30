@@ -20,22 +20,25 @@ public sealed partial class SewingTools
     }
 
     [McpServerTool(Name = "add_waistband")]
-    [Description("Drafts a straight folded waistband for the waist edges of the drawn half (front and back, e.g. [\"front:0\",\"back:0\"]; with a slanted pocket also the pocket facing) and sews it on. Its length follows the edges with darts closed, in every size. height = finished height, overlap = extension for the button (formulas, cm). opening: Front, Back, Side, or None for a closed pull-on ring without overlap; default: where the zip or fly is, else Side. Adds notches at the centres and sides, a fold line, the seam, a button and an illustrated instruction step. warning says when the garment does not open there. Returns the piece and its edges.")]
+    [Description("Drafts a straight folded waistband for the waist edges of the drawn half (front and back, e.g. [\"front:0\",\"back:0\"]; with a slanted pocket also the pocket facing) and sews it on. One edge is enough when the sides are sewn: the band goes on round the whole waist (waist lists the edges used). Its length follows the edges with darts closed, in every size. height = finished height, overlap = extension for the button (formulas, cm). opening: Front, Back, Side, or None for a closed pull-on ring without overlap; default: where the zip or fly is, else Side. Adds notches at the centres and sides, a fold line, the seam, a button, a piece of interfacing with its material and an illustrated instruction step. warning says when the garment does not open there or a panel is not sewn to the others yet, so that the band is too short. Returns the piece and its edges.")]
     public string AddWaistband(List<string> edges, string height = "4", string overlap = "3", string? opening = null, string? name = null, string? materialId = null)
     {
         Piece? band = null;
         string? warning = null, opens = null;
+        List<(string Piece, int Edge)> waist = [];
         return Mutate(p =>
         {
-            var waist = Edges(p, edges);
+            waist = ProjectEditor.WholeWaist(p, Edges(p, edges), out var missing);
             var at = opening == null ? ProjectEditor.OpeningOf(p, waist) ?? WaistbandOpening.Side : Enum.Parse<WaistbandOpening>(OneOf(opening, "opening", Enum.GetNames<WaistbandOpening>()));
             opens = at.ToString();
             warning = ProjectEditor.OpeningWarning(p, waist, at);
+            if (missing.Count > 0)
+                warning = $"The waistband is too short for the garment: {string.Join(", ", missing)} also has a waist, but is not sewn to these pieces. Sew the sides first (add_seam) or list all waist edges{(warning == null ? "" : ". " + warning)}";
             band = ProjectEditor.AddWaistband(p, waist, new WaistbandSpec(height, overlap) { Opening = at }, name, materialId);
         }, p =>
         {
             var ev = ProjectEvaluator.Evaluate(p);
-            return new { band!.Id, band.Name, opening = opens, warning, edges = EdgeInfo(ev.Piece(band.Id)!), seam = SeamResult(p, p.Seams.First(s => s.PieceA == band.Id && s.EdgeA == 2)) };
+            return new { band!.Id, band.Name, opening = opens, warning, waist = waist.Select(e => $"{e.Piece}:{e.Edge}"), interfacing = p.Pieces.FirstOrDefault(x => x != band && x.Name.StartsWith(band.Name + " – ", StringComparison.Ordinal))?.Id, edges = EdgeInfo(ev.Piece(band.Id)!), seam = SeamResult(p, p.Seams.First(s => s.PieceA == band.Id && s.EdgeA == 2)) };
         });
     }
 

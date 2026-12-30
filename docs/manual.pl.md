@@ -6,6 +6,9 @@
 
 ![Strona startowa](images/pl-start.png)
 
+**Nowy projekt** najpierw pyta, dla kogo szyjesz: dla kobiety, mężczyzny albo dziecka w wybranym rozmiarze lub dla osoby
+z *Moich wymiarów*. Od tych wymiarów zaczyna się wykrój, a inne rozmiary dodasz w każdej chwili.
+
 U góry strony startowej utworzysz **nowy projekt**, otworzysz plik `.swcad` i **Moje wymiary**. Niżej są *Ostatnie
 projekty* z miniaturami wykrojów, a pod nimi **29 przykładowych projektów** pokazanych w 3D (kropki oznaczają
 trudność). Przykłady zawęzisz kategorią, trudnością albo wyszukiwarką (polskich znaków nie trzeba pisać: „spodnica”
@@ -89,6 +92,7 @@ i ostatnich projektów łączą się, a niezapisana praca działającego okna ni
   - *Pasek…* (krawędź talii) rysuje pasek o długości całej talii po zszyciu zaszewek, z zakładką na guzik i nacięciami przy środkach
     i bokach, i od razu go przyszywa. Najpierw połącz szwem boki, wtedy pasek obejmie przód i tył. Zapięcie wypada tam, gdzie jest
     zamek; program ostrzeże, jeśli ubranie w tym miejscu się nie otwiera.
+    Pasek z zapięciem dostaje też flizelinę na zewnętrzną połowę, dzięki czemu trafia ona na listę zakupów.
   - *Kieszeń…* (talia lub bok przodu) wycina skośne wejście kieszeni i tworzy obłożenie oraz oba worki. Jej wymiary znajdziesz potem
     w zmiennych.
   - *Rozporek…* (środek przodu krojonego w parze) tworzy obłożenie i listewkę, rysuje stębnowanie i dodaje zamek. Szew środkowy
@@ -227,6 +231,11 @@ edytor kroków.
 Własny projekt nie ma jeszcze instrukcji. **Utwórz szkic instrukcji ze szwów** pisze ją z tego, co jest w wykroju: krojenie
 z planem, flizelinę, zaszewki, po jednym ilustrowanym kroku na każdy szew (w kolejności z zakładki *Szwy*), dodatki
 i podwinięcia. To szkic: popraw kolejność i treść. Agent robi to samo narzędziem `draft_instructions`.
+
+Gotową instrukcję uzupełnisz przyciskiem **Uzupełnij instrukcję** (w edytorze kroków): Twoje kroki zostają, a brakujące trafiają
+na swoje miejsce w kolejności szycia – zaszewki, kieszenie, rozporek lub zamek, szwy, pasek, podwinięcia. Nowe elementy pojawią
+się też na liście do wykrojenia. Kroki, które dopisały asystenty kieszeni, rozporka, zamka i paska, nie powtórzą się. Agent
+używa do tego `draft_instructions` z parametrem `complete`.
 
 Kroki instrukcji piszesz w **Markdown** (nagłówki, listy, pogrubienia, tabele). Dla każdego kroku zaznaczasz elementy,
 które biorą w nim udział – podgląd 3D kroku pokazuje tylko je. W sekcji *Ułożenie w tym kroku* możesz każdy element
