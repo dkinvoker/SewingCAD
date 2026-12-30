@@ -45,6 +45,7 @@ public partial class MainWindow : Window
     {
         base.OnClosing(e);
         if (!_confirmedClose) Vm?.Editor?.CommitPendingEdits();
+        Vm?.Editor?.StopSewing();
         if (_confirmedClose || Vm?.Editor is not { IsDirty: true } editor) return;
         e.Cancel = true;
         var result = await ConfirmDialog.AskSaveAsync(this, editor.DisplayName);

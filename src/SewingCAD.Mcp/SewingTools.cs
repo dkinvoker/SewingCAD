@@ -599,16 +599,18 @@ public sealed partial class SewingTools(McpSession session)
     [Description("Adds a material. fabric: cotton, denim, linen, wool, tweed, silk, jersey, fleece, leather, corduroy, canvas, oxford, flannel, satin, knit. Optional pattern: none, stripes, checks, dots, herringbone with patternColor.")]
     public string AddMaterial(string name, string fabric, [Description("#RRGGBB")] string color, double? gsm = null, string? id = null,
         string? pattern = null, string? patternColor = null, double? width = null,
-        [Description("The fabric is cut folded lengthwise (two layers); the cutting plan shows it so")] bool? cutFolded = null) =>
+        [Description("The fabric is cut folded lengthwise (two layers); the cutting plan shows it so")] bool? cutFolded = null,
+        [Description("% the fabric shrinks in the wash (0-20); the length to buy grows by it")] double? shrinkage = null) =>
         Mutate(p =>
         {
             var m = ProjectEditor.AddMaterial(p, name, fabric, color, gsm, id);
-            MaterialLook(m, pattern, patternColor, gsm, width);
+            MaterialLook(m, pattern, patternColor, gsm, width, shrinkage);
             m.CutFolded = cutFolded ?? false;
         }, p => new { id = p.Materials[^1].Id });
 
-    private static void MaterialLook(Material m, string? pattern, string? patternColor, double? gsm, double? width)
+    private static void MaterialLook(Material m, string? pattern, string? patternColor, double? gsm, double? width, double? shrinkage)
     {
+        if (shrinkage != null) m.Shrinkage = InRange(shrinkage.Value, "shrinkage", 0, Core.Export.MaterialLayout.MaxShrinkage);
         if (pattern != null) m.Pattern = OneOf(pattern, "pattern", Patterns);
         if (patternColor != null) m.PatternColor = Colour(patternColor, "patternColor");
         if (gsm != null) m.Gsm = InRange(gsm.Value, "gsm", 5, 2000);
@@ -618,15 +620,16 @@ public sealed partial class SewingTools(McpSession session)
     [McpServerTool(Name = "update_material")]
     [Description("Changes material properties; only given values change.")]
     public string UpdateMaterial(string id, string? name = null, string? fabric = null, string? color = null, double? gsm = null,
-        string? pattern = null, string? patternColor = null, double? width = null, bool? cutFolded = null) =>
+        string? pattern = null, string? patternColor = null, double? width = null,
+        [Description("% the fabric shrinks in the wash (0-20)")] double? shrinkage = null, bool? cutFolded = null) =>
         Mutate(p =>
         {
             var m = p.FindMaterial(id) ?? throw new EditException($"No material '{id}'");
             if (name != null) m.Name = name;
             if (fabric != null) m.Fabric = OneOf(fabric, "fabric", FabricTypes.All);
             if (color != null) m.Color = Colour(color, "color");
-            MaterialLook(m, pattern, patternColor, gsm, width);
             if (cutFolded != null) m.CutFolded = cutFolded.Value;
+            MaterialLook(m, pattern, patternColor, gsm, width, shrinkage);
         });
 
     [McpServerTool(Name = "remove_material")]
@@ -1023,7 +1026,7 @@ public sealed partial class SewingTools(McpSession session)
         return Ok(new
         {
             fabrics = bom.Fabrics.Select(f => new { material = f.Material.Name, id = f.Material.Id, fabric = f.Material.Fabric, color = f.Material.Color,
-                widthCm = f.Material.Width, lengthToBuyCm = f.LengthCm, areaM2 = Math.Round(f.AreaM2, 2) }),
+                widthCm = f.Material.Width, shrinkagePercent = f.Material.Shrinkage, lengthToBuyCm = f.LengthCm, areaM2 = Math.Round(f.AreaM2, 2) }),
             notions = bom.Notions.Select(n => new { n.Type, n.Name, n.Color, n.Finish, sizeCm = n.Size, n.Quantity }),
             threads = bom.ThreadColors,
         });

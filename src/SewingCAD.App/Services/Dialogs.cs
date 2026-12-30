@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Input.Platform;
 using Avalonia.Platform.Storage;
 
 namespace SewingCAD.App.Services;
@@ -17,6 +18,8 @@ public interface IDialogs
     bool OpenExternally(string path) => Shell.Open(path);
     /// <summary>Shows a file in the file manager; false when that is not possible.</summary>
     bool ShowInFolder(string path) => Shell.ShowInFolder(path);
+    /// <summary>Puts text on the clipboard; false when that is not possible.</summary>
+    Task<bool> CopyTextAsync(string text) => Task.FromResult(false);
     /// <summary>Tells the user about an unexpected error.</summary>
     Task ShowErrorAsync(string message, string details) => Task.CompletedTask;
 }
@@ -59,6 +62,20 @@ public sealed class AvaloniaDialogs : IDialogs
             Views.ConfirmResult.Discard => false,
             _ => null,
         };
+    }
+
+    public async Task<bool> CopyTextAsync(string text)
+    {
+        if (Top?.Clipboard is not { } clipboard) return false;
+        try
+        {
+            await clipboard.SetTextAsync(text);
+            return true;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            return false;
+        }
     }
 
     public async Task ShowErrorAsync(string message, string details)

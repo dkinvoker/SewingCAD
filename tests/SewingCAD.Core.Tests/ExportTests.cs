@@ -84,3 +84,22 @@ public class ExportTests
         return lines.Chunk(2).Select(c => (c[0], c[1])).ToList();
     }
 }
+
+public sealed class ShrinkageTests
+{
+    [Fact]
+    public void ShrinkageLengthensWhatToBuyAndIsSavedOnlyWhenSet()
+    {
+        var project = SampleLibrary.Load("tote-bag");
+        Assert.DoesNotContain("shrinkage", ProjectSerializer.Serialize(project));
+        var plain = CuttingLayout.Compute(ProjectEvaluator.Evaluate(project))[0];
+        var plainToBuy = plain.BuyLength;
+        project.Materials[0].Shrinkage = 20;
+        var shrunk = CuttingLayout.Compute(ProjectEvaluator.Evaluate(project))[0];
+        Assert.Equal(plain.Length, shrunk.Length, 6);
+        // what is left of the bought length after the wash still holds the layout
+        Assert.True(shrunk.BuyLength * 0.8 >= shrunk.Length);
+        Assert.True(shrunk.BuyLength > plainToBuy, $"{plainToBuy} -> {shrunk.BuyLength}");
+        Assert.Equal(20, ProjectSerializer.Deserialize(ProjectSerializer.Serialize(project)).Materials[0].Shrinkage);
+    }
+}

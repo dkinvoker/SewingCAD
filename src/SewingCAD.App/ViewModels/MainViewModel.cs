@@ -157,6 +157,7 @@ public sealed partial class MainViewModel : ViewModelBase
     {
         if (oldValue is EditorViewModel old && !ReferenceEquals(old, newValue))
         {
+            old.StopSewing();
             old.StopWatching();
             Recovery.Delete(old.RecoveryId);
         }
@@ -282,12 +283,19 @@ public sealed partial class MainViewModel : ViewModelBase
         }
     }
 
+    /// <summary>A sample straight in the step-by-step view ("Szyję to" on its card).</summary>
+    public void SewAlong(string id)
+    {
+        OpenSample(id);
+        Editor?.StartSewing();
+    }
+
     public void OpenSample(string id)
     {
         var p = SampleLibrary.Load(id);
         // samples use Polish measurement names; show English ones ("waist") in the English UI
         Core.Editing.NameLocalizer.Localize(p, Loc.Instance.Language);
-        Content = new EditorViewModel(this, p, null) { IsDirty = false };
+        Content = new EditorViewModel(this, p, null) { IsDirty = false, SampleId = id };
     }
 
     [RelayCommand]

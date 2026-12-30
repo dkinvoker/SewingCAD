@@ -549,6 +549,12 @@ public sealed partial class MaterialRow(EditorViewModel editor, Material model) 
         set => SetNumber(value, v => Model.Width = v, positive: true);
     }
 
+    public string Shrinkage
+    {
+        get => Num(Model.Shrinkage);
+        set => SetNumber(value, v => Model.Shrinkage = Math.Clamp(v, 0, Core.Export.MaterialLayout.MaxShrinkage));
+    }
+
     public string Notes
     {
         get => Model.Notes;
@@ -848,6 +854,13 @@ public sealed partial class StepRow(EditorViewModel editor, InstructionStep mode
     }
 
     public string Header => $"{Number}. {Model.Title}";
+    /// <summary>"Zrobione": ticked by whoever sews it, kept outside the project.</summary>
+    public bool IsDone
+    {
+        get => Editor.IsStepDone(Model);
+        set => Editor.SetStepDone(Model, value);
+    }
+    internal void RefreshDone() => OnPropertyChanged(nameof(IsDone));
     public int Number => Editor.Project.Instructions.IndexOf(Model) + 1;
 
     /// <summary>Illustrations of the step.</summary>

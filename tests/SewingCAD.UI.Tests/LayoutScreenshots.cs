@@ -71,6 +71,13 @@ public class LayoutScreenshots
                 Shot("preview");
                 ed.SelectedTabIndex = 2;
                 Shot("instructions");
+                ed.StartSewing();
+                ed.SelectedStep = ed.Steps[2];
+                Shot("sewing");
+                ed.ShowSewOverview = true;
+                Shot("sewing-overview");
+                ed.StopSewing();
+                ed.EditInstructions = true;
                 ed.SelectedStep = ed.Steps[2];
                 if (ed.SelectedStep.Model.Figures.Count == 0)
                 {

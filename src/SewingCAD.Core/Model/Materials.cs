@@ -19,6 +19,9 @@ public sealed class Material
     public double Width { get; set; } = 150;
     /// <summary>The fabric is cut folded lengthwise, two layers at once; the cutting plan shows it folded.</summary>
     public bool CutFolded { get; set; }
+    /// <summary>How much the fabric shrinks in the first wash, %; the length to buy grows by it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double Shrinkage { get; set; }
     public string Notes { get; set; } = "";
 }
 

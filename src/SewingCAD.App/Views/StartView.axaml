@@ -133,6 +133,7 @@
           </StackPanel>
           <TextBlock Classes="h2" VerticalAlignment="Center" Text="{l:T SampleProjects}" TextTrimming="CharacterEllipsis" />
         </DockPanel>
+        <TextBlock Name="SewStartHint" Text="{l:T SewStartHint}" TextWrapping="Wrap" />
         <ItemsControl Name="ChipList" ItemsSource="{Binding Categories}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate><WrapPanel ItemSpacing="6" LineSpacing="6" /></ItemsPanelTemplate>
@@ -155,8 +156,10 @@
             <DataTemplate x:DataType="vm:StartViewModel+SampleItem">
               <Border Classes="card" Width="220" Height="336" Margin="0,0,10,10" Padding="0" ClipToBounds="True">
                 <DockPanel>
-                  <Button DockPanel.Dock="Bottom" Classes="link small" Name="SewForMeButton" Margin="10,0,10,6" HorizontalAlignment="Left"
-                          Content="{l:T SewForMe}" IsVisible="{Binding Fits}" Click="OnSewForMe" />
+                  <WrapPanel DockPanel.Dock="Bottom" Margin="10,0,6,6" ItemSpacing="12">
+                    <Button Classes="link small" Name="SewAlongButton" Content="{l:T SewAlong}" Command="{Binding SewAlongCommand}" ToolTip.Tip="{l:T SewAlongTip}" />
+                    <Button Classes="link small" Name="SewForMeButton" Content="{l:T SewForMe}" IsVisible="{Binding Fits}" Click="OnSewForMe" />
+                  </WrapPanel>
                   <Button Classes="toolbar" Padding="0" Command="{Binding OpenCommand}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                           HorizontalContentAlignment="Stretch" VerticalContentAlignment="Top" AutomationProperties.Name="{Binding Name}" ToolTip.Tip="{Binding Summary}">
                     <StackPanel>

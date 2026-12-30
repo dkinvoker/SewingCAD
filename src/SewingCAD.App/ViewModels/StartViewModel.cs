@@ -298,6 +298,9 @@ public sealed partial class StartViewModel : ViewModelBase
         internal void OnLanguageChanged() => OnPropertyChanged(string.Empty);
 
         [RelayCommand]
+        private void SewAlong() => owner.Main.SewAlong(Info.Id);
+
+        [RelayCommand]
         private void SewForMe() => owner.Main.SewSample(Info.Id, null);
 
         [RelayCommand]

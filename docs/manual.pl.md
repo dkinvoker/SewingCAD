@@ -12,7 +12,8 @@ trudność). Przykłady zawęzisz kategorią, trudnością albo wyszukiwarką (p
 znajdzie spódnice). **Uszyj dla mnie** na karcie przykładu otwiera go od razu w Twoich wymiarach (przy kilku osobach
 pyta, dla kogo). Przycisk ⚙ otwiera *Ustawienia*: język (polski/angielski), **wygląd** (systemowy, jasny lub ciemny –
 przełącza go też przycisk ◐), aktualizacje, skojarzenie plików `.swcad` (w wersji przenośnej) i konfigurację **MCP**
-dla agentów AI. Jeśli program zamknął się przed zapisaniem projektu (awaria, brak prądu), na górze strony pojawi się
+dla agentów AI. Chcesz po prostu uszyć któryś wzór? Wybierz go i rozmiar (lista *Wymiary*) albo osobę, wydrukuj w skali
+100% i kliknij **Szyję to** – na karcie przykładu albo u góry edytora. Jeśli program zamknął się przed zapisaniem projektu (awaria, brak prądu), na górze strony pojawi się
 *Odnaleziona niezapisana praca* – kopia robiona co minutę – z przyciskami *Przywróć* i *Odrzuć*.
 
 ### Moje wymiary
@@ -110,7 +111,8 @@ potrzebne i kliknij *Dodaj rozmiary*; bez zaznaczenia dodasz całą tabelę. Roz
 ![Materiały](images/pl-materials.png)
 
 - **Materiały**: rodzaj tkaniny (bawełna, denim, len, wełna, tweed, jedwab, dzianina…), kolor, wzór (paski, krata,
-  groszki, jodełka) i gramatura g/m². Na dole panelu widać szacunkowe zużycie tkaniny.
+  groszki, jodełka) i gramatura g/m². Na dole panelu widać szacunkowe zużycie tkaniny, a *Kopiuj listę zakupów* kopiuje tkaniny, dodatki i nici jako
+  tekst. *Skurcz %* (domyślnie 0) wydłuża odpowiednio długość do kupienia.
 - **Dodatki**: guziki, zamki, wstążki, naszywki, napy, nity, klamry, sznurki, koronki, frędzle, metki – z kolorem
   i wykończeniem (plastik, metal, drewno, róg, masa perłowa…). Pozycje też mogą być formułami; guziki rozkładasz
   równomiernie podając drugi punkt i liczbę. Wstążka narysowana poza krawędź elementu staje się w podglądzie 3D paskiem:
@@ -171,6 +173,12 @@ od środka, w cm) – staną łukiem nad górnym brzegiem. Element niezszyty z n
 ## 6. Instrukcja szycia
 
 ![Instrukcja](images/pl-instructions.png)
+
+Zakładka otwiera się **do czytania**: wszystkie kroki na całej szerokości. **Szyję to** pokazuje po jednym kroku na
+ekran, dużym drukiem, z rysunkami i widokiem 3D. Strzałki ← → zmieniają krok, Enter odhacza go i przechodzi dalej,
+spacja odhacza, ↑ ↓ przewijają, Esc kończy; *Wszystkie kroki* pokazuje listę z odhaczeniami. U góry widać postęp i czas
+szycia. Odhaczenia i czas są Twoje: zapisują się w ustawieniach programu, nie w pliku projektu. **Edytuj** otwiera
+edytor kroków.
 
 Kroki instrukcji piszesz w **Markdown** (nagłówki, listy, pogrubienia, tabele). Dla każdego kroku zaznaczasz elementy,
 które biorą w nim udział – podgląd 3D kroku pokazuje tylko je. W sekcji *Ułożenie w tym kroku* możesz każdy element

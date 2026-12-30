@@ -49,8 +49,10 @@ public sealed record PlacedPiece(EvaluatedPiece Piece, int Copy, Vec2 Offset, bo
 
 public sealed record MaterialLayout(Material Material, double FabricWidth, double Length, IReadOnlyList<PlacedPiece> Pieces)
 {
-    /// <summary>Fabric length to buy, rounded up to 10 cm.</summary>
-    public double BuyLength => Math.Ceiling(Length / 10) * 10;
+    /// <summary>Fabric length to buy: enough to be left with <see cref="Length"/> after it shrinks, rounded up to 10 cm.</summary>
+    public double BuyLength => Math.Ceiling(Length / (1 - Math.Clamp(Material.Shrinkage, 0, MaxShrinkage) / 100) / 10) * 10;
+
+    public const double MaxShrinkage = 20;
 
     /// <summary>The fabric starts folded lengthwise: x = 0 is the fold, the selvedges lie together at half the width.</summary>
     public bool Folded { get; init; }
