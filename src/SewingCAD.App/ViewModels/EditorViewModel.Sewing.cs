@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -122,6 +123,18 @@ public partial class EditorViewModel
         foreach (var step in now)
             if (left.FindIndex(b => ReferenceEquals(b.Step, step.Step)) is >= 0 and var same) Take(step, same);
             else open.Add(step);
+        // exactly the same step, at the same place rather than elsewhere: two steps may share a title
+        foreach (var samePlace in new[] { true, false })
+            foreach (var step in open.ToList())
+            {
+                var content = Content(step.Step);
+                var index = Project.Instructions.IndexOf(step.Step);
+                if (left.FindIndex(b => (!samePlace || before.IndexOf(b) == index) && Content(b.Step) == content) is >= 0 and var equal)
+                {
+                    Take(step, equal);
+                    open.Remove(step);
+                }
+            }
         foreach (var step in open.ToList())
             if (left.FindIndex(b => b.Key == step.Key) is >= 0 and var titled)
             {
@@ -131,6 +144,10 @@ public partial class EditorViewModel
         // as many new titles as lost ones: steps renamed in place
         if (open.Count == left.Count)
             foreach (var step in open) Take(step, 0);
+        // a removed step that undo or redo brought back has its tick waiting
+        else
+            foreach (var step in open)
+                if (before.All(b => b.Key != step.Key) && Progress.Done.Contains(step.Key)) done.Add(step.Key);
 
         var known = before.Select(b => b.Key).Concat(now.Select(n => n.Key)).ToHashSet();
         // the tick of a removed step stays for the case that undo brings it back
@@ -139,6 +156,8 @@ public partial class EditorViewModel
         Progress.Done = wanted;
         SaveProgress();
     }
+
+    private static string Content(InstructionStep step) => JsonSerializer.Serialize(step, SewingJsonContext.Default.InstructionStep);
 
     private string StepKey(InstructionStep step)
     {

@@ -67,6 +67,10 @@ public class LayoutScreenshots
                 ed.SelectedPiece = ed.Pieces.Single(p => p.Model.Id == "front");
                 ed.SelectedEdgeIndex = 1;
                 Shot("edge");
+                var add = UiTests.Find<Avalonia.Controls.Button>(window, "AddPartButton").Flyout!;
+                add.ShowAt(UiTests.Find<Avalonia.Controls.Button>(window, "AddPartButton"));
+                Shot("add-menu");
+                add.Hide();
                 ed.SelectedEdgeIndex = -1;
                 ed.ShowPrint();
                 ed.PrintPage!.Pieces[1].IsChosen = false;

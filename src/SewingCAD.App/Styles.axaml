@@ -335,6 +335,10 @@
   <Style Selector="TabItem:selected">
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
+  <!-- the main tabs keep one weight: a header that turned bold after it was measured lost its last letter -->
+  <Style Selector="TabControl#MainTabs &gt; TabItem">
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
 
   <Style Selector="TextBlock.h1">
     <Setter Property="FontSize" Value="30" />

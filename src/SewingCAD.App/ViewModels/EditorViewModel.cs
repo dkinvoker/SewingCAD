@@ -55,7 +55,7 @@ public sealed partial class EditorViewModel : ViewModelBase
     [RelayCommand]
     private void SelectTab(string index)
     {
-        if (int.TryParse(index, out var i)) SelectedTabIndex = i;
+        if (PrintPage == null && int.TryParse(index, out var i)) SelectedTabIndex = i;
     }
     [ObservableProperty] private int _sideTabIndex;
     /// <summary>The piece properties on the right can be folded away to give the drawing room.</summary>
@@ -531,6 +531,8 @@ public sealed partial class EditorViewModel : ViewModelBase
     [RelayCommand]
     public void Undo()
     {
+        // the print dialog shows the pattern as it was when it opened
+        if (PrintPage != null) return;
         if (CancelDrag?.Invoke() == true) return;
         if (_undo.Count == 0) return;
         _redo.Push(ProjectSerializer.Serialize(Project));
@@ -543,6 +545,8 @@ public sealed partial class EditorViewModel : ViewModelBase
     [RelayCommand]
     public void Redo()
     {
+        // the print dialog shows the pattern as it was when it opened
+        if (PrintPage != null) return;
         if (CancelDrag?.Invoke() == true) return;
         if (_redo.Count == 0) return;
         _undo.Push(ProjectSerializer.Serialize(Project));

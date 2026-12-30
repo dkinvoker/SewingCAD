@@ -340,6 +340,17 @@ public sealed class McpTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task OnlyTheChosenPiecesArePrinted()
+    {
+        await Ok("open_sample", new { id = "mens-jeans" });
+        var all = await Ok("export_pdf", new { path = Path.Combine(_dir, "all.pdf") });
+        var one = await Ok("export_pdf", new { path = Path.Combine(_dir, "one.pdf"), pieces = new[] { "coin" } });
+        Assert.InRange(one["sheets"]!["portrait"]!.GetValue<int>(), 1, 2);
+        Assert.True(all["sheets"]!["portrait"]!.GetValue<int>() > 5);
+        Assert.Contains("nosuch", await Fails("export_pdf", new { path = Path.Combine(_dir, "none.pdf"), pieces = new[] { "nosuch" } }));
+    }
+
+    [Fact]
     public async Task ARenderingCanBeCancelled()
     {
         await New();
