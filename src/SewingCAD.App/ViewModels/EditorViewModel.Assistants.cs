@@ -83,7 +83,7 @@ public sealed partial class EditorViewModel
     public bool SelectedEdgeIsWaist => WaistPanel is { } p && p.Edges[SelectedEdgeIndex].Points is var q
         && Math.Abs(q[^1].X - q[0].X) > Math.Abs(q[^1].Y - q[0].Y) && q.Average(x => x.Y) < p.SeamLine.Min(x => x.Y) + 5;
 
-    public bool SelectedEdgeTakesPocket => PocketCornerOfEdge != null;
+    public bool SelectedEdgeTakesPocket => !HasEdgeGroup && PocketCornerOfEdge != null;
 
     private string? PocketCornerOfEdge
     {
@@ -102,7 +102,7 @@ public sealed partial class EditorViewModel
     {
         get
         {
-            if (WaistPanel is not { } p || !p.Source.MirroredPair || !p.Source.Placement.Region.EndsWith("front", StringComparison.Ordinal)) return false;
+            if (HasEdgeGroup || WaistPanel is not { } p || !p.Source.MirroredPair || !p.Source.Placement.Region.EndsWith("front", StringComparison.Ordinal)) return false;
             var q = p.Edges[SelectedEdgeIndex].Points;
             var upper = q[0].Y < q[^1].Y ? q[0] : q[^1];
             return Math.Abs(q[^1].Y - q[0].Y) > Math.Abs(q[^1].X - q[0].X) && upper.Y < p.SeamLine.Min(x => x.Y) + 5

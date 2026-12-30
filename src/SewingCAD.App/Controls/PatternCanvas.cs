@@ -24,7 +24,7 @@ public sealed partial class PatternCanvas : Control
     private Vector _offset = new(40, 40);
     private bool _fitted;
 
-    private enum DragMode { None, Pan, Point, Edge, Piece, Embroidery, PenHandle, Marquee, Shape }
+    private enum DragMode { None, Pan, Point, Edge, Piece, Embroidery, PenHandle, Marquee, Shape, Notion }
 
     /// <summary>The pointer has to move this far (px) before a press becomes a drag: a click must not change the pattern.</summary>
     private const double DragThreshold = 4;
@@ -46,6 +46,17 @@ public sealed partial class PatternCanvas : Control
     private Point? _hover;
     private readonly PenDraft _pen = new();
     private Vec2 _penWorld;
+    /// <summary>The handles being pulled out of the point pressed with the pen, relative to it.</summary>
+    private Vec2? _penIn, _penOut;
+    private NotionDrag? _notionDrag;
+    /// <summary>The right button is down: a drag pans, a click opens the menu.</summary>
+    private bool _rightDown;
+    /// <summary>Edge pressed with Shift: a click adds it to the selection, a drag draws a frame.</summary>
+    private int _shiftEdge = -1;
+    /// <summary>Where a point was picked last, and whether the press now is another click there: it picks the next one.</summary>
+    private Point? _pickedAt;
+    private bool _pickNext;
+    private bool _steppingBack;
     private bool _spaceDown;
     private bool _shiftDown;
     private bool _ctrlDown;
@@ -67,6 +78,17 @@ public sealed partial class PatternCanvas : Control
 
     /// <summary>The pattern as it would be if the points being dragged were let go now.</summary>
     public EvaluatedProject? LivePattern => _drag is DragMode.Point or DragMode.Edge && _dragStarted ? _pointDrag?.Current(_altDown) : null;
+
+    /// <summary>The edge being drawn with the pen as it would be if the button were let go now: its flattened points, or null.</summary>
+    public IReadOnlyList<Vec2>? PenEdge { get; private set; }
+
+    /// <summary>Lengths written on the edges at the last drawing.</summary>
+    public IReadOnlyList<string> EdgeTexts => _edgeTexts;
+    private readonly List<string> _edgeTexts = [];
+    private readonly List<Rect> _edgeLabels = [];
+
+    /// <summary>The menu of the last right click.</summary>
+    public MenuFlyout? OpenMenu { get; private set; }
 
     private double GridStep => _scale >= FineScale ? Snapper.FineGrid : Snapper.Grid;
 
@@ -96,12 +118,14 @@ public sealed partial class PatternCanvas : Control
                 old.RedrawRequested -= OnRedraw;
                 old.FitRequested -= OnFitRequested;
                 old.PropertyChanged -= OnEditorPropertyChanged;
+                if (old.CancelDrag == CancelDrag) old.CancelDrag = null;
             }
             if (change.NewValue is EditorViewModel ed)
             {
                 ed.RedrawRequested += OnRedraw;
                 ed.FitRequested += OnFitRequested;
                 ed.PropertyChanged += OnEditorPropertyChanged;
+                ed.CancelDrag = CancelDrag;
             }
             ResetTool();
             _fitted = false;
@@ -114,13 +138,19 @@ public sealed partial class PatternCanvas : Control
         // the pattern changed under the tape
         if (_measureStart is { } start && Editor is { } ed && new[] { start.Piece, _measureEnd?.Piece }.Any(p => p != null && !ed.Evaluated.Pieces.Contains(p)))
             _measureStart = _measureEnd = null;
+        // the last point drawn was deleted: there is nothing to go on from
+        if (!_steppingBack && _pen.Previous is { } last && Editor?.CurrentPiece?.FindPoint(last) == null) ResetTool();
         InvalidateVisual();
     }
     private void OnFitRequested(object? sender, EventArgs e) => Avalonia.Threading.Dispatcher.UIThread.Post(ZoomToFit);
 
     private void OnEditorPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(EditorViewModel.Tool) or nameof(EditorViewModel.SelectedPiece)) ResetTool();
+        if (e.PropertyName is not (nameof(EditorViewModel.Tool) or nameof(EditorViewModel.SelectedPiece))) return;
+        var drawn = Editor?.DrawnPieceId;
+        ResetTool();
+        // undo gives the piece back as a new object: the line goes on from where it ended before
+        if (drawn != null && Editor is { Tool: EditorTool.Pen, CurrentEvaluated: { } piece } ed && piece.Source.Id == drawn && _pen.Resume(piece)) ed.DrawnPieceId = drawn;
     }
 
     private double? _top;

@@ -312,6 +312,23 @@ public sealed class McpTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task PiecesAreCopiedAndTurned()
+    {
+        await New();
+        await Ok("add_rectangle_piece", new { name = "Front", id = "f", width = "chest/4", height = "40" });
+        await Ok("add_accessory", new { type = "button", piece = "f", x = "B.x - 2", y = "5" });
+        var id = (await Ok("duplicate_piece", new { piece = "f", newName = "Copy" }))["result"]!["id"]!.GetValue<string>();
+        Assert.Equal(["f", id], _session.Project!.Accessories.Select(a => a.PieceId));
+
+        var before = ProjectEvaluator.Evaluate(_session.Project!).Piece(id)!.Bounds;
+        Assert.Null((await Ok("turn_piece", new { piece = id, turn = "rotate-right" }))["problems"]);
+        var after = ProjectEvaluator.Evaluate(_session.Project!).Piece(id)!.Bounds;
+        Assert.Equal((before.Width, before.Height), (after.Height, after.Width));
+        Assert.Contains(_session.Project!.FindPiece(id)!.Points, p => p.Y.Contains("chest")); // still a formula
+        Assert.Contains("rotate-left", await Fails("turn_piece", new { piece = id, turn = "over" }));
+    }
+
+    [Fact]
     public async Task ExportTurnsThePaperTheBetterWay()
     {
         await Ok("open_sample", new { id = "mens-jeans" });

@@ -304,6 +304,9 @@ public sealed partial class EditorViewModel : ViewModelBase
 
     partial void OnSelectedPieceChanged(PieceRow? value)
     {
+        IsPieceSelected = false;
+        SelectedNotion = null;
+        SelectedLine = null;
         SelectedPointName = null;
         SelectedEdgeIndex = -1;
         ClearConstruction();
@@ -315,6 +318,7 @@ public sealed partial class EditorViewModel : ViewModelBase
 
     partial void OnSelectedPointNameChanged(string? value)
     {
+        if (value != null) (SelectedNotion, SelectedLine, IsPieceSelected) = (null, null, false);
         if (_keepPointGroup) return;
         _selectedPoints.Clear();
         if (value != null) _selectedPoints.Add(value);
@@ -323,6 +327,8 @@ public sealed partial class EditorViewModel : ViewModelBase
 
     partial void OnSelectedEdgeIndexChanged(int value)
     {
+        if (_keepEdgeGroup) return;
+        _selectedEdges.Clear();
         EdgeSelectionChanged();
         RequestRedraw();
     }
@@ -500,9 +506,13 @@ public sealed partial class EditorViewModel : ViewModelBase
     public bool CanUndo => _undo.Count > 0;
     public bool CanRedo => _redo.Count > 0;
 
+    /// <summary>Set by the canvas: undo in the middle of a drag only calls off the drag. False when nothing is being dragged.</summary>
+    public Func<bool>? CancelDrag { get; set; }
+
     [RelayCommand]
     public void Undo()
     {
+        if (CancelDrag?.Invoke() == true) return;
         if (_undo.Count == 0) return;
         _redo.Push(ProjectSerializer.Serialize(Project));
         Project = ProjectSerializer.Deserialize(_undo.Pop());
@@ -514,6 +524,7 @@ public sealed partial class EditorViewModel : ViewModelBase
     [RelayCommand]
     public void Redo()
     {
+        if (CancelDrag?.Invoke() == true) return;
         if (_redo.Count == 0) return;
         _undo.Push(ProjectSerializer.Serialize(Project));
         Project = ProjectSerializer.Deserialize(_redo.Pop());
@@ -583,7 +594,7 @@ public sealed partial class EditorViewModel : ViewModelBase
             Sync(Steps, Project.Instructions, s => new StepRow(this, s), r => r.Model);
             if (SelectedPiece != null && !Pieces.Contains(SelectedPiece)) SelectedPiece = Pieces.FirstOrDefault();
             RebuildPieceDetails();
-            SyncStrings(Errors, Evaluated.AllErrors.Select(e => e.ToString()).ToList());
+            ListErrors();
             ScheduleCheck();
             OnPropertyChanged(nameof(ProfileChoices));
             NotifySizes();
@@ -975,8 +986,9 @@ public sealed partial class EditorViewModel : ViewModelBase
     {
         if (CurrentPiece is not { } piece) return;
         string? id = null;
-        Apply(p => id = ProjectEditor.DuplicatePiece(p, piece.Id, piece.Name + " (2)").Id);
+        Apply(p => id = ProjectEditor.PastePiece(p, ProjectEditor.CopyPiece(p, piece.Id)).Id);
         SelectedPiece = Pieces.FirstOrDefault(r => r.Model.Id == id);
+        IsPieceSelected = true;
     }
 
     [RelayCommand]

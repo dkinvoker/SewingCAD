@@ -35,6 +35,16 @@ public sealed class Snapper(IReadOnlyCollection<Vec2> targets, double reach, dou
         return new SnapPlace(start + direction * exact);
     }
 
+    /// <summary>A place on the line through <paramref name="from"/>: only the way along it is lined up or rounded.</summary>
+    public SnapPlace SnapAlong(Vec2 at, Vec2 from, Vec2 direction, bool free = false)
+    {
+        var there = from + direction * Vec2.Dot(at - from, direction);
+        var place = Snap(there, free: free);
+        if (Math.Abs(direction.X) < 1e-6) return new SnapPlace(new Vec2(from.X, place.At.Y), null, place.AlignedY);
+        if (Math.Abs(direction.Y) < 1e-6) return new SnapPlace(new Vec2(place.At.X, from.Y), place.AlignedX);
+        return new SnapPlace(from + direction * Round(Vec2.Dot(at - from, direction), 0, free ? FineGrid : grid));
+    }
+
     private SnapPlace LineUp(Vec2 at)
     {
         var x = Nearest(t => Math.Abs(t.X - at.X), t => Math.Abs(t.Y - at.Y));

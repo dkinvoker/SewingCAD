@@ -51,6 +51,8 @@ i ostatnich projektów łączą się, a niezapisana praca działającego okna ni
 - **Narysuj nowy element** tworzy pusty element i włącza **pióro**: kliknięcie stawia narożnik, *kliknij i przeciągnij*
   – krawędź wygina się w gładką krzywą, kliknięcie pierwszego punktu zamyka kontur, Enter/Esc kończy linię. Obok kursora
   widać długość i kąt krawędzi. **Wpisz liczbę** i naciśnij Enter, aby krawędź miała dokładnie taką długość w kierunku kursora.
+  Krawędź za gładkim punktem wychodzi z niego gładko, nawet gdy tylko klikniesz; z **Altem** podczas wyciągania uchwytu powstaje
+  załamanie. **Backspace** (lub Delete) cofa ostatni punkt. Niedokończony obrys możesz dorysować później: pióro zacznie od jego końca.
 - **Przyciąganie**: rysowany lub przeciągany punkt ustawia się w linii z innymi punktami (pokazuje to różowa linia) albo co
   0,5 cm. Z **Shiftem** linia biegnie poziomo, pionowo lub pod kątem 45°, z **Ctrl** przyciąganie nie działa, a **Esc** przerywa
   przeciąganie.
@@ -61,9 +63,15 @@ i ostatnich projektów łączą się, a niezapisana praca działającego okna ni
   punktem, a gładkie przejście zostaje gładkie; z **Altem** przesuniesz jeden uchwyt niezależnie od drugiego. Pod zaznaczonym
   punktem na liście widać jego położenie w cm, a punkty użyte w jego formułach są wyróżnione na liście i na rysunku. Gdy
   przeciągnięcie zmieni formułę, pasek na dole okna pokaże, z czego na co.
+- **Kilka punktów w jednym miejscu**: klik wybiera najbliższy, a kolejny klik następny, np. uchwyt krzywej leżący pod punktem.
+- **Końce złożenia** przesuwają się tylko wzdłuż niego, dzięki czemu środek rozłożonego elementu pozostaje prosty. Z **Altem**
+  zdejmiesz koniec z tej linii. Kontrola wykroju zgłasza złożenie, które nie jest równoległe do nitki prostej.
+- **Dodatki, linie wewnętrzne i nacięcia** też można przeciągać. Klik w guzik lub zamek otwiera jego kartę w zakładce *Dodatki*,
+  a klik w linię wewnętrzną wyróżnia ją na liście. Zaznaczony zamek lub wstążkę możesz przeciągnąć za jeden koniec; rząd guzików
+  przesuwa się w całości.
 - Po kliknięciu krawędzi pojawia się pasek **Zaznaczona krawędź**: długość (przy prostej krawędzi wpisz inną, np. `18,5` albo
   `talia/4 + 2`), *Dodaj punkt* (podział w połowie), *Zamień na
-  krzywą* / *Wyprostuj*, *Na złożeniu* oraz *Odszycie…*, które tworzy odszycie o podanej szerokości (dekoltu, pachy, talii) jako nowy element zmieniający się z rozmiarem. Przeciągnięcie krawędzi przesuwa oba jej końce, a Delete ją usuwa i łączy sąsiednie. Pomarańczowe kwadraty to **uchwyty krzywej** – przeciągnij je, aby zmienić kształt.
+  krzywą* / *Wyprostuj*, *Na złożeniu* oraz *Odszycie…*, które tworzy odszycie o podanej szerokości (dekoltu, pachy, talii) jako nowy element zmieniający się z rozmiarem. Przeciągnięcie krawędzi przesuwa oba jej końce, a Delete ją usuwa i łączy sąsiednie. Shift+klik zaznacza kilka krawędzi: pasek pokazuje ich łączną długość, a przeciąganie, złożenie i usuwanie dotyczą wszystkich naraz. Gdy przeciągasz krawędź lub jej koniec, etykieta pokazuje, z czym jest zszyta: `25,9 cm · tył 24,1 → +1,8`. Pomarańczowe kwadraty to **uchwyty krzywej** – przeciągnij je, aby zmienić kształt.
   Nowe punkty i uchwyty są formułami istniejących punktów, więc kształt podąża za zmianą rozmiaru.
 - Na pasku krawędzi elementu, który zaczyna się w talii, są jeszcze trzy przyciski:
   - *Pasek…* (krawędź talii) rysuje pasek o długości całej talii po zszyciu zaszewek, z zakładką na guzik i nacięciami przy środkach
@@ -82,6 +90,10 @@ i ostatnich projektów łączą się, a niezapisana praca działającego okna ni
   punkty zostają na końcu listy jako ukryte.
 - **Miarka** (M): wskaż krawędź, aby zobaczyć jej długość, albo kliknij dwa miejsca, aby zmierzyć odległość w linii
   prostej i po obrysie. Z Shiftem miarka trzyma poziom lub pion.
+- **Całe elementy**: Ctrl+C i Ctrl+V kopiują element z dodatkami i haftem, także do innego projektu, a Ctrl+D go powiela. Kliknięty
+  element przesuniesz strzałkami i usuniesz klawiszem Delete. **Prawy przycisk myszy** na punkcie, krawędzi, dodatku lub elemencie
+  otwiera menu z tym, co można z nim zrobić. W menu elementu są też *Odbij* i *Obróć o 90°*, które zachowują formuły. Podgląd 3D
+  zakłada, że dół ubrania jest na dole rysunku, więc część ubrania obrócona lub odbita w pionie wygląda w nim źle.
 
 ### Formuły
 Każda współrzędna punktu to formuła, np. `waist/4 + 2`, `NS.x + shoulder`, `max(chest, hip)/4`, `back.A.y`
@@ -246,9 +258,13 @@ kursor – poza polami, w których się pisze.
 | F | dopasuj widok kanwy |
 | F1 | lista skrótów |
 | V / P / S / D / X / M | narzędzie Zaznacz / Pióro / Szew / Zaszewka / Rozcięcie / Miarka |
-| Shift+klik, Shift+ramka, Ctrl+A | zaznacz kilka punktów |
+| Shift+klik, Shift+ramka, Ctrl+A | zaznacz kilka punktów (Shift+klik: także krawędzi) |
+| Ctrl+C / Ctrl+V / Ctrl+D | kopiuj / wklej / powiel element |
+| Alt podczas przeciągania | sam uchwyt krzywej; koniec poza linię złożenia |
+| Backspace (pióro) | cofnij ostatni punkt |
+| Prawy przycisk myszy | menu punktu, krawędzi, dodatku lub elementu |
 | Spacja + przeciąganie | przesuń widok |
 | Enter / Esc (pióro) | zakończ rysowaną linię |
-| Delete / strzałki (kanwa) | usuń / przesuń zaznaczone punkty |
+| Delete / strzałki (kanwa) | usuń / przesuń to, co zaznaczone (strzałki z Shiftem: dziesięć razy dalej) |
 | Esc | anuluj rysowanie, wróć do zaznaczania |
 | strzałki, +/− (podgląd 3D) | obrót, pochylenie, zoom |

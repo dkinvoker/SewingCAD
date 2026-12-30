@@ -63,12 +63,20 @@
             <TextBlock Grid.Column="1" Text="{l:T Sc_All}" TextWrapping="Wrap" />
           </Grid>
           <Grid ColumnDefinitions="170,*">
+            <TextBlock Text="Ctrl+C / Ctrl+V / Ctrl+D" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Grid.Column="1" Text="{l:T Sc_Copy}" TextWrapping="Wrap" />
+          </Grid>
+          <Grid ColumnDefinitions="170,*">
             <TextBlock Text="{l:T Key_Shift}" FontWeight="SemiBold" TextWrapping="Wrap" />
             <TextBlock Grid.Column="1" Text="{l:T Sc_Shift}" TextWrapping="Wrap" />
           </Grid>
           <Grid ColumnDefinitions="170,*">
             <TextBlock Text="{l:T Key_Drag}" FontWeight="SemiBold" TextWrapping="Wrap" />
             <TextBlock Grid.Column="1" Text="{l:T Sc_Pan}" TextWrapping="Wrap" />
+          </Grid>
+          <Grid ColumnDefinitions="170,*">
+            <TextBlock Text="{l:T Key_Right}" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Grid.Column="1" Text="{l:T Sc_Menu}" TextWrapping="Wrap" />
           </Grid>
           <Grid ColumnDefinitions="170,*">
             <TextBlock Text="Shift" FontWeight="SemiBold" TextWrapping="Wrap" />
@@ -79,8 +87,16 @@
             <TextBlock Grid.Column="1" Text="{l:T Sc_Free}" TextWrapping="Wrap" />
           </Grid>
           <Grid ColumnDefinitions="170,*">
+            <TextBlock Text="Alt" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Grid.Column="1" Text="{l:T Sc_Alt}" TextWrapping="Wrap" />
+          </Grid>
+          <Grid ColumnDefinitions="170,*">
             <TextBlock Text="0…9, Enter" FontWeight="SemiBold" TextWrapping="Wrap" />
             <TextBlock Grid.Column="1" Text="{l:T Sc_Length}" TextWrapping="Wrap" />
+          </Grid>
+          <Grid ColumnDefinitions="170,*">
+            <TextBlock Text="Backspace" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Grid.Column="1" Text="{l:T Sc_Back}" TextWrapping="Wrap" />
           </Grid>
           <Grid ColumnDefinitions="170,*">
             <TextBlock Text="Enter" FontWeight="SemiBold" TextWrapping="Wrap" />

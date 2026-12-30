@@ -130,6 +130,23 @@ public static class PatternCheck
             if (narrow > mat.Width)
                 add("w:" + src.Id, IssueKind.FabricWidth, CoreText.F("{0} is wider ({1:0} cm) than the fabric {2} ({3:0} cm)", src.Name, narrow, mat.Name, mat.Width), src.Id, null, size, narrow);
         }
+        var grain = src.Grainline.Count == 2 && piece.Points.TryGetValue(src.Grainline[0], out var g0) && piece.Points.TryGetValue(src.Grainline[1], out var g1) ? g1 - g0 : default;
+        foreach (var fold in piece.Edges.Where(e => e.Source.IsFold && e.Points.Count > 1))
+        {
+            var line = fold.Points[^1] - fold.Points[0];
+            if (line.Length < 0.5) continue;
+            if (fold.Points.Any(q => Math.Abs(Vec2.Cross(line.Normalized, q - fold.Points[0])) > 0.1))
+            {
+                add("fc:" + src.Id, IssueKind.Grainline, CoreText.F("{0}: the fold edge is curved, but fabric can only be folded along a straight line", src.Name), src.Id, null, size, 0);
+                continue;
+            }
+            if (grain.Length < 0.5) continue;
+            // along the grain, across it or on the bias; a few degrees off is a point moved by mistake
+            var angle = Math.Atan2(Vec2.Cross(grain, line), Vec2.Dot(grain, line)) * 180 / Math.PI;
+            var off = Math.Abs(angle - Math.Round(angle / 45) * 45);
+            if (off * Math.PI / 180 * line.Length > 0.1 && off > 0.2)
+                add("fg:" + src.Id, IssueKind.Grainline, CoreText.F("{0}: the fold is not parallel to the grain line ({1:0.#}° off), so the unfolded piece would be crooked in the middle", src.Name, off), src.Id, null, size, off);
+        }
         if (src.Grainline.Count < 2)
             add("g:" + src.Id, IssueKind.Grainline, CoreText.F("{0} has no grain line", src.Name), src.Id, null, size, 0);
     }
