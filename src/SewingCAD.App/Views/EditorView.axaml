@@ -22,7 +22,8 @@
     <KeyBinding Gesture="Ctrl+D4" Command="{Binding SelectTabCommand}" CommandParameter="3" />
     <KeyBinding Gesture="Ctrl+P" Command="{Binding PrintCommand}" />
   </UserControl.KeyBindings>
-  <Grid RowDefinitions="Auto,*,Auto">
+  <Panel>
+  <Grid RowDefinitions="Auto,*,Auto" IsVisible="{Binding !IsSewing}">
     <!-- ======================= toolbar ======================= -->
     <StackPanel Grid.Row="0">
     <Border Classes="panel" BorderThickness="0,0,0,1" Padding="8,6">
@@ -30,6 +31,7 @@
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
           <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T MeasurementsFor}" />
           <ComboBox Name="ProfileCombo" MinWidth="130" MaxWidth="200" AutomationProperties.Name="{l:T MeasurementsFor}" ItemsSource="{Binding ProfileChoices}" SelectedItem="{Binding ActiveProfile}" />
+          <Button Classes="small accent" Name="ToolbarSewButton" Content="{l:T SewAlong}" Command="{Binding StartSewingCommand}" IsVisible="{Binding ShowToolbarSew}" ToolTip.Tip="{l:T SewAlongTip}" />
           <Button Classes="toolbar" Name="PrintButton" Command="{Binding PrintCommand}" ToolTip.Tip="Ctrl+P">
             <TextBlock Text="{l:T Print}" />
           </Button>
@@ -154,6 +156,7 @@
                   <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,8,0,0">
                     <TextBlock Classes="h3" Text="{l:T FabricUsage}" />
                     <TextBlock Classes="muted" Text="{Binding FabricUsage}" TextWrapping="Wrap" />
+                    <Button Classes="small" Name="CopyShoppingButton" Content="{l:T CopyShopping}" ToolTip.Tip="{l:T CopyShoppingTip}" Command="{Binding CopyShoppingListCommand}" HorizontalAlignment="Left" />
                   </StackPanel>
                   <ListBox Classes="plain" Name="PieceList" ItemsSource="{Binding Pieces}" SelectedItem="{Binding SelectedPiece}">
                     <ListBox.ItemTemplate>
@@ -259,6 +262,10 @@
                                 <TextBox Grid.Column="1" Classes="small" Text="{Binding Gsm, UpdateSourceTrigger=LostFocus}" />
                                 <TextBlock Grid.Column="2" Classes="muted" VerticalAlignment="Center" Text="{l:T WidthCm}" />
                                 <TextBox Grid.Column="3" Classes="small" Text="{Binding Width, UpdateSourceTrigger=LostFocus}" />
+                              </Grid>
+                              <Grid ColumnDefinitions="Auto,70,*" ColumnSpacing="4" ToolTip.Tip="{l:T ShrinkageTip}">
+                                <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T Shrinkage}" />
+                                <TextBox Grid.Column="1" Classes="small" AutomationProperties.Name="{l:T Shrinkage}" Text="{Binding Shrinkage, UpdateSourceTrigger=LostFocus}" />
                               </Grid>
                               <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding Pattern, Converter={x:Static vm:Converters.NotNone}}">
                                 <TextBlock Classes="muted" VerticalAlignment="Center" Text="{l:T PatternColor}" />
@@ -577,7 +584,7 @@
                     <ToolTip.Tip><StackPanel MaxWidth="420" Spacing="4"><TextBlock Text="{Binding ToolHint}" TextWrapping="Wrap" /><TextBlock Classes="muted" Text="{l:T ShortcutsButton}" /></StackPanel></ToolTip.Tip>
                   </Button>
                   <Border Classes="canvasHint" Name="ToolHintBorder" HorizontalAlignment="Left" Margin="6,0,0,0" IsHitTestVisible="False" IsVisible="{Binding ShowCanvasHint}">
-                    <TextBlock Name="ToolHintText" Text="{Binding ToolHint}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                    <TextBlock Name="ToolHintText" Text="{Binding ToolHintShort}" TextTrimming="CharacterEllipsis" MaxLines="1" />
                   </Border>
                 </DockPanel>
                 <Border Classes="card" Name="FirstSteps" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="20" MaxWidth="440"
@@ -859,4 +866,7 @@
       </DockPanel>
     </Border>
   </Grid>
+  <!-- "Szyję to" takes the whole window while it is on -->
+  <Panel Name="SewHost" />
+  </Panel>
 </UserControl>

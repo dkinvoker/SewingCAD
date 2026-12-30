@@ -1,0 +1,103 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:SewingCAD.App.ViewModels"
+             xmlns:c="using:SewingCAD.App.Controls"
+             xmlns:v="using:SewingCAD.App.Views"
+             xmlns:l="using:SewingCAD.App.Localization"
+             x:Class="SewingCAD.App.Views.SewView"
+             x:DataType="vm:EditorViewModel"
+             Focusable="True">
+  <DockPanel Background="{DynamicResource BackgroundBrush}">
+    <!-- where you are -->
+    <Border DockPanel.Dock="Top" Classes="panel" BorderThickness="0,0,0,1" Padding="10,8">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+        <Button Name="SewCloseButton" Classes="secondary" Padding="12,6" Content="{l:T SewClose}" ToolTip.Tip="Esc" Command="{Binding StopSewingCommand}" />
+        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="3">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Right" Classes="muted" Name="SewProgressText" Margin="10,0,0,0" VerticalAlignment="Center">
+              <Run Text="{Binding ProgressText}" />
+              <Run Text="{Binding TimeText}" />
+            </TextBlock>
+            <TextBlock FontWeight="SemiBold" TextTrimming="CharacterEllipsis">
+              <Run Text="{Binding SewStepText}" />
+              <Run Text="·" />
+              <Run Text="{Binding ProjectName, Mode=OneWay}" />
+            </TextBlock>
+          </DockPanel>
+          <ProgressBar Name="SewProgress" Minimum="0" Maximum="{Binding Steps.Count}" Value="{Binding DoneCount, Mode=OneWay}" MinHeight="6" />
+        </StackPanel>
+        <Button Grid.Column="2" Name="SewOverviewButton" Classes="secondary" Padding="12,6" Content="{l:T SewOverview}" Command="{Binding ToggleSewOverviewCommand}" />
+      </Grid>
+    </Border>
+
+    <!-- turning the pages -->
+    <Border DockPanel.Dock="Bottom" Classes="panel" BorderThickness="0,1,0,0" Padding="10,8">
+      <StackPanel Spacing="4">
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto,*" ColumnSpacing="12">
+          <Button Grid.Column="1" Name="SewPreviousButton" Classes="secondary" FontSize="16" Padding="18,10" Content="{l:T SewPreviousStep}" Command="{Binding SewPreviousCommand}" />
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12">
+            <CheckBox Name="SewDoneCheck" FontSize="16" VerticalAlignment="Center" Content="{l:T StepDone}" IsChecked="{Binding IsCurrentStepDone, Mode=TwoWay}" />
+            <Button Name="SewDoneNextButton" Classes="primary" FontSize="16" Padding="18,10" Content="{l:T SewDoneNext}" Command="{Binding DoneAndNextCommand}" />
+          </StackPanel>
+          <Button Grid.Column="3" Name="SewNextButton" Classes="secondary" FontSize="16" Padding="18,10" Content="{l:T SewNextStep}" Command="{Binding SewNextCommand}" />
+        </Grid>
+        <TextBlock Classes="muted" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Text="{l:T SewKeys}" />
+      </StackPanel>
+    </Border>
+
+    <!-- every step at a glance -->
+    <Border DockPanel.Dock="Left" Name="SewOverviewPanel" Classes="panel" BorderThickness="0,0,1,0" Width="300" IsVisible="{Binding ShowSewOverview}">
+      <DockPanel Margin="10">
+        <Button DockPanel.Dock="Bottom" Classes="link small" Name="ResetProgressButton" Content="{l:T SewReset}" IsVisible="{Binding HasProgress}">
+          <Button.Flyout>
+            <Flyout>
+              <Button Classes="secondary" Content="{l:T SewResetConfirm}" Command="{Binding ResetProgressCommand}" />
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+        <ScrollViewer>
+          <ItemsControl ItemsSource="{Binding Steps}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:StepRow">
+                <Grid ColumnDefinitions="Auto,*" Margin="0,1">
+                  <CheckBox MinWidth="0" IsChecked="{Binding IsDone, Mode=TwoWay}" AutomationProperties.Name="{Binding Header}" />
+                  <Button Grid.Column="1" Classes="toolbar" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                          Command="{Binding $parent[UserControl].((vm:EditorViewModel)DataContext).GoToStepCommand}" CommandParameter="{Binding}">
+                    <TextBlock Text="{Binding Header}" TextWrapping="Wrap" />
+                  </Button>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+
+    <Grid ColumnDefinitions="3*,6,2*" Margin="8">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+      <Border Classes="card" Padding="0" ClipToBounds="True">
+        <DockPanel>
+          <Border DockPanel.Dock="Top" Classes="hint" Name="AllDoneBanner" Margin="8" IsVisible="{Binding AllDone}">
+            <TextBlock FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" Text="{l:T SewAllDone}" />
+          </Border>
+          <ScrollViewer Name="SewScroll" Background="White" HorizontalScrollBarVisibility="Disabled">
+            <!-- large print: read from a step back, with fabric in both hands -->
+            <LayoutTransformControl>
+              <LayoutTransformControl.LayoutTransform>
+                <ScaleTransform ScaleX="1.35" ScaleY="1.35" />
+              </LayoutTransformControl.LayoutTransform>
+              <v:StepPage Name="SewPage" Margin="18,12" DataContext="{Binding SelectedStep}" />
+            </LayoutTransformControl>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+      <GridSplitter Grid.Column="1" Classes="pane" ResizeDirection="Columns" />
+      <Border Grid.Column="2" Classes="card" Padding="0" ClipToBounds="True">
+        <c:GarmentView Name="SewGarment" Project="{Binding Project}" Revision="{Binding Revision}" Step="{Binding SelectedStepIndex}"
+                       Angle="{Binding StepAngle, Mode=TwoWay}" Zoom="{Binding StepZoom, Mode=TwoWay}" />
+      </Border>
+    </Grid>
+  </DockPanel>
+</UserControl>

@@ -17,6 +17,9 @@ public sealed class Material
     public double? Gsm { get; set; }
     /// <summary>Fabric width in cm (used for yardage estimate).</summary>
     public double Width { get; set; } = 150;
+    /// <summary>How much the fabric shrinks in the first wash, %; the length to buy grows by it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public double Shrinkage { get; set; }
     public string Notes { get; set; } = "";
 }
 

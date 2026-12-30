@@ -118,6 +118,9 @@ same table for its size.
 For the report to recognise an opening, add the zip or the buttons as notions, or draw the slit as an internal line from
 the edge and call it *slit* or *opening*.
 
+Each material can have a **shrinkage %** (0 by default) that lengthens what to buy, and *Copy shopping list* under the
+fabric estimate copies fabrics, notions and threads as text.
+
 ## 5. 3D preview
 
 ![3D preview](images/en-3d.png)
@@ -151,6 +154,12 @@ blanket, a placemat) lies flat.
 ## 6. Sewing instructions
 
 ![Instructions](images/en-instructions.png)
+
+The tab opens **for reading**: all steps at full width. **Sew it** (also on every sample card and at the top of the
+editor) shows one step per screen in large print, with its figures and 3D view. ← → turn the page, Enter ticks the step
+and goes on, Space ticks, ↑ ↓ scroll, Esc closes; *All steps* lists them with their ticks. Progress and time sewn are
+shown at the top. Ticks and time are yours: they are kept in the app's settings, not in the project file. **Edit** opens
+the step editor. Just want to sew a sample? Pick it and a size or a person, print at 100% scale, then *Sew it*.
 
 Write steps in **Markdown** (headings, lists, bold, tables). Tick the pieces used in each step – the step's 3D view shows
 only those. In *Position in this step* every piece can be turned, tilted, pulled away from the body or shown wrong side

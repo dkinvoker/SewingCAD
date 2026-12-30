@@ -60,7 +60,8 @@ public static partial class BookletExporter
         foreach (var (m, area, length) in bom.Fabrics)
         {
             var gsm = m.Gsm is { } g ? $", {g:0} g/m²" : "";
-            w.Swatch(m.Color, $"{m.Name} ({Word(m.Fabric, pl)}{gsm}) — {Number(length / 100, pl, "0.0#")} m × {m.Width:0} cm  ({Number(area, pl, "0.00")} m²)");
+            var shrink = m.Shrinkage > 0 ? T($", incl. {Number(m.Shrinkage, pl, "0.#")}% for shrinkage", $", w tym {Number(m.Shrinkage, pl, "0.#")}% na skurcz") : "";
+            w.Swatch(m.Color, $"{m.Name} ({Word(m.Fabric, pl)}{gsm}) — {Number(length / 100, pl, "0.0#")} m × {m.Width:0} cm  ({Number(area, pl, "0.00")} m²{shrink})");
         }
         foreach (var n in bom.Notions)
             w.Swatch(n.Color, NotionText(n.Type, n.Name, n.Finish, n.Size, n.Quantity, pl));
