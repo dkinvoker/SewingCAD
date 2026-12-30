@@ -216,6 +216,41 @@ public class UiTests
     }
 
     [AvaloniaFact]
+    public async Task ARunningCopysWorkIsNotOfferedAsLost()
+    {
+        var settings = Screenshots.TempSettings();
+        var running = new MainViewModel(new FakeDialogs(), settings) { Language = "en" };
+        await running.NewProject();
+        running.Editor!.AddPieceCommand.Execute(null);
+        running.WriteRecovery();
+
+        var other = new MainViewModel(new FakeDialogs(), settings) { Language = "en" };
+        Assert.Empty(other.Start.Recovered);
+        running.Recovery.ReleaseAll();
+        other.Start.Refresh();
+        var item = Assert.Single(other.Start.Recovered);
+        var english = item.Details;
+        other.Language = "pl";
+        Assert.Contains(item.Item.SavedAt.ToString("g", SewingCAD.App.Localization.Loc.Instance.Dates), item.Details);
+        other.Language = "en";
+        Assert.Equal(english, item.Details);
+    }
+
+    [AvaloniaFact]
+    public async Task RenamingAPieceKeepsFormulasThatNameIt()
+    {
+        var vm = new MainViewModel(new FakeDialogs(), Screenshots.TempSettings()) { Language = "en" };
+        await vm.NewProject();
+        var editor = vm.Editor!;
+        editor.AddPieceCommand.Execute(null);
+        var piece = editor.Project.Pieces[0];
+        editor.Pieces[0].Name = "Front";
+        editor.Apply(p => SewingCAD.Core.Editing.ProjectEditor.SetVariable(p, "w", $"Front.{p.Pieces[0].Outline[0].From}.len", ""));
+        editor.Pieces[0].Name = "Panel";
+        Assert.StartsWith("Panel.", editor.Project.Variables.Single(v => v.Name == "w").Formula);
+    }
+
+    [AvaloniaFact]
     public async Task UnsavedWorkIsRecoveredAfterACrash()
     {
         var settings = Screenshots.TempSettings();
@@ -224,7 +259,8 @@ public class UiTests
         crashed.Editor!.ProjectName = "Lost waistcoat";
         crashed.Editor.AddPieceCommand.Execute(null);
         crashed.WriteRecovery();
-        // the process dies here: nothing is closed or saved
+        // the process dies here: nothing is closed or saved, only its file locks go away
+        crashed.Recovery.ReleaseAll();
 
         var window = new MainWindow();
         var vm = new MainViewModel(new FakeDialogs(), settings) { Language = "en" };

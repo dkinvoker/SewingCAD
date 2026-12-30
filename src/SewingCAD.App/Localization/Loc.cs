@@ -44,6 +44,11 @@ public sealed class Loc : INotifyPropertyChanged
     /// <summary>How numbers are shown: with a decimal comma in the Polish UI, whatever the system is set to.</summary>
     public CultureInfo Culture => IsPolish ? PolishNumbers : CultureInfo.InvariantCulture;
 
+    /// <summary>How dates are shown: in the language of the UI, keeping the system's habits when they are of that language.</summary>
+    public CultureInfo Dates => CultureInfo.CurrentCulture.TwoLetterISOLanguageName == _language
+        ? CultureInfo.CurrentCulture
+        : CultureInfo.GetCultureInfo(IsPolish ? "pl-PL" : "en-GB");
+
     /// <summary>An interpolated text with numbers written the way of the UI language.</summary>
     public static string Numbers(FormattableString text) => text.ToString(Instance.Culture);
 

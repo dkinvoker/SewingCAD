@@ -22,6 +22,10 @@ measurement; a value unusual for a human body is marked in red. Changes are save
 measurements into the open project as a profile with the person's name (undoable), and **Sew for me** on a sample card
 opens the sample already drafted for you. The list stays on your computer (`people.json` next to the program's
 settings) and is never part of a project until you use it. A project you hand on carries the measurements applied to it.
+A size with the same name (e.g. “M”) is left alone, and the person's profile is then called “M (person)”. Measurements
+with names of their own are not filled – the status line lists them. If the people file is damaged the app says so and
+keeps a dated copy of it. Several copies of the app can run side by side: their lists of people and recent projects are
+merged, and unsaved work of a running copy is not offered as lost.
 
 ## 2. Pattern
 
@@ -157,6 +161,7 @@ left out (grey on the map), and diamonds with the neighbour's number show how to
 plotter sheet are available.
 In the print settings (⚙), *All sizes nested on one pattern* prints every measurement profile (e.g. S–XL) at once,
 each in its own colour and line style – like a magazine pattern sheet.
+If turning the paper would save sheets, the status line says so (⚙ → *Landscape*).
 
 **Cutting with a projector.** *Export → Projector file* saves a PDF without tiling. Hang the projector straight above the
 table, open page 1 and change the zoom until every square measures 10 × 10 cm and both diagonals are equal. Then, at the

@@ -550,7 +550,7 @@
         {
           "name": "HS",
           "x": "q \u002B rozkloszowanie",
-          "y": "d\u0142ugo\u015B\u0107 - (rozkloszowanie)*HS.x*0.3/((d\u0142ugo\u015B\u0107) - AP.y)",
+          "y": "d\u0142ugo\u015B\u0107 - rozkloszowanie*HS.x*0.3/(d\u0142ugo\u015B\u0107 - AP.y)",
           "isConstruction": false
         },
         {

@@ -335,7 +335,7 @@
           "kind": "Line",
           "from": "HO",
           "to": "HI",
-          "seamAllowance": "3",
+          "seamAllowance": "4",
           "isFold": false,
           "label": "d\u00F3\u0142"
         },
@@ -533,7 +533,7 @@
           "kind": "Line",
           "from": "HO",
           "to": "HI",
-          "seamAllowance": "3",
+          "seamAllowance": "4",
           "isFold": false,
           "label": "d\u00F3\u0142"
         },

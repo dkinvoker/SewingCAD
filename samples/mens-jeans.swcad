@@ -878,7 +878,7 @@
       "seamAllowance": "1",
       "notes": "",
       "layoutX": 153.8,
-      "layoutY": 1,
+      "layoutY": 2,
       "points": [
         {
           "name": "A",
@@ -922,6 +922,7 @@
           "kind": "Line",
           "from": "A",
           "to": "B",
+          "seamAllowance": "2",
           "isFold": false,
           "label": ""
         },
@@ -1911,7 +1912,7 @@
     },
     {
       "title": "Kieszenie przednie",
-      "body": "1. Kieszonk\u0119 na monety podwi\u0144 u g\u00F3ry 2 \u00D7 1 cm i przestebnuj, boki zaprasuj na 1 cm.\n2. Przyszyj kieszonk\u0119 do **prawego ob\u0142o\u017Cenia**, 3 cm pod tali\u0105 i 2,5 cm od boku, dwoma \u015Bciegami: 2 mm i 6 mm od brzegu.\n3. Na przodach zaznacz lini\u0119 kieszeni i **odetnij r\u00F3g 1 cm nad ni\u0105**, to naddatek. R\u00F3g zast\u0105pi ob\u0142o\u017Cenie.\n4. Worek przyszyj do wej\u015Bcia prawymi stronami, przytnij naddatek, wywr\u00F3\u0107 i przestebnuj **podw\u00F3jnie** (2 mm i 8 mm).\n5. Ob\u0142o\u017Cenie naszyj na drug\u0105 cz\u0119\u015B\u0107 worka, r\u00F3wno z g\u00F3r\u0105 i bokiem. Pod\u0142\u00F3\u017C je pod wej\u015Bcie tak, \u017Ceby uzupe\u0142ni\u0142o odci\u0119ty r\u00F3g,\n   i zszyj worek dooko\u0142a szwem francuskim.\n6. Wbij nity w rogach wej\u015Bcia kieszeni.",
+      "body": "1. Kieszonk\u0119 na monety podwi\u0144 u g\u00F3ry 1 \u002B 1 cm i przestebnuj, boki zaprasuj na 1 cm.\n2. Przyszyj kieszonk\u0119 do **prawego ob\u0142o\u017Cenia**, 3 cm pod tali\u0105 i 2,5 cm od boku, dwoma \u015Bciegami: 2 mm i 6 mm od brzegu.\n3. Na przodach zaznacz lini\u0119 kieszeni i **odetnij r\u00F3g 1 cm nad ni\u0105**, to naddatek. R\u00F3g zast\u0105pi ob\u0142o\u017Cenie.\n4. Worek przyszyj do wej\u015Bcia prawymi stronami, przytnij naddatek, wywr\u00F3\u0107 i przestebnuj **podw\u00F3jnie** (2 mm i 8 mm).\n5. Ob\u0142o\u017Cenie naszyj na drug\u0105 cz\u0119\u015B\u0107 worka, r\u00F3wno z g\u00F3r\u0105 i bokiem. Pod\u0142\u00F3\u017C je pod wej\u015Bcie tak, \u017Ceby uzupe\u0142ni\u0142o odci\u0119ty r\u00F3g,\n   i zszyj worek dooko\u0142a szwem francuskim.\n6. Wbij nity w rogach wej\u015Bcia kieszeni.",
       "pieces": [
         "front",
         "pocketFacing",

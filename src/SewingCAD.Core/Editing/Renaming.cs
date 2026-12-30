@@ -179,6 +179,7 @@ public static class NameLocalizer
         ("yokeDart", "zaszewkaKarczka"),
         ("yokeTurn", "obrótKarczka"),
         ("stand", "stójka"),
+        ("placket", "listwa"),
         ("cuffH", "wysMankietu"),
         ("cuffW", "szerMankietu"),
         ("hoodH", "wysKaptura"),

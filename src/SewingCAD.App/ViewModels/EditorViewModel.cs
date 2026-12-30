@@ -747,7 +747,24 @@ public sealed partial class EditorViewModel : ViewModelBase
         ExportPdfTo(path);
     }
 
-    public bool ExportPdfTo(string path) => TryExport(path, file => PrintExporter.Save(Evaluated, file, BuildPrintOptions()));
+    public bool ExportPdfTo(string path)
+    {
+        PrintOptions? options = null;
+        if (!TryExport(path, file => PrintExporter.Save(Evaluated, file, options = BuildPrintOptions()))) return false;
+        _paperHint = PaperHint(options!);
+        Status += _paperHint;
+        return true;
+    }
+
+    private string _paperHint = "";
+
+    /// <summary>Says so when turning the paper would save sheets.</summary>
+    private string PaperHint(PrintOptions options)
+    {
+        var (portrait, landscape) = PrintExporter.SheetCounts(Evaluated, options);
+        var (now, other) = options.Landscape ? (landscape, portrait) : (portrait, landscape);
+        return other >= now ? "" : " " + Loc.Instance.Format(options.Landscape ? "PortraitFewerSheets" : "LandscapeFewerSheets", other, now);
+    }
 
     [RelayCommand]
     private async Task ExportSvg()
@@ -816,7 +833,7 @@ public sealed partial class EditorViewModel : ViewModelBase
             return;
         }
         if (!ExportPdfTo(path)) return;
-        if (Main.Dialogs.OpenExternally(path)) ShowExported(L["PrintOpened"], path);
+        if (Main.Dialogs.OpenExternally(path)) ShowExported(L["PrintOpened"] + _paperHint, path);
         else
         {
             ShowExported(Loc.Instance.Format("NoPdfViewer", path), path);

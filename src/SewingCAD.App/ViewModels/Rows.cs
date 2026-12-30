@@ -150,7 +150,11 @@ public sealed partial class PieceRow(EditorViewModel editor, Piece model) : RowB
     public string Name
     {
         get => Model.Name;
-        set => Editor.Apply(_ => Model.Name = string.IsNullOrWhiteSpace(value) ? Model.Name : value);
+        set
+        {
+            // formulas that name the piece ("front.A.x") follow the new name
+            if (!string.IsNullOrWhiteSpace(value) && value != Model.Name) Editor.Apply(p => Renaming.RenamePiece(p, Model, value));
+        }
     }
 
     public string MaterialId

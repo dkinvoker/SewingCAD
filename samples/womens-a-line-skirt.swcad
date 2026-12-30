@@ -219,7 +219,7 @@
         {
           "name": "HM",
           "x": "H.x \u002B rozkloszowanie",
-          "y": "d\u0142Sp\u00F3dnicy - (rozkloszowanie)*HM.x*0.3/(d\u0142Sp\u00F3dnicy - H.y)",
+          "y": "d\u0142Sp\u00F3dnicy - rozkloszowanie*HM.x*0.3/(d\u0142Sp\u00F3dnicy - H.y)",
           "isConstruction": false
         },
         {
@@ -382,7 +382,7 @@
         {
           "name": "HM",
           "x": "H.x \u002B rozkloszowanie",
-          "y": "d\u0142Sp\u00F3dnicy - (rozkloszowanie)*HM.x*0.3/(d\u0142Sp\u00F3dnicy - H.y)",
+          "y": "d\u0142Sp\u00F3dnicy - rozkloszowanie*HM.x*0.3/(d\u0142Sp\u00F3dnicy - H.y)",
           "isConstruction": false
         },
         {

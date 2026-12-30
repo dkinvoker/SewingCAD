@@ -119,6 +119,8 @@ public sealed partial class StartViewModel : ViewModelBase
     {
         BuildChoices();
         foreach (var s in Samples) s.OnLanguageChanged();
+        foreach (var r in Recent) r.OnLanguageChanged();
+        foreach (var r in Recovered) r.OnLanguageChanged();
         OnPropertyChanged(nameof(MoreRecentText));
         Filter();
     }
@@ -197,11 +199,13 @@ public sealed partial class StartViewModel : ViewModelBase
         }
     }
 
-    public sealed partial class RecoveredItem(StartViewModel owner, RecoveredProject item)
+    public sealed partial class RecoveredItem(StartViewModel owner, RecoveredProject item) : ObservableObject
     {
+        internal void OnLanguageChanged() => OnPropertyChanged(nameof(Details));
+
         public RecoveredProject Item { get; } = item;
         public string Name => Item.Name;
-        public string Details => (Item.OriginalPath ?? Loc.T("NotSavedYet")) + " · " + Item.SavedAt.ToString("g");
+        public string Details => (Item.OriginalPath ?? Loc.T("NotSavedYet")) + " · " + Item.SavedAt.ToString("g", Loc.Instance.Dates);
 
         [RelayCommand]
         private void Restore() => owner.Main.RestoreRecovered(Item);
@@ -215,7 +219,8 @@ public sealed partial class StartViewModel : ViewModelBase
         public string Path { get; } = path;
         public string Name { get; } = name;
         public string Folder { get; } = System.IO.Path.GetDirectoryName(path) ?? "";
-        public string OpenedAt { get; } = openedAt.ToString("g");
+        public string OpenedAt => openedAt.ToString("g", Loc.Instance.Dates);
+        internal void OnLanguageChanged() => OnPropertyChanged(nameof(OpenedAt));
         public bool Exists { get; } = exists;
 
         private IReadOnlyList<IReadOnlyList<Vec2>>? _outlines;
