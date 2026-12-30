@@ -173,6 +173,11 @@ In the print settings (⚙), *All sizes nested on one pattern* prints every meas
 each in its own colour and line style – like a magazine pattern sheet.
 If turning the paper would save sheets, the status line says so (⚙ → *Landscape*).
 
+**Help at the machine.** The print cover and the booklet page *Before you start* explain the pattern lines, and a
+glossary explains the words used. *Export → Practice sheet A4* gives straight lines, curves and corners with a 1 cm
+allowance to try the machine on. For fabric that is cut folded, tick *Cut with the fabric folded* on the material and
+the cutting plan shows the fold. On a button or rivet, *parts that get these* multiplies the shopping list (2 cuffs).
+
 **Cutting with a projector.** *Export → Projector file* saves a PDF without tiling. Hang the projector straight above the
 table, open page 1 and change the zoom until every square measures 10 × 10 cm and both diagonals are equal. Then, at the
 same zoom, go to the page of your fabric: every piece copy is laid out on the fabric opened in a single layer, and pieces

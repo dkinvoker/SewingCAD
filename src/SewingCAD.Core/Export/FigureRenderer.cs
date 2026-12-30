@@ -828,9 +828,30 @@ public static class FigureRenderer
         var d = new Drawing { PaperScale = scale };
         Vec2 F(Vec2 p) => new(p.Y, p.X); // fabric (x across, y along) → figure (x along, y across)
         var fabricColor = ColorUtil.Mix(layout.Material.Color, "#FFFFFF", 0.85);
-        d.Line([new(0, 0), new(len, 0), new(len, w), new(0, w)], true, Muted, 0.3, null, fabricColor);
-        d.Line([new(0, P(0.12)), new(len, P(0.12))], false, Muted, 0.2, [1, 1]);
-        d.Line([new(0, w - P(0.12)), new(len, w - P(0.12))], false, Muted, 0.2, [1, 1]);
+        var pl = style.Language == "pl";
+        var fold = layout.Folded ? Math.Min(layout.FoldedLength, len) : 0;
+        if (fold > 0 && len - layout.Length < 10 && layout.Length - fold < 0.5) fold = len; // nothing is cut from one layer
+        void Zone(double from, double to, double across)
+        {
+            d.Line([new(from, 0), new(to, 0), new(to, across), new(from, across)], true, Muted, 0.3, null, fabricColor);
+            d.Line([new(from, across - P(0.12)), new(to, across - P(0.12))], false, Muted, 0.2, [1, 1]);
+        }
+        if (fold > 0)
+        {
+            Zone(0, fold, w / 2);
+            d.Line([new(0, 0), new(fold, 0)], false, Ink, 1.1, [8, 2, 1, 2]);
+            d.Text(new Vec2(0, -P(0.25)), T(style, "fold – fabric folded lengthwise, two layers", "złożenie – tkanina złożona wzdłuż, dwie warstwy"), P(0.26), Ink);
+            d.Text(new Vec2(0, w / 2 + P(0.4)), T(style, "selvedges together", "brzegi tkaniny razem"), P(0.24), Muted);
+        }
+        if (len - fold > 0.1)
+        {
+            Zone(fold, len, w);
+            d.Line([new(fold, P(0.12)), new(len, P(0.12))], false, Muted, 0.2, [1, 1]);
+            if (fold > 0)
+                d.Text(new Vec2(len, -P(0.65)), T(style, "open the fabric: one layer", "rozłóż tkaninę: jedna warstwa"), P(0.26), Ink, TextAnchor.End);
+            else
+                d.Text(new Vec2(0, -P(0.25)), T(style, "one layer, right side up – selvedge", "jedna warstwa, prawą stroną do góry – brzeg tkaniny"), P(0.26), Muted);
+        }
         foreach (var placedPiece in layout.Pieces)
         {
             var color = RightSideFill(layout.Material.Color);
@@ -839,10 +860,9 @@ public static class FigureRenderer
         }
         // names after all outlines, so that no piece covers another one's name
         var (labels, legend) = PlanLabels.Place(layout.Pieces.Select(x =>
-            (x.Piece.Source.Name, F(x.LabelPoint), new Rect(x.Box.Y, x.Box.X, x.Box.Height, x.Box.Width))).ToList(), P(0.26));
+            (MaterialLayout.Name(x, pl), F(x.LabelPoint), new Rect(x.Box.Y, x.Box.X, x.Box.Height, x.Box.Width))).ToList(), P(0.26));
         foreach (var l in labels) d.Text(l.At, l.Text, l.Size, Ink, TextAnchor.Middle, l.Rotation);
         for (var i = 0; i < legend.Count; i++) d.Text(new Vec2(0, w + P(0.45 + 0.4 * (i + 1))), legend[i], P(0.26), Ink);
-        d.Text(new Vec2(0, -P(0.25)), T(style, "selvedge", "brzeg tkaniny"), P(0.26), Muted);
         d.Text(new Vec2(len, w + P(0.45)), $"{BookletExporter.Number(len / 100, style.Language == "pl", "0.0#")} m × {w:0} cm — {layout.Material.Name}", P(0.28), Ink, TextAnchor.End);
         d.Bounds = d.ComputeBounds().Inflate(P(0.3));
         return d;

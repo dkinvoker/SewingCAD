@@ -34,13 +34,14 @@ public static class Kit
     }
 
     public static Material Mat(Project p, string id, string name, string fabric, string color, double? gsm,
-        string pattern = "none", string? patternColor = null, double width = 150, string notes = "")
+        string pattern = "none", string? patternColor = null, double width = 150, string notes = "", bool folded = false)
     {
         var m = ProjectEditor.AddMaterial(p, name, fabric, color, gsm, id);
         m.Pattern = pattern;
         m.PatternColor = patternColor;
         m.Width = width;
         m.Notes = notes;
+        m.CutFolded = folded;
         return m;
     }
 
@@ -201,7 +202,7 @@ public static class Kit
         foreach (var m in layouts[0])
             sb.Append($"| {m.Material.Name} ({m.FabricWidth:0} cm) |"
                 + string.Concat(layouts.Select(l => string.Create(pl, $" {l.First(x => x.Material == m.Material).BuyLength / 100:0.0} m |"))) + "\n");
-        sb.Append("\nDługości wynikają z układu na rozłożonej tkaninie. Dolicz 5–10% na zbieganie w praniu, a przy kratce i pasach także na dopasowanie wzoru.");
+        sb.Append("\nDługości wynikają z planów krojenia (tkanina złożona lub rozłożona, tak jak w instrukcji). Dolicz 5–10% na zbieganie w praniu, a przy kratce i pasach także na dopasowanie wzoru.");
         p.Description = p.Description.TrimEnd() + sb;
     }
 

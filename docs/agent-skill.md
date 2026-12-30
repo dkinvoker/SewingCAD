@@ -39,7 +39,7 @@ Use this skill when the user asks to design, draft, grade, modify or document a 
    handles get region `strap` with `offset` = distance of the ends from the middle.
    Trousers: sew the crotch as two seams, front centre ↔ front centre and back centre ↔ back centre (same edge of the
    pair), not front ↔ back. A hood can be shown down with `set_project_info(hoodDown: true)`.
-4. **Materials & notions**: `add_material` (fabric type, colour, print, g/m², width), `set_piece_properties(materialId)`;
+4. **Materials & notions**: `add_material` (fabric type, colour, print, g/m², width, `cutFolded` when the instructions fold the fabric), `set_piece_properties(materialId)`;
    `add_accessory` for buttons (use `count` with x2/y2 to space them), zippers, rivets, patches, drawstrings, labels…
 5. **Seams**: `add_seam` for every seam with thread colour and topstitching rows; `moreA` / `moreB` continue a side on
    further edges (waistband to front + back), `ease` is an intended difference (cm or `-15%`). Draft bands and sleeve
@@ -54,7 +54,7 @@ Use this skill when the user asks to design, draft, grade, modify or document a 
    Fill the project description (`set_project_info`) with materials, quantities and fitting notes.
 8. **Check visually**: `render_preview(path, view="pattern")` and `render_preview(path, view="3d", angle=20 / 200)` and look at
    the PNG images; fix gaps, overlaps or wrong placements before finishing. `check_pattern` must report no issues.
-9. **Deliver**: `save_project`; `export_pdf` (1:1 tiled pattern for the chosen profile, or `nested=true` for all sizes on one sheet), `export_projector_pdf` (cutting with a projector), `export_dxf` (plotters, cutting machines), `export_booklet_pdf`
+9. **Deliver**: `save_project`; `export_pdf` (1:1 tiled pattern for the chosen profile, or `nested=true` for all sizes on one sheet), `export_projector_pdf` (cutting with a projector), `export_dxf` (plotters, cutting machines), `export_practice_sheet` (first stitches for a beginner), `export_booklet_pdf`
    (illustrated booklet with cutting plan and shopping list) and `get_shopping_list` when the user wants to buy
    materials. Tell the user where the files are and which measurements/profile were used.
 

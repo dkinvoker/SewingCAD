@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 5,
   "summary": "Jeansy z ci\u0119\u017Ckiego denimu z karczkiem, nitami, sk\u00F3rzan\u0105 naszywk\u0105 i pomara\u0144czowym stebnowaniem.",
-  "description": "# Jeansy pi\u0119ciokieszeniowe\n\nNajtrudniejszy projekt w kolekcji \u2013 klasyczne **jeansy 5 kieszeni** z denimu 13 oz.\nWszystkie szwy s\u0105 stebnowane podw\u00F3jnie pomara\u0144czow\u0105 nici\u0105, kieszenie wzmocnione nitami,\nna pasku sk\u00F3rzana naszywka.\n\n## Materia\u0142y\n- denim 13\u201314 oz (440 g/m\u00B2), bawe\u0142na na worki kieszeni,\n- nici jeansowe nr 30 pomara\u0144czowe, ig\u0142a jeans 100,\n- guzik jeansowy, 6 nit\u00F3w, zamek metalowy 18 cm, naszywka sk\u00F3rzana.\n\n## Kolejno\u015B\u0107 szycia\nJeansy szyje si\u0119 w kolejno\u015Bci *p\u0142askiej*: najpierw kieszenie i karczek, potem szew wewn\u0119trzny,\nkrok i dopiero na ko\u0144cu boki \u2013 to umo\u017Cliwia przestebnowanie szw\u00F3w na p\u0142asko.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Denim indygo (150 cm) | 1,3 m | 1,5 m | 1,5 m | 1,7 m |\n| Podszewka kieszeni (150 cm) | 0,4 m | 0,4 m | 0,4 m | 0,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Jeansy pi\u0119ciokieszeniowe\n\nNajtrudniejszy projekt w kolekcji \u2013 klasyczne **jeansy 5 kieszeni** z denimu 13 oz.\nWszystkie szwy s\u0105 stebnowane podw\u00F3jnie pomara\u0144czow\u0105 nici\u0105, kieszenie wzmocnione nitami,\nna pasku sk\u00F3rzana naszywka.\n\n## Materia\u0142y\n- denim 13\u201314 oz (440 g/m\u00B2), bawe\u0142na na worki kieszeni,\n- nici jeansowe nr 30 pomara\u0144czowe, ig\u0142a jeans 100,\n- guzik jeansowy, 6 nit\u00F3w, zamek metalowy 18 cm, naszywka sk\u00F3rzana.\n\n## Kolejno\u015B\u0107 szycia\nJeansy szyje si\u0119 w kolejno\u015Bci *p\u0142askiej*: najpierw kieszenie i karczek, potem szew wewn\u0119trzny,\nkrok i dopiero na ko\u0144cu boki \u2013 to umo\u017Cliwia przestebnowanie szw\u00F3w na p\u0142asko.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | S | M | L | XL |\n|---|---|---|---|---|\n| Denim indygo (150 cm) | 1,8 m | 1,8 m | 2,0 m | 2,3 m |\n| Podszewka kieszeni (150 cm) | 0,4 m | 0,4 m | 0,4 m | 0,4 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -1553,6 +1553,7 @@
       "pattern": "none",
       "gsm": 440,
       "width": 150,
+      "cutFolded": true,
       "notes": ""
     },
     {
@@ -1563,6 +1564,7 @@
       "pattern": "none",
       "gsm": 120,
       "width": 150,
+      "cutFolded": false,
       "notes": ""
     }
   ],
@@ -1578,6 +1580,7 @@
       "color": "#B87333",
       "finish": "metal",
       "count": 1,
+      "sets": 2,
       "text": ""
     },
     {
@@ -1591,10 +1594,27 @@
       "color": "#B87333",
       "finish": "metal",
       "count": 1,
+      "sets": 2,
       "text": ""
     },
     {
       "id": "acc3",
+      "type": "rivet",
+      "name": "Nit kieszonki na monety",
+      "pieceId": "coin",
+      "x": "1",
+      "y": "1",
+      "x2": "B.x - 1",
+      "y2": "1",
+      "size": 0.8,
+      "color": "#B87333",
+      "finish": "metal",
+      "count": 2,
+      "sets": 1,
+      "text": ""
+    },
+    {
+      "id": "acc4",
       "type": "button",
       "name": "Guzik jeansowy",
       "pieceId": "waistband",
@@ -1604,10 +1624,11 @@
       "color": "#9A9A9A",
       "finish": "metal",
       "count": 1,
+      "sets": 1,
       "text": ""
     },
     {
-      "id": "acc4",
+      "id": "acc5",
       "type": "patch",
       "name": "Naszywka sk\u00F3rzana",
       "pieceId": "waistband",
@@ -1617,10 +1638,11 @@
       "color": "#8B5A2B",
       "finish": "leather",
       "count": 1,
+      "sets": 1,
       "text": "SC"
     },
     {
-      "id": "acc5",
+      "id": "acc6",
       "type": "zipper",
       "name": "Zamek",
       "pieceId": "front",
@@ -1632,6 +1654,7 @@
       "color": "#9A9A9A",
       "finish": "metal",
       "count": 1,
+      "sets": 1,
       "text": ""
     }
   ],
@@ -2232,6 +2255,15 @@
           ],
           "marks": [],
           "pins": false
+        },
+        {
+          "kind": "section",
+          "caption": "Jedna nogawka wsuni\u0119ta w drug\u0105",
+          "pieces": [],
+          "stitches": [],
+          "marks": [],
+          "pins": false,
+          "section": "leg-in-leg"
         },
         {
           "kind": "diagram",

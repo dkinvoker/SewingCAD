@@ -51,7 +51,7 @@ public static partial class Samples
             Długość nogawki to `inseam + rise`. Szerokość w kolanie (`kneeHalf`) i u dołu (`hemHalf`) rośnie razem z obwodem uda;
             obie liczby to połowa szerokości przodu, a tył jest o 1,5 cm szerszy. Dla kroju *slim* dopisz w obu wzorach `- 1`.
             """);
-        Mat(p, "twill", "Diagonal beżowy", FabricTypes.Canvas, "#C8B48C", 240);
+        Mat(p, "twill", "Diagonal beżowy", FabricTypes.Canvas, "#C8B48C", 240, folded: true);
         Mat(p, "pocketing", "Podszewka kieszeni", FabricTypes.Cotton, "#E8E2D4", 110);
         p.ThreadColor = "#A89468";
         Sizes(p, "S", "M", "L", "XL");
@@ -159,6 +159,7 @@ public static partial class Samples
                najbardziej pracuje.
             4. Przytnij naddatek w kroku do 7 mm i obrzuć razem.
             """, [front, back], [s3, s3b])
+            .Section(SectionTypes.LegInLeg, "Jedna nogawka wsunięta w drugą")
             .Seams(p, "Krok – nogawka w nogawce", s3, s3b);
         Step(p, "Pasek, szlufki i podłożenie", """
             1. Ze szlufkowego pasa zrób rurkę 1 cm, przestebnuj obie krawędzie, potnij na 6 szlufek po 8 cm.
@@ -169,7 +170,7 @@ public static partial class Samples
             5. Wykonaj dziurkę na pasku, przyszyj guzik. Podłóż nogawki 1 + 3 cm ściegiem krytym.
             """, [wb, front, back, loop], [s4])
             .Seam(p, s4, "Pasek do góry spodni")
-            .Section(SectionTypes.FoldedBand, "Pasek złożony, zakrywa szew")
+            .Section(SectionTypes.WaistBand, "Pasek złożony, zakrywa szew")
             .Pose(wb, lift: 4);
         return p;
     }
@@ -196,7 +197,7 @@ public static partial class Samples
             Jeansy szyje się w kolejności *płaskiej*: najpierw kieszenie i karczek, potem szew wewnętrzny,
             krok i dopiero na końcu boki – to umożliwia przestebnowanie szwów na płasko.
             """);
-        Mat(p, "denim", "Denim indygo", FabricTypes.Denim, "#2B3F66", 440);
+        Mat(p, "denim", "Denim indygo", FabricTypes.Denim, "#2B3F66", 440, folded: true);
         Mat(p, "pocketing", "Podszewka kieszeni", FabricTypes.Cotton, "#D9CBB0", 120);
         p.ThreadColor = "#D98E04";
         Sizes(p, "S", "M", "L", "XL");
@@ -251,8 +252,9 @@ public static partial class Samples
         var t = "#D98E04";
         Stroke(p, bpocket, "Ozdobne stebnowanie", t, "running", 0.8, false, 1.5, 5, 7.5, 9, 13.5, 5);
         Stroke(p, bpocket, "Ozdobne stebnowanie 2", t, "running", 0.8, false, 1.5, 6, 7.5, 10, 13.5, 6);
-        ProjectEditor.AddAccessory(p, AccessoryTypes.Rivet, front.Id, "P1.x", "P1.y + 0.7", size: 0.8, color: "#B87333", finish: "metal", name: "Nit kieszeni");
-        ProjectEditor.AddAccessory(p, AccessoryTypes.Rivet, front.Id, "P2.x - 0.5", "P2.y", size: 0.8, color: "#B87333", finish: "metal", name: "Nit kieszeni bok");
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Rivet, front.Id, "P1.x", "P1.y + 0.7", size: 0.8, color: "#B87333", finish: "metal", name: "Nit kieszeni").Sets = 2;
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Rivet, front.Id, "P2.x - 0.5", "P2.y", size: 0.8, color: "#B87333", finish: "metal", name: "Nit kieszeni bok").Sets = 2;
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Rivet, coin.Id, "1", "1", "B.x - 1", "1", count: 2, size: 0.8, color: "#B87333", finish: "metal", name: "Nit kieszonki na monety");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Button, wb.Id, "2.5", "2", size: 1.7, color: "#9A9A9A", finish: "metal", name: "Guzik jeansowy");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Patch, wb.Id, "B.x/2 + 5", "2", size: 6, color: "#8B5A2B", finish: "leather", name: "Naszywka skórzana", text: "SC");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Zipper, front.Id, "1.5", "1", "1.5", "rise - 9", size: 0.6, color: "#9A9A9A", finish: "metal", name: "Zamek");
@@ -313,6 +315,7 @@ public static partial class Samples
             3. Zszyj krok od rozporka do szwu wewnętrznego (też zakładkowo); w miejscu spotkania szwów szyj ręcznie pokrętłem.
             """, [front, back], [s2, s3, s3b])
             .Seams(p, "Szew wewnętrzny nogawki", s2)
+            .Section(SectionTypes.LegInLeg, "Jedna nogawka wsunięta w drugą")
             .Seams(p, "Krok", s3, s3b)
             .Section(SectionTypes.FlatFelledSeam, "Szew zakładkowy z podwójnym stebnowaniem");
         Step(p, "Boki", """
@@ -349,7 +352,7 @@ public static partial class Samples
             ## Materiały
             - len 180 g/m², guma 3,5 cm × obwód talii, sznurek 120 cm.
             """);
-        Mat(p, "linen", "Len granatowy", FabricTypes.Linen, "#2E4A62", 180);
+        Mat(p, "linen", "Len granatowy", FabricTypes.Linen, "#2E4A62", 180, folded: true);
         p.ThreadColor = "#2E4A62";
         Sizes(p, "S", "M", "L", "XL");
         TrouserVars(p, "rise + inseam*0.25", null, "thigh*0.24");
@@ -389,6 +392,7 @@ public static partial class Samples
             3. Zszyj krok jednym szwem od przodu do tyłu, w kroku przeszyj podwójnie.
             """, [front, back], [s2, s3, s3b])
             .Seams(p, "Szew wewnętrzny", s2)
+            .Section(SectionTypes.LegInLeg, "Jedna nogawka wsunięta w drugą")
             .Seams(p, "Krok – nogawka w nogawce", s3, s3b);
         Step(p, "Tunel na gumę i dół", """
             1. Na przodzie wykonaj **dwie dziurki** na sznurek 2 cm od środka, 2,5 cm poniżej linii złamania tunelu
@@ -416,7 +420,7 @@ public static partial class Samples
             ## Materiały
             - dresówka 280 g/m², ściągacz, guma 4 cm (obwód talii minus 5 cm), sznurek 130 cm.
             """);
-        Mat(p, "fleece", "Dresówka grafitowa", FabricTypes.Fleece, "#3C3F44", 280);
+        Mat(p, "fleece", "Dresówka grafitowa", FabricTypes.Fleece, "#3C3F44", 280, folded: true);
         Mat(p, "rib", "Ściągacz", FabricTypes.Knit, "#35383C", 260);
         p.ThreadColor = "#2E3034";
         Sizes(p, "S", "M", "L", "XL");
@@ -460,6 +464,7 @@ public static partial class Samples
             2. Zszyj krok jednym szwem od przodu do tyłu – szwy wewnętrzne muszą się spotkać.
             3. Owerlok w kroku przeszyj drugi raz ściegiem prostym 2 mm obok, dla wzmocnienia.
             """, [front, back], [s3, s3b])
+            .Section(SectionTypes.LegInLeg, "Jedna nogawka wsunięta w drugą")
             .Seams(p, "Krok", s3, s3b);
         Step(p, "Pasek ze sznurkiem i ściągacze", """
             1. Na przodzie paska wykonaj dwie dziurki na sznurek (podklej flizeliną), zszyj pasek w obwód.
@@ -469,7 +474,7 @@ public static partial class Samples
             5. Ściągacze nogawek zszyj w obwód, złóż na pół i przyszyj, **naciągając** do obwodu nogawki.
             """, [wb, cuff, front, back], [s4])
             .Seam(p, s4, "Pasek złożony na pół do góry spodni")
-            .Section(SectionTypes.FoldedBand, "Pasek z gumą – przekrój");
+            .Section(SectionTypes.WaistBand, "Pasek z gumą – przekrój");
         return p;
     }
 
@@ -487,7 +492,7 @@ public static partial class Samples
             ## Materiały
             - bawełna lub flanela, guma 2,5 cm (obwód talii minus 4 cm).
             """);
-        Mat(p, "cotton", "Bawełna w paski", FabricTypes.Cotton, "#E8EEF5", 130, "stripes", "#2D4F8A");
+        Mat(p, "cotton", "Bawełna w paski", FabricTypes.Cotton, "#E8EEF5", 130, "stripes", "#2D4F8A", folded: true);
         p.ThreadColor = "#2D4F8A";
         Sizes(p, "S", "M", "L", "XL");
         TrouserVars(p, "rise + inseam - 3", "thigh*0.24", "thigh*0.225");
@@ -504,14 +509,17 @@ public static partial class Samples
             1. Złóż tkaninę wzdłuż tak, żeby **paski na obu warstwach leżały dokładnie na sobie** – przypnij co 10 cm.
             2. Przyłóż nogawki nitką prostą wzdłuż pasków. Paski przodu i tyłu powinny spotkać się w szwie bocznym
                na tej samej wysokości (zgraj dół nogawek z tym samym paskiem).
-            3. Obrzuć brzegi zygzakiem lub owerlokiem.
+            3. **Wybierz teraz wykończenie szwów.** Z owerlokiem lub zygzakiem: obrzuć brzegi od razu i szyj zwykłym szwem.
+               Bez owerloka: szew francuski (piżama będzie często prana) – wtedy brzegów nie obrzucaj.
             """, [front, back])
             .Cutting("cotton", "Układ nogawek – dół na tym samym pasku")
             .Machine("straight", 2.5, 0, "80/12 universal", "standardowa");
         Step(p, "Nogawki", """
-            1. Przyłóż przód do tyłu prawymi stronami, dopasuj paski (szpilki na każdym pasku).
-            2. Zszyj bok i szew wewnętrzny każdej nogawki, naddatki zaprasuj na tył.
-            3. Jeśli nie masz owerloka, użyj **szwu francuskiego** – piżama będzie często prana.
+            Paski dopasuj szpilkami na każdym pasku. Zszyj bok i szew wewnętrzny każdej nogawki wybranym sposobem:
+
+            - **zwykły szew** (brzegi obrzucone): prawymi stronami do siebie, 1 cm od brzegu, naddatki zaprasuj na tył,
+            - **szew francuski**: najpierw **lewymi** stronami do siebie 4 mm od brzegu, przytnij do 3 mm, wywróć
+              prawymi stronami do siebie i przeszyj 6 mm od brzegu; zaprasuj na tył.
             """, [front, back], [s1, s2])
             .Seams(p, "Boki – paski dopasowane", s1)
             .Section(SectionTypes.FrenchSeam, "Szew francuski – czyste wnętrze");
@@ -520,6 +528,7 @@ public static partial class Samples
             2. Zszyj krok od przodu do tyłu, dopasowując szwy wewnętrzne.
             3. W kroku przeszyj drugi raz dla wzmocnienia.
             """, [front, back], [s3, s3b])
+            .Section(SectionTypes.LegInLeg, "Jedna nogawka wsunięta w drugą")
             .Seams(p, "Krok", s3, s3b);
         Step(p, "Tunel i podwinięcie", """
             1. Podwiń górę 1 cm, potem 3 cm (tunel), zaprasuj.
@@ -576,7 +585,7 @@ public static partial class Samples
         ProjectEditor.AddAccessory(p, AccessoryTypes.Ribbon, apron.Id, "bibW/2 - 2", "0", "bibW/2 - 2", "-30", size: 2.5, color: "#5A3A22", finish: "leather", name: "Pasek na szyję 2");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Ribbon, apron.Id, "SL.x + 1", "SL.y + 2", "SL.x - 80", "SL.y + 2", size: 2.5, color: "#5A3A22", finish: "leather", name: "Pasek do wiązania w talii");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Ribbon, apron.Id, "SR.x - 1", "SR.y + 2", "SR.x + 80", "SR.y + 2", size: 2.5, color: "#5A3A22", finish: "leather", name: "Pasek do wiązania w talii 2");
-        ProjectEditor.AddAccessory(p, AccessoryTypes.Rivet, apron.Id, "-bibW/2 + 2", "2", "bibW/2 - 2", "2", count: 2, size: 1, color: "#B87333", finish: "metal", name: "Nity pasków");
+        ProjectEditor.AddAccessory(p, AccessoryTypes.Rivet, apron.Id, "-bibW/2 + 2", "2", "bibW/2 - 2", "2", count: 2, size: 1, color: "#B87333", finish: "metal", name: "Nity pasków").Sets = 4; // two rivets at each end of the neck strap and of the ties
         ProjectEditor.AddAccessory(p, AccessoryTypes.Rivet, pocket.Id, "1", "1", "B.x - 1", "1", count: 4, size: 0.9, color: "#B87333", finish: "metal", name: "Nity kieszeni");
         ProjectEditor.AddAccessory(p, AccessoryTypes.Patch, chest.Id, "6.5", "8", size: 5, color: "#2B2B2B", finish: "leather", name: "Naszywka", text: "SC");
         Step(p, "Krojenie i maszyna", """

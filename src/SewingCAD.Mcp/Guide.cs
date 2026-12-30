@@ -84,6 +84,6 @@ seams, collar, sleeves, side seams, hems, buttonholes, pressing. `set_step_pose`
 
 ## Checking
 `check_pattern` (all sizes: seam lengths, parts without seams, outlines, missing measurements, different allowances on sewn edges), `get_fit_report` (body against garment at chest, waist, hips, over the head and hips, in every size), `evaluate` (sizes, edge lengths), `get_piece` (one piece), `render_preview(view="pattern"|"3d")` then read the PNG,
-`export_pdf` for printing (turns the paper the way that needs fewer sheets), `export_projector_pdf` for cutting with a projector, `export_dxf` for plotters and cutting machines, `export_booklet_pdf` for an illustrated sewing booklet, `get_shopping_list` for fabric lengths and notions. Study `list_samples` / `open_sample` (e.g. men's shirt) to copy proven drafting.
+`export_pdf` for printing (turns the paper the way that needs fewer sheets), `export_projector_pdf` for cutting with a projector, `export_dxf` for plotters and cutting machines, `export_booklet_pdf` for an illustrated sewing booklet, `export_practice_sheet` for a beginner's A4 exercise page (materials cut folded: `cutFolded`; buttons on each of two cuffs: `sets=2`), `get_shopping_list` for fabric lengths and notions. Study `list_samples` / `open_sample` (e.g. men's shirt) to copy proven drafting.
 """;
 }

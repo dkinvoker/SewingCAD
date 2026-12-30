@@ -7,7 +7,7 @@
   "kind": "garment",
   "difficulty": 4,
   "summary": "Ciep\u0142a koszula wierzchnia z flaneli w krat\u0119 z dwiema kieszeniami z patkami.",
-  "description": "# Koszula flanelowa (overshirt)\n\nLu\u017Aniejsza koszula wierzchnia z grubej **flaneli w krat\u0119**, noszona tak\u017Ce jako lekka kurtka.\nDwie kieszenie z patkami, guziki z rogu, karczek i r\u0119kaw z mankietem.\n\n## Dopasowanie kraty\nPrzy krojeniu dopasuj krat\u0119 na \u015Brodku przodu, na kieszeniach i na bokach. Kup o **20% materia\u0142u wi\u0119cej**.\nTabela poni\u017Cej podaje d\u0142ugo\u015B\u0107 bez tej rezerwy. Karczek i kieszenie mo\u017Cna wykroi\u0107 po skosie \u2013 efekt uko\u015Bnej kraty jest bardzo dekoracyjny.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | M | L | XL |\n|---|---|---|---|\n| Flanela w krat\u0119 (150 cm) | 1,8 m | 1,9 m | 2,1 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z uk\u0142adu na roz\u0142o\u017Conej tkaninie. Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
+  "description": "# Koszula flanelowa (overshirt)\n\nLu\u017Aniejsza koszula wierzchnia z grubej **flaneli w krat\u0119**, noszona tak\u017Ce jako lekka kurtka.\nDwie kieszenie z patkami, guziki z rogu, karczek i r\u0119kaw z mankietem.\n\n## Dopasowanie kraty\nPrzy krojeniu dopasuj krat\u0119 na \u015Brodku przodu, na kieszeniach i na bokach. Kup o **20% materia\u0142u wi\u0119cej**.\nTabela poni\u017Cej podaje d\u0142ugo\u015B\u0107 bez tej rezerwy. Karczek i kieszenie mo\u017Cna wykroi\u0107 po skosie \u2013 efekt uko\u015Bnej kraty jest bardzo dekoracyjny.\n\n## Ile materia\u0142u kupi\u0107\n| Materia\u0142 (szeroko\u015B\u0107) | M | L | XL |\n|---|---|---|---|\n| Flanela w krat\u0119 (150 cm) | 1,8 m | 1,9 m | 2,1 m |\n\nD\u0142ugo\u015Bci wynikaj\u0105 z plan\u00F3w krojenia (tkanina z\u0142o\u017Cona lub roz\u0142o\u017Cona, tak jak w instrukcji). Dolicz 5\u201310% na zbieganie w praniu, a przy kratce i pasach tak\u017Ce na dopasowanie wzoru.",
   "measurements": [
     {
       "name": "wzrost",
@@ -1533,6 +1533,7 @@
       "pattern": "checks",
       "gsm": 220,
       "width": 150,
+      "cutFolded": false,
       "notes": ""
     }
   ],
@@ -1550,6 +1551,7 @@
       "color": "#3B2A1E",
       "finish": "horn",
       "count": 7,
+      "sets": 1,
       "text": ""
     },
     {
@@ -1563,6 +1565,7 @@
       "color": "#3B2A1E",
       "finish": "horn",
       "count": 1,
+      "sets": 2,
       "text": ""
     }
   ],

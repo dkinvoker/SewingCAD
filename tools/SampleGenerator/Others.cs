@@ -26,7 +26,7 @@ public static partial class Samples
             ## Parametry
             `flare` określa poszerzenie dołu w każdym boku, `skirtLen` długość od talii.
             """);
-        Mat(p, "wool", "Wełna butelkowa zieleń", FabricTypes.Wool, "#2F5D50", 260);
+        Mat(p, "wool", "Wełna butelkowa zieleń", FabricTypes.Wool, "#2F5D50", 260, folded: true);
         p.ThreadColor = "#2F5D50";
         Sizes(p, "36", "38", "40", "42");
         Vars(p,
@@ -88,7 +88,7 @@ public static partial class Samples
             5. Wykonaj dziurkę w zakładce, przyszyj guzik z rogu.
             """, [wb, front, back], [s2])
             .Seam(p, s2, "Pasek do talii spódnicy")
-            .Section(SectionTypes.FoldedBand, "Pasek – przekrój");
+            .Section(SectionTypes.WaistBand, "Pasek – przekrój");
         Step(p, "Podłożenie dołu", """
             1. Przymierz spódnicę i zaznacz długość szpilkami.
             2. Podwiń dół 3 cm, zaprasuj. Na kloszowym dole naddatek ma nadmiar – zmarszcz go lekko fastrygą i wyparuj.
@@ -221,7 +221,7 @@ public static partial class Samples
             ## Materiały
             - len 200 g/m², kryty zamek 55 cm, flizelina do odszyć.
             """);
-        Mat(p, "linen", "Len musztardowy", FabricTypes.Linen, "#C99A2E", 200);
+        Mat(p, "linen", "Len musztardowy", FabricTypes.Linen, "#C99A2E", 200, folded: true);
         p.ThreadColor = "#C99A2E";
         Sizes(p, "36", "38", "40", "42");
         Vars(p,
@@ -375,7 +375,7 @@ public static partial class Samples
             3. Przypnij końce uchwytów do górnej krawędzi canvasu, 9 cm od boków, uchwyty skierowane w dół.
             """, [handle])
             .Stitched("Uchwyt – stebnowanie obu krawędzi", handle, "right", StitchStyles.Edgestitch, "B", "D")
-            .Section(SectionTypes.Binding, "Uchwyt złożony na 4")
+            .Section(SectionTypes.Strap, "Uchwyt złożony na 4")
             .Pose(handle, lift: 6);
         Step(p, "Łączenie z podszewką", """
             1. Włóż torbę z canvasu (prawą stroną na zewnątrz) do podszewki (lewą stroną na zewnątrz) – prawe strony do siebie.
@@ -455,7 +455,7 @@ public static partial class Samples
             ## Materiały
             - jersey, ściągacz, mulina w 4 kolorach, flizelina zrywalna.
             """);
-        Mat(p, "jersey", "Jersey żółty", FabricTypes.Jersey, "#F2C94C", 170);
+        Mat(p, "jersey", "Jersey żółty", FabricTypes.Jersey, "#F2C94C", 170, folded: true);
         Mat(p, "rib", "Ściągacz granatowy", FabricTypes.Knit, "#1F3A68", 220);
         Sizes(p, "104", "116", "128", "140");
         p.ThreadColor = "#1F3A68";

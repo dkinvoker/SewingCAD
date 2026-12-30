@@ -257,7 +257,7 @@ public class EditorAndIoTests
     public void CuttingLayoutPlacesEveryCopyWithinTheFabricWidth()
     {
         var ev = ProjectEvaluator.Evaluate(SampleLibrary.Load("mens-shirt"));
-        var layouts = CuttingLayout.Compute(ev);
+        var layouts = CuttingLayout.Compute(ev, allowFold: false);
         Assert.Equal(2, layouts.Count); // oxford and interfacing
         var oxford = layouts.Single(l => l.Material.Id == "oxford");
         var expected = ev.Pieces.Where(p => p.Source.MaterialId == "oxford").Sum(p => p.Source.CutCount);
@@ -282,7 +282,7 @@ public class EditorAndIoTests
     {
         // trouser legs interlock: four legs of the jeans fit side by side instead of in two rows
         var ev = ProjectEvaluator.Evaluate(SampleLibrary.Load("mens-jeans"));
-        var denim = CuttingLayout.Compute(ev)[0];
+        var denim = CuttingLayout.Compute(ev, allowFold: false)[0];
         var boxArea = denim.Pieces.Sum(p => p.Box.Width * p.Box.Height);
         Assert.True(denim.BuyLength <= 170, $"jeans need {denim.BuyLength} cm");
         Assert.True(denim.Efficiency > 0.55, $"efficiency {denim.Efficiency:P0}");
