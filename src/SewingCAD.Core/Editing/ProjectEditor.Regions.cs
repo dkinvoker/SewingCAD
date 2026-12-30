@@ -40,6 +40,9 @@ public static partial class ProjectEditor
         if (narrow <= 16 && wide > 4 * narrow)
         {
             if (shape.Height > shape.Width) return "flat";
+            // longer than any collar: it goes round the waist, also when it is the first piece drawn
+            var neck = MeasurementNamed(p, "neck") is { } measured ? ProjectEvaluator.EvaluateFormula(p, measured) : 38;
+            if (wide > 1.4 * neck) return "waistband";
             var lower = others.Any(x => x.Placement.Region is "leg-front" or "leg-back" || x.Placement is { Top: > 15, Region: "front" or "back" });
             return lower ? "waistband" : wide < 30 && Has("sleeve-left") ? "cuff-left" : "collar";
         }
@@ -86,8 +89,23 @@ public static partial class ProjectEditor
             return;
         }
         if (ShapeOf(p, piece) is not { CentreEdge: >= 0 and var centre }) throw new EditException(CoreText.T("The piece has no straight upright edge at its side that could lie on the fold"));
+        if (!MakeUpright(p, piece, piece.Outline[centre])) throw new EditException(CoreText.T("The edge would have to be made upright first, but both its ends are tied to other points by formulas"));
         piece.Outline[centre].IsFold = piece.CutOnFold = true;
         (piece.CutCount, piece.MirroredPair) = (1, false);
+    }
+
+    /// <summary>
+    /// Straightens an edge that leans a little, so that the opened piece has a straight middle: the end drawn as a number goes over the other
+    /// one, preferably that farther from x = 0. False when both ends are formulas.
+    /// </summary>
+    private static bool MakeUpright(Project p, Piece piece, Segment edge)
+    {
+        var at = ProjectEvaluator.EvaluatePoints(p, piece);
+        if (Math.Abs(at[edge.From].X - at[edge.To].X) < 0.005) return true;
+        var ends = new[] { edge.From, edge.To }.OrderByDescending(n => Math.Abs(at[n].X)).Select(n => piece.FindPoint(n)!).ToList();
+        if (ends.FirstOrDefault(x => FormulaMath.IsNumber(x.X)) is not { } moved) return false;
+        moved.X = ends.First(x => x != moved).X;
+        return true;
     }
 
     /// <summary>The piece has an edge that can lie on the fold, or one that does.</summary>
@@ -104,7 +122,7 @@ public static partial class ProjectEditor
         if (!p.IsObject && piece.Placement.Region == "front" && piece.Placement.Top == 0)
         {
             var region = SuggestRegion(p, piece.Id);
-            if (region is "front" or "back" && (shape.IsBodice || HangsFromWaist(shape)) && shape.CentreEdge >= 0 && !piece.MirroredPair) SetHalfOnFold(p, piece.Id, true);
+            if (region is "front" or "back" && (shape.IsBodice || HangsFromWaist(shape)) && shape.CentreEdge >= 0 && !piece.MirroredPair && MakeUpright(p, piece, piece.Outline[shape.CentreEdge])) SetHalfOnFold(p, piece.Id, true);
             SetRegion(p, piece.Id, region);
         }
         if (piece.Grainline.Count == 0) SetGrain(p, piece.Id);

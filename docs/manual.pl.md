@@ -62,7 +62,7 @@ i ostatnich projektów łączą się, a niezapisana praca działającego okna ni
   Krawędź za gładkim punktem wychodzi z niego gładko, nawet gdy tylko klikniesz; z **Altem** podczas wyciągania uchwytu powstaje
   załamanie. **Backspace** (lub Delete) cofa ostatni punkt. Niedokończony obrys możesz dorysować później: pióro zacznie od jego końca.
 - **Własny element od zera**: po zamknięciu konturu program sam rozpoznaje, co to jest (przód, tył, rękaw…), kładzie połowę
-  na złożeniu i rysuje nitkę prostą. Jeśli się pomyli, popraw to nad rysunkiem w polu *To jest*, widocznym po kliknięciu elementu. Dalej:
+  na złożeniu (środek odchylony od pionu najwyżej o 1,5° przy tym wyprostuje) i rysuje nitkę prostą. Jeśli się pomyli, popraw to nad rysunkiem w polu *To jest*, widocznym po kliknięciu elementu. Dalej:
   - *Powiąż z wymiarami…* zamienia narysowane liczby na formuły (np. `klatka/4 + 2`). W bieżącym rozmiarze kształt się nie
     zmienia, a w innych rośnie razem z ciałem. Pojedynczą prostą krawędź powiążesz przyciskiem *Z wymiaru…*.
   - *Zrób tył* tworzy z przodu tył z wyższym dekoltem, zszyty na ramionach i bokach. Tył zmienia się razem z przodem.
@@ -93,9 +93,9 @@ i ostatnich projektów łączą się, a niezapisana praca działającego okna ni
     i bokach, i od razu go przyszywa. Najpierw połącz szwem boki, wtedy pasek obejmie przód i tył. Zapięcie wypada tam, gdzie jest
     zamek; program ostrzeże, jeśli ubranie w tym miejscu się nie otwiera.
     Pasek z zapięciem dostaje też flizelinę na zewnętrzną połowę, dzięki czemu trafia ona na listę zakupów.
-  - *Kieszeń…* (talia lub bok przodu) wycina skośne wejście kieszeni i tworzy obłożenie oraz oba worki. Jej wymiary znajdziesz potem
+  - *Kieszeń…* (talia lub bok przodu) wycina skośne wejście kieszeni i tworzy obłożenie, oba worki i pasek flizeliny do wejścia. Jej wymiary znajdziesz potem
     w zmiennych.
-  - *Rozporek…* (środek przodu krojonego w parze) tworzy obłożenie i listewkę, rysuje stębnowanie i dodaje zamek. Szew środkowy
+  - *Rozporek…* (środek przodu krojonego w parze) tworzy obłożenie i listewkę razem z flizeliną, rysuje stębnowanie i dodaje zamek. Szew środkowy
     zaczyna się tam, gdzie rozporek się kończy.
   - *Zamek…* (bok albo środek przodu lub tyłu) wszywa kryty zamek i zaznacza nacięciem jego koniec. Element krojony na złożeniu
     zmienia się wtedy w parę ze szwem na środku. Z boku zamek jest tylko w lewym szwie.
@@ -156,7 +156,7 @@ potrzebne i kliknij *Dodaj rozmiary*; bez zaznaczenia dodasz całą tabelę. Roz
 ![Materiały](images/pl-materials.png)
 
 - **Materiały**: rodzaj tkaniny (bawełna, denim, len, wełna, tweed, jedwab, dzianina…), kolor, wzór (paski, krata,
-  kropki, jodełka) i gramatura g/m². Rodzaj **Flizelina** służy do flizeliny: jej elementy trafiają na osobny plan krojenia i na listę zakupów. Na dole panelu widać szacunkowe zużycie tkaniny, a *Kopiuj listę zakupów* kopiuje tkaniny, dodatki i nici jako
+  kropki, jodełka) i gramatura g/m². Rodzaj **Flizelina** służy do flizeliny: jej elementy trafiają na osobny plan krojenia i na listę zakupów. Na dole panelu widać szacunkowe zużycie tkaniny, a *Kopiuj listę zakupów* kopiuje tkaniny, dodatki, nici i flizelinę pod haft, o której mówi instrukcja, jako
   tekst. *Skurcz %* (domyślnie 0) wydłuża odpowiednio długość do kupienia.
 - **Dodatki**: guziki, zamki, wstążki, naszywki, napy, nity, klamry, sznurki, koronki, frędzle, metki, guma – z kolorem
   i wykończeniem (plastik, metal, drewno, róg, masa perłowa…). Pozycje też mogą być formułami; guziki rozkładasz
@@ -171,7 +171,9 @@ potrzebne i kliknij *Dodaj rozmiary*; bez zaznaczenia dodasz całą tabelę. Roz
   naciągnięcie: `3` (cm), formuła lub `-15%` dla ściągacza.
 - **Przyłóż krawędzie…** (na karcie szwu i w menu zszytej krawędzi) kładzie drugi element przy pierwszym, jak papierowy wykrój.
   Przeciągaj wzdłuż krawędzi: widać różnicę na końcu i to, czy nacięcia się spotykają. Enter robi pasujące nacięcia na obu
-  elementach – spotkają się w każdym rozmiarze.
+  elementach – spotkają się w każdym rozmiarze. Gdy po jednej stronie szwu jest kilka elementów (pasek wokół przodu i tyłu, rękaw
+  w pasze), przesuwają się one po kolei wzdłuż pojedynczego, a miejsca ich styku też są znacznikami. Pasek przykładasz wokół
+  całego ubrania i jego nacięcie powstaje też dla drugiej połowy. *Odwróć* zaczyna wtedy po przeciwnej stronie.
 
 ### Kontrola wykroju
 Na dole okna widać, czy wykrój pasuje **we wszystkich rozmiarach**. Program porównuje długości zszywanych krawędzi

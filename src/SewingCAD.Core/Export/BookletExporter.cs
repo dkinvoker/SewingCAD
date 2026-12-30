@@ -51,7 +51,7 @@ public static partial class BookletExporter
         if (options.Illustrations)
         {
             // the pictures give way, within reason, to what has to be read with them
-            var lists = 34 + 16 * (bom.Fabrics.Count + bom.Notions.Count + 1) + 34 + 13 * ((measurements.Count + 1) / 2) + (fit.Rows.Count > 0 ? 62 + 14 * fit.Rows.Count : 0);
+            var lists = 34 + 16 * (bom.Fabrics.Count + bom.Notions.Count + bom.Stabilisers.Count + 1) + 34 + 13 * ((measurements.Count + 1) / 2) + (fit.Rows.Count > 0 ? 62 + 14 * fit.Rows.Count : 0);
             const double ratio = 1.25;
             var full = (W - 2 * M - 12) / 2;
             var imgW = Math.Clamp((w.Y - 26 - M - lists) / ratio, full * 0.62, full);
@@ -74,6 +74,8 @@ public static partial class BookletExporter
         }
         foreach (var n in bom.Notions)
             w.Swatch(n.Color, NotionText(n.Type, n.Name, n.Finish, n.Size, n.Quantity, pl));
+        foreach (var (kind, width, height, quantity) in bom.Stabilisers)
+            w.Swatch("#FFFFFF", $"{quantity} × {(kind == BillOfMaterials.TearAway ? T("tear-away embroidery stabiliser", "flizelina do haftu, zrywalna") : T("water-soluble embroidery stabiliser or film", "flizelina lub folia do haftu, rozpuszczalna"))}, {width:0} × {height:0} cm");
         if (bom.ThreadColors.Count > 0)
             w.Swatches(bom.ThreadColors, T("Threads", "Nici"));
 

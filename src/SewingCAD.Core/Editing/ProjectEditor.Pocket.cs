@@ -166,7 +166,11 @@ public static partial class ProjectEditor
 
         foreach (var piece in new[] { facing, under, upper }) RequireSound(p, piece);
         var pocket = new SlantPocket(front, cut, facing, upper, under);
-        if (spec.Step) AddPocketStep(p, pocket, p.Seams[^2], bags);
+        if (spec.Step)
+        {
+            AddStripInterfacing(p, front, line, upper, CoreText.T("Pocket opening"));
+            AddPocketStep(p, pocket, p.Seams[^2], bags);
+        }
         return pocket;
 
         // ---------------- helpers

@@ -138,7 +138,7 @@ public static partial class ProjectEditor
             4. Obłożenie kieszeni połóż lewą stroną na worku tylnym, równo z talią i bokiem, i przestebnuj jego wolne brzegi.
             5. Połóż przód na obłożeniu tak, żeby końce wejścia trafiły w nacięcia. Zszyj oba worki po łuku i obrzuć brzeg.
             6. Przyfastryguj kieszeń do przodu w talii i na boku, 5 mm od brzegu. Od tej chwili traktuj te warstwy jak jedną.
-            """), [pocket.Front, pocket.Facing, pocket.UpperBag, pocket.UnderBag], [opening, bags],
+            """), [pocket.Front, pocket.Facing, pocket.UpperBag, pocket.UnderBag, .. InterfacingOf(p, pocket.Front)], [opening, bags],
             Flat(Say("The front, the facing and both bags", "Przód, obłożenie i oba worki"), (pocket.Front, "right"), (pocket.Facing, "right"), (pocket.UpperBag, "wrong"), (pocket.UnderBag, "right")),
             Captioned(FigureFactory.ForSeam(p, opening), Say("The front bag on the opening", "Worek przedni na wejściu kieszeni")),
             FigureFactory.Machine("straight", 2.5, needle: "80/12 universal", foot: Say("standard", "standardowa")));
@@ -170,7 +170,7 @@ public static partial class ProjectEditor
             5. Ułóż przody środek na środek i zepnij szpilkami. Od lewej strony przyszyj drugą taśmę zamka do samego obłożenia, dwoma rzędami ściegu.
             6. Odchyl listewkę i przestebnuj rozporek wzdłuż linii zaznaczonej na przodzie. Potem ułóż ją z powrotem i na końcu łuku zrób rygiel
                przez wszystkie warstwy.
-            """), [fly.Front, fly.Facing, fly.Shield], [below != null && !IsInSteps(p, below) ? below : null],
+            """), [fly.Front, fly.Facing, fly.Shield, .. InterfacingOf(p, fly.Facing), .. InterfacingOf(p, fly.Shield)], [below != null && !IsInSteps(p, below) ? below : null],
             Flat(Say("The front with the topstitching line, the facing and the shield", "Przód z linią stębnowania, obłożenie i listewka"), (fly.Front, "right"), (fly.Facing, "wrong"), (fly.Shield, "wrong")),
             FigureFactory.Machine("straight", 2.5, needle: "80/12 universal", foot: Say("zipper", "do zamków"), notes: Say("Topstitching 3 mm long, bar tack: dense zigzag 2 mm wide", "Stębnowanie ściegiem 3 mm, rygiel: gęsty zygzak szerokości 2 mm")));
     }
@@ -212,7 +212,7 @@ public static partial class ProjectEditor
     }
 
     /// <summary>Pieces of interfacing cut after another piece: their formulas follow it.</summary>
-    internal static IEnumerable<Piece> InterfacingOf(Project p, Piece piece) => p.Pieces.Where(x => x != piece && InstructionDraft.IsInterfacing(p, x)
+    public static IEnumerable<Piece> InterfacingOf(Project p, Piece piece) => p.Pieces.Where(x => x != piece && InstructionDraft.IsInterfacing(p, x)
         && x.Points.Any(q => new[] { q.X, q.Y }.Any(f => f.Contains(NameInFormulas(piece) + ".", StringComparison.Ordinal))));
 
     /// <summary>How a folded waistband is sewn on. <paramref name="opening"/> null: it opens somewhere the project does not tell.</summary>

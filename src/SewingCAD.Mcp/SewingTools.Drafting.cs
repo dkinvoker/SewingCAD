@@ -72,7 +72,7 @@ public sealed partial class SewingTools
     }
 
     [McpServerTool(Name = "walk_seam", ReadOnly = true)]
-    [Description("Walks the two sides of a seam (id or name) along each other as a tailor does with paper: lengths with darts closed, the drift left at the end (first side minus second; ease = the intended part), and the notches of each side with the notch they meet and how far they miss it. Distances are cm from the start: the upper end, or the centre line for edges that run across. fromOtherEnd starts at the other end; turned lets the second side start at its other end. Then use add_seam_notches.")]
+    [Description("Walks the two sides of a seam (id or name) along each other as a tailor does with paper: lengths with darts closed, the drift left at the end (pieceA minus pieceB; ease = the intended part), and the notches of each side with the notch they meet and how far they miss it. Distances are cm from the start: the upper end, or the centre line for edges that run across. fromOtherEnd starts at the other end; turned lets the second side start at its other end. When one side runs over several pieces (a sleeve in front and back, a waistband) the single piece is pieceA, piecesB lists the others in the order of the walk and joints where they meet; round a garment drawn as a half they come twice, and turned starts on the opposite side. Then use add_seam_notches.")]
     public string WalkSeam(string seam, bool fromOtherEnd = false, bool turned = false) =>
         Ok(WalkInfo(session.Require(), seam, fromOtherEnd, turned));
 
@@ -83,7 +83,7 @@ public sealed partial class SewingTools
         static object Notch(WalkNotch n) => new { n.Name, at = Math.Round(n.At, 2), meets = n.Other, drift = Math.Round(n.Drift, 2), ok = n.Meets };
         return new
         {
-            pieceA = walk.A.Source.Id, pieceB = walk.B.Source.Id, lengthA = Math.Round(walk.LengthA, 2), lengthB = Math.Round(walk.LengthB, 2),
+            pieceA = walk.A.Source.Id, pieceB = walk.B.Source.Id, piecesB = walk.PiecesB.Select(x => x.Source.Id), joints = walk.Joints.Select(j => Math.Round(j, 2)), lengthA = Math.Round(walk.LengthA, 2), lengthB = Math.Round(walk.LengthB, 2),
             drift = Math.Round(walk.Drift, 2), ease = Math.Round(walk.Ease, 2), walk.Fits, notchesA = walk.NotchesA.Select(Notch), notchesB = walk.NotchesB.Select(Notch),
         };
     }

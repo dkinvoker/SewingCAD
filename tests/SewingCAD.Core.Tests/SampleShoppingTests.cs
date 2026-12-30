@@ -39,6 +39,24 @@ public sealed partial class SampleShoppingTests
     }
 
     [Fact]
+    public void AStabiliserAskedForIsListedInTheSizeOfTheEmbroidery()
+    {
+        IReadOnlyList<(string Kind, double Width, double Height, int Quantity)> Of(string id) =>
+            BillOfMaterials.Compute(ProjectEvaluator.Evaluate(SampleLibrary.Load(id))).Stabilisers;
+        var missing = SampleLibrary.List().Where(i => Stabiliser().IsMatch(Text(SampleLibrary.Load(i.Id))) && Of(i.Id).Count == 0).Select(i => i.Id);
+        Assert.Empty(missing);
+        var tote = Assert.Single(Of("tote-bag"));
+        Assert.Equal((BillOfMaterials.TearAway, 1), (tote.Kind, tote.Quantity));
+        Assert.InRange(tote.Width, 26, 30);
+        Assert.Equal(BillOfMaterials.WaterSoluble, Assert.Single(Of("fringed-scarf")).Kind);
+        Assert.Equal(2, Of("mens-polo").Count);
+        // embroidered by hand, or an appliqué: none is asked for
+        Assert.Empty(Of("womens-shift-dress"));
+        Assert.Empty(Of("mens-jeans"));
+        Assert.Empty(Of("wizard-robe").Where(s => s.Kind == BillOfMaterials.WaterSoluble)); // only soluble paper
+    }
+
+    [Fact]
     public void AnElasticIsListedWithTheLengthToCutInEverySize()
     {
         var p = SampleLibrary.Load("mens-joggers");
