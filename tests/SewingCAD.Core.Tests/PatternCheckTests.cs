@@ -318,4 +318,37 @@ public class PatternCheckTests
         Assert.Equal(overlaps, PatternCheck.Run(p).Any(i => i.Kind == IssueKind.Allowance));
         Assert.DoesNotContain(PatternCheck.Run(p), i => i.IsError);
     }
+
+    /// <summary>A slash that ends inside the piece has no allowance: it is cut along its line, and the check says so.</summary>
+    [Fact]
+    public void ASlitWithoutAHoleStaysOnTheCutLine()
+    {
+        var p = new Project();
+        ProjectEditor.AddMaterial(p, "Cotton", FabricTypes.Cotton, "#224466", 140, "m");
+        ProjectEditor.AddPiece(p, "Front", "m", "f").SeamAllowance = "1";
+        foreach (var (name, x, y) in new[] { ("A", "0", "0"), ("S1", "19.9", "0"), ("S", "20", "15"), ("S2", "20.1", "0"), ("B", "40", "0"), ("C", "40", "50"), ("D", "0", "50") }) ProjectEditor.SetPoint(p, "f", name, x, y);
+        ProjectEditor.SetOutlineFromPoints(p, "f", ["A", "S1", "S", "S2", "B", "C", "D"]);
+        var piece = Assert.Single(ProjectEvaluator.Evaluate(p).Pieces);
+        Assert.Contains(piece.CutLine, q => Vec2.Distance(q, new Vec2(20, 15)) < 0.3);
+        Assert.Equal(42 * 52, piece.CutArea, 10.0);
+        Assert.Contains(PatternCheck.Run(p), i => i.Kind == IssueKind.Allowance && i.PieceId == "f");
+    }
+
+    [Fact]
+    public void ACrotchSewnFromFrontToBackIsAnError()
+    {
+        var p = IO.SampleLibrary.Load("mens-pajama-pants");
+        p.Seams.RemoveAll(s => s.PieceA == s.PieceB);
+        ProjectEditor.AddSeam(p, "front", 7, "back", 7);
+        var issue = Assert.Single(PatternCheck.Run(p), i => i.Kind == IssueKind.Crotch);
+        Assert.True(issue.IsError);
+        // the usual way: each edge to its mirror image, even when it was entered as one seam of two edges
+        p.Seams.RemoveAt(p.Seams.Count - 1);
+        var seam = ProjectEditor.AddSeam(p, "front", 7, "back", 7);
+        seam.SetEdges([("front", 7), ("back", 7)], [("back", 7), ("front", 7)]);
+        Assert.Equal(2, ProjectEditor.SplitMirrorSeam(p, seam).Count);
+        Assert.DoesNotContain(PatternCheck.Run(p), i => i.Kind == IssueKind.Crotch);
+        Assert.Equal([("front", 7), ("back", 7)], p.Seams.TakeLast(2).Select(s => (s.PieceA, s.EdgeA)));
+        Assert.All(p.Seams.TakeLast(2), s => Assert.True(s.IsSelfSeam()));
+    }
 }

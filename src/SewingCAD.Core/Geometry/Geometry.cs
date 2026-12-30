@@ -214,6 +214,95 @@ public static class Polygon
         return outer;
     }
 
+    /// <summary>
+    /// Openings of the seam line that are missing in its cutting line because the allowances of their two sides are wider than
+    /// the opening: a slit, or a small hole reached by a slit. Each is returned as its middle line, from the cutting line inwards.
+    /// </summary>
+    /// <param name="edgeOffsets">Allowance of the edge from <c>seam[i]</c> to <c>seam[i+1]</c>.</param>
+    public static List<List<Vec2>> LostSlits(IReadOnlyList<Vec2> seam, IReadOnlyList<double> edgeOffsets, IReadOnlyList<Vec2> cut)
+    {
+        var result = new List<List<Vec2>>();
+        var n = seam.Count;
+        if (n < 3 || cut.Count < 3) return result;
+        double ToCut(Vec2 p)
+        {
+            var best = double.MaxValue;
+            for (var i = 0; i < cut.Count; i++) best = Math.Min(best, DistanceToSegment(p, cut[i], cut[(i + 1) % cut.Count]));
+            return best;
+        }
+        // places every half centimetre whose allowance does not reach the cutting line
+        var sign = SignedArea(seam) > 0 ? -1.0 : 1.0;
+        var places = new List<(Vec2 At, double Step, double Allowance, bool Lost)>();
+        for (var i = 0; i < n; i++)
+        {
+            var (a, b) = (seam[i], seam[(i + 1) % n]);
+            var length = Vec2.Distance(a, b);
+            var normal = (b - a).Normalized.Perp * sign;
+            var parts = Math.Max(1, (int)Math.Ceiling(length / 0.5));
+            for (var k = 0; k < parts; k++)
+            {
+                var at = Vec2.Lerp(a, b, (k + 0.5) / parts);
+                places.Add((at, length / parts, edgeOffsets[i], ToCut(at + normal * edgeOffsets[i]) > 0.3));
+            }
+        }
+        if (places.All(p => p.Lost)) return result;
+        var start = places.FindIndex(p => !p.Lost);
+        var run = new List<(Vec2 At, double Step, double Allowance, bool Lost)>();
+        for (var i = 1; i <= places.Count; i++)
+        {
+            var place = places[(start + i) % places.Count];
+            if (place.Lost)
+            {
+                run.Add(place);
+                continue;
+            }
+            if (run.Count > 0) Add(run);
+            run.Clear();
+        }
+        return result;
+
+        void Add(List<(Vec2 At, double Step, double Allowance, bool Lost)> run)
+        {
+            var length = run.Sum(p => p.Step);
+            // corners and tight curves lose a little of their allowance as well
+            if (length / 2 < 3 * run.Max(p => p.Allowance) + 0.7) return;
+            Vec2 At(double d)
+            {
+                foreach (var (at, step, _, _) in run)
+                {
+                    if (d <= step) return at;
+                    d -= step;
+                }
+                return run[^1].At;
+            }
+            // both sides at the same distance from the bottom
+            var line = new List<Vec2>();
+            for (var d = 0.0; d < length / 2; d += 0.5) line.Add((At(d) + At(length - d)) / 2);
+            line.Add(At(length / 2));
+            // straight on to the cutting line
+            var outward = (line[0] - line[Math.Min(2, line.Count - 1)]).Normalized;
+            var reach = double.MaxValue;
+            for (var i = 0; i < cut.Count; i++)
+            {
+                var (c, d) = (cut[i], cut[(i + 1) % cut.Count] - cut[i]);
+                var cross = Vec2.Cross(outward, d);
+                if (Math.Abs(cross) < 1e-9) continue;
+                var t = Vec2.Cross(c - line[0], d) / cross;
+                var u = Vec2.Cross(c - line[0], outward) / cross;
+                if (t > 0 && u is >= 0 and <= 1) reach = Math.Min(reach, t);
+            }
+            if (reach < 1000) line.Insert(0, line[0] + outward * reach);
+            result.Add(line);
+        }
+    }
+
+    /// <summary>Lets a cutting line run into a slit along its middle line and back.</summary>
+    public static List<Vec2> WithSlit(List<Vec2> cut, List<Vec2> slit)
+    {
+        var edge = Enumerable.Range(0, cut.Count).MinBy(i => DistanceToSegment(slit[0], cut[i], cut[(i + 1) % cut.Count]));
+        return [.. cut[..(edge + 1)], .. slit, .. Enumerable.Reverse(slit).Skip(1), .. cut[(edge + 1)..]];
+    }
+
     /// <summary>One outline out of a contour and a hole in it: cut from the contour to the hole, around it and back.</summary>
     private static List<Vec2> Join(List<Vec2> outer, List<Vec2> hole, List<Vec2> crossings)
     {

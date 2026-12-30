@@ -19,7 +19,8 @@ Use this skill when the user asks to design, draft, grade, modify or document a 
    With `language: "pl"` (and in every sample) measurements and variables have Polish names – `klatka`, `talia`,
    `biodra`, `luz`; `get_guide` lists the pairs. The English formulas below then need those names.
 2. **Measurements**: keep the standard measurements; set the user's values with `set_measurement` or add a profile per
-   person/size with `set_profile` + `set_active_profile`. Put ease, lengths and derived sizes into **variables**
+   person/size with `set_profile` + `set_active_profile`. For grading, `add_sizes("women"|"men"|"children", ["36","38"])` adds
+   standard sizes with all body measurements. Put ease, lengths and derived sizes into **variables**
    (`set_variable`, e.g. `q = chest/4 + ease`) so the pattern stays parametric.
    To sew for somebody the user saved in the app ("My measurements"), use `list_people` and `apply_person(name)` instead
    of typing their values.
@@ -37,6 +38,14 @@ Use this skill when the user asks to design, draft, grade, modify or document a 
    Not a garment (bag, pouch, pillow, toy, blanket)? `set_project_info(kind: "object")`: no mannequin, a piece cut 2×
    is front + back, only listed seams are sewn (same edge = front↔back, two edges of one piece = boxed corner),
    handles get region `strap` with `offset` = distance of the ends from the middle.
+   To change one corner or edge of a finished outline use `cut_corner` or `add_segment(index)`: seams, curves and allowances of the
+   other edges stay.
+   **Assistants** (they follow every size and sew what they make): `add_waistband` for the waist edges (darts closed, overlap,
+   notches, button), `add_slant_pocket` for the corner of waist and side (opening, facing, two bags), `add_fly` for the centre front
+   of a pair (facing, shield, topstitching, zip). Order: seams of the panels, pocket, fly, then waistband with the edges
+   `front:…`, `pocketfacing:…`, `back:…`.
+   A pocket drafted by hand: cut the corner off the front, let the facing reach 3 cm under it, put the facing in the same region as
+   the front and let the side and waist seams run over front *and* facing; bags get region `flat`.
    Trousers: sew the crotch as two seams, front centre ↔ front centre and back centre ↔ back centre (same edge of the
    pair), not front ↔ back. A hood can be shown down with `set_project_info(hoodDown: true)`.
 4. **Materials & notions**: `add_material` (fabric type, colour, print, g/m², width, `cutFolded` when the instructions fold the fabric), `set_piece_properties(materialId)`;
@@ -46,6 +55,7 @@ Use this skill when the user asks to design, draft, grade, modify or document a 
    caps from edge lengths (`front.SH.len`). The answer compares the two lengths; correct a wrong seam with `update_seam`
    (edges, ease, thread) or `remove_seam` instead of adding another – an edge is sewn once. Then run `check_pattern`: it must report no issues in any size.
    Run `get_fit_report` too: nothing may be `TooTight` or `TooSmall` in any size, and the ease must suit the garment.
+   `fits: "unknown"` means that something could not be measured (the notes say what is missing, usually a side seam or a zip).
 6. **Embroidery**: `add_text_embroidery` for lettering/monograms, `add_embroidery_stroke` for shapes (satin, chain,
    stem, running, cross, french-knot, fill). Coordinates are piece cm.
 7. **Instructions**: `add_instruction_step` in sewing order (cutting & interfacing → darts/pockets → shoulders →

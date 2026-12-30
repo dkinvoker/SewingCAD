@@ -46,6 +46,8 @@ public sealed class EvaluatedPiece
     public List<Vec2> CutLine { get; set; } = [];
     /// <summary>The allowances on both sides of a slit are wider than the slit: the cutting line runs down its middle.</summary>
     public bool AllowancesOverlap { get; set; }
+    /// <summary>A slit narrower than its two allowances: the cutting line runs along its middle, there is no allowance to turn.</summary>
+    public bool SlitWithoutAllowance { get; set; }
     /// <summary>What is wrong in this piece itself.</summary>
     public List<EvaluationError> Errors { get; } = [];
     /// <summary>Formulas that fail only because they use a value listed as an error elsewhere.</summary>
@@ -246,6 +248,12 @@ public static class ProjectEvaluator
             {
                 ev.CutLine = Polygon.OffsetOutward(cleanPts, cleanOff, out var overlap);
                 ev.AllowancesOverlap = overlap;
+                if (!overlap)
+                    foreach (var slit in Polygon.LostSlits(cleanPts, cleanOff, ev.CutLine))
+                    {
+                        ev.CutLine = Polygon.WithSlit(ev.CutLine, slit);
+                        ev.SlitWithoutAllowance |= slit.Skip(1).Any(q => Enumerable.Range(0, cleanPts.Count).MinBy(i => Vec2.Distance(q, cleanPts[i])) is var i && cleanOff[i] > 0);
+                    }
             }
             else ev.CutLine = cleanPts;
         }

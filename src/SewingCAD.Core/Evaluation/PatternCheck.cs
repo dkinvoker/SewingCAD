@@ -7,13 +7,13 @@ using SewingCAD.Core.Model;
 
 namespace SewingCAD.Core.Evaluation;
 
-public enum IssueKind { Formula, SeamLength, SeamEdge, Outline, FabricWidth, SizeMeasurements, Grainline, MeasurementValue, MeasurementRange, Unsewn, Allowance, SeamAllowance }
+public enum IssueKind { Formula, SeamLength, SeamEdge, Outline, FabricWidth, SizeMeasurements, Grainline, MeasurementValue, MeasurementRange, Unsewn, Allowance, SeamAllowance, Crotch }
 
 /// <summary>One problem of the pattern, with every size (measurement profile) it occurs in.</summary>
 public sealed record PatternIssue(IssueKind Kind, string Message, string? PieceId, string? SeamId, IReadOnlyList<string> Sizes, bool AllSizes)
 {
     /// <summary>Errors make the pattern unusable; the rest is worth a look before cutting.</summary>
-    public bool IsError => Kind is IssueKind.Formula or IssueKind.SeamEdge or IssueKind.Outline or IssueKind.MeasurementValue;
+    public bool IsError => Kind is IssueKind.Formula or IssueKind.SeamEdge or IssueKind.Outline or IssueKind.MeasurementValue or IssueKind.Crotch;
 }
 
 /// <summary>Checks the pattern in the default measurements and in every measurement profile.</summary>
@@ -46,6 +46,12 @@ public static class PatternCheck
             foreach (var seam in project.Seams)
             {
                 CheckAllowances(ev, seam, name, Add);
+                if (LegOutline.JoinsFrontToBackAtTheCentre(ev, seam))
+                {
+                    // comparing the lengths would only mislead: these edges are not sewn together
+                    Add("c:" + seam.Id, IssueKind.Crotch, CoreText.F("{0}: above the crotch the front is not sewn to the back. Make two seams: the two fronts together and the two backs together (each edge to itself)", seam.Name), null, seam.Id, name);
+                    continue;
+                }
                 var m = SeamCheck.Measure(ev, seam);
                 if (m.Error != null)
                 {
@@ -116,6 +122,8 @@ public static class PatternCheck
             add("o:" + src.Id, IssueKind.Outline, CoreText.F("{0}: the outline crosses itself", src.Name), src.Id, null, size, 0);
         if (piece.AllowancesOverlap)
             add("a:" + src.Id, IssueKind.Allowance, CoreText.F("{0}: the seam allowances overlap at the slit – the piece can only be cut with narrower ones (open the slit wider or join the piece from two parts)", src.Name), src.Id, null, size, 0);
+        if (piece.SlitWithoutAllowance)
+            add("a:" + src.Id, IssueKind.Allowance, CoreText.F("{0}: the slit is narrower than its seam allowances. The cutting line runs along its middle: finish it with a facing or binding and set the allowance of its edges to 0, or open the slit wider", src.Name), src.Id, null, size, 0);
         if (project.FindMaterial(src.MaterialId) is { Width: > 0 } mat)
         {
             var narrow = AcrossGrain(piece);

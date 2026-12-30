@@ -229,6 +229,21 @@
                       <Button Grid.Column="1" Classes="small" Margin="4,0,0,0" Content="{l:T SaveAsProfile}" Command="{Binding AddProfileCommand}" />
                     </Grid>
                     <Button Classes="small" Content="{l:T DeleteActiveProfile}" Command="{Binding RemoveActiveProfileCommand}" HorizontalAlignment="Left" />
+
+                    <TextBlock Classes="h3" Text="{l:T SizesTitle}" />
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{l:T SizesHelp}" />
+                    <ComboBox Classes="small" Name="SizeTableCombo" Margin="0,4" MinWidth="180" ItemsSource="{Binding SizeTableNames}" SelectedIndex="{Binding SizeTableIndex}" AutomationProperties.Name="{l:T SizesTitle}" />
+                    <ItemsControl Name="SizeChips" ItemsSource="{Binding SizeChoices}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="4" /></ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SizeChoice">
+                          <ToggleButton Classes="chip" Content="{Binding Name}" IsChecked="{Binding IsChosen}" IsEnabled="{Binding !IsPresent}" AutomationProperties.Name="{Binding Label}" />
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Classes="small" Name="AddSizesButton" Margin="0,4,0,0" Content="{l:T SizesAdd}" ToolTip.Tip="{l:T SizesAddTip}" Command="{Binding AddSizesCommand}" HorizontalAlignment="Left" />
                   </StackPanel>
                 </ScrollViewer>
               </TabItem>
@@ -525,6 +540,54 @@
                           <TextBox Classes="small" Name="FacingWidthBox" Width="60" Text="{Binding FacingWidth}" AutomationProperties.Name="{l:T FacingWidth}" />
                           <Button Classes="small accent" Name="MakeFacingButton" Content="{l:T FacingMake}" Command="{Binding MakeFacingCommand}" Click="OnFacingMade" />
                         </StackPanel>
+                      </Flyout>
+                    </Button.Flyout>
+                  </Button>
+                  <Button Classes="small" Name="WaistbandButton" Content="{l:T WaistbandFromEdge}" ToolTip.Tip="{l:T WaistbandFromEdgeTip}" IsVisible="{Binding SelectedEdgeIsWaist}">
+                    <Button.Flyout>
+                      <Flyout>
+                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" Width="370">
+                          <TextBlock Grid.Row="0" VerticalAlignment="Center" Margin="0,3,10,3" Text="{l:T WaistbandHeight}" />
+                          <TextBox Grid.Row="0" Grid.Column="1" Classes="small" Name="WaistbandHeightBox" Width="90" HorizontalAlignment="Left" Text="{Binding WaistbandHeight}" AutomationProperties.Name="{l:T WaistbandHeight}" />
+                          <TextBlock Grid.Row="1" VerticalAlignment="Center" Margin="0,3,10,3" Text="{l:T WaistbandOpening}" />
+                          <ComboBox Grid.Row="1" Grid.Column="1" Classes="small" Name="WaistbandOpeningCombo" HorizontalAlignment="Stretch" ItemsSource="{Binding WaistbandOpenings}" SelectedIndex="{Binding WaistbandOpeningIndex}" AutomationProperties.Name="{l:T WaistbandOpening}" />
+                          <TextBlock Grid.Row="2" VerticalAlignment="Center" Margin="0,3,10,3" Text="{l:T WaistbandOverlap}" IsVisible="{Binding WaistbandOpens}" />
+                          <TextBox Grid.Row="2" Grid.Column="1" Classes="small" Name="WaistbandOverlapBox" Width="90" HorizontalAlignment="Left" Text="{Binding WaistbandOverlap}" AutomationProperties.Name="{l:T WaistbandOverlap}" IsVisible="{Binding WaistbandOpens}" />
+                          <TextBlock Grid.Row="3" Grid.ColumnSpan="2" Classes="muted" TextWrapping="Wrap" Margin="0,4" Text="{l:T WaistbandNote}" />
+                          <Button Grid.Row="4" Grid.ColumnSpan="2" Classes="small accent" Name="MakeWaistbandButton" Margin="0,4,0,0" Content="{l:T FacingMake}" Command="{Binding MakeWaistbandCommand}" Click="OnWaistbandMade" />
+                        </Grid>
+                      </Flyout>
+                    </Button.Flyout>
+                  </Button>
+                  <Button Classes="small" Name="PocketButton" Content="{l:T PocketFromEdge}" ToolTip.Tip="{l:T PocketFromEdgeTip}" IsVisible="{Binding SelectedEdgeTakesPocket}">
+                    <Button.Flyout>
+                      <Flyout>
+                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" Width="300">
+                          <TextBlock Grid.Row="0" VerticalAlignment="Center" Margin="0,3,10,3" Text="{l:T PocketAcross}" />
+                          <TextBox Grid.Row="0" Grid.Column="1" Classes="small" Name="PocketAcrossBox" Width="90" HorizontalAlignment="Left" Text="{Binding PocketAcross}" AutomationProperties.Name="{l:T PocketAcross}" />
+                          <TextBlock Grid.Row="1" VerticalAlignment="Center" Margin="0,3,10,3" Text="{l:T PocketDown}" />
+                          <TextBox Grid.Row="1" Grid.Column="1" Classes="small" Name="PocketDownBox" Width="90" HorizontalAlignment="Left" Text="{Binding PocketDown}" AutomationProperties.Name="{l:T PocketDown}" />
+                          <TextBlock Grid.Row="2" VerticalAlignment="Center" Margin="0,3,10,3" Text="{l:T PocketBagWidth}" />
+                          <TextBox Grid.Row="2" Grid.Column="1" Classes="small" Name="PocketBagWidthBox" Width="90" HorizontalAlignment="Left" Text="{Binding PocketBagWidth}" AutomationProperties.Name="{l:T PocketBagWidth}" />
+                          <TextBlock Grid.Row="3" VerticalAlignment="Center" Margin="0,3,10,3" Text="{l:T PocketBagDepth}" />
+                          <TextBox Grid.Row="3" Grid.Column="1" Classes="small" Name="PocketBagDepthBox" Width="90" HorizontalAlignment="Left" Text="{Binding PocketBagDepth}" AutomationProperties.Name="{l:T PocketBagDepth}" />
+                          <TextBlock Grid.Row="4" Grid.ColumnSpan="2" Classes="muted" TextWrapping="Wrap" Margin="0,4" Text="{l:T PocketNote}" />
+                          <Button Grid.Row="5" Grid.ColumnSpan="2" Classes="small accent" Name="MakePocketButton" Margin="0,4,0,0" Content="{l:T FacingMake}" Command="{Binding MakeSlantPocketCommand}" Click="OnPocketMade" />
+                        </Grid>
+                      </Flyout>
+                    </Button.Flyout>
+                  </Button>
+                  <Button Classes="small" Name="FlyButton" Content="{l:T FlyFromEdge}" ToolTip.Tip="{l:T FlyFromEdgeTip}" IsVisible="{Binding SelectedEdgeTakesFly}">
+                    <Button.Flyout>
+                      <Flyout>
+                        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" Width="300">
+                          <TextBlock Grid.Row="0" VerticalAlignment="Center" Margin="0,3,10,3" Text="{l:T FlyLength}" />
+                          <TextBox Grid.Row="0" Grid.Column="1" Classes="small" Name="FlyLengthBox" Width="90" HorizontalAlignment="Left" Text="{Binding FlyLength}" AutomationProperties.Name="{l:T FlyLength}" />
+                          <TextBlock Grid.Row="1" VerticalAlignment="Center" Margin="0,3,10,3" Text="{l:T FlyWidth}" />
+                          <TextBox Grid.Row="1" Grid.Column="1" Classes="small" Name="FlyWidthBox" Width="90" HorizontalAlignment="Left" Text="{Binding FlyWidth}" AutomationProperties.Name="{l:T FlyWidth}" />
+                          <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Classes="muted" TextWrapping="Wrap" Margin="0,4" Text="{l:T FlyNote}" />
+                          <Button Grid.Row="3" Grid.ColumnSpan="2" Classes="small accent" Name="MakeFlyButton" Margin="0,4,0,0" Content="{l:T FacingMake}" Command="{Binding MakeFlyCommand}" Click="OnFlyMade" />
+                        </Grid>
                       </Flyout>
                     </Button.Flyout>
                   </Button>

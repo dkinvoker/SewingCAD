@@ -106,7 +106,7 @@ public sealed partial class GarmentDrape
 
     private GarmentDrape(Project project, DrapeOptions options)
     {
-        _project = WithinReach(project);
+        _project = PocketOpenings.Close(WithinReach(project));
         _o = options;
     }
 

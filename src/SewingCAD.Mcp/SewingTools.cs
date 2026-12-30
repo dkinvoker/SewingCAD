@@ -439,15 +439,15 @@ public sealed partial class SewingTools(McpSession session)
     public string RenamePoint(string piece, string oldName, string newName) => Mutate(p => ProjectEditor.RenamePoint(p, piece, oldName, newName));
 
     [McpServerTool(Name = "set_outline")]
-    [Description("Replaces the piece outline with a closed loop of straight edges through the given point names (in order, clockwise recommended). Use set_edge afterwards to turn edges into curves or change allowances.")]
+    [Description("Replaces the piece outline with a closed loop through the given point names (in order, clockwise recommended). Edges between points that were neighbours before keep their curve, allowance, label and seam; new ones are straight: turn them into curves with set_edge.")]
     public string SetOutline(string piece, List<string> points) => Mutate(p => ProjectEditor.SetOutlineFromPoints(p, piece, points));
 
     [McpServerTool(Name = "add_segment")]
-    [Description("Appends an outline edge or (internal=true) an internal line such as a dart leg or pocket placement. kind: Line, Quadratic (control1) or Cubic (control1, control2). Outline edges must chain: each edge starts where the previous ended and the last ends at the first start.")]
+    [Description("Appends an outline edge or (internal=true) an internal line such as a dart leg or pocket placement. With `index` the outline edge is inserted as that number between two edges, which then meet its ends (the edge before ends at `from`, the one after starts at `to`), so the outline stays closed and seams keep their edges. kind: Line, Quadratic (control1) or Cubic (control1, control2). Outline edges must chain: each edge starts where the previous ended and the last ends at the first start.")]
     public string AddSegment(string piece, string from, string to, string kind = "Line", string? control1 = null, string? control2 = null,
         bool @internal = false, [Description("Allowance formula overriding the piece default; '0' for none")] string? seamAllowance = null,
-        [Description("Edge lies on the fold")] bool fold = false, string? label = null) =>
-        Mutate(p => ProjectEditor.AddSegment(p, piece, from, to, ParseKind(kind), control1, control2, @internal, seamAllowance, fold, label));
+        [Description("Edge lies on the fold")] bool fold = false, string? label = null, [Description("Insert into the outline as this edge (0-based)")] int? index = null) =>
+        Mutate(p => ProjectEditor.AddSegment(p, piece, from, to, ParseKind(kind), control1, control2, @internal, seamAllowance, fold, label, index));
 
     [McpServerTool(Name = "list_blocks", ReadOnly = true)]
     [Description("Lists ready parametric blocks (bodice, sleeve, trousers, skirt, …) for insert_block.")]
@@ -636,30 +636,39 @@ public sealed partial class SewingTools(McpSession session)
     [McpServerTool(Name = "add_seam")]
     [Description("Sews outline edge edgeA of pieceA to edgeB of pieceB (0-based). One seam per real seam; an edge can be sewn once. A side made of several edges (waistband to front + back): the rest in moreA / moreB as pieceId:edgeIndex. ease = intended difference A - B in cm (3) or percent of B (-15% for stretched ribbing). check_pattern compares the lengths.")]
     public string AddSeam(string pieceA, int edgeA, string pieceB, int edgeB, string? threadColor = null, [Description("0-3")] int topstitchRows = 0, string? name = null,
-        List<string>? moreA = null, List<string>? moreB = null, string? ease = null) =>
-        Mutate(p =>
+        List<string>? moreA = null, List<string>? moreB = null, string? ease = null)
+    {
+        List<Seam>? parts = null;
+        return Mutate(p =>
         {
             var seam = ProjectEditor.AddSeam(p, pieceA, edgeA, pieceB, edgeB, null, 0, name);
-            foreach (var (list, sideA) in new[] { (moreA, true), (moreB, false) })
-            foreach (var (piece, edge) in Edges(p, list ?? []))
-                ProjectEditor.AddSeamEdge(p, seam.Id, sideA, piece, edge);
+            var (a, b) = (seam.SideA().Concat(Edges(p, moreA ?? [])).ToList(), seam.SideB().Concat(Edges(p, moreB ?? [])).ToList());
+            // a whole crotch sewn to its mirror image: split below
+            if (a.Count > 1 && a.ToHashSet().SetEquals(b)) seam.SetEdges(a, b);
+            else
+                foreach (var (list, sideA) in new[] { (a, true), (b, false) })
+                foreach (var (piece, edge) in list.Skip(1))
+                    ProjectEditor.AddSeamEdge(p, seam.Id, sideA, piece, edge);
             SeamLook(p, seam, threadColor, topstitchRows, ease);
-        }, p => SeamResult(p, p.Seams[^1]));
+            parts = ProjectEditor.SplitMirrorSeam(p, seam);
+        }, p => SeamResult(p, parts!));
+    }
 
     [McpServerTool(Name = "update_seam")]
     [Description("Corrects a seam (id or name); only given values change. a and b replace the whole side, e.g. [\"front:0\",\"back:0\"]. ease \"\" = none.")]
     public string UpdateSeam(string id, List<string>? a = null, List<string>? b = null, string? ease = null, string? name = null, string? threadColor = null,
         [Description("0-3")] int? topstitchRows = null)
     {
-        Seam? seam = null;
+        List<Seam>? parts = null;
         return Mutate(p =>
         {
-            seam = ProjectEditor.GetSeam(p, id);
+            var seam = ProjectEditor.GetSeam(p, id);
             if (!seam.SetEdges(a == null ? seam.SideA().ToList() : Edges(p, a), b == null ? seam.SideB().ToList() : Edges(p, b)))
                 throw new EditException("A side of a seam needs at least one edge");
             if (name != null) seam.Name = name;
             SeamLook(p, seam, threadColor, topstitchRows, ease ?? seam.Ease);
-        }, p => SeamResult(p, seam!));
+            parts = ProjectEditor.SplitMirrorSeam(p, seam);
+        }, p => SeamResult(p, parts!));
     }
 
     [McpServerTool(Name = "remove_seam")]
@@ -683,11 +692,20 @@ public sealed partial class SewingTools(McpSession session)
         ProjectEditor.RequireUnsewnEdges(p, seam);
     }
 
+    private static object SeamResult(Project p, List<Seam> parts) => parts.Count == 1 ? SeamResult(p, parts[0]) : new
+    {
+        note = "Both sides had the same edges: each edge is sewn to its own mirror image, so this became one seam per edge (two fronts together, two backs together).",
+        seams = parts.Select(s => SeamResult(p, s)),
+    };
+
     /// <summary>The compared lengths come back at once, so a wrong edge is noticed when the seam is made.</summary>
     private static object SeamResult(Project p, Seam seam)
     {
         var m = SeamCheck.Measure(ProjectEvaluator.Evaluate(p), seam);
-        return new { seam.Id, lengthA = N(m.A), lengthB = N(m.B), fits = m.Ok, m.Error };
+        // the crotch of trousers is two seams; comparing front and back there would only mislead
+        var warning = LegOutline.JoinsFrontToBackAtTheCentre(ProjectEvaluator.Evaluate(p), seam)
+            ? "These are the centre edges above the crotch: sew front to front and back to back (the same edge on both sides), as two seams." : null;
+        return new { seam.Id, lengthA = N(m.A), lengthB = N(m.B), fits = m.Ok && warning == null, m.Error, warning };
     }
 
     [McpServerTool(Name = "add_accessory")]
@@ -885,16 +903,18 @@ public sealed partial class SewingTools(McpSession session)
     }
 
     [McpServerTool(Name = "get_fit_report", ReadOnly = true)]
-    [Description("Compares the sewn garment with the body in every size (or in one `profile`): girth at chest, waist and hips with the ease and a verdict (TooTight, Fitted, Regular, Loose, Gathered), whether the neck opening goes over the head (fabric stretch, zips, slits and button plackets counted) and the waist opening over the hips (GoesOver, TooSmall). Verdict CannotTell comes with the reason, usually a missing side seam, closure or measurement: girths need a seam between front and back; openings are recognised from zipper/button accessories and from internal lines labelled slit/opening/fly that start at the edge. Fix every problem or confirm that it is intended.")]
+    [Description("Compares the sewn garment with the body in every size (or in one `profile`): girth at chest, waist and hips with the ease and a verdict (TooTight, Fitted, Regular, Loose, Gathered), whether the neck opening goes over the head (fabric stretch, zips, slits and button plackets counted) and the waist opening over the hips (GoesOver, TooSmall). Verdict CannotTell comes with the reason, usually a missing side seam, closure or measurement: girths need a seam between front and back; openings are recognised from zipper/button accessories and from internal lines labelled slit/opening/fly that start at the edge. fits is true, false or \"unknown\": unknown means that something could not be measured (see the notes), not that the garment fits. The notes are in the language of the project. Fix every problem or confirm that it is intended.")]
     public string GetFitReport(string? profile = null)
     {
         var p = session.Require();
-        var sizes = profile == null ? FitReport.Run(p, "en")
-            : [FitReport.Measure(PatternCheck.EvaluateSize(p, p.FindProfile(profile) ?? throw new EditException($"No profile '{profile}'")), profile, "en")];
+        var sizes = profile == null ? FitReport.Run(p, session.Language)
+            : [FitReport.Measure(PatternCheck.EvaluateSize(p, p.FindProfile(profile) ?? throw new EditException($"No profile '{profile}'")), profile, session.Language)];
+        // nothing measured is not the same as everything fits
+        object fits = sizes.Any(s => s.Rows.Any(r => r.IsProblem)) ? false
+            : sizes.All(s => s.Rows.Count > 0 && s.Rows.All(r => r.Verdict != FitVerdict.CannotTell)) ? true : "unknown";
         return Ok(new
         {
-            ok = true,
-            fits = !sizes.Any(s => s.Rows.Any(r => r.IsProblem)),
+            ok = true, fits,
             sizes = sizes.Select(s => new
             {
                 s.Size,

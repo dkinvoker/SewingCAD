@@ -245,4 +245,108 @@ public class FitReportTests
         p.Seams.Clear();
         Assert.True(without > BookletExporter.Export(PatternCheck.EvaluateSize(p, p.FindProfile("M")), new BookletOptions { Language = "pl", Illustrations = false }).ToBytes().Length);
     }
+
+    // ---------------- dresses with a waist seam, trousers with pockets
+
+    /// <summary>A dress of four panels: bodice to the waist, skirt below it. The side is one long seam or one seam per part.</summary>
+    private static Project Dress(bool oneSideSeam)
+    {
+        var p = ProjectTemplates.Blank(false, "women");
+        ProjectEditor.AddMaterial(p, "Linen", FabricTypes.Linen, "#224466", 200, "m");
+        foreach (var (block, id) in new[] { ("bodice-front", "bf"), ("bodice-back", "bb"), ("skirt", "sf"), ("skirt-back", "sb") }) BlockLibrary.Insert(p, block).Id = id;
+        ProjectEditor.SetVariable(p, "length", "backLength + 1");
+        var ev = ProjectEvaluator.Evaluate(p);
+        // side edges by their label-free geometry: the ones that run down along the greatest x
+        int Side(string id, double from)
+        {
+            var piece = ev.Piece(id)!;
+            var x = piece.SeamLine.Max(q => q.X);
+            return Enumerable.Range(0, piece.Edges.Count).First(i => piece.Edges[i].Points is var q && !piece.Edges[i].Source.IsFold && q[^1].Y - q[0].Y > 12 && Math.Min(q[0].X, q[^1].X) > x * 0.6 && q[0].Y > from);
+        }
+        int Lowest(string id) => ev.Piece(id)!.Edges.Select((e, i) => (Y: e.Points.Average(q => q.Y), i)).Max().i;
+        var (bodice, skirt) = (Side("bf", 5), Side("sf", -5));
+        var side = ProjectEditor.AddSeam(p, "bf", bodice, "bb", Side("bb", 5));
+        if (oneSideSeam)
+        {
+            ProjectEditor.AddSeamEdge(p, side.Id, true, "sf", skirt);
+            ProjectEditor.AddSeamEdge(p, side.Id, false, "sb", skirt);
+        }
+        else ProjectEditor.AddSeam(p, "sf", skirt, "sb", skirt);
+        var hip = ProjectEditor.AddSeam(p, "sf", skirt + 1, "sb", skirt + 1);
+        ProjectEditor.AddSeam(p, "bf", Lowest("bf"), "sf", 0);
+        ProjectEditor.AddSeam(p, "bb", Lowest("bb"), "sb", 0);
+        return p;
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ADressWithAWaistSeamIsMeasuredInItsOwnPlaces(bool oneSideSeam)
+    {
+        var p = Dress(oneSideSeam);
+        var ev = ProjectEvaluator.Evaluate(p);
+        var rows = FitReport.Run(p, "en")[^1].Rows;
+        var chest = rows.Single(r => r.Point == FitPoint.Chest);
+        var hips = rows.Single(r => r.Point == FitPoint.Hip);
+        // the chest belongs to the bodice and the hips to the skirt
+        var quarter = ProjectEvaluator.EvaluateFormula(p, "chest/4 + ease");
+        Assert.Equal(4 * quarter, chest.Garment!.Value, 1.0);
+        Assert.Equal(2 * (ev.Piece("sf")!.Points["H"].X + ev.Piece("sb")!.Points["H"].X), hips.Garment!.Value, 3.0);
+        Assert.Contains(rows, r => r.Point == FitPoint.Waist && r.Garment is > 60 and < 110);
+    }
+
+    [Fact]
+    public void ThePlaceWithoutASideSeamIsNamed()
+    {
+        var p = Dress(false);
+        // the skirt is not sewn at the side yet
+        p.Seams.RemoveAll(s => s.PieceA == "sf" && s.PieceB == "sb");
+        var hips = FitReport.Run(p, "en")[^1].Rows.Single(r => r.Point == FitPoint.Hip);
+        Assert.Equal(FitVerdict.CannotTell, hips.Verdict);
+        Assert.Contains("side seam", hips.Note);
+    }
+
+    [Fact]
+    public void TheInseamIsNeverTheSideSeam()
+    {
+        var p = SampleLibrary.Load("mens-chinos");
+        var before = FitReport.Run(p, "en")[^1].Rows.Single(r => r.Point == FitPoint.Hip);
+        Assert.NotNull(before.Garment);
+        var legs = p.Pieces.Where(x => x.Placement.Region.StartsWith("leg")).Select(x => x.Id).ToHashSet();
+        var ev = ProjectEvaluator.Evaluate(p);
+        // only the inseam is left between front and back
+        p.Seams.RemoveAll(s => s.PieceA != s.PieceB && legs.Contains(s.PieceA) && legs.Contains(s.PieceB) && !LegOutline.Of(ev.Piece(s.PieceA)!)!.Value.Inseam.Contains(s.EdgeA));
+        Assert.Contains(p.Seams, s => s.PieceA != s.PieceB && legs.Contains(s.PieceA) && legs.Contains(s.PieceB));
+        var after = FitReport.Run(p, "en")[^1];
+        Assert.DoesNotContain(after.Rows, r => r.Point is FitPoint.Hip or FitPoint.Waist && r.Garment != null);
+        Assert.Contains("side seam", after.Note);
+    }
+
+    // ---------------- facings
+
+    [Fact]
+    public void AnArmholeFacingOfAPieceOnTheFoldIsCutTwice()
+    {
+        var p = SampleLibrary.Load("womens-shift-dress");
+        Assert.Contains(p.FindPiece("front")!.Outline, s => s.IsFold);
+        var armhole = ProjectEditor.FacingFromEdges(p, "front", [2], "4");
+        Assert.Equal((2, true, false), (armhole.CutCount, armhole.MirroredPair, armhole.CutOnFold));
+        var neck = ProjectEditor.FacingFromEdges(p, "front", [0], "5");
+        Assert.Equal((1, false, true), (neck.CutCount, neck.MirroredPair, neck.CutOnFold));
+    }
+
+    [Fact]
+    public void AFacingBesideAStraightContinuationEndsSquare()
+    {
+        // the edge beside the faced one goes on almost straight
+        var p = new Project();
+        ProjectEditor.AddMaterial(p, "Cotton", FabricTypes.Cotton, "#224466", 140, "m");
+        ProjectEditor.AddPiece(p, "Panel", "m", "panel");
+        foreach (var (name, x, y) in new[] { ("A", "0", "0"), ("B", "20", "0"), ("C", "40", "1"), ("D", "40", "40"), ("E", "0", "40") }) ProjectEditor.SetPoint(p, "panel", name, x, y);
+        ProjectEditor.SetOutlineFromPoints(p, "panel", ["A", "B", "C", "D", "E"]);
+        var facing = ProjectEditor.FacingFromEdges(p, "panel", [0], "4");
+        var line = ProjectEvaluator.Evaluate(p).Piece(facing.Id)!.SeamLine;
+        Assert.InRange(line.Max(q => q.X), 19.9, 20.5);
+        Assert.Equal(80, Math.Abs(Polygon.SignedArea(line)), 2.0);
+    }
 }

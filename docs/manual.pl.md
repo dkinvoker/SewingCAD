@@ -64,6 +64,13 @@ i ostatnich projektów łączą się, a niezapisana praca działającego okna ni
   `talia/4 + 2`), *Dodaj punkt* (podział w połowie), *Zamień na
   krzywą* / *Wyprostuj*, *Na złożeniu* oraz *Odszycie…*, które tworzy odszycie o podanej szerokości (dekoltu, pachy, talii) jako nowy element zmieniający się z rozmiarem. Przeciągnięcie krawędzi przesuwa oba jej końce, a Delete ją usuwa i łączy sąsiednie. Pomarańczowe kwadraty to **uchwyty krzywej** – przeciągnij je, aby zmienić kształt.
   Nowe punkty i uchwyty są formułami istniejących punktów, więc kształt podąża za zmianą rozmiaru.
+- Na pasku krawędzi elementu, który zaczyna się w talii, są jeszcze trzy przyciski:
+  - *Pasek…* (krawędź talii) rysuje pasek o długości całej talii po zszyciu zaszewek, z zakładką na guzik i nacięciami przy środkach
+    i bokach, i od razu go przyszywa. Najpierw połącz szwem boki, wtedy pasek obejmie przód i tył.
+  - *Kieszeń…* (talia lub bok przodu) wycina skośne wejście kieszeni i tworzy obłożenie oraz oba worki. Jej wymiary znajdziesz potem
+    w zmiennych.
+  - *Rozporek…* (środek przodu krojonego w parze) tworzy obłożenie i listewkę, rysuje stębnowanie i dodaje zamek. Szew środkowy
+    zaczyna się tam, gdzie rozporek się kończy.
 - **Kilka punktów naraz**: Shift+klik, ramka z Shiftem albo Ctrl+A. Zaznaczone punkty przeciągasz razem, a przyciski
   *W pionie* i *W poziomie* ustawiają je w linii z zaznaczonym jako ostatni.
 - **Zaszewka** (D): kliknij krawędź, aby narysować zaszewkę o podanej szerokości i długości. Aby **przenieść** istniejącą
@@ -94,6 +101,9 @@ np. `ease` – luz) i **profile** – zestawy wymiarów osób lub rozmiarów. Pr
 (*Wymiary:*), a wykrój, podgląd 3D i wydruk natychmiast się przeliczają. *Zapisz jako osobę* tworzy profil
 z bieżących wartości. Wpisaną wartość zatwierdza Enter albo przejście do innego pola. Zero, liczba ujemna i tekst nie są
 przyjmowane, a wartość nietypowa dla ludzkiego ciała (np. 860 zamiast 86) jest zaznaczona na czerwono.
+
+**Rozmiary standardowe** na dole zakładki dodają gotowe wymiary: damskie 34–52, męskie XS–3XL i dziecięce 80–164. Zaznacz
+potrzebne i kliknij *Dodaj rozmiary*; bez zaznaczenia dodasz całą tabelę. Rozmiary, które są już w projekcie, nie zmieniają się.
 
 ## 4. Materiały, dodatki, szwy
 

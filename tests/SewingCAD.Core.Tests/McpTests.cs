@@ -464,6 +464,67 @@ public sealed class McpTests : IAsyncLifetime
         Assert.Contains("wider", await Fails("add_facing", new { piece = "circleskirt", edges = new[] { 0 }, width = "80" }));
     }
 
+    /// <summary>Trousers from blocks to a waistband with pockets and a fly, in one go.</summary>
+    [Fact]
+    public async Task AssistantsBuildTrousers()
+    {
+        await New("en", "men");
+        var sizes = await Ok("add_sizes", new { table = "men", sizes = new[] { "S", "M", "L" } });
+        Assert.Contains("\"added\":[\"S\",\"M\",\"L\"]", sizes.ToJsonString().Replace(" ", ""));
+        Assert.Contains("Known", await Fails("add_sizes", new { table = "men", sizes = new[] { "38" } }));
+        await Ok("insert_block", new { blockId = "trouser-front" });
+        await Ok("insert_block", new { blockId = "trouser-back" });
+        await Ok("add_seam", new { pieceA = "trouserfront", edgeA = 1, pieceB = "trouserback", edgeB = 1, moreA = new[] { "trouserfront:2", "trouserfront:3" }, moreB = new[] { "trouserback:2", "trouserback:3" } });
+        await Ok("add_seam", new { pieceA = "trouserfront", edgeA = 5, pieceB = "trouserback", edgeB = 5, moreA = new[] { "trouserfront:6" }, moreB = new[] { "trouserback:6" } });
+        // front to back at the crotch is not what trousers need
+        var wrong = await Ok("add_seam", new { pieceA = "trouserfront", edgeA = 7, pieceB = "trouserback", edgeB = 7 });
+        Assert.Contains("front to front", wrong.ToJsonString());
+        await Ok("remove_seam", new { id = _session.Project!.Seams[^1].Id });
+        // the whole centre as one seam becomes one seam per edge
+        var crotch = await Ok("add_seam", new { pieceA = "trouserfront", edgeA = 7, pieceB = "trouserfront", edgeB = 7, moreA = new[] { "trouserfront:8" }, moreB = new[] { "trouserfront:8" } });
+        Assert.Equal(2, crotch["result"]?["seams"]?.AsArray().Count ?? crotch["seams"]!.AsArray().Count);
+        await Ok("add_seam", new { pieceA = "trouserback", edgeA = 7, pieceB = "trouserback", edgeB = 7 });
+        await Ok("add_seam", new { pieceA = "trouserback", edgeA = 8, pieceB = "trouserback", edgeB = 8 });
+
+        var pocket = (await Ok("add_slant_pocket", new { piece = "trouserfront", corner = "WS", down = "16" })).ToJsonString();
+        Assert.Contains("pocketfacing", pocket);
+        await Ok("add_waistband", new { edges = new[] { "trouserfront:0", "pocketfacing:1", "trouserback:0" }, height = "4" });
+        var front = _session.Project!.FindPiece("trouserfront")!;
+        var fly = await Ok("add_fly", new { piece = "trouserfront", edge = front.Outline.FindIndex(s => s.To == "W0"), length = "14" });
+        Assert.Contains("flyshield", fly.ToJsonString());
+        Assert.DoesNotContain("problems", (await Ok("evaluate")).ToJsonString());
+        Assert.Empty(PatternCheck.Run(_session.Project!).Select(i => i.Message));
+        Assert.True((await Ok("get_fit_report"))["fits"]!.GetValue<bool>());
+        await Ok("undo");
+        Assert.Null(_session.Project!.FindPiece("flyshield"));
+    }
+
+    [Fact]
+    public async Task CornersAreCutAndEdgesInserted()
+    {
+        await New("en", "women");
+        await Ok("add_piece", new { name = "Flap", id = "flap" });
+        await Ok("set_points", new { piece = "flap", points = new[] { new { name = "A", x = "0", y = "0" }, new { name = "B", x = "12", y = "0" }, new { name = "C", x = "12", y = "6" }, new { name = "D", x = "0", y = "6" } } });
+        await Ok("set_outline", new { piece = "flap", points = new[] { "A", "B", "C", "D" } });
+        var cut = (await Ok("cut_corner", new { piece = "flap", point = "C", before = "2", after = "3" })).ToJsonString();
+        Assert.Contains("\"index\":2", cut.Replace(" ", ""));
+        await Ok("set_point", new { piece = "flap", name = "E", x = "4", y = "-1" });
+        await Ok("add_segment", new { piece = "flap", from = "A", to = "E", index = 0 });
+        Assert.Equal(6, _session.Project!.FindPiece("flap")!.Outline.Count);
+        Assert.Contains("out of range", await Fails("add_segment", new { piece = "flap", from = "A", to = "E", index = 40 }));
+    }
+
+    [Fact]
+    public async Task AFitThatCannotBeMeasuredIsUnknown()
+    {
+        await New("pl", "women");
+        await Ok("insert_block", new { blockId = "rectangle" });
+        var report = await Ok("get_fit_report");
+        Assert.Equal("unknown", report["fits"]!.GetValue<string>());
+        // the note is in the language of the project
+        Assert.Matches("[ąćęłńóśźż]", report["sizes"]![0]!.ToString() is var text ? System.Text.RegularExpressions.Regex.Unescape(text) : "");
+    }
+
     [Fact]
     public async Task ShapePiecesAndEdgeLengths()
     {
@@ -528,7 +589,7 @@ public sealed class McpTests : IAsyncLifetime
         var readme = await File.ReadAllTextAsync(Path.Combine(root, "README.md"), TestContext.Current.CancellationToken);
         Assert.Contains($"through {tools.Count} tools", readme);
         var texts = Guide.Text + Guide.Short + await File.ReadAllTextAsync(Path.Combine(root, "docs", "agent-skill.md"), TestContext.Current.CancellationToken);
-        var mentioned = Regex.Matches(texts, @"\b(?:get|list|open|new|save|set|add|remove|update|insert|export|render|check|transfer|curve|split|apply)_[a-z_]+\b").Select(m => m.Value).ToHashSet();
+        var mentioned = Regex.Matches(texts, @"\b(?:get|list|open|new|save|set|add|remove|update|insert|export|render|check|transfer|curve|split|apply|cut)_[a-z_]+\b").Select(m => m.Value).ToHashSet();
         Assert.Empty(mentioned.Except(tools));
         Assert.Contains("chest=klatka", Guide.Text);
     }
